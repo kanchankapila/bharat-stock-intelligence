@@ -425,6 +425,19 @@ const MetricCategoryCard: React.FC<{
   );
 };
 
+/** stock_fundamentals stores rupees for market cap and fractions for ROE, margin and growth; earnings_yield is already a percent. */
+export function fundamentalRows(f: any, ratios: any): Record<'valuation' | 'profitability' | 'growth' | 'leverage', [string, any][]> {
+  const times = (v: any, k: number) => (v == null ? null : Number(v) * k);
+  return {
+    valuation: [['Market Cap (Cr)', times(f?.market_cap, 1e-7)], ['P/E', f?.trailing_pe ?? ratios?.pe], ['P/B', f?.price_to_book ?? ratios?.pb],
+      ['Earnings Yield %', f?.earnings_yield]],
+    profitability: [['ROE %', times(f?.return_on_equity, 100)], ['Operating Margin %', times(f?.operating_margins, 100)],
+      ['Piotroski F-Score', f?.piotroski_f_score]],
+    growth: [['Revenue Growth %', times(f?.revenue_growth, 100)], ['Earnings Growth %', times(f?.earnings_growth, 100)]],
+    leverage: [['Debt/Equity', debtToEquityRatio(f?.debt_to_equity)]],
+  };
+}
+
 const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
   const { data: fundamentals } = trpc.getStockFundamentals.useQuery({ symbol });
   const { data: ratios } = trpc.getRatios.useQuery({ symbol });
@@ -439,6 +452,7 @@ const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
     );
   }
 
+  const rows = fundamentalRows(fundamentals, ratios);
   const dvmRows: [string, any][] = [
     ['Durability', dvm?.durability],
     ['Valuation', dvm?.valuation],
@@ -467,33 +481,21 @@ const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <MetricCategoryCard
             title="Valuation"
-            rows={[
-              ['Market Cap (Cr)', fundamentals?.market_cap],
-              ['P/E', fundamentals?.trailing_pe ?? ratios?.pe],
-              ['P/B', fundamentals?.price_to_book ?? ratios?.pb],
-              ['Earnings Yield %', fundamentals?.earnings_yield],
-            ]}
+            rows={rows.valuation}
           />
           <MetricCategoryCard
             title="Profitability"
-            rows={[
-              ['ROE %', fundamentals?.return_on_equity],
-              ['Operating Margin %', fundamentals?.operating_margins],
-              ['Piotroski F-Score', fundamentals?.piotroski_f_score],
-            ]}
+            rows={rows.profitability}
             flagBad={(label, v) => label === 'Piotroski F-Score' && Number(v) < 4}
           />
           <MetricCategoryCard
             title="Growth"
-            rows={[
-              ['Revenue Growth %', fundamentals?.revenue_growth],
-              ['Earnings Growth %', fundamentals?.earnings_growth],
-            ]}
+            rows={rows.growth}
             flagBad={(_, v) => Number(v) < 0}
           />
           <MetricCategoryCard
             title="Leverage & Quality"
-            rows={[['Debt/Equity', debtToEquityRatio(fundamentals?.debt_to_equity)]]}
+            rows={rows.leverage}
             flagBad={(_, v) => Number(v) > 1.5}
           />
         </div>

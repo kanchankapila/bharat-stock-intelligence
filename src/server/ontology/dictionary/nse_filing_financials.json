@@ -14,7 +14,7 @@
   "reason": "The cleanest point-in-time fundamentals (broadcast_ts is when the market knew); feeds earnings_preview and research notes. Post-results drift tests use it."
  },
  "caveats": [
-  "Mixed units: read unit_scale (Lakhs, Crores, Millions) before comparing.",
+  "All money columns are already in Rs crore, whatever unit_scale says: that column only records how the filer rounded. Checked against cmots_quarterly_results on 3,969 filings, 2026-12-29.",
   "Revisions carry is_original false; use the original for first-report studies."
  ],
  "columns": {
@@ -76,49 +76,49 @@
   },
   "revenue": {
    "meaning": "Revenue from operations.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "revenue",
    "reference": null,
    "caveat": null
   },
   "total_income": {
    "meaning": "Total income.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "total income",
    "reference": null,
    "caveat": null
   },
   "pat": {
    "meaning": "Profit after tax.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "PAT",
    "reference": null,
    "caveat": null
   },
   "pat_owners": {
-   "meaning": "PAT attributable to owners.",
-   "unit": "unit_scale",
+   "meaning": "PAT attributable to owners of the parent, consolidated filings only. Null where the filer left it at 0 (no outside shareholders): use pat there.",
+   "unit": "crore INR",
    "terminology": "PAT to owners",
    "reference": null,
    "caveat": null
   },
   "pbt": {
    "meaning": "Profit before tax.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "PBT",
    "reference": null,
    "caveat": null
   },
   "tax_expense": {
    "meaning": "Tax expense.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "tax",
    "reference": null,
    "caveat": null
   },
   "finance_costs": {
    "meaning": "Finance costs.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "interest",
    "reference": null,
    "caveat": null
@@ -132,34 +132,34 @@
   },
   "total_assets": {
    "meaning": "Total assets (half-year filings).",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "total assets",
    "reference": null,
    "caveat": null
   },
   "cfo_ytd": {
    "meaning": "Operating cash flow year to date.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "CFO YTD",
    "reference": null,
    "caveat": null
   },
   "revenue_ytd": {
    "meaning": "Revenue year to date.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "revenue YTD",
    "reference": null,
    "caveat": null
   },
   "pat_ytd": {
    "meaning": "PAT year to date.",
-   "unit": "unit_scale",
+   "unit": "crore INR",
    "terminology": "PAT YTD",
    "reference": null,
    "caveat": null
   },
   "unit_scale": {
-   "meaning": "Lakhs, Crores or Millions.",
+   "meaning": "How the filer rounded its figures (Lakhs, Crores or Millions). Not a multiplier: stored values are Rs crore.",
    "unit": "text",
    "terminology": "unit scale",
    "reference": null,

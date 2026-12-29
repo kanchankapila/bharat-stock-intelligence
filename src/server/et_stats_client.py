@@ -38,6 +38,16 @@ from stock_codes import load_stock_rows
 
 BASE_URL = "https://etmarketsapis.indiatimes.com/ET_Stats/mobile"
 
+
+def shareholding_adds_up(summary: dict) -> bool:
+    """False when the marketservices `summary` added two or three quarters together (190 stocks on 2026-10-22, 28 still on
+    12-28; HEROMOTOCO promoters 104%, others -144%, AF-20261229-12): the holders exceed the company, or every large
+    holder "rose" by half to two thirds of its stake in one quarter. A new listing reads 100% there and passes."""
+    held = [(float(h["percentage"]), float(h.get("changeQoQ") or 0)) for h in (summary.get(k) or {} for k in ("promoters", "fii", "dii"))
+            if h.get("percentage") not in (None, "")]
+    rises = [change / pct for pct, change in held if pct > 5]
+    return sum(pct for pct, _ in held) <= 100.5 and not (rises and 0.4 < min(rises) and max(rises) < 0.8)
+
 # Indian issuers must file audited annual results within 60 days of the fiscal year-end
 # (SEBI LODR Reg 33). We use 90 to stay safely on the late side: an annual figure is only
 # treated as knowable ~90d after its yearEnding, so a freshly-reported value is never stamped

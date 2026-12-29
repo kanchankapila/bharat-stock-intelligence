@@ -15,7 +15,7 @@
   "reason": "Feeds dvm_* features; Trendlyne m_score has a known historical-backfill issue (memory historical_doc_backfill)."
  },
  "caveats": [
-  "Latest 2026-12-04; Trendlyne account deactivated 2026-11-18."
+  "Still fills after the Trendlyne account was deactivated (2026-11-18), but unevenly: 897 stocks on 2026-12-24, 6 on 2026-12-28. Use each stock's own latest date."
  ],
  "columns": {
   "symbol": {

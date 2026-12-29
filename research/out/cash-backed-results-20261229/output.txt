@@ -1,0 +1,20 @@
+values with a filing time 12541 | without financials 11317 | within 75 days 10883 | sessions 1443 2021-03-01 2026-12-29
+eligible events 4590 by period {datetime.date(2021, 3, 31): 309, datetime.date(2022, 3, 31): 380, datetime.date(2023, 3, 31): 413, datetime.date(2024, 3, 31): 604, datetime.date(2025, 3, 31): 597, datetime.date(2025, 9, 30): 686, datetime.date(2026, 3, 31): 819, datetime.date(2026, 9, 30): 782}
+PRIMARY, 5 sessions                weeks  51 | top fifth +0.12% (t +0.68) | bottom fifth -0.43% (t -1.99)
+  2021-2023                        weeks  19 | top fifth +0.14% (t +0.46) | bottom fifth -0.81% (t -2.36)
+  2024-2026                        weeks  32 | top fifth +0.12% (t +0.49) | bottom fifth -0.20% (t -0.77)
+H2 PASS (needs t 1.96, has +1.99)
+H1 FAIL (needs t 1.645, has +0.68)
+descriptive:
+  top fifth net of 0.30% -0.18%, of 0.50% -0.38%
+  period 2021-03-31                weeks   7 | top fifth +0.06% (t +0.10) | bottom fifth -0.49% (t -0.90)
+  period 2022-03-31                weeks   6 | top fifth +0.71% (t +2.36) | bottom fifth -1.53% (t -2.58)
+  period 2023-03-31                weeks   6 | top fifth -0.36% (t -1.51) | bottom fifth -0.48% (t -1.19)
+  period 2024-03-31                weeks   6 | top fifth +0.18% (t +0.40) | bottom fifth +0.07% (t +0.16)
+  period 2025-03-31                weeks   7 | top fifth +0.25% (t +0.41) | bottom fifth -0.42% (t -0.89)
+  period 2025-09-30                weeks   6 | top fifth +0.45% (t +1.65) | bottom fifth +0.01% (t +0.02)
+  period 2026-03-31                weeks   7 | top fifth -0.23% (t -0.33) | bottom fifth +0.10% (t +0.14)
+  period 2026-09-30                weeks   6 | top fifth -0.03% (t -0.07) | bottom fifth -0.75% (t -2.74)
+  as first published only          weeks  19 | top fifth +0.05% (t +0.15) | bottom fifth -0.20% (t -0.56)
+  Rs 50 crore names                weeks  23 | top fifth +0.61% (t +1.47) | bottom fifth -0.26% (t -0.62)
+  21 sessions (overlapping, lag 4) weeks  51 | top fifth +0.68% (t +1.70) | bottom fifth -0.61% (t -1.46) | lag-4 t +2.05 -1.38

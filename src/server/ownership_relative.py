@@ -8,7 +8,7 @@ being bought more than its sector, more than the universe? That is the same idea
 relative_strength.py, applied to institutional flow instead of price.
 
 For each (symbol, date) already present in technical_signals it writes:
-  mf_flow_vs_sector   stock mf_net_share_chg_pct minus its sector-average that day
+  mf_flow_vs_sector   stock mf_net_share_chg_pct minus its sector's median that day
   mf_flow_rank        universe percentile rank of mf_net_share_chg_pct that day (0=worst,1=best)
 
 Everything is same-day cross-sectional — no look-ahead. It reads only the point-in-time
@@ -64,11 +64,11 @@ def build_ownership_features(rows: pd.DataFrame) -> pd.DataFrame:
     df["mf_flow_rank"] = df.groupby("date")["mf_flow"].rank(pct=True)
     df.loc[counts < MIN_UNIVERSE, "mf_flow_rank"] = pd.NA
 
-    # Sector-demeaned flow: stock flow minus its sector average that day (min sector size).
+    # Stock flow minus its sector's median that day (min sector size).
     if "sector" in df.columns:
         sec = df.dropna(subset=["sector"])
         grp = sec.groupby(["date", "sector"])["mf_flow"]
-        sector_avg = grp.transform("mean")
+        sector_avg = grp.transform("median")   # a fund's first purchase is a change of thousands of percent
         sector_n = grp.transform("count")
         vs = sec["mf_flow"] - sector_avg
         vs = vs.where(sector_n >= MIN_SECTOR_SIZE, other=pd.NA)

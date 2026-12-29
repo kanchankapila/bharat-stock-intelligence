@@ -789,7 +789,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
                     <td className="py-2 px-3 tabular-nums text-slate-300">{fmt(s.max_drawdown_1y, 1, '%')}</td>
                     <td className="py-2 px-3 tabular-nums text-slate-300">{fmt(s.trailing_pe, 1, 'x')}</td>
                     <td className="py-2 px-3 tabular-nums text-slate-300">{fmt(debtToEquityRatio(s.debt_to_equity), 2, 'x')}</td>
-                    <td className="py-2 px-3 tabular-nums text-slate-300">{fmt(s.return_on_equity, 1, '%')}</td>
+                    <td className="py-2 px-3 tabular-nums text-slate-300">{fmt(s.return_on_equity == null ? null : s.return_on_equity * 100, 1, '%')}</td>
                     <td className="py-2 px-3">
                       <span className={cn(
                         'font-bold tabular-nums',

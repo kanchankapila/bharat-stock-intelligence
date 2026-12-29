@@ -98,6 +98,7 @@ describe('canonical daily research', () => {
       timeframe: 'SWING',
       classification: 'Strong Buy',
       layers_confirmed: 3,
+      roe: 19,
     });
     expect(result.picks[0].stop_loss_pct).toBeCloseTo(-5.3, 1);
     expect(result.picks[0].target_1_pct).toBeCloseTo(7.9, 1);

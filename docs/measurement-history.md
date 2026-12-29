@@ -4771,3 +4771,10 @@ The live rule stays; final read at 100 sessions.
 
 - **2026-12-28 — would reading a filing within a minute pay? (AF-20261228-13; `fast_filings.py`, same folder, registered first).** 561 order wins on 289 days, 2025-07 to 2026-12, Upstox one-minute bars. +0.37% is gone between the last price before
   release and the first possible entry; from there -0.20% net in 15 minutes (t -5.6) and -0.37% to 15:15 (t -4.8), -0.02% and -0.19% before costs. Entry 13 minutes late reads the same. No for buying.
+
+- **2026-12-29 — cash behind the profit, in the week after results (AF-20261229-10; `docs/audits/2026-12-29-cash-backed-results-preregistration.md`, committed first, run once).** 4,590 filings, 51 cohort weeks,
+  2021 to 2026, Rs 5 cr names. Buying the top fifth: +0.12% before costs (t 0.68), FAIL. Avoiding the bottom fifth: -0.43% (t -1.99 against 1.96), frozen outcome PASS; judged weak, because 2021-2023 reads
+  -0.81% and 2024-2026 -0.20% (t -0.77), and figures as first published read -0.20% (t -0.56). A forward check only.
+
+- **2026-12-29 — measured bid-ask spread (`research/out/spread-20261229/`).** Half-spread, one way, median stock: 2.49 bps at Rs 10-50 cr of daily value (5 stocks only), 1.76 at Rs 50-250 cr (132), 1.19 above Rs 250 cr (81),
+  from 11,140 order books on 18 sessions. The cost table already assumed about this much: on 2026-12-29 the new floors raise the estimate on 115 of 948 ranked stocks, by 0.02 percentage points at most. Past backtests were not re-run. Below Rs 10 cr it still rests on one afternoon.

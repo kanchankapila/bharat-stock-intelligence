@@ -11,9 +11,10 @@
 import { dbAll } from './dbAsync';
 import { fetchRescaledSincePlan } from './planEvents';
 import type { LiveQuote, LiveQuoteSnapshot } from './liveQuotes';
+import { fetchCircuitLocks } from './tradeFacts';
 
 export type LivePlanState =
-  | 'PRICE_SCALE_CHANGED'
+  | 'PRICE_SCALE_CHANGED' | 'AT_PRICE_BAND' | 'BONUS_OR_SPLIT_ANNOUNCED'
   | 'GAPPED_BELOW_STOP' | 'STOP_HIT' | 'STOP_AND_TARGET_TOUCHED' | 'TARGET_HIT'
   | 'GAPPED_ABOVE_ENTRY' | 'IN_ENTRY_ZONE' | 'ABOVE_ENTRY' | 'BELOW_ENTRY' | 'ACTIVE';
 
@@ -35,6 +36,8 @@ const IST_MS = 19_800_000;
 
 const LABEL: Record<LivePlanState, [string, boolean]> = {
   PRICE_SCALE_CHANGED: ['Split or bonus since this plan: its price levels no longer apply', true],
+  AT_PRICE_BAND: ['Do not enter: at its price band', true],
+  BONUS_OR_SPLIT_ANNOUNCED: ['Do not enter: bonus or split announced', true],
   GAPPED_BELOW_STOP: ['Opened below the stop: plan invalid', true],
   STOP_HIT: ['Stop touched today: plan invalid', true],
   STOP_AND_TARGET_TOUCHED: ['Stop and target both touched today', true],
@@ -136,6 +139,53 @@ export async function fetchPlanClosures(
     }
   } catch (e) {
     console.warn('[planGuard] stored-bar closings unavailable:', (e as Error).message);
+  }
+  return out;
+}
+
+/** Sessions to wait after a bonus or split announcement: such stocks trailed matched ones over the next five (AF-20261220-14, -17). */
+const ANNOUNCEMENT_WAIT = 5;
+
+/**
+ * Stocks not to open a new position in now (owner, 2026-12-29): at a price band, where the order may not fill or may
+ * not be sold again, or within five sessions of announcing a bonus or split. The score, label and plan stay as published.
+ * A failed read is an empty map with a warning, like the other checks here.
+ */
+export async function fetchEntryBlocks(
+  symbols: string[], snap: Pick<LiveQuoteSnapshot, 'quotes' | 'marketOpen'>,
+): Promise<Map<string, LivePlanCheck>> {
+  const out = new Map<string, LivePlanCheck>();
+  if (!symbols.length) return out;
+  const block = (symbol: string, state: LivePlanState, detail: string) =>
+    out.set(symbol, { state, label: `${LABEL[state][0]} (${detail})`, invalidated: true });
+  const unavailable = (what: string) => (e: unknown) => {
+    console.warn(`[planGuard] ${what} unavailable:`, (e as Error).message);
+    return [];
+  };
+  const [bands, announced] = await Promise.all([
+    fetchCircuitLocks(symbols).then((m) => [...m]).catch(unavailable('price bands')),
+    // The filing feed has most of these the same evening; the weekly history catches the few it misses.
+    dbAll<{ symbol: string; day: string; sessions: number }>(`
+      SELECT a.symbol, CAST(a.day AS TEXT) AS day,
+             (SELECT count(DISTINCT date) FROM stock_ohlcv WHERE symbol = 'NIFTY50' AND date > a.day)::int AS sessions
+        FROM (SELECT symbol, min(day) AS day FROM (
+                SELECT symbol, (COALESCE(announced_at, disseminated_at) AT TIME ZONE 'Asia/Kolkata')::date AS day
+                  FROM nse_corporate_announcements WHERE category IN ('Bonus', 'Stock split') AND symbol = ANY(?)
+                UNION ALL
+                SELECT symbol, announce_date FROM stock_corporate_action_history
+                 WHERE action_type IN ('bonus', 'split') AND symbol = ANY(?)) x
+               WHERE day BETWEEN current_date - 30 AND current_date + 1 GROUP BY symbol) a`, [symbols, symbols])
+      .catch(unavailable('bonus and split announcements')),
+  ]);
+  for (const r of announced) {
+    if (r.sessions < ANNOUNCEMENT_WAIT) block(r.symbol, 'BONUS_OR_SPLIT_ANNOUNCED', `${r.day}, wait five sessions`);
+  }
+  for (const [symbol, b] of bands) {
+    // Known limit: today's band is taken as the last session's %; the exchange changes it for few names a day.
+    const now = snap.marketOpen && (b.upPct != null || b.downPct != null) ? snap.quotes.get(symbol)?.changePct ?? null : null;
+    const lock = now == null ? b.lock
+      : b.upPct != null && now >= b.upPct - 0.1 ? 'UPPER' : b.downPct != null && now <= b.downPct + 0.1 ? 'LOWER' : null;
+    if (lock) block(symbol, 'AT_PRICE_BAND', `${lock.toLowerCase()} side, ${now == null ? `close of ${b.date}` : 'live price'}`);
   }
   return out;
 }
