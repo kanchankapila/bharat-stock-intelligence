@@ -8,13 +8,13 @@ Ledger: 573 rows, **137 open**, 436 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 9 |
+| Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 19 |
 | Calendar-blocked (waiting on elapsed time) | 60 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 36 |
 | Fix lane (actionable now) | 1 |
-| Investigate / monitor / accept | 6 |
+| Investigate / monitor / accept | 7 |
 
 ## Next rechecks
 
@@ -38,12 +38,11 @@ Ledger: 573 rows, **137 open**, 436 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (9)
+### Needs a user decision (8)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | 2026-12-26 (Claude, overdue pass): needs a user decision. 0.5 of 23 GB RAM free, commit 42.7 of 46.0 GB (93%). Largest: WSL 10.9 GB, `llama-server` 4.5 GB, Claude 3.2 GB, VS Code 2.4 GB. Recommendation: unload the local… | 2027-01-09 |
-| AF-20261003-09 | 2026-10-03 | NEEDS A USER DECISIO | production-hardening | 2026-12-26 (Claude, overdue pass): needs a user decision. no new check was run; recommendation unchanged: do (b) for the three burned tables, decline (c), leave (a) until the host has spare memory (0.5 GB free today). R… | 2027-01-23 |
 | AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. First scheduled copy verified 2026-12-23 23:27 IST (6,297,282,685 bytes on both drives,… | 2027-01-15 |
 | AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | 2026-12-26 (Claude, overdue pass): needs a user decision. Unchanged; details stay out of this public file and were given to the owner directly. Recheck: 2027-01-09. Earlier: 2026-12-08 (Copilot, log review): the Mac dev… | 2027-01-09 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`. Needs a user decision (two free checks to create). Recheck: 2027-01-11. Earlier: Needs a user decision: the owner creates two free checks and p… | 2027-01-11 |
@@ -199,12 +198,13 @@ Ledger: 573 rows, **137 open**, 436 closed. Source: `docs/audit-findings.md`.
 |---|---|---|---|---|---|
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | 2026-12-28 (Claude): no decision is waiting (it was filed as one by mistake). The regrade is done; what stays open is in the text below. Recheck: 2027-01-09. Earlier: 2026-12-27 (Claude, owner's yes): intraday picks reg… | 2027-01-09 |
 
-### Investigate / monitor / accept (6)
+### Investigate / monitor / accept (7)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260927-10 | 2026-09-27 | INVESTIGATE | architecture | Open: item 3b fixed 2026-12-26 (PR 235): an engine with no weight in any regime is recorded as context, not as support (`test_semantic_evidence.py::test_an_engine_without_weight_is_context_not_support`). The remaining i… | 2027-01-15 |
 | AF-20260929-10 | 2026-09-29 | **FIX — the premise  | scoring-authority | 2026-12-26 (Claude, overdue pass): EVIDENCE. no new check was run; the unknown-sector bucket needs a measured before and after. Recheck: 2027-01-23. Earlier: Data import DONE (verified 2026-10-05); the cap-semantics que… | 2027-01-23 |
+| AF-20261003-09 | 2026-10-03 | NEEDS A USER DECISIO | production-hardening | 2026-12-29 (Claude): decided, not started: owner approved the recommendation on 2026-12-28. Do (b), known-at times for the three burned tables only; (c) is declined; (a) stays as it is until the host has spare memory. R… | 2027-01-12 |
 | AF-20261030-17 | 2026-10-30 | INVESTIGATE | data-provenance / stale-news-links | 2026-12-27 (Claude): EVIDENCE, readers audited. Four read the copied score: `event_triggers.py` (advisory), `earnings_preview.py` and `reverse_engineering_study.py` (research), and `ml_ensemble.py::own_news_fallback_joi… | 2027-01-23 |
 | AF-20261112-12 | 2026-11-12 | INVESTIGATE | data / possible-unadjusted-history-10x-seam | 2026-12-28 (Claude): part (b) decided, owner approved the recommendation. AQYLON's older prices stay uncorrected: no exchange record gives a ratio. Still open for SIKKO, GOLDIAM and the wrong factor rows. Recheck: 2027-… | 2027-01-16 |
 | AF-20261119-02 | 2026-11-19 | INVESTIGATE | plan-lifecycle / strong-buy-never-trailed | Open - EVIDENCE. Recheck: 2028-02-01. Measured on production 2026-12-26 as registered: only 3 windows of 15 sessions exist, trail minus fixed stop is +0.003% for STRONG_BUY (t 0.03) and +0.028% for BUY (t 0.31), LOW-DAT… | 2028-02-01 |
