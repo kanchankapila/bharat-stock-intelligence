@@ -1,5 +1,8 @@
 # Market Lab agreement shadow arm: pre-registration (2026-12-17)
 
+> **Withdrawn 2026-12-29 by the owner (AF-20261217-08), with no result.** The Market Lab app logged nothing after 2026-12-17, so no
+> signal fell in the verdict window. The nightly step and its check are removed; the script and the table stay as a record.
+
 **Question.** Does it carry information when a signal logged by Market Lab (`rec_ledger.sqlite`) agrees with the canonical call
 (`unified_recommendations_history`) for the same symbol? Research only: no score, ranking or entry changes.
 
