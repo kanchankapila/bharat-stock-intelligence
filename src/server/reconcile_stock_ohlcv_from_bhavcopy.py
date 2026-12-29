@@ -67,7 +67,7 @@ def file_is_complete(conn: ConnWrapper, trade_date: str) -> bool:
     return bool(row) and (row[0] or 0) >= COMPLETE_FILE_MIN_SYMBOLS
 
 
-def ghost_bar_symbols(conn: ConnWrapper, trade_date: str) -> list[str]:
+def ghost_bar_symbols(conn: ConnWrapper, trade_date: str, only: list[str] | None = None) -> list[str]:
     """nse_stocks symbols whose trade_date bar has no official row of ANY series and is not
     already quarantined by this rule.
 
@@ -76,7 +76,7 @@ def ghost_bar_symbols(conn: ConnWrapper, trade_date: str) -> list[str]:
     it did not trade (halt, suspension, record-date freeze), and the bar is a forward-filled
     ghost however normal it looks (CCAVENUE 2026-10-14). The listing test keeps aliases that
     never appear in any file (KOTAK, INDUSIND, JIOFINANCIAL: real prices, 0 bhavcopy rows ever)
-    out of the quarantine.
+    out of the quarantine. `only` limits the search to those symbols.
     """
     ghost = ("o.close <= 0 OR o.low <= 0 OR o.high < o.low OR o.high / NULLIF(o.low, 0) > 3")
     params: list = [trade_date, trade_date]
@@ -85,6 +85,8 @@ def ghost_bar_symbols(conn: ConnWrapper, trade_date: str) -> list[str]:
                   "            WHERE h.symbol = o.symbol AND h.date < ?)")
         params.append(trade_date)
     params.append(GHOST_REASON)
+    if only:
+        params.append(only)
     rows = conn.execute(
         "SELECT o.symbol FROM stock_ohlcv o JOIN nse_stocks m ON m.symbol = o.symbol "
         "WHERE o.date = ? "
@@ -92,6 +94,7 @@ def ghost_bar_symbols(conn: ConnWrapper, trade_date: str) -> list[str]:
         "                WHERE n.date = ? AND n.symbol = o.symbol AND n.close > 0) "
         f"AND ({ghost}) "
         "AND (COALESCE(o.is_suspect, 0) = 0 OR o.suspect_reason IS DISTINCT FROM ?) "
+        f"{'AND o.symbol = ANY(?) ' if only else ''}"
         "ORDER BY o.symbol",
         tuple(params)).fetchall()
     return [r[0] for r in rows]
