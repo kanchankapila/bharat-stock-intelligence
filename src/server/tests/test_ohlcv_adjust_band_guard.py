@@ -125,6 +125,34 @@ def test_mc_split_with_a_price_jump_is_persisted_even_on_a_circuit_day(pg_conn):
     assert len(res["filled"]) == 1 and [(r[0], round(r[1], 2), r[2]) for r in _rows(pg_conn)] == [("GOLD", 0.5, "mc_corporate_action")]
 
 
+def _halted(conn, sym, record_date, factor, trades):
+    """trades: (date, prev_close, close). NSE moves prev_close itself, so no single day shows the step."""
+    _mc_db(conn, sym, record_date, factor, [])
+    for d, prev, close in trades:
+        conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'EQ',?,?,?,?,?)", (d, sym, prev, close, close, close, close))
+    conn.commit()
+
+
+def test_mc_action_during_a_trading_pause_is_judged_by_the_trades_on_either_side(pg_conn):
+    """AF-20261229-06: MITTAL consolidated 1 for 10 on 15 Dec 2026 and traded again on the 28th. UEL's 2:1 bonus and TVSMOTOR's
+    bonus of debentures look alike in the feed; only UEL's price moved."""
+    _halted(pg_conn, "MITTAL", "2026-12-15", 10.0, [("2026-12-11", 0.82, 0.87), ("2026-12-14", 0.87, 0.89), ("2026-12-28", 8.9, 8.87)])
+    _halted(pg_conn, "UEL", "2025-10-10", 1 / 3, [("2025-10-09", 353.7, 371.35), ("2025-10-13", 123.8, 129.9)])
+    _halted(pg_conn, "TVSMOTOR", "2025-08-25", 0.2, [("2025-08-22", 3290.0, 3294.6), ("2025-08-25", 3294.6, 3284.7)])
+    _halted(pg_conn, "STILLSHUT", "2026-12-15", 10.0, [("2026-12-14", 0.87, 0.89)])
+    oa.cross_validate_with_mc_actions(pg_conn, persist=True)
+    assert sorted((r[0], round(r[1], 3)) for r in _rows(pg_conn)) == [("MITTAL", 10.0), ("UEL", 0.333)]
+
+
+def test_a_factor_stored_on_the_day_trading_resumed_is_not_added_a_second_time(pg_conn):
+    """VERTOZ: record date 25 June 2025, factor stored on 11 July, the first trade after it."""
+    _halted(pg_conn, "VERTOZ", "2025-06-25", 10.0, [("2025-06-24", 9.36, 9.17), ("2025-07-11", 9.81, 87.11)])
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('VERTOZ', '2025-07-11', 10.0, 'bhavcopy_prev_close')")
+    pg_conn.commit()
+    res = oa.cross_validate_with_mc_actions(pg_conn, persist=True)
+    assert [r[0] for r in res["confirmed"]] == ["VERTOZ"] and res["filled"] == [] and len(_rows(pg_conn)) == 1
+
+
 def test_without_raw_rows_or_for_a_band_factor_the_old_behaviour_stands(pg_conn):
     _mc_db(pg_conn, "NORAW", "2026-11-05", 0.1, None)                                  # no nse_universe_history at all
     oa.cross_validate_with_mc_actions(pg_conn, persist=True)

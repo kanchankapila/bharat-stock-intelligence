@@ -364,6 +364,8 @@ def test_a_declared_bonus_without_a_factor_triggers_the_factor_scan(pg_conn, mon
     import ohlcv_adjust
     calls = []
     monkeypatch.setattr(ohlcv_adjust, 'scan', lambda conn, persist=False: calls.append(persist))
+    mc = []
+    monkeypatch.setattr(ohlcv_adjust, 'cross_validate_with_mc_actions', lambda conn, persist=False: mc.append(persist))
     pg_conn.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date TEXT, action_type TEXT)")
     pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor REAL)")
     pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE)")
@@ -374,6 +376,7 @@ def test_a_declared_bonus_without_a_factor_triggers_the_factor_scan(pg_conn, mon
     assert asr.refresh_factors(pg_conn) == [] and calls == []
     pg_conn.execute("INSERT INTO corporate_actions VALUES ('CHOICEIN', '2026-12-18', 'BONUS')")
     assert asr.refresh_factors(pg_conn) == ['CHOICEIN'] and calls == [True]
+    assert mc == [True, True]      # every evening: an action during a trading pause is only visible once trading resumes
 
 
 def test_auto_run_without_a_dump_passes_when_nothing_needs_repair_and_refuses_when_something_does(monkeypatch, capsys):
