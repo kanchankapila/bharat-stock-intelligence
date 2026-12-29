@@ -4777,4 +4777,4 @@ The live rule stays; final read at 100 sessions.
   -0.81% and 2024-2026 -0.20% (t -0.77), and figures as first published read -0.20% (t -0.56). A forward check only.
 
 - **2026-12-29 — measured bid-ask spread (`research/out/spread-20261229/`).** Half-spread, one way, median stock: 2.49 bps at Rs 10-50 cr of daily value (5 stocks only), 1.76 at Rs 50-250 cr (132), 1.19 above Rs 250 cr (81),
-  from 11,140 order books on 18 sessions. The cost table already assumed about this much, so no past result changes. Below Rs 10 cr it still rests on one afternoon.
+  from 11,140 order books on 18 sessions. The cost table already assumed about this much: on 2026-12-29 the new floors raise the estimate on 115 of 948 ranked stocks, by 0.02 percentage points at most. Past backtests were not re-run. Below Rs 10 cr it still rests on one afternoon.
