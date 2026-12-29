@@ -13618,3 +13618,8 @@ All 136 open rows listed; the due, deploy-pending and answered ones checked agai
 `engine-worker`, `ml-api` and `alphaquant-api` restarted 08:52 to 08:53 IST with no job active: they held the old `unified_ranker.py`. No list was affected, because the ranking starts that script fresh. `bqa-scheduler` was left alone: its changed files are used only by `bqa-daily`, which starts fresh.
 Found: AF-20261217-08 was filed as waiting for dates, but the app it records has been off since 17 December, so no date will come. Owner to decide.
 Traps: `redis-cli` without the password prints NOAUTH and lists no active jobs, which reads as idle; count all `bull:*` keys as a control first. The daily `error-*.log` files hold no ranking lines; `pm2-out` does. `getLiveVersion` answers "what is merged but not running" for all services except `bqa-scheduler`.
+
+## 2026-12-29 (Claude) - Market Lab agreement test withdrawn (AF-20261217-08)
+
+Owner's decision. The nightly step and its freshness check are gone; the table and its 177 rows stay. No result either way: the app stopped logging the day before the verdict window opened.
+Lesson: a forward test that reads another app's log needs a check that the app is running, not only a check on our own copy.
