@@ -4,15 +4,15 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
+Ledger: 573 rows, **137 open**, 436 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 7 |
-| Deploy-pending (restart / migration needed) | 34 |
-| Calendar-blocked (waiting on elapsed time) | 63 |
+| Needs a user decision | 9 |
+| Deploy-pending (restart / migration needed) | 19 |
+| Calendar-blocked (waiting on elapsed time) | 60 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 37 |
+| Evidence / measurement required | 36 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 6 |
 
@@ -20,37 +20,39 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 
 | Recheck | ID | Lane | Item |
 |---|---|---|---|
-| 2026-12-29 | AF-20261021-03 | EVIDENCE | data-integrity / warm-up-zero-fill |
-| 2026-12-29 | AF-20261225-01 | FIX | performance / nightly-sort-carries-the-screener-list |
-| 2026-12-29 | AF-20261224-62 | FIX | data-integrity / screener-exit-written-in-two-steps |
-| 2026-12-29 | AF-20261225-07 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden |
-| 2026-12-29 | AF-20261225-08 | FIX | data-sources / yahoo-ticker-map-names-that-do-not-exist |
-| 2026-12-29 | AF-20261224-110 | FIX | scoring-input / 52-week-patterns-cannot-fire |
-| 2026-12-29 | AF-20261224-111 | FIX | scoring-input / average-of-too-few-bars |
-| 2026-12-29 | AF-20261224-112 | FIX | scoring-input / tied-values-ranked-by-input-order |
-| 2026-12-29 | AF-20261224-113 | FIX | scoring-input / missing-momentum-scored-as-a-downtrend |
-| 2026-12-29 | AF-20261225-30 | FIX | scoring-input / put-call-ratio-of-any-age |
-| 2026-12-29 | AF-20261225-31 | FIX | scoring-input / old-news-counted-as-recent |
-| 2026-12-29 | AF-20261225-32 | FIX | ml-input / news-average-filled-forward |
-| 2026-12-29 | AF-20261225-21 | FIX | ml / confluence-trainer-reads-todays-ranks |
-| 2026-12-29 | AF-20261225-60 | FIX | data-retention / database-size |
-| 2026-12-29 | AF-20261226-29 | EVIDENCE | ml-input-quality / fill-step-skips-a-day |
+| 2026-12-29 | AF-20261228-05 | FIX | notification / filing-alerts-that-do-not-move-prices |
+| 2026-12-29 | AF-20261229-01 | FIX | data-integrity / vendor-bar-outside-the-requested-window |
+| 2026-12-29 | AF-20261228-09 | FIX | scheduling / closing-price-read-before-it-exists |
+| 2026-12-30 | AF-20261026-54 | INVESTIGATE | data-coverage / onboarding-candidates |
+| 2026-12-30 | AF-20261220-05 | FIX | performance / core-universe-collection-cut |
+| 2026-12-30 | AF-20261224-80 | FIX | agents / morning-alpha-credits-passing-mentions |
+| 2026-12-30 | AF-20261224-92 | FIX | data-integrity / intraday-bars-never-compared-with-the-exchange |
+| 2026-12-30 | AF-20261226-21 | FIX | jobs / long-python-call-cut-at-five-minutes-and-run-again |
+| 2026-12-30 | AF-20261227-12 | FIX | execution / prices-off-tick |
+| 2026-12-31 | AF-20261211-04 | EVIDENCE | measurement / preopen-rows-in-gate-history |
+| 2026-12-31 | AF-20261224-99 | INVESTIGATE | ops / windows-kernel-pool-growth |
+| 2027-01-02 | AF-20261210-05 | EVIDENCE | feature-definition / days-since-dividend-stepwise-stale |
+| 2027-01-02 | AF-20261209-14 | FIX | measurement / live-screener-holdout-not-date-grouped |
+| 2027-01-02 | AF-20261222-26 | FIX | data-correctness / nan-return-counted-as-a-win |
+| 2027-01-02 | AF-20261222-70 | FIX | data-integrity / yahoo-scaled-bars-still-writable |
 
 ## Open items by what blocks them
 
-### Needs a user decision (7)
+### Needs a user decision (9)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | 2026-12-26 (Claude, overdue pass): needs a user decision. 0.5 of 23 GB RAM free, commit 42.7 of 46.0 GB (93%). Largest: WSL 10.9 GB, `llama-server` 4.5 GB, Claude 3.2 GB, VS Code 2.4 GB. Recommendation: unload the local… | 2027-01-09 |
 | AF-20261003-09 | 2026-10-03 | NEEDS A USER DECISIO | production-hardening | 2026-12-26 (Claude, overdue pass): needs a user decision. no new check was run; recommendation unchanged: do (b) for the three burned tables, decline (c), leave (a) until the host has spare memory (0.5 GB free today). R… | 2027-01-23 |
 | AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. First scheduled copy verified 2026-12-23 23:27 IST (6,297,282,685 bytes on both drives,… | 2027-01-15 |
-| AF-20261103-12 | 2026-11-03 | INVESTIGATE | model-promotion / hmm-swap-steps-labels | 2026-12-28 (Claude): Open, needs a user decision: nothing retrains the regime model any more, so the first promoted candidate would never come. Its only scheduled trigger was the last step of `dl_trainer.py`, whose week… | 2027-01-11 |
 | AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | 2026-12-26 (Claude, overdue pass): needs a user decision. Unchanged; details stay out of this public file and were given to the owner directly. Recheck: 2027-01-09. Earlier: 2026-12-08 (Copilot, log review): the Mac dev… | 2027-01-09 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`. Needs a user decision (two free checks to create). Recheck: 2027-01-11. Earlier: Needs a user decision: the owner creates two free checks and p… | 2027-01-11 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
+| AF-20261228-23 | 2026-12-28 | INVESTIGATE | repo-hygiene / unused-files | Needs a user decision: remove these files? Nothing has been removed. Recheck: 2027-01-04. Goes with them: the `update:sectors` npm line, tests `test_cpcv.py`, `test_trend_scanning.py`, `test_ndtv_profit_fetcher.py`, `te… | 2027-01-04 |
+| AF-20261228-24 | 2026-12-28 | INVESTIGATE | identity / new-listings-without-vendor-codes | Needs a user decision: add a weekly step to `nse-sync` that looks up missing codes for active stocks, accepts one only when the ISIN matches, and writes it to `nse_stocks`. Existing pieces: `fetch_et_companyid_mappings.… | 2027-01-04 |
+| AF-20261229-02 | 2026-12-29 | FIX | data-integrity / flagged-bars-with-wrong-prices | Open, needs a user decision: replace the 20 bars with NSE's (times the later factors) and clear the flag, or leave them out. Recheck: 2027-01-05. | 2027-01-05 |
 
-### Deploy-pending (restart / migration needed) (34)
+### Deploy-pending (restart / migration needed) (19)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -65,31 +67,16 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | 2026-12-26 (Claude, overdue pass): live and tested, waiting for a sighting. no new check was run; the earlier dates in this cell hid the 2027-01-15 one. Recheck: 2027-01-15. Earlier: Fixed 2026-12-22 (Claude). No entry,… | 2027-01-15 |
 | AF-20261222-26 | 2026-12-22 | FIX | data-correctness / nan-return-counted-as-a-win | Rechecked 2026-12-26: calendar-blocked. No live screener backtest has been stored since the fix; the newest is from 2026-12-17 23:07 IST (the 2026-12-20 date below belongs to a different backtest), and all 37 stored tha… | 2027-01-02 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | DEPLOY-PENDING (laptop update; the job starts the script fresh, no restart): writer half fixed 2026-12-24, after AF-20261126-10 was graded. `preopen_fetcher.py` leaves the gap empty on a split or bonus ex-date from the… | 2027-01-08 |
-| AF-20261224-62 | 2026-12-24 | FIX | data-integrity / screener-exit-written-in-two-steps | Open, calendar-blocked: no Trendlyne screener sync has run on the new code (last 24 December 18:51 IST). Read 26 December: 0 open rows without a membership, 0 pairs open twice. Close after Monday's evening sync if both… | 2026-12-29 |
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | 2026-12-28 (Claude): first list on the new code read back: five names, four right, one wrong. VEDL was credited with "Vedanta Aluminium Buyback"; that company is VAML, listed since 2026-06-15 with three other companies… | 2026-12-30 |
-| AF-20261224-110 | 2026-12-24 | FIX | scoring-input / 52-week-patterns-cannot-fire | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261224-111 | 2026-12-24 | FIX | scoring-input / average-of-too-few-bars | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261224-112 | 2026-12-24 | FIX | scoring-input / tied-values-ranked-by-input-order | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261224-113 | 2026-12-24 | FIX | scoring-input / missing-momentum-scored-as-a-downtrend | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
 | AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | 2026-12-25 ~03:37 IST: 24 December is checked (run by hand by another session, 03:29): `intraday-day-check` passes, 4,731 of 4,765 core stock-days verified, 34 bad and taken out, 0 unchecked. Still to see: the nightly s… | 2026-12-30 |
-| AF-20261225-01 | 2026-12-25 | FIX | performance / nightly-sort-carries-the-screener-list | Open, calendar-blocked: the nightly job has not run on the new code (last 24 December 22:19 IST, 8 files, about 2.99 GB, old code). Read the Postgres log after Monday 28 December. Recheck: 2026-12-29. Earlier: Fixed: `s… | 2026-12-29 |
 | AF-20261225-04 | 2026-12-25 | FIX | data-sources / mf-stock-holdings-hides-refusals | Fixed: a refused page is an error, counted and printed, and more than 15% of them fail the step. DEPLOY-PENDING: live at the first run after the laptop pulls main. Whether the 84 were refused is not known; the next run… | 2027-01-02 |
 | AF-20261225-10 | 2026-12-25 | FIX | jobs / holiday-ranking-does-not-wait-for-its-inputs | DEPLOY-PENDING: built 2026-12-25, needs a merge and a `bharat-server` restart. The holiday ranking now waits, up to 2.5 h, for the `ml-daily-ops` run of its own batch. Proof to collect: the next weekday holiday, ranking… | 2027-01-27 |
-| AF-20261225-07 | 2026-12-25 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden | 2026-12-27 (Claude, owner's yes): the 12 empty sessions are filled. 2,681 rows, 223 or 224 stocks a day, own row's `iv_rank` / `hv_20d`; old values in `backups/af-20261225-07-ivhv/before.csv`. Found on the way: `iv_rank… | 2026-12-29 |
-| AF-20261225-30 | 2026-12-25 | FIX | scoring-input / put-call-ratio-of-any-age | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261225-31 | 2026-12-25 | FIX | scoring-input / old-news-counted-as-recent | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261225-32 | 2026-12-25 | FIX | ml-input / news-average-filled-forward | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
-| AF-20261225-60 | 2026-12-25 | FIX | data-retention / database-size | Open, calendar-blocked: the 7-day history code is live since the `bharat-server` restart of 26 December 13:39 IST. 615,404 of 3,084,607 `mc_general_metrics` rows are still older than 7 days; the next ET Marketstats sync… | 2026-12-29 |
 | AF-20261226-21 | 2026-12-26 | FIX | jobs / long-python-call-cut-at-five-minutes-and-run-ag… | Fixed 2026-12-26: `alphaQuantClient.ts` uses axios, as `pythonApi.ts` does, and a header or body timeout is no longer retried. DEPLOY-PENDING: live at the next `bharat-server` restart. Close when a run longer than five… | 2026-12-30 |
 | AF-20261226-22 | 2026-12-26 | FIX | monitoring / holiday-read-as-a-stale-job | Fixed 2026-12-26: `getStaleJobs` also takes out time that fell on a trading holiday, from the session window the late-job check already uses. DEPLOY-PENDING: live at the next `bharat-server` restart. Close on the next h… | 2027-01-27 |
 | AF-20261227-12 | 2026-12-27 | FIX | execution / prices-off-tick | 2026-12-28 (Claude): every new price is on the grid, and old plans are now rounded too. First scoring run read back: of the stops written on 2026-12-28, 0 of 923 in `recommendation_log`, 0 of 3,189 in `unified_signals`… | 2026-12-30 |
-| AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
-| AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
-| AF-20261228-21 | 2026-12-28 | FIX | display / buy-caution-after-a-rise | OPEN, DEPLOY-PENDING. Recheck: 2026-12-29. `/today`, `/alpha` and `/best-picks` show the caution on a Buy that beat the average liquid stock by 3 points in the last session with no results in 20 sessions; missing data r… | 2026-12-29 |
-| AF-20261228-22 | 2026-12-28 | FIX | data-integrity / old-closes-on-a-wrong-scale | Open, DEPLOY-PENDING. Owner approved 2026-12-28 correcting 28,257 bars of 130 stocks tonight after the 23:15 backup: `repair_single_bars.py --official-bars <list> --adjusted`. Dry run: all accepted, 62 false price jumps… | 2026-12-29 |
 | AF-20261228-05 | 2026-12-28 | FIX | notification / filing-alerts-that-do-not-move-prices | DEPLOY-PENDING (one n8n container restart, shared with the import for AF-20261228-20). Recheck: 2026-12-29. Owner approved on 2026-12-28 stopping the ten kinds: fund raising, start of production, litigation, credit rati… | 2026-12-29 |
 
-### Calendar-blocked (waiting on elapsed time) (63)
+### Calendar-blocked (waiting on elapsed time) (60)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -116,6 +103,7 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 | AF-20261027-06 | 2026-10-27 | EVIDENCE | earnings-season / forward-test | Open - calendar-blocked. Rule frozen in `PROTOCOL['price_lead']` (ep-v2): cohorts whose first reaction is on or after 2026-10-28, one-sided t >= 1.65 over at least 10 results-weeks. Graded nightly in `earnings_preview_b… | 2027-02-20 |
 | AF-20261026-73 | 2026-10-27 | EVIDENCE | trading / forward-proof | Open - calendar-blocked until >= 60 forward sessions (earliest ~2027-01-22). Built: `paper_book.py` - a frozen 10-name selective low-turnover long book on the published ranking and on reblend_no_ml, 16 bps/side, graded… | 2027-01-22 |
 | AF-20261030-05 | 2026-10-30 | EVIDENCE | scoring / risk-veto-direction | 2026-12-28 (Claude): EVIDENCE, calendar-blocked; owner approved waiting. The Sell-label rule stays as it is until the forward test ends (100 dates or 2027-06-30). Recheck: 2027-02-26. Earlier: 2026-12-21 pre-registered… | 2027-02-26 |
+| AF-20261103-12 | 2026-11-03 | INVESTIGATE | model-promotion / hmm-swap-steps-labels | 2026-12-29 (Claude): calendar-blocked: the owner decided to keep the regime model frozen until the forward test ends (100 dates or 2027-06-30). Asked and answered on 2026-12-29 in the session "Open sessions and dependen… | 2027-02-26 |
 | AF-20261103-17 | 2026-11-03 | EVIDENCE | scoring-input / cross-date-regime-pick | 2026-12-28 (Claude): EVIDENCE, calendar-blocked; no decision is waiting (it was filed as one by mistake). Final read at 100 sessions. Recheck: 2027-02-01. Earlier: 2026-12-27 (Claude, owner approved a test only): LOW-DA… | 2027-02-01 |
 | AF-20261103-07 | 2026-11-03 | EVIDENCE | scoring / regime-step-in-labels | 2026-12-28 (Claude): EVIDENCE, calendar-blocked; owner approved waiting. The regime weights stay as they are until the forward test ends (100 dates or 2027-06-30). Recheck: 2027-02-26. Earlier: 2026-12-21 pre-registered… | 2027-02-26 |
 | AF-20261103-08 | 2026-11-03 | EVIDENCE | measurement / flat-grading-cost | 2026-12-26 (Claude, overdue pass): calendar-blocked. 51 sessions since costs began on 2026-10-12, about 10 of the 20 separate 5-session windows needed. Recheck: 2027-03-10. Earlier: Measured 2026-11-03, open as EVIDENCE… | 2027-03-10 |
@@ -146,16 +134,12 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-40 | 2026-12-24 | FIX | scheduling / ranking-waits-for-steps-it-does-not-read | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). The 22 steps run in `ml-nightly-extras`, queued when the core run ends; scripts, arguments and core order unchanged. Measurement, reader map and… | 2027-01-04 |
 | AF-20261224-41 | 2026-12-24 | FIX | scheduling / ranking-checks-two-of-six-inputs | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). All six are in `RANKER_UPSTREAM`; the start stays 22:30 IST and the wait stays at most 40 min (owner decision 2026-12-24). Close after five tradi… | 2027-01-04 |
 | AF-20261225-02 | 2026-12-25 | EVIDENCE | measurement / forward-paper-test-10-session-liquid-buys | Calendar-blocked. `liquid_hold_shadow.py` rules are frozen in `app_settings` (`liquid_hold_shadow_protocol`, 2026-12-25 03:04 IST); the nightly step and `liquid-hold-shadow-freshness` went live with the `bharat-server`… | 2027-01-18 |
-| AF-20261225-08 | 2026-12-25 | FIX | data-sources / yahoo-ticker-map-names-that-do-not-exist | Open, calendar-blocked: gap-fill skipped the 25 December holiday, so the absence of FSN.NS lines since then proves nothing. Read after Monday 28 December. Recheck: 2026-12-29. Earlier: Fixed: the three entries are gone,… | 2026-12-29 |
-| AF-20261225-21 | 2026-12-25 | FIX | ml / confluence-trainer-reads-todays-ranks | Fixed: the trainer reads `quant_scores_history` strictly before the signal date (history from 2026-08-12, older rows take the default 50). Live on the next nightly `--train`, no restart needed. The gate held honest retr… | 2026-12-29 |
 | AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
-| AF-20261226-01 | 2026-12-26 | FIX | data-correctness / one-broker-call-counted-under-sever… | Fixed: a row is kept only when the target in its heading is the target served, with the report's file name settling ties (200 live rows: one broker left in 36 of 38 repeated groups, the file name settles 2; three report… | 2026-12-30 |
 | AF-20261226-10 | 2026-12-26 | FIX | data-integrity / bars-scaled-for-dividends-and-one-mis… | Open, calendar-blocked. Recheck: 2027-01-12. 2026-12-28 (Claude): KMSUGAR done. NSE lists a demerger, ex-date 1 October 2026; its 1,430 earlier bars were multiplied by the recorded 0.8 with `repair_rescale_segment.py` (… | 2027-01-12 |
-| AF-20261226-29 | 2026-12-26 | EVIDENCE | ml-input-quality / fill-step-skips-a-day | 2026-12-28 (Claude): calendar-blocked, no decision is waiting (it was filed as one by mistake). First real run is tonight, about 20:15. Recheck: 2026-12-29. Earlier: 2026-12-27 (Claude): EVIDENCE, calendar-blocked. Fix… | 2026-12-29 |
 | AF-20261226-32 | 2026-12-26 | EVIDENCE | measurement / four-shadow-versions-of-the-score | 2026-12-26 (Claude): EVIDENCE, calendar-blocked. LOW-DATA: 25 to 27 graded sessions, about 5 independent windows, and the four ideas came from the same period, so these readings are not a test. Only sessions after 2026-… | 2027-01-23 |
 | AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2026-12-27 (Claude): two results in, still open, EVIDENCE. `cs_ranker` interim: rank IC +0.0104 (t 0.54) over 94 sessions, shuffled control +0.0129, LOW-DATA, no sign of an edge; verdict at 100 sessions. Intraday open s… | 2027-01-02 |
 | AF-20261228-09 | 2026-12-28 | FIX | scheduling / closing-price-read-before-it-exists | Deployed 2026-12-28 17:54:55 IST; schedule read back from Redis. Recheck: 2026-12-29. Open, calendar-blocked: the first 16:00, 16:40 and 16:55 runs are on that day. `intraday-fetcher` runs once more at 16:00 (`isClosing… | 2026-12-29 |
-| AF-20261228-12 | 2026-12-28 | FIX | measurement / raw-previous-close-read-as-split-adjusted | Open, calendar-blocked until after the 28 December evening jobs, which need the memory: two studies re-run, the others still to be re-run on corrected prices. Recheck: 2026-12-29. Forward test: `load_bhav` now puts the… | 2026-12-29 |
+| AF-20261229-01 | 2026-12-29 | FIX | data-integrity / vendor-bar-outside-the-requested-wind… | Open (calendar-blocked): the fix is in place, the script is read fresh on every run, and the first run with it is at 16:20 IST on 2026-12-29. Bars dated before the window are now dropped, for stocks and indices. The sto… | 2026-12-29 |
 
 ### Depends on another row (6)
 
@@ -168,14 +152,14 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-10 | 2026-12-08 | INVESTIGATE | semantic-layer / windows-target-and-consumer-qualifica… | 2026-12-26 (Claude, overdue pass): INVESTIGATE; depends on a retrain artifact to replay. no new check was run; the artifact replay and point-in-time certification are still open. Recheck: 2027-01-16. Earlier: 2026-12-11… | 2027-01-16 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | 2026-12-28 (Claude): EVIDENCE, no decision is waiting (it was filed as one by mistake). The model named below as live was replaced on 2026-12-27: the weekly retrain promoted ensemble 456 and exit policy 455, both traine… | 2027-01-26 |
 
-### Evidence / measurement required (37)
+### Evidence / measurement required (36)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260913-07 | 2026-09-13 | EVIDENCE | ml-input-quality | 2026-12-26 (Claude, overdue pass): EVIDENCE. The guard still runs after the fill, unchanged. It matters more than thought: AF-20261226-29 shows 64 columns going blank on alternate nights; they feed 68 of the 412 active… | 2027-01-23 |
 | AF-20260926-08 | 2026-09-26 | EVIDENCE | feature-definition | 2026-12-26 (Claude, overdue pass): EVIDENCE. no new check was run; deep learning, whose checkpoints blocked the change, was retired on 2026-11-11, so the remaining step is choosing one definition and replaying the ensem… | 2027-01-23 |
 | AF-20261004-07 | 2026-10-04 | EVIDENCE / INVESTIGA | scoring-input-integrity | 2026-12-26 (Claude, overdue pass): EVIDENCE. `scripts/integrity_sweep.py` re-run read-only: exit 1, now on 2 scoring-critical tables instead of 6. `technical_signals`: `pcr_vol` (blank on purpose, AF-20261208-13), `earn… | 2027-01-09 |
-| AF-20261021-03 | 2026-10-21 | EVIDENCE | data-integrity / warm-up-zero-fill | Open, EVIDENCE: the writer is fixed 2026-12-26 (PR 235): `above_sma200`, `adx`, `di_plus`, `di_minus`, `atr_14` and `atr_pct` stay empty during warm-up. Stored history is not repaired, and a rebuild of a 504-day window… | 2026-12-29 |
+| AF-20261021-03 | 2026-10-21 | EVIDENCE | data-integrity / warm-up-zero-fill | 2026-12-29 (Claude): Open, EVIDENCE: the first evening run on the fixed writer is clean, only old history is left. 28 December: 2,589 `feature_store` rows, no false zero in `above_sma200`, `adx`, `di_plus` or `atr_14` (… | 2027-01-26 |
 | AF-20261024-03 | 2026-10-24 | EVIDENCE | API-performance / diagnostics | Rechecked 2026-12-23, open, EVIDENCE: one production read took 6.8 s, under the 15 s limit. Behaviour during a backup or cold start is still unmeasured. Recheck: 2027-01-05. Earlier: Query/UI repairs deployed 8a3bb6f2;… | 2027-01-05 |
 | AF-20261028-07 | 2026-10-28 | EVIDENCE | position-sizing / unvalidated-breakout-path | 2026-12-26 (Claude, overdue pass): EVIDENCE. `max(ml_bet, bo_bet)` is unchanged in `unified_ranker.py`; the comparison without the breakout leg has not been run. Recheck: 2027-01-23. Earlier: Open: determine contributio… | 2027-01-23 |
 | AF-20261028-06 | 2026-10-28 | EVIDENCE | position-sizing / assumed-edge-and-misleading-monitor | 2026-12-26 (Claude, overdue pass): EVIDENCE. `DEFAULT_EXPECTED_EDGE_PCT = 5.0` is unchanged in `unified_ranker.py`; the replay has not been run. Recheck: 2027-01-23. Earlier: Open: replay the actual pre-cost positive po… | 2027-01-23 |
@@ -207,7 +191,6 @@ Ledger: 569 rows, **154 open**, 415 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-33 | 2026-12-26 | EVIDENCE | ml-input-quality / pre-open-columns-never-written | 2026-12-26 (Claude): EVIDENCE. Found, not fixed: writing the true values changes model inputs, and past days hold copied ones. The AF-20261226-29 fix stops the copying, which leaves these columns blank until this row is… | 2027-01-05 |
 | AF-20261226-34 | 2026-12-26 | EVIDENCE | ml-input-quality / carry-limit-restarts-every-night | 2026-12-26 (Claude): EVIDENCE. Not part of the AF-20261226-29 fix, on purpose: every past session was built this way, so changing it alters training and scoring together. Next action: keep each column's last real report… | 2027-01-23 |
 | AF-20261227-04 | 2026-12-27 | EVIDENCE | measurement / screener-direction | 2026-12-27 (Claude): EVIDENCE. Verdict no; ranker weight stays 0. Only sessions after 2026-12-24 can test the learned weights again; about 100 are needed. Recheck: 2027-05-24. | 2027-05-24 |
-| AF-20261227-13 | 2026-12-27 | EVIDENCE | ml-input / sector-benchmark-map | 2026-12-27 (Claude): fixed, on the owner's condition that the replay is small. Every stored label now has a benchmark (S&P 500 unless it is Energy, Materials or Financials), and the benchmark's previous session is used.… | 2026-12-29 |
 | AF-20261227-25 | 2026-12-27 | EVIDENCE | ranker / ml-mute-gate-pools-dates | 2026-12-27 (Claude): open, EVIDENCE; nothing changed in the ranker. Replay of 77 past sessions with the ML order left in: IC difference +0.0065 (t 0.97), top 50 after costs +0.14% per 5 sessions (t 1.05), not enough. Fo… | 2027-06-15 |
 
 ### Fix lane (actionable now) (1)
@@ -234,31 +217,29 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 53 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, … |
-| [measurement-history.md](./measurement-history.md) | 157 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261228-12, AF-20261217-12, … |
+| [measurement-history.md](./measurement-history.md) | 157 | 23 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 10 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-21, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
-| [audits/2026-12-25-technical-score-replay-2-preregistration.md](./audits/2026-12-25-technical-score-replay-2-preregistration.md) | 4 | 4 | AF-20261224-110, AF-20261225-31, AF-20261225-30, AF-20261225-32 |
 | [audits/2026-11-08-strategy-research-audit.md](./audits/2026-11-08-strategy-research-audit.md) | 5 | 3 | AF-20261026-73, AF-20261008-27, AF-20261103-08 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 3 | AF-20261117-16, AF-20261008-22, AF-20261008-39 |
-| [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 3 | AF-20261227-23, AF-20261226-01, AF-20261224-91 |
 | [expert-review-2026-10-08.md](./expert-review-2026-10-08.md) | 11 | 3 | AF-20261008-05, AF-20261008-17, AF-20261008-27 |
 | [audits/2026-12-02-retest-preregistration.md](./audits/2026-12-02-retest-preregistration.md) | 8 | 2 | AF-20261126-15, AF-20261111-02 |
 | [audits/2026-12-03-unused-sources-preregistration.md](./audits/2026-12-03-unused-sources-preregistration.md) | 2 | 2 | AF-20261024-04, AF-20261203-03 |
-| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 2 | 2 | AF-20261217-12, AF-20261228-12 |
 | [audits/2026-12-21-label-steadiness-preregistration.md](./audits/2026-12-21-label-steadiness-preregistration.md) | 2 | 2 | AF-20261030-05, AF-20261103-07 |
+| [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 2 | AF-20261227-23, AF-20261224-91 |
 | [market-semantic-layer.md](./market-semantic-layer.md) | 5 | 2 | AF-20261208-10, AF-20261208-04 |
 | [audits/2026-11-21-screener-membership-preregistration.md](./audits/2026-11-21-screener-membership-preregistration.md) | 5 | 1 | AF-20261120-06 |
 | [audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md](./audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md) | 6 | 1 | AF-20261120-06 |
 | [audits/2026-11-26-gap-up-delay-shadow-preregistration.md](./audits/2026-11-26-gap-up-delay-shadow-preregistration.md) | 1 | 1 | AF-20261126-15 |
 | [audits/2026-12-03-combo-reversal-shadow-preregistration.md](./audits/2026-12-03-combo-reversal-shadow-preregistration.md) | 1 | 1 | AF-20261203-01 |
 | [audits/2026-12-03-orderbook-depth-preregistration.md](./audits/2026-12-03-orderbook-depth-preregistration.md) | 1 | 1 | AF-20261203-10 |
+| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 2 | 1 | AF-20261217-12 |
 | [audits/2026-12-20-bonus-caution-forward-preregistration.md](./audits/2026-12-20-bonus-caution-forward-preregistration.md) | 3 | 1 | AF-20261220-19 |
 | [audits/2026-12-21-deep-history-strategies-preregistration.md](./audits/2026-12-21-deep-history-strategies-preregistration.md) | 1 | 1 | AF-20261217-12 |
 | [audits/2026-12-21-turn-of-month-forward-preregistration.md](./audits/2026-12-21-turn-of-month-forward-preregistration.md) | 1 | 1 | AF-20261221-02 |
 | [audits/2026-12-23-pcr-flow-input-repair-preregistration.md](./audits/2026-12-23-pcr-flow-input-repair-preregistration.md) | 2 | 1 | AF-20261208-13 |
 | [audits/2026-12-23-trendlyne-lookahead-preregistration.md](./audits/2026-12-23-trendlyne-lookahead-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [audits/2026-12-24-nightly-steps.md](./audits/2026-12-24-nightly-steps.md) | 1 | 1 | AF-20261224-40 |
-| [audits/2026-12-24-technical-score-replay-preregistration.md](./audits/2026-12-24-technical-score-replay-preregistration.md) | 1 | 1 | AF-20261224-110 |
 | [audits/2026-12-25-liquid-hold-shadow-preregistration.md](./audits/2026-12-25-liquid-hold-shadow-preregistration.md) | 1 | 1 | AF-20261225-02 |
 | [audits/2026-12-25-win-probability-live-record-preregistration.md](./audits/2026-12-25-win-probability-live-record-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [audits/2026-12-27-ml-mute-gate-preregistration.md](./audits/2026-12-27-ml-mute-gate-preregistration.md) | 1 | 1 | AF-20261227-25 |
@@ -282,6 +263,8 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-20-new-strategy-tests-preregistration.md](./audits/2026-12-20-new-strategy-tests-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-21-instagram-strategies-preregistration.md](./audits/2026-12-21-instagram-strategies-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-24-technical-score-replay-preregistration.md](./audits/2026-12-24-technical-score-replay-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-25-technical-score-replay-2-preregistration.md](./audits/2026-12-25-technical-score-replay-2-preregistration.md) | 4 | 0 |  |
 | [audits/2026-12-27-all-memberships-preregistration.md](./audits/2026-12-27-all-memberships-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-28-news-leads-shadow-preregistration.md](./audits/2026-12-28-news-leads-shadow-preregistration.md) | 1 | 0 |  |
 | [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |

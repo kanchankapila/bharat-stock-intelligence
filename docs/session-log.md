@@ -13593,3 +13593,9 @@ Owner asked whether a vendor's daily prices should replace ours. Measured on rec
 What the owner was seeing was old damage: 35,300 bars of 140 stocks rewritten from NSE's own bars, 19 factor rows set, every row read back, 0 of 2,745,036 closes now over 1% off.
 `repair_single_bars.py --official-bars LIST --adjusted` writes such bars; `repair_same_day_action_factors.py --set SYMBOL:DATE:none:NEW:SOURCE` adds a reviewed factor. A new check compares every close since 2021, once a day.
 Traps: a stock on two repair lists looks as if someone else had changed it (SETCO); the check skips flagged bars, so "0 wrong" does not cover them (AF-20261229-02).
+
+## 2026-12-29 (Claude) - 14 due findings read back; old plans on the price grid (AF-20261227-12, AF-20261224-80)
+Read the findings due on 28 December against production: 9 of 14 closed, and the futures buildup row (AF-20261113-03). `ml-api` and `alphaquant-api` restarted 21:06 IST after a full pytest pass, with no job active.
+PR 270: `_get_entry_targets` rounds every published level to NSE's grid; Vedanta Aluminium, Oil & Gas and Iron & Steel are no longer read as VEDL.
+The regime model has had no retrain since 2026-11-11: its only trigger was the last step of the retired `dl_trainer.py` job. Owner: keep it frozen until the forward test ends (AF-20261103-12).
+Traps: `round_to_tick` raises on NaN and inf, and the live replay could not show it, because the 129 rows holding NaN are older than the 30-day window; test bad stored values, not only today's rows. A job kept as a step of another job stops when that one is retired. `pytest_memory_guard.py` exits 1 without running anything when under 2 GB is free, so read its text before calling it a failure.
