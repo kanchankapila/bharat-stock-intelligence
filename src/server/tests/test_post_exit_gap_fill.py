@@ -144,3 +144,31 @@ def test_a_bar_of_the_running_day_is_refused_until_the_close_is_final(pg_conn):
     assert [r[1] for r in kept] == ["2026-12-24"] and stats["unfinished_day"] == 1
     kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=at(18, 0))
     assert len(kept) == 2 and stats["unfinished_day"] == 0
+
+
+def test_gap_fill_never_replaces_a_bar_older_than_its_window(pg_conn, monkeypatch):
+    """AF-20261229-01: asked for bars from 25 December, Yahoo answered with 24 December for two stocks that had not
+    traded since. The window's lookup holds no older day, so NSE's official bar looked missing and was replaced."""
+    import pandas as pd
+    import backfill_ohlcv as b
+    old, new = (_dt.date.today() - _dt.timedelta(days=n) for n in (4, 1))
+    pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, series TEXT, close REAL)")
+    pg_conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open REAL, high REAL, low REAL, close REAL, "
+                    "volume BIGINT, adjustment_basis TEXT, PRIMARY KEY (symbol, date))")
+    for sym in ("QUIET", "NIFTYX"):
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?, ?, 30, 32, 30, 31.5, 100, 'nse_bhavcopy_raw')", (sym, old))
+    pg_conn.commit()
+    bars = pd.DataFrame({"Open": [30.0, 31.0], "High": [32.0, 33.0], "Low": [30.0, 31.0], "Close": [31.75, 32.5],
+                         "Volume": [100, 200]}, index=pd.DatetimeIndex([old, new], name="Date"))
+    monkeypatch.setattr(b, "_get_index_tickers", lambda: {"NIFTYX": "^X"})
+    monkeypatch.setattr(b, "_canonical_gap_fill_symbols", lambda *a: (["QUIET"], 0))
+    monkeypatch.setattr(b, "filter_stock_ohlcv_records", lambda r, c: (r, {}))
+    monkeypatch.setattr(b, "filter_holiday_records", lambda r, c: (r, []))
+    monkeypatch.setattr(b.yf, "download", lambda *a, **k: bars.copy())
+    monkeypatch.setattr(b.time, "sleep", lambda s: None)
+    b.gap_fill(pg_conn, lookback_days=3)
+    got = {(r[0], str(r[1])[:10]): (float(r[2]), r[3]) for r in pg_conn.execute(
+        "SELECT symbol, date, close, adjustment_basis FROM stock_ohlcv").fetchall()}
+    for sym in ("QUIET", "NIFTYX"):
+        assert got[(sym, str(old))] == (31.5, "nse_bhavcopy_raw")
+        assert got[(sym, str(new))] == (32.5, "split_only")

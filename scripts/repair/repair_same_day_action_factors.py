@@ -10,7 +10,9 @@ raw prices do not speak against the product: with raw bars around the date, one 
 and by nothing closer to the stored value. Without raw bars (before 2021) the two declared ratios decide, except when
 they are equal, which may be one action listed under both types; those are printed and left alone.
 
---set SYMBOL:YYYY-MM-DD:OLD:NEW corrects one reviewed row, only while it still holds OLD.
+--set SYMBOL:YYYY-MM-DD:OLD:NEW[:SOURCE] corrects one reviewed row, only while it still holds OLD. OLD `none` adds a
+row, only while there is none. Give a SOURCE when setting a false factor to 1: ohlcv_adjust.py's weekly scan rewrites
+every row whose source is still its own `bhavcopy_prev_close`.
 
     python scripts/repair/repair_same_day_action_factors.py                                    # dry-run
     python scripts/repair/repair_same_day_action_factors.py --set TEMBO:2026-08-05:0.10398:0.1 --apply --dump-path <dump>
@@ -59,7 +61,7 @@ def plan(conn, sets=()):
     events = mc_ratio_events(conn.execute(
         "SELECT symbol, record_date, ratio_factor, ratio_text, action_type FROM stock_corporate_action_history "
         "WHERE action_type IN ('bonus','split') AND ratio_factor IS NOT NULL AND record_date IS NOT NULL").fetchall())
-    updates, notes = [], []
+    updates, notes, added = [], [], []
     for sym, d, product, text, _, parts in sorted(events, key=lambda e: (e[1], e[0])):
         key = (sym, d[:10])
         if len(parts) < 2 or key not in stored:
@@ -70,29 +72,44 @@ def plan(conn, sets=()):
         why = judge(old, product, parts, raw_moves(conn, *key))
         notes.append(f"{sym} {key[1]} {old:.6g} -> {product:.6g} ({text})" + (f" LEFT ALONE: {why}" if why else ""))
         if not why:
-            updates.append((*key, old, product))
-    for sym, d, old, new in sets:
-        if (sym, d) in stored and _off(stored[(sym, d)][0], old) <= SAME:
-            updates.append((sym, d, stored[(sym, d)][0], new))
-            notes.append(f"{sym} {d} {old:.6g} -> {new:.6g} (--set)")
+            updates.append((*key, old, product, source))
+    for sym, d, old, new, source in sets:
+        if old is None and (sym, d) not in stored:
+            added.append((sym, d, new, source))
+            notes.append(f"{sym} {d} add {new:.6g} {source} (--set)")
+        elif old is not None and (sym, d) in stored and _off(stored[(sym, d)][0], old) <= SAME:
+            updates.append((sym, d, stored[(sym, d)][0], new, source or stored[(sym, d)][1]))
+            notes.append(f"{sym} {d} {old:.6g} -> {new:.6g} {source or ''} (--set)")
         else:
             notes.append(f"{sym} {d} --set skipped: the stored factor is {stored.get((sym, d), ('missing',))[0]}")
+    ops = [Op("ohlcv_adjustment_factors", "add",
+              "SELECT count(*) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors WHERE symbol = ? AND ex_date::text = ?)) n "
+              "WHERE CAST(? AS float8) > 0 AND CAST(? AS text) IS NOT NULL",
+              "INSERT INTO ohlcv_adjustment_factors (symbol, ex_date, factor, source) VALUES (?, ?, ?, ?)", a) for a in added]
     if not updates:
-        return [], notes + ["nothing to correct"]
+        return ops, notes + ([] if ops else ["nothing to correct"])
     v = ("(SELECT unnest(CAST(? AS text[])) AS s, unnest(CAST(? AS text[])) AS d, unnest(CAST(? AS float8[])) AS old, "
-         "unnest(CAST(? AS float8[])) AS x) v")
+         "unnest(CAST(? AS float8[])) AS x, unnest(CAST(? AS text[])) AS src) v")
     where = "f.symbol = v.s AND f.ex_date::text = v.d AND abs(f.factor / v.old - 1) < 1e-4"
-    return [Op("ohlcv_adjustment_factors", "correct",
-               f"SELECT count(*) FROM ohlcv_adjustment_factors f JOIN {v} ON {where}",
-               f"UPDATE ohlcv_adjustment_factors f SET factor = v.x FROM {v} WHERE {where}",
-               tuple(list(c) for c in zip(*updates)))], notes
+    return ops + [Op("ohlcv_adjustment_factors", "correct",
+                     f"SELECT count(*) FROM ohlcv_adjustment_factors f JOIN {v} ON {where}",
+                     f"UPDATE ohlcv_adjustment_factors f SET factor = v.x, source = v.src FROM {v} WHERE {where}",
+                     tuple(list(c) for c in zip(*updates)))], notes
+
+
+def _parse_set(text: str) -> tuple:
+    sym, d, old, new, *source = text.split(":")
+    old = None if old == "none" else float(old)
+    if old is None and not source:
+        raise ValueError(f"{text}: a new row needs a SOURCE")
+    return sym.upper(), date.fromisoformat(d).isoformat(), old, float(new), source[0] if source else None
 
 
 def main(argv=None, conn=None) -> int:
     ap = parser(__doc__)
-    ap.add_argument("--set", action="append", default=[], metavar="SYMBOL:DATE:OLD:NEW")
+    ap.add_argument("--set", action="append", default=[], metavar="SYMBOL:DATE:OLD:NEW[:SOURCE]")
     args = ap.parse_args(argv)
-    sets = [(s.upper(), d, float(o), float(n)) for s, d, o, n in (a.split(":") for a in args.set)]
+    sets = [_parse_set(a) for a in args.set]
     return run(args, conn, lambda c: plan(c, sets))
 
 

@@ -1128,3 +1128,8 @@ Trap: the memory guard ended a full pytest run in one second with "Not starting"
 ## 2026-12-28 (Claude) - unused-file audit (AF-20261228-23)
 
 Traced all tracked files from the real entry points; 64 proposed for removal, owner to decide. Before calling a file unused: search its bare name, check the server log for `[PY] <name> execution completed`, and check for a comment that keeps it on purpose.
+
+## 2026-12-29 (Claude) - old price scale repair (AF-20261228-22)
+
+Vendor daily prices are worse than ours on corporate actions; do not switch. 35,300 bars of 140 stocks and 19 factors corrected and read back. Values computed earlier from those bars were not recalculated.
+A false factor must get source `reviewed_no_action`: the weekly scan rewrites any row whose source is `bhavcopy_prev_close`. Open: 20 flagged bars (AF-20261229-02), owner to decide.

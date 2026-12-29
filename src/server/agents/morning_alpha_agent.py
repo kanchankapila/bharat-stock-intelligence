@@ -30,7 +30,7 @@ _SHORT_NAMES = {
     "SBIN": r"SBI(?! (Securities|Life|Cards?|Mutual|MF|Funds?|General|Cap))",
 }
 # Another listed company whose name starts with this stock's.
-_NOT_THIS_STOCK = {"ITC": "ITC Hotels"}
+_NOT_THIS_STOCK = {"ITC": "ITC Hotels", "VEDL": r"Vedanta (Aluminium|Oil|Power|Iron|Steel)\b"}
 _NOT_IN_PROSE = re.compile(r"\(.*?\)|\b(limited|ltd|private|pvt|corporation|corp|incorporated|inc|company|the)\b", re.I)
 
 # The tags also cover stocks an article only mentions in passing, so a stock is given just the headlines that name it.
