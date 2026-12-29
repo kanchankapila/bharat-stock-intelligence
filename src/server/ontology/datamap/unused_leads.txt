@@ -3,9 +3,9 @@
 [cost and risk]
 mc_pricefeed_daily.upper_circuit,lower_circuit | Refuse a fill at a locked price band, in backtests and in live entry plans | 2,621 stocks from 2026-06-30; F&O stocks have no fixed band
 orderflow_minute.spread_bps | Replace the assumed trading cost with the measured bid-ask spread | About 50 stocks, from 2026-12-22. The order-flow test on this table is frozen: do not read its results early
-nse_universe_history.avg_price,num_trades | Fill backtests at the day's average price (VWAP) and flag stocks with few trades | From 2021-01-01, whole market; raw prices, so adjust for splits
+nse_universe_history.avg_price | Fill backtests at the day's average price (VWAP), a steadier assumption than the open or close | From 2021-01-01, whole market; raw prices, so adjust for splits
 stock_option_features_history.straddle_pct,atm_iv | Size positions by the move the options market expects, for example before results | 309 symbols from 2021-01-01. As a direction signal, implied volatility and skew have failed
-stock_corporate_action_history.announce_date | Skip a stock for 5 sessions after a bonus or split is announced; the avoid rule is a lead (AF-20261220-19) | The lead still needs a forward run; check for missing dates in this vendor column
+stock_corporate_action_history.announce_date | Skip a stock for 5 sessions after a bonus or split is announced; the avoid rule is a lead (AF-20261220-19) | The lead still needs a forward run. The date is filled on 98% of the 3,350 bonus and split rows
 [return ideas, untested or not finished]
 nse_filing_financials.pat_owners,revenue_ytd,cfo_ytd | Post-results drift with owner profit and cash flow, dated by the moment of filing | From 2025-10-08 only. The profit-growth version is a lead that does not yet pay after costs
 cmots_quarterly_results.revenue,pat_owners,diluted_eps | A longer history for the same drift test, back to 2001 | 954 stocks. No publication time: join a filing date or assume the legal deadline

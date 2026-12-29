@@ -43,8 +43,8 @@ fno_rollover | fno_rollover_fetcher.py~BhavCopy_NSE_FO
 fundamental_observations | - | !Event-driven (database trigger on every write to the source tables)
 fundamentals_history | -
 gdelt_sentiment | gdeltService.ts~gdeltproject
-historical_fno_sentiment | pcr_fetcher.py~option-chain-equities ;; pcr_fetcher.py~option-chain-data ;; pcr_fetcher.py~oiData
-stock_options_oi | pcr_fetcher.py~option-chain-data ;; stock_option_chain_fetcher.py~option-chain-data
+historical_fno_sentiment | pcr_fetcher.py~option-chain-equities ;; pcr_fetcher.py~option-chain-data ;; pcr_fetcher.py~oiData | EOD
+stock_options_oi | pcr_fetcher.py~option-chain-data ;; stock_option_chain_fetcher.py~option-chain-data | EOD
 historical_fundamentals | fundamentalsSyncService.ts~quoteSummary
 stock_fundamentals | fundamentalsSyncService.ts~quoteSummary
 index_max_pain | mc_index_oi_fetcher.py~oi-change-chart ;; nt_oi_snapshot_fetcher.py~oi-time-range
@@ -61,7 +61,7 @@ investsights_fundamentals_history | investsights_fundamentals_fetcher.py~/ttm ;;
 investsights_announcement_intel | investsights_announcement_intel_fetcher.py~documents/
 live_screener_appearances | marketIntelService.ts~live-market-filter-data
 live_screener_runs | marketIntelService.ts~live-market-filter-data
-macro_asset_prices | global_macro_fetcher.py!yfinance ;; global_macro_fetcher.py~section=bo ;; market_regime_fetcher.py~allIndices ;; market_regime_fetcher.py~liveEquity-derivatives ;; market_regime_fetcher.py~getCurrencies ;; india_macro_fetcher.py~get-event-data ;; mc_global_macro_fetcher.py=https://priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getGlobalIndicesListingData ;; mc_earnings_fetcher.py~result-dashboard ;; mc_earnings_fetcher.py~inc-widget ;; mmi_fetcher.py~mmi/now ;; preopen_fetcher.py~section=ii ;; nt_vix_fetcher.py~other-stock-spot-data
+macro_asset_prices | global_macro_fetcher.py!yfinance ;; global_macro_fetcher.py~section=bo ;; market_regime_fetcher.py~allIndices ;; market_regime_fetcher.py~liveEquity-derivatives ;; market_regime_fetcher.py~getCurrencies ;; india_macro_fetcher.py~get-event-data ;; mc_global_macro_fetcher.py=https://priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getGlobalIndicesListingData ;; mc_earnings_fetcher.py~result-dashboard ;; mc_earnings_fetcher.py~inc-widget ;; mmi_fetcher.py~mmi/now ;; preopen_fetcher.py~section=ii ;; nt_vix_fetcher.py~other-stock-spot-data | EOD
 macro_indicators | global_macro_fetcher.py!yfinance
 market_breadth | mc_advance_decline_fetcher.py~exchange-advdec?ex=N
 mc_advance_decline | mc_advance_decline_fetcher.py~exchange-advdec?ex=N ;; mc_advance_decline_fetcher.py~exchange-advdec?ex=B
@@ -130,7 +130,7 @@ preopen_stock_snapshot | preopen_fetcher.py~key=ALL ;; preopen_fetcher.py~key=FO
 proprietary_scores_history | tickertape_client.py~stocks/scorecard ;; mc_stockvitals_history_fetcher.py~stockvitals/historical ;; niftytraderService.ts~stock-analysis-data ;; trendlyne_fundamentals_fetcher.py~{param}/
 screener_appearances | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner ;; moneycontrolScreener.ts~techscanner ;; etMarketstats.ts~technical-data ;; etnow.ts~screenerByScreenerIdForWeb
 screener_history_log | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner
-screener_master | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner ;; etMarketstats.ts~technical-data ;; etnow.ts~screenerByScreenerIdForWeb
+screener_master | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner ;; etMarketstats.ts~technical-data ;; etnow.ts~screenerByScreenerIdForWeb | Event-driven
 screener_instances | -
 sector_rrg_history | investsights_sector_intel_fetcher.py~sector-rrg?weeks
 sector_correlation_pairs | investsights_sector_intel_fetcher.py~sector-correlation?period
@@ -150,14 +150,14 @@ stock_earnings_dates | mc_earnings_fetcher.py~get-earnings-data
 stock_event_triggers | -
 stock_futures_eod_history | nse_fo_bhav_history_fetcher.py~BhavCopy_NSE_FO ;; nse_fo_bhav_history_fetcher.py~historical/DERIVATIVES
 stock_option_features_history | nse_fo_bhav_history_fetcher.py~BhavCopy_NSE_FO ;; nse_fo_bhav_history_fetcher.py~historical/DERIVATIVES
-stock_ohlcv | nse_bhavcopy_fetcher.py~sec_bhavdata_full ;; backfill_ohlcv.py~finance/chart ;; mc_ohlcv_backfill.py~techCharts ;; scripts/repair/repair_tej_truth.py~actions ;; mc_index_ohlc_fetcher.py~market/graph&format=json
+stock_ohlcv | nse_bhavcopy_fetcher.py~sec_bhavdata_full ;; backfill_ohlcv.py~finance/chart ;; mc_ohlcv_backfill.py~techCharts ;; scripts/repair/repair_tej_truth.py~actions ;; mc_index_ohlc_fetcher.py~market/graph&format=json | EOD
 superstar_investor_activity | investsights_investor_activity_fetcher.py~{slug}/activity?limit ;; investsights_investor_activity_fetcher.py~only_superstars | Quarterly
 technical_composite_scores | trendlyneService.ts~adv-technical-analysis
 technical_scans | marketData.ts~techindicator/{dur}
 tl_sector_members | tl_sector_map_fetcher.py=https://trendlyne.com/equity/api/market-constituents/{level}/{tl_id}/?format=json
 tl_sector_snapshots | tl_sector_map_fetcher.py=https://trendlyne.com/equity/api/sector-industry-analysis/overall/{slug}/?format=json
-trendlyne_analyst_targets | trendlyne_overview_fetcher.py~overview-second-part
-trendlyne_stock_profile | trendlyne_overview_fetcher.py~fundamental-profile ;; trendlyne_overview_fetcher.py~overview-second-part
+trendlyne_analyst_targets | trendlyne_overview_fetcher.py~overview-second-part | Event-driven
+trendlyne_stock_profile | trendlyne_overview_fetcher.py~fundamental-profile ;; trendlyne_overview_fetcher.py~overview-second-part | Quarterly
 trendlyne_checklist | trendlyneService.ts~checklist-bypk
 trendlyne_div_yield_history | trendlyne_fundamentals_fetcher.py~{param}/
 trendlyne_eps_history | trendlyne_fundamentals_fetcher.py~{param}/ | Quarterly
@@ -220,8 +220,8 @@ signal_excursions | -
 signal_outcomes | -
 signal_portfolio_correlation | -
 signal_source_weights | -
-signal_type_stats | -
-signal_type_stats_history | -
+signal_type_stats | - | EOD
+signal_type_stats_history | - | EOD
 signal_type_weights | -
 signal_type_weights_history | -
 stock_factor_breakdown | -

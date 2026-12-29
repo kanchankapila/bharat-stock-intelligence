@@ -13632,4 +13632,4 @@ Trap: `stock-closes-match-exchange-history` compares with the stored factors, so
 
 `docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
 Build: `scripts/datamap_extract.py`, then `scripts/build_datamap.py` (`--check` for completeness). Hand-written inputs are in `src/server/ontology/datamap/`; a wrong source address or job name stops the build.
-Corrected three dictionary entries (credit_rating_events, nse_bulk_block_deals, nse_participant_positions). Opened AF-20261229-09 (futures open interest in `bharat_alpha`), owner to decide.
+Corrected four dictionary entries (credit_rating_events, nse_bulk_block_deals, nse_participant_positions, trendlyne_dvm_scores). Opened AF-20261229-09 (futures open interest in `bharat_alpha`), owner to decide.

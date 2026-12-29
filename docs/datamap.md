@@ -24,7 +24,7 @@ record when one column holds many shapes. Example: `raw.counterparties[].netQuan
 | Distinct JSON key paths mapped | 14,042 |
 | of which from the one-off endpoint probe (`url_fetches`) | 7,577 |
 | Rows marked `UNMAPPED_NEEDS_REVIEW` | 11 |
-| Columns or keys found but not mapped | 0 |
+| Extracted columns or keys without a row | 0 |
 
 | Database | Schema | Tables | Views | Columns | JSON keys |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ that this platform does not read. Endpoint templates here come from `url_endpoin
 
 | Table | Fields | Unknown | Where it was found |
 |---|---|---|---|
-| `public.bulk_deals` | `id`, `date`, `symbol`, `clientName`, `dealType`, `quantity`, `price`, `valueCr`, `source` | source_url, source_provider | No script in the repo writes this table. Its 8 rows do not match market prices, so they look like sample data. Use `nse_bulk_block_deals`. |
+| `public.bulk_deals` | `id`, `date`, `symbol`, `clientName`, `dealType`, `quantity`, `price`, `valueCr`, `source` | source_url, source_provider | No script in the repo writes this table. Its 8 rows do not match market prices, so they look like sample data. Use `block_deals`. |
 | `public.url_fetches` | `raw_json<endpoint_id=25>[].net_sales` | unit_and_scale | The vendor's answer does not state the unit of net sales. |
 | `public.url_fetches` | `raw_json<endpoint_id=251>.a` | source_provider, indian_market_meaning, unit_and_scale | The stored template is `https://h/p/?x`, which is not a real address: a test entry left in the catalog. |
 
@@ -62,9 +62,9 @@ The first group does not need to predict returns to be useful.
 |---|---|---|---|
 | cost and risk | `mc_pricefeed_daily`: `upper_circuit`, `lower_circuit` | Refuse a fill at a locked price band, in backtests and in live entry plans | 2,621 stocks from 2026-06-30; F&O stocks have no fixed band |
 | cost and risk | `orderflow_minute`: `spread_bps` | Replace the assumed trading cost with the measured bid-ask spread | About 50 stocks, from 2026-12-22. The order-flow test on this table is frozen: do not read its results early |
-| cost and risk | `nse_universe_history`: `avg_price`, `num_trades` | Fill backtests at the day's average price (VWAP) and flag stocks with few trades | From 2021-01-01, whole market; raw prices, so adjust for splits |
+| cost and risk | `nse_universe_history`: `avg_price` | Fill backtests at the day's average price (VWAP), a steadier assumption than the open or close | From 2021-01-01, whole market; raw prices, so adjust for splits |
 | cost and risk | `stock_option_features_history`: `straddle_pct`, `atm_iv` | Size positions by the move the options market expects, for example before results | 309 symbols from 2021-01-01. As a direction signal, implied volatility and skew have failed |
-| cost and risk | `stock_corporate_action_history`: `announce_date` | Skip a stock for 5 sessions after a bonus or split is announced; the avoid rule is a lead (AF-20261220-19) | The lead still needs a forward run; check for missing dates in this vendor column |
+| cost and risk | `stock_corporate_action_history`: `announce_date` | Skip a stock for 5 sessions after a bonus or split is announced; the avoid rule is a lead (AF-20261220-19) | The lead still needs a forward run. The date is filled on 98% of the 3,350 bonus and split rows |
 | return ideas, untested or not finished | `nse_filing_financials`: `pat_owners`, `revenue_ytd`, `cfo_ytd` | Post-results drift with owner profit and cash flow, dated by the moment of filing | From 2025-10-08 only. The profit-growth version is a lead that does not yet pay after costs |
 | return ideas, untested or not finished | `cmots_quarterly_results`: `revenue`, `pat_owners`, `diluted_eps` | A longer history for the same drift test, back to 2001 | 954 stocks. No publication time: join a filing date or assume the legal deadline |
 | return ideas, untested or not finished | `fundamental_observations`: `values_json` | Changes in analyst estimates, stored as they were seen | From 2026-10-24. A forward arm already runs on it; earlier target-revision tests showed no edge |
@@ -105,7 +105,7 @@ Vendors define these differently, so use the source of truth and do not mix.
 | Analyst target price | public.analyst_estimates_history.target_mean | 3 tables | The only copy that keeps history, so the only one usable on past dates |
 | FII and DII flow | public.fii_dii_flow | 3 tables | NSE provisional cash figures in rupees crore; vendor copies repeat the same release |
 | Futures open interest | public.stock_futures_eod_history.open_interest | 5 tables | From the NSE F&O file, in shares. NSE's website and some vendors show lots |
-| Bulk and block deals | public.nse_bulk_block_deals | 6 tables | From the NSE files; the vendor tables are extra coverage of the same deals |
+| Bulk and block deals | public.block_deals (merged, read by the features); public.nse_bulk_block_deals (the raw NSE files, to settle a dispute) | 6 tables | block_deals merges NSE, MoneyControl and Tickertape, so count a deal once |
 | Insider trades | public.nse_pit_disclosures | 2 tables | The exchange filing itself, with its publication time |
 | Sector and industry | public.nse_stocks.sector | 32 tables | One classification for every stock; vendor sector names do not match each other |
 
@@ -165,10 +165,50 @@ Tables with no rows: `public.backtest_strategies`, `public.deep_learning_predict
 ## Limits of this map
 
 - **Status comes from reading the code**, not from running it. A value handed over in memory or picked by a name built at run time can be missed, so check the code before deleting anything marked unused.
-- **Large tables were sampled** for JSON keys. A key that appears only in rare rows can be missing.
+- **36 JSON columns were sampled, 82 were read in full.** A key that appears only in rows that were not read is missing. The table below names each sampled column.
+  The totals above are therefore complete for what was read, not a proof that no rarer key exists.
 - **Meanings of vendor keys** come from the fetcher code, vendor labels and neighbouring values. Vendors do not publish definitions for most of them.
 - **The endpoint probe is old.** `url_fetches` holds one answer per endpoint, mostly from 2026-08-03. Fetch the address again before relying on one.
 - **Refresh times** are the scheduled times in IST. A job can fail; the freshness checks show what arrived.
+
+| Sampled JSON column | How it was read | Rows read | Rows in the table (estimate) |
+|---|---|---|---|
+| `confluence_signals.screener_ids_json` | 429 rows from each of 14 time chunks | 6,006 | 6,892,675 |
+| `confluence_signals.screener_names_json` | 429 rows from each of 14 time chunks | 6,006 | 6,892,675 |
+| `confluence_signals.screener_weights_json` | 429 rows from each of 14 time chunks | 6,006 | 6,892,675 |
+| `equisense_patterns.raw` | ~12000 rows, random blocks | 10,001 | 9,557 |
+| `et_marketstats_screener_stocks.raw_data` | ~12000 rows, random blocks | 11,855 | 81,293 |
+| `market_claim.object_value` | up to 6000 rows per predicate | 6,000 | 121,755 |
+| `market_decision_event.model_versions` | ~12000 rows, random blocks | 12,705 | 158,805 |
+| `market_decision_event.quality_snapshot` | ~12000 rows, random blocks | 12,443 | 158,805 |
+| `market_decision_event.data_watermarks` | ~12000 rows, random blocks | 12,723 | 158,805 |
+| `market_decision_event.veto_reasons` | ~12000 rows, random blocks | 12,464 | 158,805 |
+| `market_decision_event.guardrails` | ~12000 rows, random blocks | 11,857 | 158,805 |
+| `market_decision_evidence.value_json` | up to 600 rows per metric | 6,000 | 1,365,678 |
+| `market_evidence.content` | up to 2000 rows per source_type | 6,000 | 1,031,308 |
+| `marketsmojo_technical_history.details` | ~12000 rows, random blocks | 11,020 | 1,751,577 |
+| `mover_study_results.detail_json` | ~12000 rows, random blocks | 8,188 | 390,158 |
+| `news_sentiment_items.symbols_json` | ~12000 rows, random blocks | 12,463 | 296,805 |
+| `recommendation_log.signals_json` | ~12000 rows, random blocks | 419 | 131,668 |
+| `recommendation_log.reasoning` | ~12000 rows, random blocks | 11,503 | 131,668 |
+| `signal_outcomes.signals_json` | ~12000 rows, random blocks | 826 | 1,945,667 |
+| `technical_signal_observations.values_json` | ~12000 rows, random blocks | 13,524 | 5,838,434 |
+| `technical_signal_observations.previous_values_json` | ~12000 rows, random blocks | 12,338 | 5,838,434 |
+| `technical_signals.signals_json` | ~12000 rows, random blocks | 2,047 | 266,578 |
+| `technical_signals.targets` | ~12000 rows, random blocks | 407 | 266,578 |
+| `technical_signals.event_type_flags` | ~12000 rows, random blocks | 4,418 | 266,578 |
+| `unified_recommendations.screener_names_json` | ~12000 rows, random blocks | 12,112 | 198,373 |
+| `unified_recommendations_history.penalties` | ~12000 rows, random blocks | 4,107 | 279,023 |
+| `unified_signals.reasoning` | ~12000 rows, random blocks | 11,581 | 336,323 |
+| `unified_signals.ai_reasoning` | ~12000 rows, random blocks | 9,538 | 336,323 |
+| `v_stock_screeners.request_payload` | first 6000 rows | 438 | view |
+| `v_technical_signals_current.signals_json` | first 6000 rows | 6,000 | view |
+| `v_technical_signals_current.targets` | first 6000 rows | 6,000 | view |
+| `v_technical_signals_current.event_type_flags` | first 6000 rows | 6,000 | view |
+| `extra_endpoint_responses.response_json` | up to 176 rows per endpoint_name | 3,534 | 52,291 |
+| `mover_snapshots.payload_json` | up to 60 rows per source | 8,182 | 1,490,518 |
+| `screener_membership_runs.memberships` | ~12000 rows, random blocks | 78 | 73 |
+| `prediction.member_scores` | ~12000 rows, random blocks | 16,676 | 135,729 |
 
 ## How it is built
 
@@ -249,7 +289,7 @@ address is not in the file it cites, or a job does not exist.
 | `high_flyer_candidates` | Daily list of stocks whose precursor pattern resembles past high flyers (big up-days), with the matched precursors and a score. | Internal (derived) | EOD | 6 / 0 | 0 used, 6 unused |
 | `high_flyer_daily_stats` | Per-day summary of the high-flyer retrospective: universe size, number of flyers and divers, recall of each predictor, precursor counts. | Internal (derived) | EOD | 8 / 70 | 0 used, 78 unused |
 | `high_flyer_retrospective` | Every big mover of a session (up flyer or down diver) with its return, volume, which of the platform's predictors had called it beforehand, its prior classification and w… | Internal (derived) | EOD | 13 / 0 | 0 used, 13 unused |
-| `historical_fno_sentiment` | Daily option-chain sentiment per F&O stock: put/call ratios by OI and volume, max pain, total call and put OI. | NSE India + MoneyControl + NiftyTrader | Intraday/Live | 10 / 0 | 7 used, 3 unused |
+| `historical_fno_sentiment` | Daily option-chain sentiment per F&O stock: put/call ratios by OI and volume, max pain, total call and put OI. | NSE India + MoneyControl + NiftyTrader | EOD | 10 / 0 | 7 used, 3 unused |
 | `historical_fundamentals` | Weekly point-in-time snapshot of Yahoo Finance valuation and quality ratios per NSE stock, kept so factor research can see what the ratios were on a past date (stock_fund… | Yahoo Finance | Weekly | 17 / 0 | 0 used, 16 unused, 1 empty |
 | `index_max_pain` | Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total call/put open interest for the session. Written by two providers side by side… | MoneyControl + NiftyTrader | EOD | 9 / 0 | 0 used, 9 unused |
 | `index_option_oi` | Per-strike call and put open interest and day change for NIFTY50 and NIFTYBANK options, the raw chain behind MoneyControl's index_max_pain rows. Read only by dataQualityC… | MoneyControl | EOD | 11 / 0 | 0 used, 9 unused, 2 empty |
@@ -297,7 +337,7 @@ address is not in the file it cites, or a job does not exist.
 | `live_screener_appearances` | Every intraday live-screener hit: which stock matched which filter in which collector run, with price and change at that time. | NiftyTrader | Intraday/Live | 7 / 0 | 3 used, 4 unused |
 | `live_screener_outcomes` | Realised returns (intraday, 1, 3 and 5 sessions) after each live-screener appearance, filled by the resolver. | Internal (derived) | EOD | 9 / 0 | 0 used, 9 unused |
 | `live_screener_runs` | One row per intraday live-screener collector run with completion counts and errors. | NiftyTrader | Intraday/Live | 7 / 0 | 3 used, 4 unused |
-| `macro_asset_prices` | Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro features and the market mood pages. | NSE India + MoneyControl + NiftyTrader + Yahoo Finance + Tickertape | Intraday/Live | 6 / 0 | 5 used, 1 unused |
+| `macro_asset_prices` | Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro features and the market mood pages. | NSE India + MoneyControl + NiftyTrader + Yahoo Finance + Tickertape | EOD | 6 / 0 | 5 used, 1 unused |
 | `macro_indicators` | Long history of macro indicator values (crude, gold, DXY, S&P 500, US 10Y) back to 2020, used for backfills and regime inputs. | Yahoo Finance | EOD | 5 / 0 | 0 used, 5 unused |
 | `market_breadth` | Daily market breadth: share of stocks above the 200-DMA, advance/decline ratio, share at 20-day highs, net new highs minus lows. | MoneyControl | EOD | 6 / 0 | 6 used, 0 unused |
 | `market_claim` | Semantic layer: one claim per published recommendation (subject stock, predicate, value, stance, horizon), with when it became available; the auditable statement of what … | Internal (derived) | EOD | 11 / 3 | 0 used, 13 unused, 1 empty |
@@ -406,7 +446,7 @@ address is not in the file it cites, or a job does not exist.
 | `screener_catalog` | Enriched catalog of vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow) carrying the platform's inferred signal bias, category, investment horizon and confi… | Internal (derived) | EOD | 15 / 0 | 9 used, 6 unused |
 | `screener_history_log` | Simplified entry/exit log of Trendlyne and MoneyControl screener memberships, written alongside screener_appearances by the screener syncs. screener_features_fetcher.py r… | MoneyControl + Trendlyne | Intraday/Live | 6 / 0 | 3 used, 3 unused |
 | `screener_instances` | Per-screener instance layer of the url_explorer endpoint catalog: for each vendor screener (Trendlyne, ETnow, MoneyControl) the endpoint, captured query condition/payload… | Internal (derived) | Event-driven | 12 / 0 | 0 used, 12 unused |
-| `screener_master` | Master list of vendor screeners (Trendlyne, MoneyControl, ETnow, ET Marketstats) with the platform's inferred sentiment, category, timeframe, classification confidence, p… | MoneyControl + Trendlyne + Economic Times | Intraday/Live | 18 / 0 | 11 used, 5 unused, 2 empty |
+| `screener_master` | Master list of vendor screeners (Trendlyne, MoneyControl, ETnow, ET Marketstats) with the platform's inferred sentiment, category, timeframe, classification confidence, p… | MoneyControl + Trendlyne + Economic Times | Event-driven | 18 / 0 | 11 used, 5 unused, 2 empty |
 | `screener_membership_runs` | Append-only audit record of each screener_features_fetcher.py run: the full membership set (symbol, source, screener_id) it used to build that day's screener features, wi… | Internal (derived) | EOD | 5 / 3 | 0 used, 8 unused |
 | `screener_membership_snapshot` | Point-in-time membership set behind each day's screener features: which stock was counted as a member of which screener on as_of_date when screener_features_fetcher.py bu… | Internal (derived) | EOD | 4 / 0 | 0 used, 4 unused |
 | `screener_performance_history` | Point-in-time daily history of each screener's Bayesian quality score and tier, computed from screener_appearances outcomes resolved strictly before as_of_date minus a 30… | Internal (derived) | EOD | 9 / 0 | 6 used, 3 unused |
@@ -426,8 +466,8 @@ address is not in the file it cites, or a job does not exist.
 | `signal_outcomes` | Graded outcomes of technical and confluence signals per horizon (entry, exit, return, WIN/LOSS/NEUTRAL/STOP_LOSS). | Internal (derived) | EOD | 15 / 4 | 12 used, 7 unused |
 | `signal_portfolio_correlation` | Correlation of a signal's stock with a user's portfolio holdings (hedge potential, momentum alignment). | Internal (derived) | Static | 10 / 0 | 0 used, 0 unused, 10 empty |
 | `signal_source_weights` | Reward-engine weight per signal source by regime and sector, from that source's graded win rate, return and Sharpe. | Internal (derived) | EOD | 11 / 0 | 11 used, 0 unused |
-| `signal_type_stats` | Win rate and mean/median return per technical signal type per horizon per regime (current). | Internal (derived) | Intraday/Live | 9 / 0 | 9 used, 0 unused |
-| `signal_type_stats_history` | Daily snapshots of signal_type_stats. | Internal (derived) | Intraday/Live | 9 / 0 | 6 used, 3 unused |
+| `signal_type_stats` | Win rate and mean/median return per technical signal type per horizon per regime (current). | Internal (derived) | EOD | 9 / 0 | 9 used, 0 unused |
+| `signal_type_stats_history` | Daily snapshots of signal_type_stats. | Internal (derived) | EOD | 9 / 0 | 6 used, 3 unused |
 | `signal_type_weights` | Reward-engine weight per technical signal type by regime and sector (0.3 floor, 2.0 cap). | Internal (derived) | EOD | 7 / 0 | 7 used, 0 unused |
 | `signal_type_weights_history` | Daily snapshots of signal_type_weights. | Internal (derived) | EOD | 6 / 0 | 0 used, 6 unused |
 | `so_option_chain` | End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both calls and puts. | Trendlyne | EOD | 29 / 0 | 8 used, 21 unused |
@@ -446,10 +486,10 @@ address is not in the file it cites, or a job does not exist.
 | `stock_futures_oi_history` | MoneyControl stock futures per session: OI, OI change, buildup label, rollover, OI PCR, futures vs spot price, basis, volume. | MoneyControl | EOD | 17 / 0 | 0 used, 17 unused |
 | `stock_master` | Legacy instrument master: one row per exchange ticker with its ISIN and the vendor-private ids used to reach that instrument at each provider. Superseded by nse_stocks (t… | Internal (derived) | Static | 14 / 0 | 0 used, 0 unused, 12 deprecated, 2 empty |
 | `stock_mf_holdings` | Mutual-fund ownership level per stock (percent of shares held by MFs, from the latest quarterly shareholding pattern) and its quarter-on-quarter change, captured weekly f… | Economic Times | Quarterly | 6 / 0 | 2 used, 3 unused, 1 empty |
-| `stock_ohlcv` | The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the adjustment basis. | NSE India + MoneyControl + Yahoo Finance + TejHQ | Intraday/Live | 10 / 0 | 10 used, 0 unused |
+| `stock_ohlcv` | The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the adjustment basis. | NSE India + MoneyControl + Yahoo Finance + TejHQ | EOD | 10 / 0 | 10 used, 0 unused |
 | `stock_option_features` | Daily per-stock option-chain summary for F&O stocks from NiftyTrader's nearest-expiry chain: ATM straddle-implied expected move, ATM implied volatility, next-expiry IV an… | NiftyTrader | EOD | 15 / 0 | 3 used, 12 unused |
 | `stock_option_features_history` | Exchange-derived daily option features per F&O underlying back to 2021, reduced in memory from NSE's F&O bhavcopy (old format to 2024-07-05, UDiFF after): forward, ATM IV… | NSE India | EOD | 27 / 0 | 0 used, 27 unused |
-| `stock_options_oi` | Daily per-stock nearest-expiry option open interest and put-call ratio from NiftyTrader, plus the ATM IV mirrored from stock_option_features. Feeds the PCR_EXTREME signal… | NiftyTrader | Intraday/Live | 12 / 0 | 8 used, 4 unused |
+| `stock_options_oi` | Daily per-stock nearest-expiry option open interest and put-call ratio from NiftyTrader, plus the ATM IV mirrored from stock_option_features. Feeds the PCR_EXTREME signal… | NiftyTrader | EOD | 12 / 0 | 8 used, 4 unused |
 | `stock_scores` | Latest screener-driven score per stock and timeframe from scoring_engine.py: a 0-100 score, a Buy/Sell classification, a heuristic confidence, the dominant factor domain … | Internal (derived) | EOD | 12 / 5 | 15 used, 2 unused |
 | `stockedge_high_delivery_alerts` | Archive of StockEdge's daily 'Higher Delivery Quantity' widget: the handful of stocks (about 5 a day) whose delivery quantity is a large multiple of their 5-day average. … | StockEdge | EOD | 14 / 0 | 0 used, 14 unused |
 | `strategy_performance` | Aggregate track record of the platform's technical signals, sliced by signal type, sector, score bucket, NIFTY regime and overall, at 5- and 15-session horizons: win/loss… | Internal (derived) | EOD | 24 / 0 | 0 used, 22 unused, 2 empty |
@@ -465,22 +505,22 @@ address is not in the file it cites, or a job does not exist.
 | `todos` | Per-user to-do items for the app's ToDo page (todo.router.ts add/update/delete/list). Holds 4 rows created on 2026-05-16. | User input | Static | 9 / 0 | 0 used, 0 unused, 8 deprecated, 1 empty |
 | `trade_journal` | Journal of the owner's real trades, graded against what the backtest says the same trade should have earned: model (open-to-close from stock_ohlcv) versus real (actual fi… | Internal (derived) | Static | 19 / 0 | 0 used, 0 unused, 19 empty |
 | `trading80_call_alerts` | Archive of Trading80's own published buy/sell calls: newly opened calls ('new' list) and updates on open calls ('changes' list), each with target, stop-loss, current pric… | Trading80 | EOD | 14 / 0 | 0 used, 14 unused |
-| `trendlyne_adv_tech_daily` | Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD, ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-5y, delivery averages, volume … | Trendlyne | Intraday/Live | 43 / 0 | 2 used, 41 unused |
-| `trendlyne_analyst_targets` | Individual broker research reports per stock as listed on Trendlyne's stock overview: broker, report date, target price, price at recommendation and rating. feature_engin… | Trendlyne | Intraday/Live | 8 / 0 | 3 used, 5 unused |
+| `trendlyne_adv_tech_daily` | Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD, ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-5y, delivery averages, volume … | Trendlyne | EOD | 43 / 0 | 2 used, 41 unused |
+| `trendlyne_analyst_targets` | Individual broker research reports per stock as listed on Trendlyne's stock overview: broker, report date, target price, price at recommendation and rating. feature_engin… | Trendlyne | Event-driven | 8 / 0 | 3 used, 5 unused |
 | `trendlyne_checklist` | Latest Trendlyne 'checklist' per stock: a set of yes/no quality questions (Financials, Ownership, Value And Momentum, Peer Comparison, Banking) with the count passed and … | Trendlyne | Event-driven | 7 / 10 | 0 used, 16 unused, 1 empty |
-| `trendlyne_div_yield_history` | Quarterly dividend-yield history per stock from Trendlyne. | Trendlyne | Intraday/Live | 4 / 0 | 0 used, 4 unused |
-| `trendlyne_dvm_scores` | Trendlyne Durability, Valuation and Momentum scores (0-100) with colour bands per stock per day. | Trendlyne | Intraday/Live | 9 / 0 | 2 used, 7 unused |
+| `trendlyne_div_yield_history` | Quarterly dividend-yield history per stock from Trendlyne. | Trendlyne | EOD | 4 / 0 | 0 used, 4 unused |
+| `trendlyne_dvm_scores` | Trendlyne Durability, Valuation and Momentum scores (0-100) with colour bands per stock per day. | Trendlyne | EOD | 9 / 0 | 2 used, 7 unused |
 | `trendlyne_eps_history` | Quarterly trailing EPS history per stock from Trendlyne. | Trendlyne | Quarterly | 4 / 0 | 3 used, 1 unused |
 | `trendlyne_fno_activity` | Trendlyne F&O screens per session (OI gainers/losers, most active by value): option contract, price, volume, OI, IV, greeks, buildup. | Trendlyne | Event-driven | 25 / 0 | 0 used, 25 unused |
 | `trendlyne_market_insights` | Trendlyne's pre-classified corporate-event feed (order wins, target upgrades, block deals, IPO listings, management changes...), one row per event already resolved to an … | Trendlyne | Static | 9 / 0 | 0 used, 0 unused, 9 deprecated |
 | `trendlyne_pb_history` | Daily price-to-book per stock. History up to 2026-06-29 is a one-time Trendlyne backfill; from 2026-07-10 the MoneyControl price feed appends today's P/B daily. feature_e… | MoneyControl + Trendlyne | EOD | 4 / 0 | 3 used, 1 unused |
 | `trendlyne_pe_history` | Daily trailing P/E per stock. History up to 2026-06-29 is a one-time Trendlyne backfill (vendor's current view, back to 2013-2016); from 2026-07-10 the MoneyControl price… | MoneyControl + Trendlyne | EOD | 4 / 0 | 3 used, 1 unused |
-| `trendlyne_price_analysis` | Daily snapshot of Trendlyne's price-performance page per stock: period returns of the stock, NIFTY 50 and its industry, relative returns, 5-year monthly seasonality and d… | Trendlyne | Intraday/Live | 37 / 0 | 2 used, 35 unused |
+| `trendlyne_price_analysis` | Daily snapshot of Trendlyne's price-performance page per stock: period returns of the stock, NIFTY 50 and its industry, relative returns, 5-year monthly seasonality and d… | Trendlyne | EOD | 37 / 0 | 2 used, 35 unused |
 | `trendlyne_screener_pk_history` | Every Trendlyne screener primary key (screenpk) ever seen for each screener slug, so an old pk stays discoverable when trendlyne_screeners.screenpk is overwritten by a ne… | Trendlyne | EOD | 4 / 0 | 0 used, 4 unused |
 | `trendlyne_screener_stocks` | Current membership of each tracked Trendlyne screener: which stocks pass it now. Rows are deleted when a stock leaves, so it is a current-state snapshot, not history. Rea… | Trendlyne | Intraday/Live | 6 / 0 | 5 used, 1 unused |
 | `trendlyne_screeners` | Catalog of Trendlyne screeners the platform tracks: name, Trendlyne pk and URL, the screener's query, member count, and a platform-inferred sentiment/category/timeframe. … | Trendlyne | Intraday/Live | 13 / 0 | 7 used, 5 unused, 1 empty |
 | `trendlyne_stock_metrics_history` | Daily snapshot of 16 Trendlyne screener metrics per stock (market cap, P/E, PEG, P/B, institutional holding, growth, margins, Piotroski F, relative performance, ROE/ROA),… | Trendlyne | EOD | 19 / 0 | 0 used, 19 unused |
-| `trendlyne_stock_profile` | Per-stock fundamental profile from two Trendlyne pages: latest annual financials and ratios, latest shareholding and its change, 5-year CAGRs, latest-quarter growth, anal… | Trendlyne | Intraday/Live | 34 / 0 | 3 used, 31 unused |
+| `trendlyne_stock_profile` | Per-stock fundamental profile from two Trendlyne pages: latest annual financials and ratios, latest shareholding and its change, 5-year CAGRs, latest-quarter growth, anal… | Trendlyne | Quarterly | 34 / 0 | 3 used, 31 unused |
 | `trendlyne_technical_snapshots` | Latest raw JSON of Trendlyne's advanced technical-analysis page per stock (moving averages, oscillators, pivots, beta, candlesticks). technicalIntelligenceService.ts stor… | Trendlyne | EOD | 4 / 362 | 3 used, 363 unused |
 | `unified_recommendations` | The canonical served recommendation per stock per session: the blended unified_score from all engines, conviction tier, Buy/Sell/Hold classification, entry/stop/target pl… | Internal (derived) | EOD | 35 / 6 | 35 used, 6 unused |
 | `unified_recommendations_history` | Append-only snapshot of every unified_ranker.py run: one row per stock per run, with the raw win-probability meta-label and penalty record, so the canonical ranker can be… | Internal (derived) | EOD | 24 / 8 | 0 used, 32 unused |

@@ -53,9 +53,17 @@ def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses):
     for r in review:
         what = [f for f in (URL, PROV, MEAN, UNIT) if unmapped in r[f]]
         where.setdefault((r[T], tuple(what), r[CAV] if r[T] != "public.bulk_deals" else ""), []).append(r[C])
-    note = {"public.bulk_deals": "No script in the repo writes this table. Its 8 rows do not match market prices, so they look like sample data. Use `nse_bulk_block_deals`.",
+    note = {"public.bulk_deals": "No script in the repo writes this table. Its 8 rows do not match market prices, so they look like sample data. Use `block_deals`.",
             "endpoint_id=25>": "The vendor's answer does not state the unit of net sales.",
             "endpoint_id=251>": "The stored template is `https://h/p/?x`, which is not a real address: a test entry left in the catalog."}
+    sampled, full = [], 0
+    for d in cache["databases"]:
+        for j in d["json"]:
+            est = d["tables"][f"{j['schema']}.{j['table']}"]["est_rows"]
+            if j["method"] == "full scan":
+                full += 1
+            else:
+                sampled.append((f"`{j['table']}.{j['column']}`", j["method"], n(j["rows_read"]), n(est) if est >= 0 else "view"))
     empty = collections.OrderedDict()
     for r in rows:
         if not is_path(r) and r[ST] == statuses[3]:
@@ -98,7 +106,7 @@ record when one column holds many shapes. Example: `raw.counterparties[].netQuan
 {table(["Measure", "Count"], [
     ("Tables and views inspected", n(len(info))), ("Relational columns mapped", n(columns)), ("Distinct JSON key paths mapped", n(paths)),
     ("of which from the one-off endpoint probe (`url_fetches`)", n(len(probe))),
-    (f"Rows marked `{unmapped}`", n(len(review))), ("Columns or keys found but not mapped", 0)])}
+    (f"Rows marked `{unmapped}`", n(len(review))), ("Extracted columns or keys without a row", 0)])}
 
 {table(["Database", "Schema", "Tables", "Views", "Columns", "JSON keys"], [(*k, *map(n, v)) for k, v in scope.items()])}
 
@@ -145,10 +153,13 @@ Tables with no rows: {", ".join(f"`{t}`" for t in whole)}.
 ## Limits of this map
 
 - **Status comes from reading the code**, not from running it. A value handed over in memory or picked by a name built at run time can be missed, so check the code before deleting anything marked unused.
-- **Large tables were sampled** for JSON keys. A key that appears only in rare rows can be missing.
+- **{len(sampled)} JSON columns were sampled, {full} were read in full.** A key that appears only in rows that were not read is missing. The table below names each sampled column.
+  The totals above are therefore complete for what was read, not a proof that no rarer key exists.
 - **Meanings of vendor keys** come from the fetcher code, vendor labels and neighbouring values. Vendors do not publish definitions for most of them.
 - **The endpoint probe is old.** `url_fetches` holds one answer per endpoint, mostly from 2026-08-03. Fetch the address again before relying on one.
 - **Refresh times** are the scheduled times in IST. A job can fail; the freshness checks show what arrived.
+
+{table(["Sampled JSON column", "How it was read", "Rows read", "Rows in the table (estimate)"], sampled)}
 
 ## How it is built
 

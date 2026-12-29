@@ -198,6 +198,8 @@ class Lineage:
                 if j not in self.jobs:
                     raise SystemExit(f"lineage: job {j!r} of {f} is not in jobRegistry.ts or [crons]")
                 self.runs[f].append(j)
+        # catch-up walks a rotating group of stocks: the run is every 15 min, the data of one stock is not
+        self.jobs["trendlyne-catchup"] = ("EOD", "a rotating group of stocks every 15 min")
         self.dict = dictionary
         for t in self.tables:
             if t not in dictionary:
@@ -240,11 +242,12 @@ class Lineage:
             return f"Static (no longer refreshed: {d['status']})"
         if not jobs:
             return "Static (one-off load)" if not self.writers(table) else "Event-driven (written when its script or page action runs; not on a schedule of its own)"
+        return self.when(jobs, own[1] if own and len(own) > 1 else None) + (" - currently stale" if d["status"] == "stale" else "")
+
+    def when(self, jobs: list[str], kind: str | None = None) -> str:
         order = ["Intraday/Live", "EOD", "Weekly", "Quarterly", "Event-driven"]
-        jobs.sort(key=lambda j: order.index(self.jobs[j][0]))
-        kind = own[1] if own and len(own) > 1 else self.jobs[jobs[0]][0]
-        words = "; ".join(f"{j} {self.jobs[j][1]}" for j in jobs[:3])
-        return f"{kind} ({'checked by ' if own and len(own) > 1 else ''}{words})" + (" - currently stale" if d["status"] == "stale" else "")
+        jobs = sorted(jobs, key=lambda j: order.index(self.jobs[j][0]))
+        return f"{kind or self.jobs[jobs[0]][0]} ({'checked by ' if kind else ''}{'; '.join(f'{j} {self.jobs[j][1]}' for j in jobs[:3])})"
 
 
 # ---- who reads a column -----------------------------------------------------------------------------------------------------
@@ -397,7 +400,7 @@ def build(cache: dict, endpoints: dict):
         info[full] = {**head, "provider": prov, "columns": len(v["columns"]), "paths": 0, "est_rows": v["est_rows"], "type": v["type"]}
         empty_table = all(c["empty"] == "table empty" for c in v["columns"].values()) and bool(v["columns"])
 
-        def add(path, dtype, sample, src, prv, meaning, unit, cls, caveats, readers, dead):
+        def add(path, dtype, sample, src, prv, meaning, unit, cls, caveats, readers, dead, cadence=None):
             is_signal = d and name in SIGNAL_TABLES and cls not in ("meta", "env", "ui")
             if dead or empty_table:
                 status = ORPHANED
@@ -414,7 +417,7 @@ def build(cache: dict, endpoints: dict):
                 why += ". Part of a published signal or score table"
             if head["train"] in ("labels", "forbidden") and cls not in ("id", "time"):
                 why += ". Barred from model training by the dictionary" + (" (outcome)" if head["train"] == "labels" else "")
-            rows.append(dict(zip(FIELDS, [full, path, dtype, sample, src, prv, head["cadence"], meaning, describe_unit(unit), why,
+            rows.append(dict(zip(FIELDS, [full, path, dtype, sample, src, prv, cadence or head["cadence"], meaning, describe_unit(unit), why,
                                           " ".join(x if x[-1] in ".…" else x + "." for x in caveats if x) or "None recorded", status])))
 
         for col, c in v["columns"].items():
@@ -439,7 +442,10 @@ def build(cache: dict, endpoints: dict):
                 rec = next((r for e in ex for r in e["rows"] if col in r[0].split(",")), None)
                 m = (rec[1], rec[2], rec[3], rec[4] if len(rec) > 4 else "") if rec else (f"{UNMAPPED}: no meaning found; column of {full}", UNMAPPED, "meta", "")
                 cls = m[2]
+            if name in TABLE_CLASS and cls not in ("id", "time"):
+                cls = TABLE_CLASS[name]
             src, prv = head["source"], prov
+            jobs = list(dict.fromkeys(j for w in ts_writers.get(col, []) for j in line.runs.get(w.split("/")[-1], []))) if name in ("technical_signals", "v_technical_signals_current") else []
             if name == "technical_signals" and ts_writers.get(col):
                 w = ts_writers[col][:4]
                 urls = {f: urls_in(f) for f in w if path_of(f).is_file()}
@@ -454,7 +460,8 @@ def build(cache: dict, endpoints: dict):
                 sample = "(JSON; every key has its own row)" if not c["empty"] else sample
             add(col, PG_TYPE.get(c["type"], c["type"]), clip(sample, 100), src, prv, clip(m[0], 420), m[1], cls,
                 [clip(m[3], 320), over.note(name, col), "" if head["status"] == "live" else f"Table status: {head['status']}.",
-                 clip(head["caveat"], 220) if not m[3] else ""], use.read.get((full, col)), c["empty"].startswith("all NULL"))
+                 clip(head["caveat"], 220) if not m[3] else ""], use.read.get((full, col)), c["empty"].startswith("all NULL"),
+                line.when(jobs) if jobs else None)
 
         for j in (j for db in cache["databases"] for j in db["json"] if f"{j['schema']}.{j['table']}" == full):
             col = j["column"]
@@ -494,7 +501,7 @@ def build(cache: dict, endpoints: dict):
                              PROBE if name == "url_fetches" else "" if head["status"] == "live" else f"Table status: {head['status']}."]
                     if x["rows"] < 5 and name != "url_fetches":
                         notes.append(f"Seen in {x['rows']} stored record{'s' if x['rows'] != 1 else ''} only.")
-                    add(f"{label}.{p}" if not p.startswith("[") else label + p, kind, clip(e["sample"] if e["sample"] is not None else "(always null or empty)", 100), src, prv,
+                    add(f"{label}.{p}" if not p.startswith("[") else label + p, kind, clip(e["sample"] if e["sample"] is not None else "(always null or empty)" if j["method"] == "full scan" else "(null or empty in the rows read)", 100), src, prv,
                         clip(m[0], 420), m[1], cls, notes, use.key_read(full, col, p, shape if name == "app_settings" else "", cls), False)
     return rows, info, over
 
