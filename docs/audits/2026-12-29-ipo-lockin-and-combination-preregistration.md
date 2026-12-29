@@ -75,5 +75,6 @@ window so far (22 Holds, 1 Sell). The exact end dates are in the InvestSights IP
 
 ## Forward test, frozen here
 
-Mainboard IPOs in `nse_ipo_calendar` whose window opens on or after 2026-12-30; same code, filters and month averaging; one look, on 2028-07-31. H2 passes at
+Mainboard IPOs in `nse_ipo_calendar` (`phase` past, `series` EQ, Equity or BE) with a first traded day within 7 days of `listing_date`, whose window opens on or after
+2026-12-30. The run above took its listings from `nse_stocks.listing_date`; only that list changes. Same code, filters and month averaging; one look, on 2028-07-31. H2 passes at
 t -1.65 or below over at least 15 months; H3 at t 1.65 or above, net, with the middle event above zero. Fewer than 15 months is LOW-DATA. Nothing is read earlier.

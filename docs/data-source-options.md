@@ -9,7 +9,7 @@ the list with verdicts is in [datamap.md](datamap.md). Rebuild both with `script
 - **We already hold almost everything on the list.** Of the 214 addresses not stored, 146 repeat data we have, 51 are not useful, 12 are page
   material and 5 are worth using.
 - **A captured address is not a working one.** The lists use NiftyTrader's old host, which answers "Unauthorized". The same paths on
-  `www.niftytrader.in/api/niftytrader/` gave data for 62 of 67, the same with and without a sign-in on the 14 compared. **No new login process is needed**;
+  `www.niftytrader.in/api/niftytrader/` gave data for 63 of 68, the same with and without a sign-in on the 14 compared. **No new login process is needed**;
   our server already signs in where it must (`niftytraderAuthService.ts`).
 - **The parameters decide what an address returns.** [data-source-parameters.md](data-source-parameters.md) lists all of them with the id each vendor wants and
   what happened when the value was changed. Two of them mattered at once: standalone or consolidated accounts (section 2), and the IPO list, which has 297

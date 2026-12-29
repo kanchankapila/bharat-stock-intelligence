@@ -4299,6 +4299,7 @@ CREATE TABLE IF NOT EXISTS "stock_earnings_beats" (
   "eps_low" DOUBLE PRECISION,
   "surprise_pct" DOUBLE PRECISION,
   "fetched_at" TEXT DEFAULT now(),
+  "basis" TEXT,
   UNIQUE ("symbol", "quarter_date")
 );
 CREATE INDEX idx_seb_quarter ON public.stock_earnings_beats USING btree (quarter_date);

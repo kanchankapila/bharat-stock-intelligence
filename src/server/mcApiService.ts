@@ -143,6 +143,9 @@ export interface McAnalystRating {
   analystCount: string;
 }
 
+/** Accounts basis of MoneyControl's financialType: C consolidated, S standalone. */
+export type McBasis = 'C' | 'S';
+
 export interface McEarningsForecast {
   eps: { date: string; high: string; low: string; avg: string; actual: string }[];
   netProfit: { date: string; high: string; low: string; avg: string; actual: string }[];
@@ -539,23 +542,23 @@ export async function fetchMcAnalystRating(scId: string, symbol?: string): Promi
   return null;
 }
 
-/**
- * Estimates on consolidated figures (financialType C), or on standalone ones (S) when the vendor's consolidated series is
- * missing or ended in an earlier year: HDFC Bank has none, SBI's stopped in 2024 (AF-20261229-17).
- */
-async function fetchMcEstimate<T>(url: string, symbol?: string): Promise<T | null> {
-  const ask = async (basis: 'C' | 'S') => {
-    const res = await mcFetchJson<McApiResponse<T>>(`${url}&financialType=${basis}`, 3, symbol);
-    const data = res?.success === 1 && res.data ? res.data : null;
-    return { data, newest: Math.max(0, ...(JSON.stringify(data ?? '').match(/\b20\d\d\b/g) ?? []).map(Number)) };
-  };
-  const consolidated = await ask('C');
-  if (consolidated.newest >= new Date().getFullYear()) return consolidated.data;
-  const standalone = await ask('S');
-  return standalone.newest > consolidated.newest ? standalone.data : consolidated.data ?? standalone.data;
-}
+const mcEstimate = async <T>(url: string, basis: McBasis, symbol?: string): Promise<T | null> => {
+  const res = await mcFetchJson<McApiResponse<T>>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/${url}&financialType=${basis}`, 3, symbol);
+  return res?.success === 1 && res.data ? res.data : null;
+};
 
-export const fetchMcEarningsForecast = (scId: string, symbol?: string) => fetchMcEstimate<McEarningsForecast>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast?scId=${scId}&ex=N&deviceType=W&frequency=12`, symbol);
+/**
+ * Forecasts on the accounts basis with the newer completed EPS year, consolidated on a tie. The vendor has no consolidated EPS
+ * for HDFC Bank, and SBI's stopped in 2024 (AF-20261229-17; same rule as earnings_surprise_fetcher.fetch_stock).
+ */
+export async function fetchMcEarningsForecast(scId: string, symbol?: string): Promise<(McEarningsForecast & { basis: McBasis }) | null> {
+  const [c, st] = await Promise.all((['C', 'S'] as const).map((b) =>
+    mcEstimate<McEarningsForecast>(`earning-forecast?scId=${scId}&ex=N&deviceType=W&frequency=12`, b, symbol)));
+  const lastYear = (d: McEarningsForecast | null) => Math.max(0, ...(d?.eps ?? []).filter((r) => r.actual).map((r) => Number(r.date.slice(-4))));
+  const basis = !c || lastYear(st) > lastYear(c) ? 'S' : 'C';
+  const data = basis === 'C' ? c : st;
+  return data && { ...data, basis };
+}
 
 export async function fetchMcPriceForecast(scId: string, symbol?: string): Promise<McPriceForecast | null> {
   const res = await mcFetchJson<McApiResponse<McPriceForecast>>(
@@ -577,9 +580,11 @@ export async function fetchMcConsensus(scId: string, symbol?: string): Promise<M
   return null;
 }
 
-export const fetchMcHitsMisses = (scId: string, symbol?: string) => fetchMcEstimate<McHitsMisses>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId=${scId}&ex=N&type=eps`, symbol);
+export const fetchMcHitsMisses = (scId: string, symbol?: string, basis: McBasis = 'C') =>
+  mcEstimate<McHitsMisses>(`hits-misses?deviceType=W&scId=${scId}&ex=N&type=eps`, basis, symbol);
 
-export const fetchMcValuation = (scId: string, symbol?: string) => fetchMcEstimate<McValuation>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/valuation?deviceType=W&scId=${scId}&ex=N`, symbol);
+export const fetchMcValuation = (scId: string, symbol?: string, basis: McBasis = 'C') =>
+  mcEstimate<McValuation>(`valuation?deviceType=W&scId=${scId}&ex=N`, basis, symbol);
 
 export async function fetchMcFinancialOverview(scId: string, symbol?: string): Promise<{ ttmEpsText: string; ttmPeText: string; pbText: string } | null> {
   const res = await mcFetchJson<McApiResponse<{ ttmEpsText: string; ttmPeText: string; pbText: string }>>(
@@ -837,6 +842,8 @@ export async function getMcConsolidatedData(scId: string, symbol: string, timefr
     return fresh;
   };
 
+  // Hits, misses and valuation follow the basis chosen for the forecast, so the page never mixes two sets of accounts.
+  const forecast = fetchWithCache('earnings_forecast', () => fetchMcEarningsForecast(effectiveScId, symbol));
   const [
     technical,
     equityCash,
@@ -869,11 +876,11 @@ export async function getMcConsolidatedData(scId: string, symbol: string, timefr
     fetchWithCache('detailed_insights', () => fetchMcDetailedInsights(effectiveScId, symbol)),
     fetchWithCache('price_volume', () => fetchMcPriceVolume(effectiveScId, symbol)),
     fetchWithCache('analyst_rating', () => fetchMcAnalystRating(effectiveScId, symbol)),
-    fetchWithCache('earnings_forecast', () => fetchMcEarningsForecast(effectiveScId, symbol)),
+    forecast,
     fetchWithCache('price_forecast', () => fetchMcPriceForecast(effectiveScId, symbol)),
     fetchWithCache('consensus', () => fetchMcConsensus(effectiveScId, symbol)),
-    fetchWithCache('hits_misses', () => fetchMcHitsMisses(effectiveScId, symbol)),
-    fetchWithCache('valuation', () => fetchMcValuation(effectiveScId, symbol)),
+    forecast.then((f) => fetchWithCache('hits_misses', () => fetchMcHitsMisses(effectiveScId, symbol, f?.basis))),
+    forecast.then((f) => fetchWithCache('valuation', () => fetchMcValuation(effectiveScId, symbol, f?.basis))),
     fetchWithCache('financial_overview', () => fetchMcFinancialOverview(effectiveScId, symbol)),
     fetchWithCache(`historical_rating_${timeframe}`, () => fetchMcHistoricalRating(effectiveScId, timeframe)),
     fetchWithCache(`technical_v2_${timeframe}`, () => fetchMcTechnicalV2(effectiveScId, timeframe)),
