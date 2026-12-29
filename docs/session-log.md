@@ -13611,3 +13611,8 @@ Trap 2 (AF-20261229-05): filling blanks from a second store brings back what som
 20 bars flagged for their price now hold NSE's price; 496 flat copies in MBECL, UEL, SUMEETINDS and BURNPUR are flagged as not traded. Both on the owner's yes, both read back.
 Traps: `ohlcv_quality.py` re-judges its own three reasons every run, so repairing a neighbour can clear a flag while the wrong price stays (IRISDOREME). It also judged real bars against bars other tools had flagged.
 `stock-closes-match-exchange-history` cannot see a bar on a day NSE has no trade of the stock; `flag_ghost_bars.py --symbols` does.
+
+## 2026-12-29 (Claude) - MITTAL's 1-for-10 consolidation applied (AF-20261229-06)
+
+On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
+Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
