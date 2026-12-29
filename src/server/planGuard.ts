@@ -181,7 +181,7 @@ export async function fetchEntryBlocks(
     if (r.sessions < ANNOUNCEMENT_WAIT) block(r.symbol, 'BONUS_OR_SPLIT_ANNOUNCED', `${r.day}, wait five sessions`);
   }
   for (const [symbol, b] of bands) {
-    // ponytail: today's band is taken as the last session's %; the exchange changes it for few names a day.
+    // Known limit: today's band is taken as the last session's %; the exchange changes it for few names a day.
     const now = snap.marketOpen && (b.upPct != null || b.downPct != null) ? snap.quotes.get(symbol)?.changePct ?? null : null;
     const lock = now == null ? b.lock
       : b.upPct != null && now >= b.upPct - 0.1 ? 'UPPER' : b.downPct != null && now <= b.downPct + 0.1 ? 'LOWER' : null;

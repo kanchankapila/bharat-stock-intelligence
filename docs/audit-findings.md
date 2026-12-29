@@ -53,7 +53,7 @@ not pending implementation tasks. A newly added bullet or changed source marker 
 <!-- backlog-source: src/server/queues.ts#c8c7cd66ed AF-20261114-03 -->
 <!-- backlog-source: src/server/outcome_resolver.py#8e12667d44 AF-20261118-07 -->
 <!-- backlog-source: src/server/outcome_resolver.py#260e7a3e72 AF-20261118-05 -->
-<!-- backlog-source: src/server/indian_market_costs.py#06f08dc196 AF-20261203-12 -->
+<!-- backlog-source: src/server/indian_market_costs.py#db1b1b81c3 AF-20261203-12 -->
 <!-- backlog-source: src/components/v1/freshness.ts#acb2ceef93 AF-20261222-56 -->
 
 <!-- backlog-checklist: src/styles/v1-refactoring-guide.md#a6585084b3 AF-20261025-21 -->
