@@ -156,6 +156,24 @@ def test_reset_preserves_every_data_integrity_repair_reason():
     assert rows == {'COPY': 1, 'JUNK': 1}
 
 
+def test_a_bar_another_tool_flagged_is_not_a_neighbour_to_judge_by():
+    """AF-20261229-04: UEL traded about once a week; copies at a fifth of the price filled the days between, so its
+    real bars were the ones flagged. A copy already flagged as not traded says nothing about the bars beside it."""
+    from ohlcv_quality import flag_all
+    conn = make_db()
+    for day, close, reason in (('2025-05-19', 443.1, None), ('2025-05-20', 88.6, 'absent_from_official_bhavcopy'),
+                               ('2025-05-26', 454.65, None), ('2025-05-27', 90.9, 'absent_from_official_bhavcopy'),
+                               ('2025-06-02', 460.0, None), ('2025-06-03', 46.0, None), ('2025-06-09', 470.0, None)):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume,is_suspect,suspect_reason) "
+                     "VALUES ('UEL',?,?,?,?,?,10,?,?)", (day, close, close, close, close, int(reason is not None), reason))
+    conn.commit()
+    flag_all(conn)
+    flagged = [str(r[0])[:10] for r in conn.execute(
+        "SELECT date FROM stock_ohlcv WHERE symbol='UEL' AND is_suspect=1 AND suspect_reason IS NULL ORDER BY date").fetchall()]
+    assert flagged == ['2025-06-03', '2025-06-09']                     # the spike, and the jump back from it
+    assert conn.execute("SELECT count(*) FROM stock_ohlcv WHERE suspect_reason IS NOT NULL AND is_suspect=1").fetchone()[0] == 2
+
+
 def test_reset_still_rejudges_the_bad_bar_reasons_this_module_owns():
     # data_integrity_repair --bad-bars' checks were merged into this module (queues.ts), so
     # its reasons stay ours to reset and re-derive: a flat, well-formed bar is not re-flagged.

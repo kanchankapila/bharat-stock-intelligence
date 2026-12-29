@@ -249,6 +249,17 @@ def test_ghost_bars_dry_run_then_apply_then_idempotent(pg_conn, dump, capsys):
     assert 'would flag' not in capsys.readouterr().out
 
 
+def test_ghost_bars_symbols_reach_past_the_session_window_and_touch_no_other_stock(pg_conn, dump, capsys):
+    """AF-20261229-04: 314 MBECL bars from 2025 were outside the last 60 sessions the tool looks at."""
+    m = _load('flag_ghost_bars')
+    _seed_ghosts(pg_conn)
+    assert m.main(['--sessions', '1', '--symbols', 'OTHER'], conn=pg_conn) == 0
+    assert 'would flag' not in capsys.readouterr().out
+    assert m.main(['--sessions', '1', '--symbols', 'ghost,OTHER', '--apply', '--dump-path', dump], conn=pg_conn) == 0
+    assert 'GHOST: 2 ghost bar(s) from 2026-10-13 to 2026-10-14' in capsys.readouterr().out
+    assert _flags(pg_conn) == [('GHOST', d, m.GHOST_REASON) for d in ('2026-10-13', '2026-10-14')]
+
+
 def test_ghost_bars_apply_refuses_without_dump(pg_conn):
     m = _load('flag_ghost_bars')
     _seed_ghosts(pg_conn)

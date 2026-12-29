@@ -200,14 +200,16 @@ def _load_action_map(conn: ConnWrapper) -> dict:
 
 
 def _load_bars_map(conn: ConnWrapper) -> dict:
-    """symbol -> [(iso_date, close), ...] in date order, for the whole of stock_ohlcv.
+    """symbol -> [(iso_date, close), ...] in date order, for the whole of stock_ohlcv, without the bars another tool
+    flagged: they are not real trades, so they must not make the real bar beside them look like a jump.
 
     Streamed as tuples: fetchall() built a Row object per bar -- 2.7M of them, 2,280MB peak
     (2026-09-11) -- and both neighbour passes did it separately. flag_all loads this once.
     """
     print("[OHLCVQuality] Fetching all OHLCV rows for analysis...")
     bars_map = {}
-    for sym, d, c in iter_rows(conn, "SELECT symbol, date, close FROM stock_ohlcv ORDER BY symbol, date"):
+    for sym, d, c in iter_rows(conn, "SELECT symbol, date, close FROM stock_ohlcv WHERE COALESCE(is_suspect, 0) = 0 OR suspect_reason IS NULL "
+                                    f"OR suspect_reason IN ({','.join('?' * len(OWNED_REASONS))}) ORDER BY symbol, date", OWNED_REASONS):
         bars_map.setdefault(sym, []).append((str(d)[:10], float(c or 0)))
     return bars_map
 
