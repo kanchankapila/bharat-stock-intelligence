@@ -39,3 +39,41 @@ Holm over the four hypotheses: |t| of at least 2.50, 2.39, 2.24 and 1.96 in orde
 H2, before and after 2024-06), and in at least 60% of years. H4 must also beat its best single part, run with the same rule. Fewer than 20 months is LOW-DATA.
 
 Reported but not part of the verdict: H4's yearly return and worst fall against the average, each part alone, H1 at Rs 50 crore a day.
+
+---
+
+# Results (added after the run, 2026-12-29)
+
+One run, `research/out/edge-tests-20261229/output.txt`. Rules above unchanged.
+
+| | Months | Result against the average stock | First part / second part | Frozen verdict |
+|---|---|---|---|---|
+| H2, 90-day lock-in ends | 39 (327 events) | -2.26% in 8 sessions, t -4.65 | -3.00% / -1.94% | **PASS** |
+| H3, buy 20 sessions after H1 | 63 (520 events) | +2.94% net, t 3.80 | +3.67% / +2.69% | **PASS** |
+| H1, 30-day lock-in ends | 63 (521 events) | -1.24% in 8 sessions, t -2.38 | -2.10% / -1.02% | **PASS** |
+| H4, three-part combination | 162 | +0.24% a month net, t 1.23 | +0.32% / +0.16% | **FAIL**, also below momentum alone (+0.39%) |
+
+## Judgement, from checks made after the result (`checks.txt`), not part of the verdict
+
+- **H2 holds up.** Listings since the rule began fall 2.3% in the 8 sessions from day 83 (t -4.8); the windows before and after are near zero. Listings
+  from before the rule, which had no 90-day lock-in, show +0.1% on the same days. In 2026 real IPOs fell 2.7% (43 events), other new listings 0.7% (41).
+  70% of events are below the average. It says what not to buy; it cannot be sold short in cash.
+- **H1 is weak now.** Since April 2022: -0.65%, t -1.0, and the window a week earlier looks the same.
+- **H3 is not a buy rule yet.** Only 51% of events beat the average, the middle one by about 0.1-0.3%; the mean comes from a few large winners. At
+  Rs 50 crore a day it is +1.5%, t 1.75. Holding periods overlap from month to month, so its t is overstated. The gain peaks from day 41 (+2.9% in 8
+  sessions since 2022). Banks that ran the issue may not publish research until 40 days after it, which could explain it. That reason was found after the
+  result.
+- **Limits.** The listing dates come from today's stock list: an IPO since delisted may be missing, which flatters H3. "New listing" also includes
+  companies moving up from the SME board, or already on BSE, not only the demergers named above; they dilute H1 and H2.
+- **H4's own figures:** +18.8% a year net against +14.8% for the average stock before costs, worst fall 26% against 45%. The smaller fall is real in this
+  sample, the extra return is not established. No further blends of these three.
+
+## Use
+
+No page rule now. Our list admits a company after 60 sessions, about 85 calendar days, so IPOs join it as this window opens; none was a published Buy in the
+window so far (22 Holds, 1 Sell). The exact end dates are in the InvestSights IPO list (`lock_in_anchor_rem_date`).
+
+## Forward test, frozen here
+
+Mainboard IPOs in `nse_ipo_calendar` whose window opens on or after 2026-12-30; same code, filters and month averaging; one look, on 2028-07-31. H2 passes at
+t -1.65 or below over at least 15 months; H3 at t 1.65 or above, net, with the middle event above zero. Fewer than 15 months is LOW-DATA. Nothing is read earlier.
