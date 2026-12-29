@@ -13612,6 +13612,17 @@ Trap 2 (AF-20261229-05): filling blanks from a second store brings back what som
 Traps: `ohlcv_quality.py` re-judges its own three reasons every run, so repairing a neighbour can clear a flag while the wrong price stays (IRISDOREME). It also judged real bars against bars other tools had flagged.
 `stock-closes-match-exchange-history` cannot see a bar on a day NSE has no trade of the stock; `flag_ghost_bars.py --symbols` does.
 
+## 2026-12-29 (Claude) - Open findings reviewed for closing; three services restarted
+
+All 136 open rows listed; the due, deploy-pending and answered ones checked against production. Closed: AF-20261228-05, AF-20261221-27, AF-20261030-13. Seven rows still said deploy-pending although their fix was running; they now say what they wait for.
+`engine-worker`, `ml-api` and `alphaquant-api` restarted 08:52 to 08:53 IST with no job active: they held the old `unified_ranker.py`. No list was affected, because the ranking starts that script fresh. `bqa-scheduler` was left alone: its changed files are used only by `bqa-daily`, which starts fresh.
+Found: AF-20261217-08 was filed as waiting for dates, but the app it records has been off since 17 December, so no date will come. Owner to decide.
+Traps: `redis-cli` without the password prints NOAUTH and lists no active jobs, which reads as idle; count all `bull:*` keys as a control first. The daily `error-*.log` files hold no ranking lines; `pm2-out` does. `getLiveVersion` answers "what is merged but not running" for all services except `bqa-scheduler`.
+
+## 2026-12-29 (Claude) - Market Lab agreement test withdrawn (AF-20261217-08)
+
+Owner's decision. The nightly step and its freshness check are gone; the table and its 177 rows stay. No result either way: the app stopped logging the day before the verdict window opened.
+Lesson: a forward test that reads another app's log needs a check that the app is running, not only a check on our own copy.
 ## 2026-12-29 (Claude) - MITTAL's 1-for-10 consolidation applied (AF-20261229-06)
 
 On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.

@@ -133,6 +133,8 @@ const EXCLUDED_TABLES: Record<string, string> = {
   // contribution, note) -- no timestamp for the generic freshness factory to read. Its parent
   // tables (market_claim, market_evidence) carry the monitored timestamps.
   market_claim_evidence: 'semantic claim->evidence link table; no timestamp column',
+  // AF-20261217-08: owner withdrew the test 2026-12-29; its source app has been off since 2026-12-17.
+  market_lab_agreement_shadow: 'market_lab_agreement_shadow.py output; test withdrawn 2026-12-29, frozen history',
   // AF-20261111-01: DL inference retired 2026-11-11, so no cadence remains to assert.
   deep_learning_predictions: 'dl_engine.py output; inference retired 2026-11-11, frozen history',
   // AF-20261120-01: producers unscheduled (Trendlyne refused both with HTTP 405 nightly from 2026-11-18; no reader);
