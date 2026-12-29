@@ -7,7 +7,8 @@ opening-gap prediction features to preopen_snapshot and macro_asset_prices.
 
 Also fetches per-stock NSE pre-open IEP (Indicated Equilibrium Price) data
 for F&O stocks and Nifty 50, writing to preopen_stock_snapshot and
-backfilling iep_gap_pct + preopen_imbalance into technical_signals.
+putting iep_gap_pct + preopen_imbalance on that day's technical_signals rows
+(densify_feature_matrix.py does it in the evening, once those rows exist).
 
 Run:  python preopen_fetcher.py
 """
@@ -228,11 +229,28 @@ def _rescaled_on(con, day: str) -> set[str]:
     return {sym for sym, kind in rows if any(w in str(kind).lower() for w in ("split", "bonus"))}
 
 
+def deliver_to_signals(con, since: str, until: str) -> int:
+    """Put each morning's reading on that same day's technical_signals rows that have none; returns the rows filled.
+
+    The rows are first written at about 18:50, so the 09:10 capture finds none (AF-20261226-33). A day without a
+    reading stays blank: one morning's auction says nothing about another day. A row that has a value is left alone."""
+    cur = con.cursor()
+    cur.execute("""
+        UPDATE technical_signals ts
+        SET iep_gap_pct = p.iep_gap_pct, preopen_imbalance = p.preopen_imbalance, preopen_volume = p.total_traded_volume
+        FROM preopen_stock_snapshot p
+        WHERE p.symbol = ts.symbol AND CAST(p.snapshot_date AS DATE) = CAST(ts.date AS DATE)
+          AND CAST(ts.date AS DATE) BETWEEN CAST(? AS DATE) AND CAST(? AS DATE)
+          AND num_nonnulls(ts.iep_gap_pct, ts.preopen_imbalance, ts.preopen_volume) = 0
+          AND num_nonnulls(p.iep_gap_pct, p.preopen_imbalance, p.total_traded_volume) > 0
+    """, (since, until))
+    return cur.rowcount
+
+
 def fetch_nse_preopen(con, now: datetime.datetime | None = None) -> int:
     """Fetch NSE pre-open IEP data for the entire market (2,150+ equities in 1 call).
 
-    Writes to preopen_stock_snapshot and backfills the most recent
-    technical_signals row per symbol with iep_gap_pct + preopen_imbalance.
+    Writes to preopen_stock_snapshot, and to that day's technical_signals rows if they already exist.
 
     Returns count of stocks upserted.
     """
@@ -335,21 +353,8 @@ def fetch_nse_preopen(con, now: datetime.datetime | None = None) -> int:
     cur.executemany(upsert_sql, rows)
     con.commit()
 
-    # Backfill today's technical_signals row per symbol
-    sig_updates = [
-        (iep_gap_pct, preopen_imbalance, traded_vol, sym, sd)
-        for (sym, sd, _iep, _pc, iep_gap_pct, _bq, _sq, preopen_imbalance, _lp, traded_vol, _fa)
-        in rows
-        if iep_gap_pct is not None or preopen_imbalance is not None or traded_vol is not None
-    ]
-    if sig_updates:
-        update_sql = """
-            UPDATE technical_signals
-            SET iep_gap_pct = ?, preopen_imbalance = ?, preopen_volume = ?
-            WHERE symbol = ? AND date = ?
-        """
-        cur.executemany(update_sql, sig_updates)
-        con.commit()
+    deliver_to_signals(con, snapshot_date, snapshot_date)
+    con.commit()
 
     # Summary
     gap_ups    = sum(1 for r in rows if r[4] is not None and r[4] > 1.0)

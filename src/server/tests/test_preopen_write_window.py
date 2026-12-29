@@ -9,6 +9,8 @@ ITEMS = [{"metadata": {"symbol": "RELIANCE", "iep": "101", "previousClose": "100
 
 
 class _Cur:
+    rowcount = 0
+
     def __init__(self, log): self.log = log
     def execute(self, sql, params=()): self.log.append(sql)
     def executemany(self, sql, rows): self.log.append(sql)
