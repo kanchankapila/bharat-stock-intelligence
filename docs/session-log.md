@@ -13604,3 +13604,9 @@ Traps: `round_to_tick` raises on NaN and inf, and the live replay could not show
 
 Owner said yes to both. 64 files and the 4 tests that covered only them are gone (PR 273; `git show 658ed89f:<path>` brings one back). New Saturday step `vendor-code-backfill` finds missing ET, Tickertape and MarketsMojo codes by ISIN; the dry run found 161, covering all 23 served stocks that had none.
 Trap: the ledger asked for the codes to be saved to `nse_stocks`, but seven readers in six fetcher modules opened `scripts/stocklist.json` directly, so the column would have filled and no fetcher would have changed. They now read through `stock_codes.load_stock_rows()`.
+
+## 2026-12-29 (Claude) - Flagged bars corrected, filler bars flagged (AF-20261229-02, -04)
+
+20 bars flagged for their price now hold NSE's price; 496 flat copies in MBECL, UEL, SUMEETINDS and BURNPUR are flagged as not traded. Both on the owner's yes, both read back.
+Traps: `ohlcv_quality.py` re-judges its own three reasons every run, so repairing a neighbour can clear a flag while the wrong price stays (IRISDOREME). It also judged real bars against bars other tools had flagged.
+`stock-closes-match-exchange-history` cannot see a bar on a day NSE has no trade of the stock; `flag_ghost_bars.py --symbols` does.
