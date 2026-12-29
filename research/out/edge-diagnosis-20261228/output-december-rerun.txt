@@ -1,0 +1,174 @@
+Re-run of the December studies on corrected previous closes, 2026-12-29 (AF-20261228-12). Scripts unchanged; see README.md.
+
+=== closed-at-high study (rule_robustness.py), all sessions to 2026-12-28
+  df = pd.read_sql(
+  nf = pd.read_sql("SELECT date, open FROM stock_ohlcv WHERE symbol='NIFTY50' AND is_suspect=0 ORDER BY date", c2); c2.close()
+patched queries 1
+rows 2,886,666  symbols 3,464  sessions 1483
+graded universe: 1,083,022 stock-days, 1232 dates, 1976 symbols
+
+=== ALL, ADT >= Rs 5 cr: D+1 entry at open. x_* = excess over same-day universe, % per event-day ===
+                                          n    days   x_oc   t_oc   x_oo   t_oo   x_cc    t_cc  raw_oc_net  top_dec  bot_dec  bonf
+new 20d high, strong close           8560.0  1108.0 -0.128 -2.195 -0.135 -2.130  0.013   0.210      -0.585   12.114   14.801
+new 20d high, weak close           114569.0  1231.0 -0.120 -5.628 -0.127 -5.546 -0.059  -2.587      -0.598   11.940   14.903  PASS
+new 52w high, strong close           3394.0   930.0 -0.203 -2.365 -0.148 -1.513  0.013   0.147      -0.658   13.377   19.151
+new 52w high, weak close            45804.0  1221.0 -0.162 -5.390 -0.105 -3.247 -0.036  -1.091      -0.642   13.466   18.210  PASS
+all-time high, strong close          2651.0   868.0 -0.186 -2.116 -0.103 -1.007  0.044   0.478      -0.657   13.731   19.464
+all-time high, weak close           35189.0  1218.0 -0.179 -5.684 -0.110 -3.231 -0.035  -1.013      -0.663   13.700   18.580  PASS
+new 52w high + volume >2x           19776.0  1210.0 -0.122 -2.462 -0.073 -1.392  0.046   0.912      -0.605   16.667   22.816
+new 52w high + delivery up          14072.0  1144.0 -0.128 -3.148 -0.073 -1.588 -0.005  -0.121      -0.610   11.271   15.200  PASS
+top-20 gainer of the day            23115.0  1232.0 -0.156 -5.017 -0.172 -5.146  0.019   0.584      -0.632   17.698   25.295  PASS
+upper-band close (reported apart)    3658.0   982.0 -0.208 -2.115  0.591  4.843  2.227  21.069      -0.697   21.597   27.993
+
+=== ADT >= Rs 25 cr: D+1 entry at open. x_* = excess over same-day universe, % per event-day ===
+                                         n    days   x_oc   t_oc   x_oo   t_oo   x_cc    t_cc  raw_oc_net  top_dec  bot_dec bonf
+new 20d high, strong close          5834.0  1017.0 -0.109 -1.752 -0.194 -2.784 -0.047  -0.701      -0.588   10.593   11.981
+new 20d high, weak close           65480.0  1228.0 -0.065 -2.756 -0.120 -4.818 -0.060  -2.271      -0.544   11.106   12.569
+new 52w high, strong close          2391.0   815.0 -0.145 -1.665 -0.208 -2.091 -0.005  -0.055      -0.615   12.212   15.433
+new 52w high, weak close           28943.0  1206.0 -0.096 -2.805 -0.103 -2.773 -0.049  -1.308      -0.578   12.766   15.537
+all-time high, strong close         1865.0   747.0 -0.157 -1.645 -0.176 -1.576  0.004   0.040      -0.635   12.279   15.871
+all-time high, weak close          22543.0  1200.0 -0.097 -2.683 -0.091 -2.320 -0.039  -0.989      -0.580   13.201   15.863
+new 52w high + volume >2x          10861.0  1166.0 -0.042 -0.850 -0.059 -1.102  0.052   0.955      -0.521   16.205   20.624
+new 52w high + delivery up          9612.0  1089.0 -0.099 -2.096 -0.113 -2.067 -0.067  -1.341      -0.582   10.643   12.994
+top-20 gainer of the day           10321.0  1232.0 -0.098 -2.181 -0.152 -3.110  0.036   0.758      -0.574   17.731   23.535
+upper-band close (reported apart)   1512.0   657.0 -0.087 -0.668  0.677  4.090  2.085  15.114      -0.591   21.958   24.339
+[ADT>=5cr] n=2806 days=911 symbols=610
+  x_oo +0.552% t=+4.34 | winsorized +0.535% t=+4.38 | drop top-10 symbols +0.433% t=+3.28
+  net of 0.30% minus NIFTY50 same window +0.298% t=+2.24 days=910 | hit rate raw oo>0.30%: 52.5%
+  next-day oo top decile 33.9% vs bottom decile 26.9% | x_oc -0.045%
+  by year x_oo: 2022:+0.78 2023:+0.36 2024:+0.49 2025:+0.30 2026:+0.83
+[ADT>=25cr] n=1217 days=592 symbols=305
+  x_oo +0.638% t=+3.60 | winsorized +0.613% t=+3.57 | drop top-10 symbols +0.432% t=+2.38
+  net of 0.30% minus NIFTY50 same window +0.365% t=+1.97 days=591 | hit rate raw oo>0.30%: 52.7%
+  next-day oo top decile 33.5% vs bottom decile 24.7% | x_oc +0.067%
+  by year x_oo: 2022:+1.22 2023:+0.52 2024:+0.77 2025:+0.40 2026:+0.42
+
+=== the same, cut at the December end date 2026-12-16
+  df = pd.read_sql(
+  nf = pd.read_sql("SELECT date, open FROM stock_ohlcv WHERE symbol='NIFTY50' AND is_suspect=0 ORDER BY date", c2); c2.close()
+patched queries 1
+rows 2,866,950  symbols 3,444  sessions 1476
+graded universe: 1,075,423 stock-days, 1225 dates, 1967 symbols
+
+=== ALL, ADT >= Rs 5 cr: D+1 entry at open. x_* = excess over same-day universe, % per event-day ===
+                                          n    days   x_oc   t_oc   x_oo   t_oo   x_cc    t_cc  raw_oc_net  top_dec  bot_dec  bonf
+new 20d high, strong close           8503.0  1101.0 -0.134 -2.313 -0.143 -2.251  0.007   0.112      -0.591   12.137   14.759
+new 20d high, weak close           114137.0  1224.0 -0.119 -5.574 -0.126 -5.499 -0.059  -2.548      -0.597   11.937   14.897  PASS
+new 52w high, strong close           3360.0   923.0 -0.206 -2.385 -0.155 -1.567  0.011   0.128      -0.660   13.452   19.196
+new 52w high, weak close            45614.0  1214.0 -0.161 -5.345 -0.104 -3.221 -0.036  -1.073      -0.641   13.470   18.216  PASS
+all-time high, strong close          2626.0   861.0 -0.189 -2.127 -0.108 -1.048  0.044   0.483      -0.659   13.823   19.459
+all-time high, weak close           35057.0  1211.0 -0.180 -5.686 -0.111 -3.243 -0.036  -1.026      -0.663   13.695   18.593  PASS
+new 52w high + volume >2x           19704.0  1203.0 -0.125 -2.509 -0.075 -1.420  0.044   0.871      -0.607   16.662   22.848
+new 52w high + delivery up          14005.0  1137.0 -0.123 -3.022 -0.072 -1.547  0.000   0.010      -0.604   11.296   15.180  PASS
+top-20 gainer of the day            22983.0  1225.0 -0.155 -4.965 -0.171 -5.100  0.023   0.689      -0.631   17.709   25.301  PASS
+upper-band close (reported apart)    3646.0   977.0 -0.206 -2.082  0.602  4.912  2.232  21.064      -0.694   21.585   27.948
+
+=== ADT >= Rs 25 cr: D+1 entry at open. x_* = excess over same-day universe, % per event-day ===
+                                         n    days   x_oc   t_oc   x_oo   t_oo   x_cc    t_cc  raw_oc_net  top_dec  bot_dec bonf
+new 20d high, strong close          5790.0  1010.0 -0.109 -1.743 -0.197 -2.811 -0.046  -0.689      -0.587   10.622   11.900
+new 20d high, weak close           65192.0  1221.0 -0.064 -2.683 -0.119 -4.779 -0.059  -2.220      -0.542   11.103   12.546
+new 52w high, strong close          2361.0   809.0 -0.147 -1.678 -0.215 -2.151 -0.006  -0.064      -0.616   12.283   15.417
+new 52w high, weak close           28785.0  1199.0 -0.094 -2.743 -0.102 -2.741 -0.048  -1.268      -0.576   12.771   15.522
+all-time high, strong close         1843.0   741.0 -0.158 -1.645 -0.181 -1.615  0.006   0.061      -0.635   12.371   15.789
+all-time high, weak close          22433.0  1193.0 -0.098 -2.687 -0.092 -2.335 -0.040  -1.000      -0.580   13.190   15.861
+new 52w high + volume >2x          10807.0  1159.0 -0.046 -0.912 -0.060 -1.124  0.050   0.915      -0.523   16.202   20.653
+new 52w high + delivery up          9554.0  1082.0 -0.088 -1.897 -0.111 -2.028 -0.057  -1.145      -0.571   10.666   12.937
+top-20 gainer of the day           10249.0  1225.0 -0.095 -2.117 -0.152 -3.102  0.042   0.862      -0.571   17.758   23.534
+upper-band close (reported apart)   1504.0   653.0 -0.080 -0.613  0.694  4.176  2.095  15.145      -0.583   22.008   24.269
+[ADT>=5cr] n=2793 days=906 symbols=606
+  x_oo +0.565% t=+4.43 | winsorized +0.547% t=+4.47 | drop top-10 symbols +0.446% t=+3.37
+  net of 0.30% minus NIFTY50 same window +0.311% t=+2.32 days=905 | hit rate raw oo>0.30%: 52.6%
+  next-day oo top decile 33.9% vs bottom decile 26.8% | x_oc -0.042%
+  by year x_oo: 2022:+0.78 2023:+0.36 2024:+0.49 2025:+0.30 2026:+0.90
+[ADT>=25cr] n=1210 days=589 symbols=303
+  x_oo +0.658% t=+3.71 | winsorized +0.633% t=+3.67 | drop top-10 symbols +0.452% t=+2.49
+  net of 0.30% minus NIFTY50 same window +0.385% t=+2.07 days=588 | hit rate raw oo>0.30%: 52.7%
+  next-day oo top decile 33.7% vs bottom decile 24.6% | x_oc +0.077%
+  by year x_oo: 2022:+1.22 2023:+0.52 2024:+0.77 2025:+0.40 2026:+0.50
+
+=== replicate.py (exit 1: its expected counts are the December ones)
+patched queries 3
+sessions=1476 symbols=3444 batches=12
+got {'25': (1210, 589), '5': (2793, 906)} want {'25': (1206, 586), '5': (2780, 904)}
+
+=== seasonality.py
+months 131 S2 months skipped (<20 qualifiers) 121 median qualifiers 5
+descriptive S1_3 gross 0.437 net 0.033
+descriptive S1_8 gross 0.45 net 0.046
+sell-in-May (descriptive): mean monthly NIFTY % May-Oct 0.91 Nov-Apr 0.61
+S1 {'net': -0.003, 't': -0.0192, 'n': 131, 'p': 0.5076, 'half1': 0.0083, 'half2': -0.0126, 'years_pos': 0.5455, 'gross': 0.4009, 'ctl': 0.0674, 'turnover': 1.6158, 'bottom_gross': -0.5318, 'holm': False, 'pass': False}
+   by year {'2016': 0.42, '2017': 0.44, '2018': -0.33, '2019': 0.25, '2020': -0.74, '2021': 0.5, '2022': -0.85, '2023': -0.38, '2024': 0.38, '2025': -0.54, '2026': 0.89}
+S2 {'net': 0.9796, 't': 2.1078, 'n': 10, 'p': 0.0321, 'half1': 0.2811, 'half2': 1.279, 'years_pos': 0.7143, 'gross': 1.3429, 'ctl': -0.1861, 'turnover': 1.4532, 'bottom_gross': 1.3429, 'holm': False, 'pass': False}
+   by year {'2016': 0.92, '2017': 1.14, '2018': -1.21, '2021': 2.46, '2024': -0.04, '2025': 0.65, '2026': 1.39}
+S3 {'net': 0.0141, 't': 0.0654, 'n': 131, 'p': 0.474, 'half1': -0.2246, 'half2': 0.2158, 'years_pos': 0.2727, 'gross': 0.0652, 'ctl': nan, 'holm': False, 'pass': False}
+   by year {'2016': 1.26, '2017': -0.17, '2018': -1.0, '2019': -0.14, '2020': -1.07, '2021': -0.57, '2022': 0.37, '2023': -0.03, '2024': -0.11, '2025': -0.17, '2026': 1.95}
+
+=== seasonality_combo.py
+months 128 skipped (<20 kept) 3 mean names kept 68.9 of 123.5
+unfiltered net 1.486 filtered net 1.471 diff -0.015 t -0.13 p 0.553 halves -0.025 -0.006 years positive 0.36
+FAIL
+
+=== sector_highs.py
+unconditional P(new 20d high within 5 sessions): 0.295  windows 294
+all stocks                   weak-sector 0.242  mid 0.298  strong-sector 0.351  strong minus weak +0.109 t 24.55 windows 291
+own: at a 20d high today     weak-sector 0.726  mid 0.729  strong-sector 0.743  strong minus weak +0.017 t 1.95 windows 151
+own: within 3% of it         weak-sector 0.479  mid 0.515  strong-sector 0.531  strong minus weak +0.052 t 7.41 windows 247
+own: further than 3%         weak-sector 0.114  mid 0.135  strong-sector 0.144  strong minus weak +0.030 t 8.11 windows 288
+
+=== check_h5.py
+ew_mean {'2011-2020': (111.0, 0.84, 2.94), '2021-2026': (70.0, 1.28, 4.48), '2011-2026': (181.0, 1.01, 4.88)}
+ew_median {'2011-2020': (111.0, 0.72, 2.87), '2021-2026': (70.0, 1.15, 4.44), '2011-2026': (181.0, 0.88, 4.83)}
+ew_trim {'2011-2020': (111.0, 0.85, 2.97), '2021-2026': (70.0, 1.28, 4.48), '2011-2026': (181.0, 1.01, 4.91)}
+nifty50 {'2011-2020': (0.0, nan, nan), '2021-2026': (70.0, 0.52, 2.04), '2011-2026': (70.0, 0.52, 2.04)}
+mean daily % by session from month end (1=last): {1: 0.3089999854564667, 2: 0.125, 3: 0.009999999776482582, 4: 0.10499999672174454, 5: -0.20499999821186066, 6: -0.08799999952316284}
+by session from month start: {1: 0.4790000021457672, 2: 0.1599999964237213, 3: 0.13300000131130219, 4: 0.054999999701976776, 5: 0.1420000046491623, 6: -0.014000000432133675}
+all days 0.046
+
+=== check_btst.py, 15-minute bars read in batches
+all D12 signals                                      n   3766  win  77.2%  net   1.92%  excess   1.60%  t(month)  22.81
+close = high at a 5/10/20% band (likely locked)      n   2144  win  88.2%  net   2.81%  excess   2.47%  t(month)  28.98
+the rest                                             n   1622  win  62.5%  net   0.75%  excess   0.45%  t(month)   6.82
+close below the day high (a seller was there)        n   1489  win  62.8%  net   0.65%  excess   0.34%  t(month)   5.83
+close below high, 2024-2026                          n    626  win  55.8%  net   0.36%  excess   0.09%  t(month)   1.25
+signal and fill at 15:00, sell next open (1 year)    n    477  win  51.6%  net   0.39%  excess   0.24%  t(month)   2.77
+same trades, filled at the official close instead    n    477  win  52.2%  net   0.41%  excess   0.25%  t(month)   2.62
+daily D12 rule over the same year                    n    398  win  58.3%  net   0.96%  excess   0.82%  t(month)   4.24
+  of which close below high                          n    169  win  50.3%  net   0.15%  excess   0.05%  t(month)   0.76
+
+=== btst_1500.py
+December cache, raw previous close last date 2026-12-18
+  all                                          n  455 dates 132 net   0.40 ex   0.25 t(date)  2.15 t(month)  2.82 months 7
+  can be bought at 15:00                       n  346 dates 122 net  -0.10 ex  -0.26 t(date) -2.87 t(month) -2.86 months 7
+  locked at the limit at 15:00                 n  109 dates  76 net   2.00 ex   1.87 t(date)  7.26 t(month)  7.05 months 7
+  buyable, to 18 Dec                           n  346 dates 122 net  -0.10 ex  -0.26 t(date) -2.87 t(month) -2.86 months 7
+  buyable, real coverage only (15 Jun on)      n  324 dates 113 net  -0.08 ex  -0.23 t(date) -2.31 t(month) -2.90 months 7
+  by month {'2026-06': (48, np.float64(-0.61)), '2026-07': (57, np.float64(-0.15)), '2026-08': (58, np.float64(-0.18)), '2026-09': (50, np.float64(0.12)), '2026-10': (36, np.float64(-0.24)), '2026-11': (75, np.float64(-0.34)), '2026-12': (22, np.float64(-0.66))}
+  buyable without its 5 best trades: ex -0.34; median net -0.15; win 43.1%
+corrected previous close last date 2026-12-24
+  all                                          n  475 dates 136 net   0.39 ex   0.24 t(date)  2.12 t(month)  2.79 months 7
+  can be bought at 15:00                       n  359 dates 126 net  -0.11 ex  -0.27 t(date) -3.00 t(month) -3.08 months 7
+  locked at the limit at 15:00                 n  116 dates  78 net   1.92 ex   1.81 t(date)  7.17 t(month)  6.85 months 7
+  buyable, to 18 Dec                           n  352 dates 123 net  -0.11 ex  -0.27 t(date) -3.01 t(month) -2.98 months 7
+  buyable, real coverage only (15 Jun on)      n  337 dates 117 net  -0.09 ex  -0.24 t(date) -2.44 t(month) -3.22 months 7
+  by month {'2026-06': (48, np.float64(-0.61)), '2026-07': (58, np.float64(-0.18)), '2026-08': (58, np.float64(-0.19)), '2026-09': (50, np.float64(0.12)), '2026-10': (36, np.float64(-0.24)), '2026-11': (75, np.float64(-0.35)), '2026-12': (34, np.float64(-0.51))}
+  buyable without its 5 best trades: ex -0.34; median net -0.15; win 43.2%
+
+=== unread-tables-20261225/run.py, raw previous close, reproduces 25 December
+sessions 1482 2021-01-01 2026-12-24 names 3459 moves beyond -40/+40% 0.0002
+T1 {'months': 61, 'skipped': 0, 'first': '2021-04', 'last': '2026-04', 'book': 23.0, 'adt_cr': 17.8181, 'gross': 0.0193, 'net': -0.1753, 't': -0.5821, 'p': 0.7187, 'half1': 0.3191, 'half2': -0.6538, 'years_right': 0.5, 'matched': -0.2069, 'matched_t': -0.7095, 'turnover': 0.7786, 'net15': -0.0975, 'control': -0.0455, 'by_year': {'2021': 1.29, '2022': -0.57, '2023': 0.41, '2024': -1.08, '2025': -0.63, '2026': 0.02}, 'holm': False, 'verdict': 'FAIL'}
+T2 {'months': 60, 'skipped': 1, 'first': '2021-04', 'last': '2026-03', 'book': 26.5, 'adt_cr': 31.0595, 'gross': 0.2667, 'net': 0.2667, 't': 0.8412, 'p': 0.7982, 'half1': 0.0507, 'half2': 0.4828, 'years_right': 0.5, 'matched': 0.3653, 'matched_t': 1.1421, 'turnover': 0.7457, 'net15': None, 'control': -0.0068, 'by_year': {'2021': -0.8, '2022': 0.99, '2023': -0.42, '2024': 0.81, '2025': -0.05, '2026': 2.42}, 'holm': False, 'verdict': 'FAIL'}
+T3 {'months': 39, 'skipped': 22, 'first': '2021-04', 'last': '2026-04', 'book': 11.0, 'adt_cr': 22.1728, 'gross': 0.2608, 'net': 0.2608, 't': 0.5896, 'p': 0.7205, 'half1': -1.0395, 'half2': 1.496, 'years_right': 0.3333, 'matched': 0.3796, 'matched_t': 0.8702, 'turnover': 0.8215, 'net15': None, 'control': -0.004, 'by_year': {'2021': -1.24, '2022': -2.02, '2023': 1.85, '2024': 1.83, '2025': 1.24, '2026': 1.34}, 'holm': False, 'verdict': 'FAIL'}
+T4 {'months': 36, 'skipped': 28, 'first': '2021-06', 'last': '2026-10', 'book': 12.5, 'adt_cr': 21.4711, 'gross': 0.2499, 'net': -0.0044, 't': -0.0086, 'p': 0.5034, 'half1': -0.7574, 'half2': 0.7487, 'years_right': 0.5, 'matched': -0.0337, 'matched_t': -0.0711, 'turnover': 1.0173, 'net15': 0.0974, 'control': 0.0033, 'by_year': {'2021': 3.9, '2022': -1.56, '2023': -0.08, '2024': -1.25, '2025': 0.74, '2026': 0.75}, 'holm': False, 'verdict': 'FAIL'}
+T4 fall (descriptive) {'months': 63, 'skipped': 1, 'first': '2021-04', 'last': '2026-10', 'book': 30.0, 'adt_cr': 29.8729, 'gross': -0.4472, 'net': -0.4472, 't': -1.5266, 'p': 0.934, 'half1': -0.3071, 'half2': -0.5829, 'years_right': 0.1667, 'matched': -0.4104, 'matched_t': -1.4285, 'turnover': 0.8009, 'net15': None, 'control': -0.0024, 'by_year': {'2021': -0.71, '2022': -0.63, '2023': 0.33, '2024': -0.47, '2025': -0.93, '2026': -0.41}}
+T5 {'months': 64, 'skipped': 0, 'first': '2021-07', 'last': '2026-10', 'book': 132.0, 'adt_cr': 25.7162, 'gross': 0.3632, 'net': 0.2633, 't': 1.7355, 'p': 0.0438, 'half1': 0.4924, 'half2': 0.0342, 'years_right': 0.6667, 'matched': 0.2766, 'matched_t': 1.806, 'turnover': 0.3997, 'net15': 0.3032, 'control': 0.0011, 'by_year': {'2021': 0.97, '2022': 0.36, '2023': 0.48, '2024': -0.15, '2025': 0.4, '2026': -0.22}, 'holm': False, 'verdict': 'FAIL'}
+T5 bottom (descriptive) {'months': 64, 'skipped': 0, 'first': '2021-07', 'last': '2026-10', 'book': 132.0, 'adt_cr': 24.916, 'gross': -0.2424, 'net': -0.2424, 't': -1.3512, 'p': 0.9093, 'half1': -0.2889, 'half2': -0.196, 'years_right': 0.1667, 'matched': -0.2531, 'matched_t': -1.4231, 'turnover': 0.3737, 'net15': None, 'control': -0.0045, 'by_year': {'2021': -0.82, '2022': -0.24, '2023': -0.05, '2024': -0.07, '2025': -0.61, '2026': 0.11}}
+
+=== unread-tables-20261225/run.py, corrected previous close
+sessions 1482 2021-01-01 2026-12-24 names 3459 moves beyond -40/+40% 2e-05
+T1 {'months': 61, 'skipped': 0, 'first': '2021-04', 'last': '2026-04', 'book': 23.0, 'adt_cr': 17.8181, 'gross': 0.143, 'net': -0.0517, 't': -0.1863, 'p': 0.5736, 'half1': 0.4412, 'half2': -0.5287, 'years_right': 0.5, 'matched': -0.0768, 'matched_t': -0.2855, 'turnover': 0.7786, 'net15': 0.0262, 'control': -0.0469, 'by_year': {'2021': 1.3, '2022': -0.38, '2023': 0.5, '2024': -0.58, '2025': -0.85, '2026': 0.22}, 'holm': False, 'verdict': 'FAIL'}
+T2 {'months': 60, 'skipped': 1, 'first': '2021-04', 'last': '2026-03', 'book': 26.5, 'adt_cr': 31.0595, 'gross': 0.246, 'net': 0.246, 't': 0.8311, 'p': 0.7954, 'half1': 0.0172, 'half2': 0.4747, 'years_right': 0.3333, 'matched': 0.3422, 'matched_t': 1.1447, 'turnover': 0.7457, 'net15': None, 'control': -0.0016, 'by_year': {'2021': -0.47, '2022': 0.75, '2023': -0.53, '2024': 0.64, '2025': 0.14, '2026': 2.31}, 'holm': False, 'verdict': 'FAIL'}
+T3 {'months': 39, 'skipped': 22, 'first': '2021-04', 'last': '2026-04', 'book': 11.0, 'adt_cr': 22.1728, 'gross': 0.3042, 'net': 0.3042, 't': 0.7449, 'p': 0.7695, 'half1': -0.8234, 'half2': 1.3754, 'years_right': 0.3333, 'matched': 0.4207, 'matched_t': 1.0634, 'turnover': 0.8215, 'net15': None, 'control': 0.0016, 'by_year': {'2021': -1.35, '2022': -1.25, '2023': 1.76, '2024': 1.82, '2025': 1.0, '2026': 1.25}, 'holm': False, 'verdict': 'FAIL'}
+T4 {'months': 36, 'skipped': 28, 'first': '2021-06', 'last': '2026-10', 'book': 12.5, 'adt_cr': 21.4711, 'gross': 0.172, 'net': -0.0824, 't': -0.1663, 'p': 0.5656, 'half1': -0.9698, 'half2': 0.8051, 'years_right': 0.5, 'matched': -0.1141, 'matched_t': -0.2476, 'turnover': 1.0173, 'net15': 0.0194, 'control': 0.0076, 'by_year': {'2021': 3.83, '2022': -1.75, '2023': -0.22, '2024': -1.58, '2025': 0.48, '2026': 1.06}, 'holm': False, 'verdict': 'FAIL'}
+T4 fall (descriptive) {'months': 63, 'skipped': 1, 'first': '2021-04', 'last': '2026-10', 'book': 30.0, 'adt_cr': 29.8729, 'gross': -0.4114, 'net': -0.4114, 't': -1.4966, 'p': 0.9302, 'half1': -0.3339, 'half2': -0.4864, 'years_right': 0.1667, 'matched': -0.3852, 'matched_t': -1.4276, 'turnover': 0.8009, 'net15': None, 'control': -0.0028, 'by_year': {'2021': -0.32, '2022': -0.78, '2023': 0.24, '2024': -0.43, '2025': -0.76, '2026': -0.4}}
+T5 {'months': 64, 'skipped': 0, 'first': '2021-07', 'last': '2026-10', 'book': 132.0, 'adt_cr': 25.7162, 'gross': 0.3666, 'net': 0.2666, 't': 1.8125, 'p': 0.0373, 'half1': 0.5308, 'half2': 0.0025, 'years_right': 0.6667, 'matched': 0.2801, 'matched_t': 1.8821, 'turnover': 0.3997, 'net15': 0.3066, 'control': 0.002, 'by_year': {'2021': 1.06, '2022': 0.39, '2023': 0.54, '2024': -0.22, '2025': 0.41, '2026': -0.25}, 'holm': False, 'verdict': 'FAIL'}
+T5 bottom (descriptive) {'months': 64, 'skipped': 0, 'first': '2021-07', 'last': '2026-10', 'book': 132.0, 'adt_cr': 24.916, 'gross': -0.1977, 'net': -0.1977, 't': -1.0966, 'p': 0.8615, 'half1': -0.2505, 'half2': -0.1448, 'years_right': 0.3333, 'matched': -0.2091, 'matched_t': -1.1705, 'turnover': 0.3737, 'net15': None, 'control': -0.0048, 'by_year': {'2021': -0.92, '2022': -0.14, '2023': 0.0, '2024': -0.04, '2025': -0.57, '2026': 0.18}}
