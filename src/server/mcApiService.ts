@@ -549,7 +549,8 @@ const mcEstimate = async <T>(url: string, basis: McBasis, symbol?: string): Prom
 
 /**
  * Forecasts on the accounts basis with the newer completed EPS year, consolidated on a tie. The vendor has no consolidated EPS
- * for HDFC Bank, and SBI's stopped in 2024 (AF-20261229-17; same rule as earnings_surprise_fetcher.fetch_stock).
+ * for HDFC Bank, and SBI's stopped in 2024 (AF-20261229-17; same rule as earnings_surprise_fetcher.fetch_stock,
+ * except that a consolidated request that fails three times looks like "none" here and shows standalone until the cache expires).
  */
 export async function fetchMcEarningsForecast(scId: string, symbol?: string): Promise<(McEarningsForecast & { basis: McBasis }) | null> {
   const [c, st] = await Promise.all((['C', 'S'] as const).map((b) =>
