@@ -5,6 +5,7 @@
  "category": "reference_master",
  "status": "live",
  "producers": [
+  "scripts/fill_vendor_codes.py",
   "scripts/syncAllStockMappings.ts",
   "scripts/sync_mc_scid_map.py",
   "src/server/asm_gsm_fetcher.py",

@@ -315,6 +315,9 @@ async function processNSESync(_job: Job): Promise<{ success: boolean; stockCount
     // Newly admitted listings have no MoneyControl code. After the stock-list sync, which writes
     // NULL over a code the static list leaves empty; only price-feed-confirmed codes are written.
     await T.run('mc-code-backfill', () => runPython('../../scripts/sync_mc_scid_map.py', ['--nse-only'], 180_000));
+    // Same for the ET, Tickertape and MarketsMojo codes, each proven by ISIN (AF-20261228-24). Asks only for
+    // what is missing, the three vendors at once; a dry run for 68 stocks took 2 minutes.
+    await T.run('vendor-code-backfill', () => runPython('../../scripts/fill_vendor_codes.py', [], 600_000));
     // Reconcile every canonical/static source ticker against NSE's current equity master and
     // symbol-change archive only after both the NSE master and provider-ID sync have settled.
     // This is report-only: provider IDs are never inferred from a new NSE ticker.
@@ -468,11 +471,12 @@ export async function registerSyncJobs(connection: any) {
     // Yahoo gap fallback 5 + backfill_sectors 10 + index_membership 3) against the old 20-min
     // lock, so BullMQ would consider
     // the worker dead partway through and reclaim a job that was running fine -- the exact
-    // failure processScreenerPerf's lockDuration comment above records. 60 min is real margin
+    // failure processScreenerPerf's lockDuration comment above records. 80 min (60 until 2026-12-29,
+    // when the 10-min vendor-code step brought the sum to 63) is real margin
     // over the sum, not over the largest single step.
     // Raising ANY runPython budget in processNSESync means re-checking this number
     // (recurring-bugs.md: a budget is calibrated against what the step did when it was set).
-    lockDuration: 60 * 60_000,
+    lockDuration: 80 * 60_000,
     lockRenewTime: 5 * 60_000,
     // Preserves the original handler's extra `(${stockCount} stocks)` detail in the completed
     // log line (the standard helper logs a plain '... completed' line above it).

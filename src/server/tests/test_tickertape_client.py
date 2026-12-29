@@ -3,11 +3,19 @@ import os
 import sys
 from unittest.mock import MagicMock
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts"))
 
 import enrich_stocklist_tickertape as enrich
+import stock_codes
 import tickertape_client as tc
+
+
+@pytest.fixture(autouse=True)
+def _file_codes_only(monkeypatch):
+    monkeypatch.setattr(stock_codes, "_master_rows", lambda: [])
 
 
 class TestJoinByIsin:

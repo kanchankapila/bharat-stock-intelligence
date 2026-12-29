@@ -13593,3 +13593,8 @@ Owner asked whether a vendor's daily prices should replace ours. Measured on rec
 What the owner was seeing was old damage: 35,300 bars of 140 stocks rewritten from NSE's own bars, 19 factor rows set, every row read back, 0 of 2,745,036 closes now over 1% off.
 `repair_single_bars.py --official-bars LIST --adjusted` writes such bars; `repair_same_day_action_factors.py --set SYMBOL:DATE:none:NEW:SOURCE` adds a reviewed factor. A new check compares every close since 2021, once a day.
 Traps: a stock on two repair lists looks as if someone else had changed it (SETCO); the check skips flagged bars, so "0 wrong" does not cover them (AF-20261229-02).
+
+## 2026-12-29 (Claude) - Unused files removed; vendor codes for new listings (AF-20261228-23, -24)
+
+Owner said yes to both. 64 files and the 4 tests that covered only them are gone (PR 273; `git show 658ed89f:<path>` brings one back). New Saturday step `vendor-code-backfill` finds missing ET, Tickertape and MarketsMojo codes by ISIN; the dry run found 161, covering all 23 served stocks that had none.
+Trap: the ledger asked for the codes to be saved to `nse_stocks`, but seven readers in six fetcher modules opened `scripts/stocklist.json` directly, so the column would have filled and no fetcher would have changed. They now read through `stock_codes.load_stock_rows()`.

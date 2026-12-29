@@ -28,12 +28,13 @@ same 2,005-stock provider-ID export already used elsewhere in this project —
 NOT via Trendlyne's tlid.
 """
 
-import json
 import time
 from datetime import date, timedelta
 from pathlib import Path
 
 import requests
+
+from stock_codes import load_stock_rows
 
 BASE_URL = "https://etmarketsapis.indiatimes.com/ET_Stats/mobile"
 
@@ -99,8 +100,7 @@ def load_companyid_map() -> dict[str, str]:
     if _symbol_to_companyid is not None:
         return _symbol_to_companyid
 
-    with open(_STOCKLIST_PATH, encoding="utf-8-sig") as f:
-        rows = json.load(f)
+    rows = load_stock_rows(_STOCKLIST_PATH)
 
     _symbol_to_companyid = {
         row["symbol"].upper(): str(row["companyid"])

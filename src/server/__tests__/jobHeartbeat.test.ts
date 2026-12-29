@@ -331,6 +331,7 @@ describe('getStaleJobs', () => {
       'trendlyne-market-insights-recency',
       'dl-training-coverage',
       'mc-code-backfill',
+      'vendor-code-backfill',
       'ticker-mapping-audit',
       'reconcile-newly-admitted',
       'cs-ranker-train',

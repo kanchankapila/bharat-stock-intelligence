@@ -27,6 +27,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from core_universe import core_only
 from db_compat import connect, executemany_batched  # noqa: E402
+from stock_codes import load_stock_rows  # noqa: E402
 from pydantic import BaseModel, Field
 
 BASE_URL = "https://www.marketsmojo.com/technical_card/getCardInfo"
@@ -64,8 +65,7 @@ def load_sid_map() -> dict[str, str]:
     global _symbol_to_sid
     if _symbol_to_sid is not None:
         return _symbol_to_sid
-    with open(_STOCKLIST_PATH, encoding="utf-8-sig") as f:
-        rows = json.load(f)
+    rows = load_stock_rows(_STOCKLIST_PATH)
     _symbol_to_sid = {
         row["symbol"].upper(): str(row["stockid"])
         for row in rows

@@ -3,8 +3,16 @@ import os
 import sys
 from unittest.mock import MagicMock
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import et_stats_client as esc
+import stock_codes
+
+
+@pytest.fixture(autouse=True)
+def _file_codes_only(monkeypatch):
+    monkeypatch.setattr(stock_codes, "_master_rows", lambda: [])
 
 
 def test_load_companyid_map_reads_symbol_and_companyid(tmp_path, monkeypatch):
