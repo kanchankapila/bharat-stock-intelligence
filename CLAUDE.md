@@ -2,7 +2,7 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 349 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1000 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1001 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -161,4 +161,5 @@ Before writing any SQL, data pipeline or trading strategy against this database,
 `market_semantics/semantic_layer.sql` is live as the `semantic` schema (migration `20261213130000_semantic-layer-views`;
 keep the two files byte-identical). Prefer `semantic.*` views over raw tables and always filter symbol plus a date range.
 Every live table is described in `src/server/ontology/dictionary/<table>.json`; correct the entry in the same change when you find it wrong.
+Source address, refresh time and use of every column and JSON key: `docs/datamap.md` (rebuild with `scripts/build_datamap.py`).
 Tables outside that scope: `docs/ontology/ontology.md`.

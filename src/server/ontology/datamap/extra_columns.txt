@@ -1,0 +1,357 @@
+# Tables without an entry in src/server/ontology/dictionary: knowledge graph, server statistics, semantic views, bharat_alpha.
+# [schema.table[,table]] purpose | source | cadence | caveat      (a trailing * matches a prefix; exact sections win)
+# column[,column] | meaning | unit | class | caveat
+# source: "file~text" and "=" forms as in lineage.txt, joined by " ;; ", or free text starting DERIVED:
+[public.kg_*] Knowledge graph of what each table and column means, used by the chatbot and by checks | DERIVED: src/server/ontology/store.py from the definitions in src/server/ontology/definitions | EOD (ontology-refresh, daily 03:20 IST) | Describes data; holds no market values
+name | Name of the class, metric, property, relation or vocabulary | text | meta
+label,property_label,table_label | Human-readable name | text | meta
+layer | Layer of the model the class belongs to (reference, market, signal, context and so on) | text | meta
+description,definition | What the item means, in words | text | meta
+grain,table_grain | What one row of the described table or metric stands for | text | meta
+key_properties,primary_key | Columns that identify one row | text[] | meta
+parents | Parent classes | text[] | meta
+caveats,table_caveats | Known traps when using the item | text[] | meta
+uri | Short identifier of the item in the exported ontology | text | meta
+realization | Whether the class is stored as a table, a column or only as a concept | text | meta
+realized_by_tables | Number of tables that hold rows of this class | count | meta
+subject,predicate,object_iri | Link from our term to an outside standard term (subject, kind of match, standard's address) | text | meta
+rationale,strength,verified_from,emitted | Why the outside match was chosen, how sure it is, where it was checked, and whether it is exported | text or boolean | meta | Many matches are marked unverified
+table_name,column_name | Described table or column | text | meta
+property_name | Ontology property the column is bound to | text | meta
+note | Free note on this binding | text | meta
+entity | Class of thing the table or metric describes | text | meta
+cadence | Expected refresh rhythm written in the definition | text | meta | A definition, not a measurement
+freshness_column,expected_lag_hours | Column that shows how fresh the table is, and the lag considered normal | text or hours | meta
+writers,source_tables,realized_by,join_keys,params,synonyms | List of scripts, tables, keys, parameters or alternative names of the item | text[] | meta
+training_use | Whether a model may read it: allowed, caution, context, forbidden or labels | text | meta
+forbidden_columns | Columns a model must never read | text[] | meta
+retention_note | How long rows are kept, when limited | text | meta
+ordinal,rule | Number and text of a guardrail that every query must respect | integer or text | meta
+key,value | Bookkeeping entry of the store, such as the last sync time | text | meta
+sql_text | Reference SQL of the metric | SQL text | meta
+unit | Unit of the metric or property | text | meta
+timing,derivation,leakage_risk,point_in_time_note | When the value is known, whether raw or derived, and the risk of using future information | text | meta
+graded_status,graded_evidence,evidence | Whether the item was tested against returns, and the result | text | meta | Read the evidence, not only the status
+cheap_to_run | Whether the reference SQL is safe to run on demand | boolean | meta
+semantic_type,datatype | Kind of value and data type | text | meta
+vocabulary | Controlled word list the value comes from | text | meta
+usable_as_feature,is_label | Whether a model may use it as an input, or it is an outcome | boolean | meta
+domain_class,range_class,cardinality,traversal | Ends of the relation, how many on each side, and the join that follows it | text | meta
+notation,broader | Code of the term and its parent term | text | meta
+source,source_column | Table column where the term values are stored | text | meta
+open_ended | Whether new terms may appear without a definition | boolean | meta
+term_count | Number of terms in the vocabulary | count | meta
+bound_columns,feature_columns | Number of columns bound to a meaning, and of those usable as features | count | meta
+
+[public.pg_stat_statements,pg_stat_statements_info] PostgreSQL extension view: time and I/O spent per kind of query | PostgreSQL pg_stat_statements extension (no outside source) | Intraday/Live (updated by the server on every query) | Operations only; cumulative since stats_reset
+userid,dbid | Internal number of the database role or database | id | env
+toplevel | Whether the statement ran directly and not inside a function | boolean | env
+queryid | Hash that groups statements of the same shape | id | env
+query | Text of the statement with constants removed | SQL text | env | May show table and column names in use
+plans,calls | Times the statement was planned or run | count | env
+total_plan_time,min_plan_time,max_plan_time,mean_plan_time,stddev_plan_time | Time spent planning (total, least, most, mean, spread) | ms | env | Zero unless pg_stat_statements.track_planning is on
+total_exec_time,min_exec_time,max_exec_time,mean_exec_time,stddev_exec_time | Time spent running (total, least, most, mean, spread) | ms | env
+rows | Rows returned or changed | count | env
+shared_blks_hit,shared_blks_read,shared_blks_dirtied,shared_blks_written,local_blks_hit,local_blks_read,local_blks_dirtied,local_blks_written,temp_blks_read,temp_blks_written | Data blocks of 8 kB found in cache, read, changed or written (shared, local and temporary) | blocks (8 kB) | env
+blk_read_time,blk_write_time,temp_blk_read_time,temp_blk_write_time | Time spent reading or writing blocks | ms | env | Zero unless track_io_timing is on
+wal_records,wal_fpi,wal_bytes | Write-ahead log records, full-page images and bytes the statement produced | count or bytes | env
+jit_functions,jit_inlining_count,jit_optimization_count,jit_emission_count | Just-in-time compilation counts | count | env
+jit_generation_time,jit_inlining_time,jit_optimization_time,jit_emission_time | Just-in-time compilation time | ms | env
+dealloc | Times old statements were dropped because the list was full | count | env
+stats_reset | When the counters were last reset | timestamp | env
+
+[semantic.equity_daily] Daily NSE bars with raw close, delivery and split factor side by side, suspect bars removed | DERIVED: market_semantics/semantic_layer.sql from stock_ohlcv, nse_universe_history, stock_delivery_data, ohlcv_adjustment_factors | EOD (computed when queried) | Always filter symbol and a date range; dividends are not in the factors
+symbol | NSE symbol | text | id
+instrument_id,isin | Our instrument number and the ISIN | id | id
+session_date | Trading date in India | date | time
+open,high,low,close | Price of the session as stored in stock_ohlcv | INR | price | Split and bonus basis as described by price_basis_label
+volume_shares | Shares traded | shares | vol
+price_basis_label | Price basis recorded at the last write | text | price | A label, not a guarantee
+close_raw_nse | Unadjusted close from the NSE bhavcopy, series EQ | INR | price
+stored_over_raw | Stored close divided by raw close: 1 means unadjusted, under 1 a split or bonus was applied | ratio | price
+is_price_adjusted | True when stored and raw close differ by more than 0.1% | boolean | price
+vwap_daily | Volume-weighted average price of the day, from exchange turnover and volume | INR | price
+num_trades | Number of trades on NSE | count | vol
+delivery_qty | Shares marked for delivery | shares | deliv | Published after the close: next-session information
+delivery_traded_qty | Traded shares used as the base of delivery percent | shares | deliv
+delivery_pct | Delivered shares as a percent of traded shares | % (0-100) | deliv | Published after the close
+split_factor_to_today | Product of split and bonus factors from the date to today | ratio | price
+close_split_adjusted_recomputed | Raw close times the factor to today | INR | price | Compare with close to find adjustment errors
+
+[semantic.equity_intraday_15m] 15-minute NSE bars with India time and session phase | DERIVED: market_semantics/semantic_layer.sql from intraday_ohlcv | Intraday/Live (computed when queried) | Only 15-minute bars exist; bars from 15:30 are mostly empty
+symbol | NSE symbol | text | id
+bar_start_utc | Start of the bar in UTC | timestamptz UTC | time
+bar_start_ist | Start of the bar in India time | IST timestamp | time | For display; has no time zone attached
+session_date | Trading date in India | date | time
+session_phase | CLOSED, PRE_OPEN, CONTINUOUS or CLOSING_AUCTION at the start of the bar | text | micro | The closing-auction window is not yet confirmed by an NSE circular
+open,high,low,close | Price of the bar | INR | price
+volume_shares | Shares traded in the bar | shares | vol
+is_no_trade_bar | True when nothing traded and the prices are carried forward | boolean | price
+session_vwap_at_bar | Average traded price from the open up to this bar | INR | price | Cumulative over the session: never average it
+
+[semantic.fno_ban_current] Stocks in the F&O ban for the latest published session | DERIVED: market_semantics/semantic_layer.sql from nse_fo_ban_list, so_stock_oi_summary | EOD (computed when queried) | No new F&O positions are allowed in a banned stock; cash trading is unaffected
+symbol | NSE symbol under ban | text | id
+ban_effective_session | Session the ban applies to | date | time | Published the evening before
+mwpl_utilisation_pct_latest | Open interest as a percent of the market-wide position limit | % | deriv | Ban starts above 95% and ends at 80% or less
+
+[semantic.futures_daily] Stock and index futures per contract and session | DERIVED: market_semantics/semantic_layer.sql from stock_futures_eod_history | EOD (computed when queried) | Filter underlying and date first
+underlying | Stock or index symbol | text | id
+trade_date | Trading date | date | time
+expiry | Expiry date of the contract | date | time
+instrument | STK stock future or IDX index future | text | id
+expiry_rank | 1 for the near month, 2 for the next, 3 for the far month | integer | deriv
+is_expiry_day | True on the contract's expiry date | boolean | deriv
+close,settle | Closing and daily settlement price of the contract | INR | price
+contracts_traded | Contracts traded | contracts | vol
+open_interest_shares | Open interest | shares | deriv | Shares, not lots: divide by the lot size of that date for lots
+oi_change_shares | Change in open interest given by the exchange file | shares | deriv
+oi_change_derived_shares | Change in open interest worked out from the previous session | shares | deriv
+oi_change_pct | The same change in percent | % | deriv | A lot revision or expiry roll can move it without new positions
+
+[semantic.instrument_master] One row per NSE listing with sector, index and F&O attributes | DERIVED: market_semantics/semantic_layer.sql from market_instrument, market_listing, nse_stocks, market_identifier | EOD (computed when queried) | Today's attributes: never join to past dates; renamed companies have two rows
+instrument_id,isin | Our instrument number and the ISIN | id | id
+name | Company name | text | id
+instrument_type | Equity, ETF or other type | text | id
+identity_basis,identity_confidence | How the identity was established and how sure it is (0 to 1) | text or fraction | meta
+nse_symbol,bse_scrip_code | NSE symbol and six-digit BSE code | text | id
+listing_status,is_primary_listing | Listing state (active, inactive, delisted) and whether this is the active row | text or boolean | id
+listed_from,listed_to | Listing start and end date | date | time
+sector,industry | Sector and industry in our own classification | text | class
+is_fno,fno_lot_size | Whether futures and options trade on it, and the current lot size | boolean or shares | deriv | Current lot only
+in_nifty50,in_nifty100,in_nifty200,in_midcap150,in_smallcap250 | Current membership of the NSE index | boolean | class | Today's membership: using it on past dates is survivorship bias
+under_asm,gsm_stage | Under NSE's additional (ASM) or graded (GSM) surveillance now | boolean or stage | risk | Surveillance raises margins and may limit trading
+
+[semantic.option_chain] Option chain per strike, calls and puts side by side | DERIVED: market_semantics/semantic_layer.sql from so_option_chain | Intraday/Live (computed when queried) | A zero volatility or delta means missing
+underlying | Stock or index symbol | text | id
+trade_date,expiry | Trading date and expiry date | date | time
+strike | Strike price | INR | deriv
+ce_price,pe_price | Last price of the call or put | INR | deriv
+ce_volume,pe_volume | Contracts traded in the call or put | contracts | deriv
+ce_oi_shares,pe_oi_shares | Open interest in the call or put | shares | deriv | Shares; NSE's website shows lots
+ce_iv,pe_iv | Implied volatility of the call or put | % a year | deriv | Zero means missing
+ce_delta,pe_delta | Option price change per rupee of the stock | ratio | deriv | Zero can mean missing
+ce_buildup,pe_buildup | Price and open-interest pattern (long build-up, short covering and so on) | text | deriv | Vendor label
+
+[semantic.pcr_oi_daily] Put-call ratio per underlying, date and expiry | DERIVED: market_semantics/semantic_layer.sql from so_option_chain | EOD (computed when queried) | Covers only the strikes that were stored
+underlying | Stock or index symbol | text | id
+trade_date,expiry | Trading date and expiry date | date | time
+put_oi_shares,call_oi_shares | Total open interest in puts or calls | shares | deriv
+pcr_oi | Put open interest divided by call open interest | ratio | deriv
+pcr_volume | Put volume divided by call volume | ratio | deriv
+
+[semantic.symbol_alias] Every NSE ticker a company has had | DERIVED: market_semantics/semantic_layer.sql from market_identifier, market_instrument | EOD (computed when queried) | No date per ticker is stored, so it cannot say which was valid when
+instrument_id,isin | Our instrument number and the ISIN | id | id
+nse_symbol | NSE ticker, current or former | text | id
+is_current_listing_symbol | True for the ticker in use now | boolean | id
+
+[semantic.trading_day] NSE trading calendar since 2021 | DERIVED: market_semantics/semantic_layer.sql from market_holidays | Annual (computed when queried) | Special Saturday sessions are missing; no 2027 holiday list yet
+session_date | A day the exchange is open | date | time
+
+[alpha.*] | | | bharat_alpha database; a separate research engine
+instrument_id | bharat_alpha's own number for the security (alpha.instrument) | id | id | Not the same number as public.market_instrument.instrument_id
+trade_date | NSE trading date | date | time
+source | Name of the loader or table the row came from | text | meta
+knowable_at | Earliest moment the value could have been known; the feature code filters on it | timestamptz UTC | time | Never use a row before this time
+model_id | Model that made the row: horizon, training date and settings hash | text | meta
+as_of_date | Decision date: the last session whose data was used | date | time
+horizon | Holding period the row is about | sessions | model
+created_at,resolved_at,updated_at,screened_at,started_at,finished_at,run_at,applied_at | When the row was written, finished or graded | timestamptz UTC | time
+run_id | Number of the run | id | meta
+status | Result of the run or state of the model | text | meta | "partial" and "empty" are real states, not success
+detail | Extra facts about the row | text or jsonb | meta
+edge_status | Whether the model or rule has passed its own evidence test | text | model | "validated" is bharat_alpha's own gate, not this platform's bar
+
+[alpha.adjustment] Split, bonus and similar price factors | bharat_alpha/src/bharat_alpha/ingest/sources/nse_bhavcopy.py~sec_bhavdata_full ;; bharat_alpha/src/bharat_alpha/marketdata/__init__.py!derived_from_previous_close | Event-driven (bqa-daily, 06:00 IST) | Multiply earlier prices by the factor
+ex_date | First session the stock trades without the right | date | time
+factor | Number earlier prices are multiplied by (0.5 for a 1:1 bonus) | ratio | price | Under 1 for splits and bonuses
+
+[alpha.conformal_state] Running error level used to size prediction intervals | DERIVED: bharat_alpha/src/bharat_alpha/learning/adapt.py | EOD (bqa-daily, 06:00 IST) | Internal model state
+alpha_t | Current miss rate target of the prediction interval | fraction | model
+
+[alpha.corporate_event] Results dates, dividends, splits, index joins and similar events | bharat_alpha/src/bharat_alpha/ingest/sources/nse_corporate.py~corporate-board-meetings ;; bharat_alpha/src/bharat_alpha/ingest/sources/nse_pr.py~{ddmmyy} ;; bharat_alpha/src/bharat_alpha/ingest/sources/nse_constituents.py~ind_nifty500list | Event-driven (bqa-daily, 06:00 IST) |
+event_type | Kind of event (results, dividend, split, bonus, index_join, index_exit) | text | event
+event_date | Date of the event | date | time
+
+[alpha.daily_bar] Unadjusted NSE daily bars with delivery | bharat_alpha/src/bharat_alpha/ingest/sources/nse_bhavcopy.py~sec_bhavdata_full | EOD (bqa-daily, 06:00 IST) | Raw prices: apply alpha.adjustment before computing returns
+series | NSE series (EQ, BE, SM and others) | text | id | BE and similar series allow no same-day exit
+open,high,low,close | Raw price of the session | INR | price
+last | Last traded price | INR | price | Differs from close, which is the exchange's official price
+prev_close | Previous close printed by NSE | INR | price
+vwap | Average traded price of the day | INR | price
+volume | Shares traded | shares | vol
+turnover_inr | Traded value | INR | val | Rupees, converted from the file's lakhs
+trades | Number of trades | count | vol
+deliv_qty | Shares marked for delivery | shares | deliv
+deliv_pct | Delivered share of traded volume | % (0-100) | deliv
+is_suspect,suspect_reason | Whether a check rejected the bar, and why | boolean or text | meta | Drop suspect bars
+
+[alpha.deal] Bulk, block and insider deals (never filled) | DERIVED: no loader writes this table; defined in bharat_alpha/migrations/0001_core.sql | Static (empty) | Empty: use public.nse_bulk_block_deals and public.nse_pit_disclosures
+deal_id | Hash of the vendor row | id | id
+deal_type | bulk, block or insider | text | deals
+side | BUY or SELL | text | deals
+quantity | Shares in the deal | shares | deals
+price | Deal price | INR | deals
+party | Buyer or seller named in the filing | text | deals
+
+[alpha.dq_result] Results of bharat_alpha's data checks | DERIVED: bharat_alpha/src/bharat_alpha/quality/checks.py | EOD (bqa-daily, 06:00 IST) | Operations only
+check_id | Name of the check, with the loader and field it covers | text | meta
+value | Measured value, such as the filled share of a column | see check_id | meta
+
+[alpha.ensemble_weight] Weight of each model member per date | DERIVED: bharat_alpha/src/bharat_alpha/learning/adapt.py | EOD (bqa-daily, 06:00 IST) | Internal model state
+weights | Weight per member model | fraction | model
+
+[alpha.external_fact] Facts copied from this platform's tables, one row per field and change | DERIVED: bharat_alpha/src/bharat_alpha/legacy/importer.py from the public tables named in source | EOD (bqa-daily, 06:00 IST) | Units are those of the source column
+field | Name of the copied field | text | meta
+value | Value of the field | see field | meta
+observed_date | Date the source table gives the value for | date | time
+
+[alpha.external_screen] Test of each copied field before a model may use it | DERIVED: bharat_alpha/src/bharat_alpha/legacy/screen.py | Event-driven (run by hand) | Read n_dates before mean_ic
+field | Field tested | text | meta
+cutoff | Last date used by the test | date | time
+n_dates,eff_dates | Dates tested, and the number that are independent of each other | count | stat
+coverage | Share of stocks that have the field | fraction | stat
+mean_ic | Mean rank correlation of the field with later returns | -1..1 | stat
+t_nw | t-statistic of that mean, corrected for overlap | t-stat | stat
+admitted,reason | Whether the field passed, and why not | boolean or text | stat
+
+[alpha.fo_ban,fo_ban_day] F&O ban list per session | bharat_alpha/src/bharat_alpha/ingest/sources/nse_fo.py~fo_secban | EOD (bqa-daily, 06:00 IST) | fo_ban_day has a row even when nothing is banned
+n_banned | Number of banned stocks that session | count | deriv
+
+[alpha.fo_daily] Stock futures per contract and session | bharat_alpha/src/bharat_alpha/ingest/sources/nse_fo.py~BhavCopy_NSE_FO | EOD (bqa-daily, 06:00 IST) | From mid-2024, when NSE's new file format began
+expiry | Expiry date of the contract | date | time
+close,settle | Closing and settlement price of the contract | INR | price
+underlying | Price of the stock in the same file | INR | price
+open_interest,chg_oi | Open interest and its change | shares | deriv | SHARES (every row checked divides by the lot and equals public.stock_futures_eod_history). features/__init__.py:257-260 treats it as contracts and multiplies by lot_size again
+volume | Contracts traded | contracts | vol
+lot_size | Shares in one contract on that date | shares | deriv | NSE revises lots, so use the lot of the same date
+
+[alpha.fundamental] Fundamentals, estimates and shareholding, one row per field and change | bharat_alpha/src/bharat_alpha/ingest/sources/investsights.py~fundamentals/{symbol} ;; bharat_alpha/src/bharat_alpha/ingest/sources/investsights_estimates.py~analyst-estimates ;; bharat_alpha/src/bharat_alpha/ingest/sources/mc_estimates.py~stock/estimates ;; bharat_alpha/src/bharat_alpha/ingest/sources/mojo_shareholding.py~Stocks_Shareholding | Quarterly (bqa-daily, 06:00 IST) | Units depend on source and field; NSE filing facts come from public.nse_filing_financials
+field | Name of the fact (est_eps_next, promoter holding and so on) | text | fin
+period_end | End of the reporting period the value is for | date | time
+value | Value of the fact | see field | fin
+
+[alpha.index_daily] NSE index levels and valuations | bharat_alpha/src/bharat_alpha/ingest/sources/nse_market.py~ind_close_all | EOD (bqa-daily, 06:00 IST) |
+index_name | NSE index name | text | id
+open,high,low,close | Index level of the session | index points | price
+pe,pb,div_yield | Index price to earnings, price to book and dividend yield | ratio or % | val | NSE moved index P/E from standalone to consolidated earnings in 2021: do not compare across that change
+
+[alpha.index_membership] Which stocks were in an index, from when to when | bharat_alpha/src/bharat_alpha/ingest/sources/nse_constituents.py~ind_nifty500list | Event-driven (bqa-daily, 06:00 IST) | History starts 2026-09-29, the first day it was collected
+index_name | NSE index name | text | id
+from_date,to_date | First day seen in the index and first day seen out | date | time
+
+[alpha.ingest_run] One row per loader and date | DERIVED: bharat_alpha/src/bharat_alpha/ingest/base.py | EOD (bqa-daily, 06:00 IST) | Operations only
+target_date | Date being loaded | date | time
+rows_written | Rows written | count | meta
+
+[alpha.instrument] Securities known to bharat_alpha | bharat_alpha/src/bharat_alpha/ingest/sources/nse_equity_master.py~EQUITY_L.csv | EOD (bqa-daily, 06:00 IST) | Keyed by ISIN
+isin | ISIN of the security | text | id
+name | Company name | text | id
+first_seen,last_seen | First and last session with a bar | date | time
+sector,industry | Sector and industry | text | class | Industry is empty; use public.nse_stocks
+
+[alpha.job_run] Steps of the bharat_alpha daily run | DERIVED: bharat_alpha/src/bharat_alpha/pipeline/daily.py | EOD (bqa-daily, 06:00 IST) | Operations only
+job | Name of the step | text | meta
+
+[alpha.macro_series] World indices, currencies, rates and commodities | bharat_alpha/src/bharat_alpha/ingest/sources/fred.py~fredgraph ;; bharat_alpha/src/bharat_alpha/ingest/sources/mc_global.py~get-global-marketdata | EOD (bqa-daily, 06:00 IST) | US values are known only after the Indian close
+series | Name of the series, such as SP500 | text | id
+obs_date | Date in the source's own calendar | date | time
+value | Value of the series | see series | macro
+
+[alpha.market_flow] Daily FII and DII cash-market flows | bharat_alpha/src/bharat_alpha/ingest/sources/nse_market.py~fiidiiTradeReact ;; bharat_alpha/src/bharat_alpha/ingest/sources/legacy_bridge.py!public.fii_dii_flow | EOD (bqa-daily, 06:00 IST) | Provisional exchange figures; older rows have net only
+category | FII or DII | text | flow
+buy_cr,sell_cr,net_cr | Value bought, sold and net | INR crore | flow | buy and sell are 0 on imported rows where only net is known
+
+[alpha.model] Trained models and their test reports | DERIVED: bharat_alpha/src/bharat_alpha/modeling/train.py, bharat_alpha/src/bharat_alpha/session/model.py | Event-driven (when a model is trained) | A cross-validation score is not live accuracy
+feature_set,label | Set of inputs used, and the outcome the model predicts | text | meta
+params | Settings of the model | jsonb | cfg
+trained_at,promoted_at | When the model was trained and put in use | timestamptz UTC | time
+train_start,train_end | First and last date of the training data | date | time
+cv_report,gate_report | Cross-validation results, and the checks for promotion | jsonb | stat
+artifact_path | Folder of the saved model | text | meta
+
+[alpha.option_daily] Option summary per stock, date and expiry | bharat_alpha/src/bharat_alpha/ingest/sources/nse_fo.py~BhavCopy_NSE_FO | EOD (bqa-daily, 06:00 IST) | Worked out from closing prices, not live quotes
+expiry | Expiry date | date | time
+forward | Forward price implied by calls and puts | INR | deriv
+atm_iv | Implied volatility at the money | fraction a year (0.31 = 31%) | deriv | A fraction here, percent in public tables
+skew | Difference in implied volatility between out-of-the-money puts and calls | fraction a year | deriv
+call_oi,put_oi | Total open interest of calls and puts | shares | deriv
+call_vol,put_vol | Total contracts traded in calls and puts | contracts | deriv
+n_traded | Option contracts (strikes) that traded | count | deriv
+
+[alpha.outcome] Result of each prediction | DERIVED: bharat_alpha/src/bharat_alpha/learning/resolver.py from alpha.daily_bar | EOD (bqa-daily, 06:00 IST) | An outcome: never a model input
+entry_date,exit_date | First and last session of the holding period | date | time
+fwd_return | Return over the holding period | fraction | stat
+universe_mean,universe_median | Mean and median return of all stocks over the same period | fraction | stat
+excess_mean | Return minus the universe mean | fraction | stat
+exit_reason | Why the holding ended | text | stat
+
+[alpha.participant_oi] F&O open interest by type of participant | bharat_alpha/src/bharat_alpha/ingest/sources/nse_market.py~fao_participant_oi | EOD (bqa-daily, 06:00 IST) | Market-wide, no stock detail
+participant | CLIENT, DII, FII or PRO | text | flow
+instrument | Kind of contract (index or stock futures, calls, puts) | text | deriv
+long_oi,short_oi | Open long and short positions | contracts | flow
+
+[alpha.portfolio_run,portfolio_target] Model portfolio built from the recommendations | DERIVED: bharat_alpha/src/bharat_alpha/portfolio/run.py from alpha.recommendation | Event-driven (run by hand) | Paper sizes, not orders
+capital_inr | Capital assumed | INR | cfg
+n_positions | Number of holdings | count | stat
+gross_exposure | Sum of weights; the rest is cash | fraction | risk
+ex_ante_vol | Expected volatility of the invested part | fraction a year | risk
+ex_ante_beta | Expected sensitivity to the market | ratio | risk
+turnover | Share of the book traded, one way | fraction | stat
+est_cost_inr | Estimated trading cost | INR | stat
+binding | Limits that were reached | jsonb | meta
+weight | Share of capital in the stock | fraction | risk
+value_inr | Target value | INR | risk
+shares | Target shares at the decision-date close | shares | risk
+cap_reason | Limit that held the weight down | text | meta
+
+[alpha.prediction,recommendation] Model score per stock, and the published ranking made from it | DERIVED: bharat_alpha/src/bharat_alpha/learning/ledger.py, bharat_alpha/src/bharat_alpha/pipeline/daily.py | EOD (bqa-daily, 06:00 IST) | Not this platform's ranking, which is public.unified_recommendations
+score | Blended model score | score | model
+rank_pct | Position among all stocks (1 is best) | fraction (0-1) | model
+pred_excess | Predicted return minus the universe | fraction | model
+prob_outperform | Modelled chance of beating the universe | fraction | model | Not proven to be calibrated
+interval_lo,interval_hi | Low and high end of the prediction range | fraction | model
+member_scores | Score from each member model | score | model
+rank | Position in the list (1 is best) | rank | model
+action | BUY, HOLD or AVOID label | text | model
+
+[alpha.preopen_snapshot] NSE pre-open auction per stock | bharat_alpha/src/bharat_alpha/ingest/sources/nse_preopen.py~market-data-pre-open | Intraday/Live (bqa-scheduler, about 09:08 IST) | Collected from 2026-10; NSE gives no history
+iep | Indicative equilibrium price: the auction's opening price | INR | micro
+prev_close | Previous close | INR | price
+iep_gap | Auction price against the previous close | fraction (0.02 = 2%) | micro
+buy_qty,sell_qty | Shares wanted and offered in the auction | shares | micro
+imbalance | (buy minus sell) divided by (buy plus sell) | -1..1 | micro
+auction_qty | Shares matched in the auction | shares | micro
+
+[alpha.provider_id] Vendor codes per security | DERIVED: bharat_alpha/src/bharat_alpha/reference/provider_ids.py from public.nse_stocks | Event-driven (run by hand) | Stored only when proven
+provider,provider_key | Vendor and its code for the company | text | id
+resolution | How the code was proven | text | meta
+
+[alpha.realized_eval] Daily grade of each model and member | DERIVED: bharat_alpha/src/bharat_alpha/learning/resolver.py | EOD (bqa-daily, 06:00 IST) | Overlapping periods are not independent
+member | "ensemble" or the member model's name | text | meta
+n | Stocks graded | count | stat
+rank_ic | Rank correlation of score and later return on that date | -1..1 | stat
+topk_excess | Mean return of the top names minus the universe | fraction | stat
+interval_cover | Share of outcomes inside the predicted range | fraction | stat
+
+[alpha.schema_migration] Database changes already applied | DERIVED: bharat_alpha/src/bharat_alpha/db/migrate.py | Event-driven | Operations only
+version,checksum | Name and fingerprint of the change | text | meta
+
+[alpha.session_pick,session_outcome] Picks for the next session (buy at open, sell at close) and their results | DERIVED: bharat_alpha/src/bharat_alpha/session/publish.py | EOD (bqa-daily, 06:00 IST) | Results are outcomes, never model inputs
+strategy | Rule or model that made the pick | text | meta
+score | Model or rule score | score | model
+rank | Position in the list (1 is best) | rank | model
+capacity_inr | Largest sensible position given the stock's usual traded value | INR | risk
+oc_return | Open-to-close return of the stock | fraction | stat
+universe_oc | Mean open-to-close return of all tradeable stocks | fraction | stat
+net_excess | Return after round-trip cost, minus the universe | fraction | stat
+
+[alpha.symbol_history] NSE tickers of each security over time | bharat_alpha/src/bharat_alpha/ingest/sources/nse_corporate.py~symbolchange | Event-driven (bqa-daily, 06:00 IST) | Use the validity dates when joining
+symbol | NSE ticker | text | id
+valid_from,valid_to | First and last date the ticker was used; empty end means current | date | time
+
+[alpha.system_status] Named state values of the engine | DERIVED: bharat_alpha/src/bharat_alpha/db/__init__.py | EOD (bqa-daily, 06:00 IST) | Operations only
+key | Name of the state value | text | meta
+value | The state value | jsonb | meta
+
+[alpha.trading_day] Days NSE traded, taken from the bhavcopy | bharat_alpha/src/bharat_alpha/ingest/sources/nse_bhavcopy.py~sec_bhavdata_full | EOD (bqa-daily, 06:00 IST) | A day exists only if its file exists
+n_instruments | Securities with a bar that day | count | meta

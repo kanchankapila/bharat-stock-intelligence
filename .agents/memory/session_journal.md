@@ -1137,3 +1137,7 @@ A false factor must get source `reviewed_no_action`: the weekly scan rewrites an
 ## 2026-12-29 (Claude) - vendor codes for new listings (AF-20261228-24)
 
 Before saving a value to a table, find who reads it: the per-stock fetchers read vendor codes from `scripts/stocklist.json`, not `nse_stocks`. Use `stock_codes.load_stock_rows()` in any new Python fetcher.
+
+## 2026-12-29 (Claude) - data map
+
+To find any field, search `docs/data_dictionary.csv` (local) or `docs/datamap.md`. "Unused" there comes from reading SQL in signal files: check the code before removing a column. NSE's futures file counts open interest in shares, not contracts.
