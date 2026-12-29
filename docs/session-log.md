@@ -13627,3 +13627,9 @@ Lesson: a forward test that reads another app's log needs a check that the app i
 
 On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
 Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
+
+## 2026-12-29 (Claude) - data map and data dictionary
+
+`docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
+Build: `scripts/datamap_extract.py`, then `scripts/build_datamap.py` (`--check` for completeness). Hand-written inputs are in `src/server/ontology/datamap/`; a wrong source address or job name stops the build.
+Corrected three dictionary entries (credit_rating_events, nse_bulk_block_deals, nse_participant_positions). Opened AF-20261229-09 (futures open interest in `bharat_alpha`), owner to decide.

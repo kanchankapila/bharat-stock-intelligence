@@ -10,8 +10,8 @@
  "source": "NSE archives via nse_bulk_block_fetcher.py.",
  "training_use": "allowed",
  "scoring": {
-  "verdict": "already_used",
-  "reason": "Block-deal net quantity/value are feature_store columns (very sparse)."
+  "verdict": "context_only",
+  "reason": "No scorer reads this table: the feature_store block-deal columns come from block_deals. Read by intraday_day_check.py to explain rejected bars."
  },
  "caveats": [],
  "columns": {

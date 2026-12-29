@@ -10,8 +10,8 @@
  "source": "NSE archives (fao_participant_oi / vol) via nse_fo_market_positioning_fetcher.py.",
  "training_use": "allowed",
  "scoring": {
-  "verdict": "candidate",
-  "reason": "Market-level positioning (FII index-futures long/short ratio) has history back to 2022; a timing context, not a cross-sectional ranker. Untested."
+  "verdict": "context_only",
+  "reason": "Market-level positioning (FII index-futures long/short ratio) has history back to 2022; a timing context, not a cross-sectional ranker. Tested: FII and client futures positions show no edge (measurement.md, Already tested)."
  },
  "caveats": [
   "Market-wide, not per stock."

@@ -149,3 +149,6 @@ data/ranker_snapshots/
 .impeccable/hook.cache.json
 /mcp.json
 research/out/basis-scan-prod-20261217/
+
+# Data dictionary with vendor sample values; built by scripts/build_datamap.py, never committed (this repo is public)
+docs/data_dictionary.csv
