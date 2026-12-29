@@ -43,13 +43,13 @@ Run:
   python trading80_call_alerts_fetcher.py
 """
 
-import json
 import sys
 from pathlib import Path
 
 import requests
 
 from db_compat import connect, ConnWrapper
+from stock_codes import load_stock_rows
 
 API = "https://frapi.trading80.com/callsapi/getCallAlerts?w=yes"
 SOURCE = "trading80"
@@ -75,8 +75,7 @@ def load_sid_to_symbol_map() -> dict[str, str]:
     global _sid_to_symbol
     if _sid_to_symbol is not None:
         return _sid_to_symbol
-    with open(_STOCKLIST_PATH, encoding="utf-8-sig") as f:
-        rows = json.load(f)
+    rows = load_stock_rows(_STOCKLIST_PATH)
     _sid_to_symbol = {
         str(row["stockid"]): row["symbol"].upper()
         for row in rows

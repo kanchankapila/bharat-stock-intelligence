@@ -13,4 +13,11 @@ describe('weekly NSE sync fills missing MoneyControl codes', () => {
   it('runs it as a tracked step, so a failure degrades the job', () => {
     expect(src.slice(step - 80, step)).toContain("T.run('mc-code-backfill'");
   });
+
+  // AF-20261228-24: ET, Tickertape and MarketsMojo codes came only from hand-filled lists.
+  it('looks up the other vendor codes after the list sync and before the mapping audit', () => {
+    const vendor = src.indexOf("T.run('vendor-code-backfill', () => runPython('../../scripts/fill_vendor_codes.py'");
+    expect(vendor).toBeGreaterThan(src.indexOf("T.runQuiet('stock-mapping-sync'"));
+    expect(vendor).toBeLessThan(src.indexOf("T.run('ticker-mapping-audit'"));
+  });
 });

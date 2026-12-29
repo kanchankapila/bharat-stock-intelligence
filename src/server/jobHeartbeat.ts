@@ -202,7 +202,7 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'nse-equity-master',
       'screener-performance-compute',
       // Weekly nse-sync (Sat 02:00) children; a T.run failure fails the parent's verdict.
-      'mc-code-backfill', 'ticker-mapping-audit', 'reconcile-newly-admitted',
+      'mc-code-backfill', 'vendor-code-backfill', 'ticker-mapping-audit', 'reconcile-newly-admitted',
     ]);
 
     const rows = await dbAll('SELECT job_name, last_status, last_success_at FROM job_heartbeat') as

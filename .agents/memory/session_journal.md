@@ -1133,3 +1133,7 @@ Traced all tracked files from the real entry points; 64 proposed for removal, ow
 
 Vendor daily prices are worse than ours on corporate actions; do not switch. 35,300 bars of 140 stocks and 19 factors corrected and read back. Values computed earlier from those bars were not recalculated.
 A false factor must get source `reviewed_no_action`: the weekly scan rewrites any row whose source is `bhavcopy_prev_close`. Open: 20 flagged bars (AF-20261229-02), owner to decide.
+
+## 2026-12-29 (Claude) - vendor codes for new listings (AF-20261228-24)
+
+Before saving a value to a table, find who reads it: the per-stock fetchers read vendor codes from `scripts/stocklist.json`, not `nse_stocks`. Use `stock_codes.load_stock_rows()` in any new Python fetcher.

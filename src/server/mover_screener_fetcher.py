@@ -53,6 +53,7 @@ from curl_cffi import requests as cffi_requests
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from db_compat import connect, translate  # noqa: E402
+from stock_codes import load_stock_rows  # noqa: E402
 
 # ---------------------------------------------------------------------------
 
@@ -145,11 +146,8 @@ ET_SCREENS = [
 def _et_company_map() -> dict | None:
     """{companyId -> NSE symbol} from scripts/stocklist.json (ET's own ids,
     same file et_stats_client.py resolves companyid from)."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "..", "..", "scripts", "stocklist.json")
     try:
-        with open(path, encoding="utf-8-sig") as f:
-            rows = json.load(f)
+        rows = load_stock_rows()
         return {str(r["companyid"]): r["symbol"].upper() for r in rows
                 if r.get("companyid") and r.get("symbol")}
     except Exception as e:
@@ -414,11 +412,8 @@ def _mojo_sid_map() -> dict | None:
     downstream. Same file marketsmojo_technical_fetcher.py uses for the same ids.
     Returns None when the file is missing/unreadable (callers then skip sid-only rows).
     """
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "..", "..", "scripts", "stocklist.json")
     try:
-        with open(path, encoding="utf-8-sig") as f:
-            rows = json.load(f)
+        rows = load_stock_rows()
         return {str(r["stockid"]): r["symbol"].upper() for r in rows
                 if r.get("stockid") and r.get("symbol")}
     except Exception as e:
