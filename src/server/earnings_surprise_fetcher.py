@@ -15,8 +15,8 @@ Two endpoints used per stock:
      No magnitude (estimates locked), but provides recency at quarterly cadence.
      URL: /mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId={mcsymbol}&ex=N&type=eps&financialType=C
 
-financialType is C (consolidated, what analysts forecast) or S (standalone). C is asked first; S only for a company with no
-consolidated figures. One basis per stock, stored in `basis` (AF-20261229-17).
+financialType is C (consolidated) or S (standalone). Both are read and one is kept per stock, stored in `basis`
+(fetch_stock, AF-20261229-17).
 
 Beat scoring:
   - Annual rows: beat_score derived from surprise_pct threshold (±2%).
@@ -190,7 +190,10 @@ def _quarterly_rows(payload: dict) -> list[dict]:
 
 
 def fetch_stock(session, mcsymbol: str) -> tuple[str | None, list[dict]]:
-    """(basis, rows). A failed request ends the stock for this run, so it is never taken for "no consolidated figures"."""
+    """(basis, rows) on the basis with the newer completed year, then the newer quarter; consolidated wins a tie. The vendor
+    stopped the consolidated series of some companies years ago. A failed request ends the stock for this run, so it is
+    never taken for "no figures"."""
+    best, best_key = (None, []), ("", "")
     for basis in ("C", "S"):
         forecast = _get(session, FORECAST_URL.format(scid=mcsymbol, basis=basis))
         hits = _get(session, HITS_URL.format(scid=mcsymbol, basis=basis)) if forecast is not None else None
@@ -199,9 +202,10 @@ def fetch_stock(session, mcsymbol: str) -> tuple[str | None, list[dict]]:
         annual = _annual_rows(forecast)
         annual_dates = {r["period_date"] for r in annual}
         rows = annual + [r for r in _quarterly_rows(hits) if r["period_date"] not in annual_dates]
-        if rows:
-            return basis, rows
-    return None, []
+        key = (max(annual_dates, default=""), max((r["period_date"] for r in rows), default=""))
+        if key > best_key:
+            best, best_key = (basis, rows), key
+    return best
 
 
 # ── db write ────────────────────────────────────────────────────────────────────

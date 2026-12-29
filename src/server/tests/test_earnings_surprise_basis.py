@@ -1,4 +1,4 @@
-"""AF-20261229-17: earnings surprises come from consolidated accounts, one basis per stock."""
+"""AF-20261229-17: earnings surprises use one basis per stock, consolidated unless the vendor's standalone figures are newer."""
 import os
 import sys
 
@@ -7,41 +7,46 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import earnings_surprise_fetcher as esf  # noqa: E402
 
 
-def _answers(monkeypatch, by_basis):
-    asked = []
-
+def _answers(monkeypatch, by_basis, quarters=()):
     def fake(_session, url):
         basis = url[-1]
-        asked.append(basis)
-        eps = by_basis[basis]
-        if eps in (None, {}):
-            return eps
-        return {"data": {"list": []}} if "hits-misses" in url else {"data": {"eps": eps}}
+        if by_basis[basis] in (None, {}) and basis not in quarters:
+            return by_basis[basis]
+        if "hits-misses" in url:
+            return {"data": {"list": [{"quarter": "Sep 2026", "actual": "9", "type": "positive"}] if basis in quarters else []}}
+        return {"data": {"eps": by_basis[basis] or []}}
 
     monkeypatch.setattr(esf, "_get", fake)
-    return asked
 
 
-def _year(actual, avg):
-    return [{"date": "Mar 2026", "actual": actual, "avg": avg, "high": avg, "low": avg}]
+def _year(actual, avg, date="Mar 2026"):
+    return [{"date": date, "actual": actual, "avg": avg, "high": avg, "low": avg}]
 
 
-def test_consolidated_wins_and_standalone_is_not_asked(monkeypatch):
-    asked = _answers(monkeypatch, {"C": _year("60", "59"), "S": _year("32", "27")})
+def test_consolidated_wins_when_both_are_current(monkeypatch):
+    _answers(monkeypatch, {"C": _year("60", "59"), "S": _year("32", "27")})
     basis, rows = esf.fetch_stock(None, "RI")
-    assert (basis, rows[0]["eps_actual"], rows[0]["beat_type"]) == ("C", 60.0, "inline")
-    assert set(asked) == {"C"}
+    assert (basis, len(rows), rows[0]["eps_actual"], rows[0]["beat_type"]) == ("C", 1, 60.0, "inline")
 
 
-def test_standalone_only_when_the_vendor_has_no_consolidated_figures(monkeypatch):
+def test_standalone_when_the_vendor_has_no_consolidated_figures(monkeypatch):
     _answers(monkeypatch, {"C": {}, "S": _year("48", "48")})
     assert esf.fetch_stock(None, "HDF01")[0] == "S"
 
 
-def test_a_failed_request_is_not_read_as_no_consolidated_figures(monkeypatch):
-    asked = _answers(monkeypatch, {"C": None, "S": _year("32", "27")})
+def test_standalone_when_the_consolidated_years_stopped(monkeypatch):
+    _answers(monkeypatch, {"C": _year("75", "70", "Mar 2024"), "S": _year("90", "85")})
+    assert esf.fetch_stock(None, "SBI")[0] == "S"
+
+
+def test_a_label_without_a_forecast_does_not_replace_a_completed_year(monkeypatch):
+    _answers(monkeypatch, {"C": {}, "S": _year("48", "48")}, quarters=("C",))
+    assert esf.fetch_stock(None, "RK01")[0] == "S"
+
+
+def test_a_failed_request_skips_the_stock(monkeypatch):
+    _answers(monkeypatch, {"C": None, "S": _year("32", "27")})
     assert esf.fetch_stock(None, "RI") == (None, [])
-    assert set(asked) == {"C"}
 
 
 def test_storing_one_basis_removes_the_other(pg_conn):

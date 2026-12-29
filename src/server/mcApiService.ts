@@ -298,7 +298,6 @@ export interface McConsolidatedData {
   technicalV2: any | null;
   technicalAnalysisV2?: any | null;
   technicalRating: any | null;
-  ratios?: any;
   shareholdingPattern?: any;
   chartPatterns?: any;
   screeners?: {
@@ -540,15 +539,23 @@ export async function fetchMcAnalystRating(scId: string, symbol?: string): Promi
   return null;
 }
 
-export async function fetchMcEarningsForecast(scId: string, symbol?: string): Promise<McEarningsForecast | null> {
-  const res = await mcFetchJson<McApiResponse<McEarningsForecast>>(
-    `https://api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast?scId=${scId}&ex=N&deviceType=W&frequency=12&financialType=C`,
-    3,
-    symbol
-  );
-  if (res?.success === 1 && res.data) return res.data;
-  return null;
+/**
+ * Estimates on consolidated figures (financialType C), or on standalone ones (S) when the vendor's consolidated series is
+ * missing or ended in an earlier year: HDFC Bank has none, SBI's stopped in 2024 (AF-20261229-17).
+ */
+async function fetchMcEstimate<T>(url: string, symbol?: string): Promise<T | null> {
+  const ask = async (basis: 'C' | 'S') => {
+    const res = await mcFetchJson<McApiResponse<T>>(`${url}&financialType=${basis}`, 3, symbol);
+    const data = res?.success === 1 && res.data ? res.data : null;
+    return { data, newest: Math.max(0, ...(JSON.stringify(data ?? '').match(/\b20\d\d\b/g) ?? []).map(Number)) };
+  };
+  const consolidated = await ask('C');
+  if (consolidated.newest >= new Date().getFullYear()) return consolidated.data;
+  const standalone = await ask('S');
+  return standalone.newest > consolidated.newest ? standalone.data : consolidated.data ?? standalone.data;
 }
+
+export const fetchMcEarningsForecast = (scId: string, symbol?: string) => fetchMcEstimate<McEarningsForecast>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast?scId=${scId}&ex=N&deviceType=W&frequency=12`, symbol);
 
 export async function fetchMcPriceForecast(scId: string, symbol?: string): Promise<McPriceForecast | null> {
   const res = await mcFetchJson<McApiResponse<McPriceForecast>>(
@@ -570,25 +577,9 @@ export async function fetchMcConsensus(scId: string, symbol?: string): Promise<M
   return null;
 }
 
-export async function fetchMcHitsMisses(scId: string, symbol?: string): Promise<McHitsMisses | null> {
-  const res = await mcFetchJson<McApiResponse<McHitsMisses>>(
-    `https://api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId=${scId}&ex=N&type=eps&financialType=C`,
-    3,
-    symbol
-  );
-  if (res?.success === 1 && res.data) return res.data;
-  return null;
-}
+export const fetchMcHitsMisses = (scId: string, symbol?: string) => fetchMcEstimate<McHitsMisses>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId=${scId}&ex=N&type=eps`, symbol);
 
-export async function fetchMcValuation(scId: string, symbol?: string): Promise<McValuation | null> {
-  const res = await mcFetchJson<McApiResponse<McValuation>>(
-    `https://api.moneycontrol.com/mcapi/v1/stock/estimates/valuation?deviceType=W&scId=${scId}&ex=N&financialType=C`,
-    3,
-    symbol
-  );
-  if (res?.success === 1 && res.data) return res.data;
-  return null;
-}
+export const fetchMcValuation = (scId: string, symbol?: string) => fetchMcEstimate<McValuation>(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/valuation?deviceType=W&scId=${scId}&ex=N`, symbol);
 
 export async function fetchMcFinancialOverview(scId: string, symbol?: string): Promise<{ ttmEpsText: string; ttmPeText: string; pbText: string } | null> {
   const res = await mcFetchJson<McApiResponse<{ ttmEpsText: string; ttmPeText: string; pbText: string }>>(
@@ -666,11 +657,6 @@ export async function fetchMcTechnicalIndicators(scId: string, period: 'D' | 'W'
     `https://www.moneycontrol.com/mc/widget/pricechart_technicals/technical_indicator?sc_did=${scId}&page=mc_technicals&classic=true&period=${period}`
   );
   return res;
-}
-
-export async function fetchMcRatios(scId: string, symbol?: string): Promise<any | null> {
-  const url = `https://www.moneycontrol.com/mc/widget/mcfinancials/getFinancialData?classic=true&referenceId=ratios&requestType=S&scId=${scId}&frequency=3`;
-  return mcFetchJson(url, 3, symbol);
 }
 
 export async function fetchMcShareholdingPattern(scId: string, symbol?: string): Promise<any | null> {
@@ -871,7 +857,6 @@ export async function getMcConsolidatedData(scId: string, symbol: string, timefr
     technicalV2,
     technicalAnalysisV2,
     technicalRating,
-    ratios,
     shareholdingPattern,
     chartPatterns
   ] = await Promise.all([
@@ -894,7 +879,6 @@ export async function getMcConsolidatedData(scId: string, symbol: string, timefr
     fetchWithCache(`technical_v2_${timeframe}`, () => fetchMcTechnicalV2(effectiveScId, timeframe)),
     fetchWithCache(`technical_analysis_v2_${timeframe}`, () => fetchMcTechnicalAnalysisV2(effectiveScId, timeframe)),
     fetchWithCache(`technical_rating_${timeframe}`, () => fetchMcTechnicalRating(effectiveScId, timeframe)),
-    fetchWithCache('ratios', () => fetchMcRatios(effectiveScId, symbol)),
     fetchWithCache('shareholding_pattern', () => fetchMcShareholdingPattern(effectiveScId, symbol)),
     fetchWithCache('chart_patterns', () => fetchMcChartPatterns(effectiveScId, symbol)),
   ]);
@@ -923,7 +907,6 @@ export async function getMcConsolidatedData(scId: string, symbol: string, timefr
     technicalV2,
     technicalAnalysisV2,
     technicalRating,
-    ratios,
     shareholdingPattern: shareholdingPattern || extractShareholdingFromInsights(detailedInsights),
     chartPatterns,
     screeners: {

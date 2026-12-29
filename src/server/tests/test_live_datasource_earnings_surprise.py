@@ -11,9 +11,9 @@ from live_datasource_helpers import assert_numeric_and_finite
 
 
 @pytest.mark.live_datasource
-@pytest.mark.parametrize("mcsymbol,expected_basis", [("RI", "C"), ("TCS", "C"), ("HDF01", "S")])
+@pytest.mark.parametrize("mcsymbol,expected_basis", [("RI", "C"), ("TCS", "C"), ("HDF01", "S"), ("SBI", "S")])
 def test_real_endpoints_produce_ml_usable_rows(mcsymbol, expected_basis):
-    """Reliance and TCS are forecast on consolidated figures, HDFC Bank only on standalone ones."""
+    """Reliance and TCS are forecast on consolidated figures, HDFC Bank only on standalone ones, SBI's consolidated series stopped in 2024."""
     basis, rows = esf.fetch_stock(esf.requests.Session(), mcsymbol)
     assert basis == expected_basis
     annual = [r for r in rows if r["period_type"] == "annual"]

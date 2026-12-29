@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('../lib/trpc', () => ({ trpc: {} }));
-import { keyMetrics } from './MCStockInfoPanel';
+import { describe, expect, it } from 'vitest';
+import { keyMetrics } from './keyMetrics';
 
 describe('keyMetrics', () => {
   // Live TCS row, 2026-12-29. Trade Brains answers 403, so the page showed a dash for a return on equity we store.

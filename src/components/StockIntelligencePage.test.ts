@@ -9,7 +9,7 @@ describe('fundamentalRows', () => {
     trailing_pe: 20.25, debt_to_equity: 44.325 };
 
   it('shows stored fractions as percent and rupees as crore', () => {
-    const get = Object.fromEntries(Object.values(fundamentalRows(row, null)).flat());
+    const get = Object.fromEntries(Object.values(fundamentalRows(row)).flat());
     expect(get['Market Cap (Cr)']).toBeCloseTo(1662878.48, 1);
     expect(get['ROE %']).toBeCloseTo(8.759);
     expect(get['Operating Margin %']).toBeCloseTo(11.22);
