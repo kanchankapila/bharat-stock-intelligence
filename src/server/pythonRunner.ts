@@ -344,7 +344,7 @@ export function resetHeavySlot(): void {
 // job timeout eventually fired. Bound the wait so a leak degrades to a loud per-call failure
 // instead of a silent freeze.
 //
-// Root cause: grandchildren spawned by daily_ml_update.py (subprocess.run) and
+// Root cause: grandchildren spawned by daily_ml_update.py (subprocess.run; since removed) and
 // feature_engineering.py (ProcessPoolExecutor) inherited Node's stdio pipe endpoints.
 // When Node killed the parent python.exe via taskkill /T /F the grandchildren survived
 // and kept those endpoints open, so the pipe's 'close' event never fired in Node.

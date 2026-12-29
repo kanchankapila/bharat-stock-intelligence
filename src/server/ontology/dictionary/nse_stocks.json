@@ -7,7 +7,6 @@
  "producers": [
   "scripts/syncAllStockMappings.ts",
   "scripts/sync_mc_scid_map.py",
-  "scripts/updateSectors.ts",
   "src/server/asm_gsm_fetcher.py",
   "src/server/backfill_sector_industry.py",
   "src/server/backfill_sector_mc.py",
