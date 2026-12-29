@@ -417,7 +417,7 @@ CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
         parser_ready=True,
     ),
     # Live-verified 2026-07-30 against updated_urls.json's captured URL (real high-delivery
-    # alert data, dated the prior trading session). Promoted from explore_mc_tl.py's
+    # alert data, dated the prior trading session). Promoted from the old explore_mc_tl.py's
     # build_stockedge_urls(), which already validated this one is market-wide (no per-stock
     # StockEdge ID needed -- StockEdge uses its own opaque numeric ID, unrelated to
     # stocklist.json's stockid/companyid fields, so per-stock StockEdge endpoints from that

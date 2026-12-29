@@ -48,7 +48,6 @@
     "sync:mappings": "tsx scripts/syncAllStockMappings.ts",
     "auth:user": "tsx scripts/auth_user.ts",
     "sync:heatcharting-cookie": "tsx scripts/heatcharting_auth_sync.ts",
-    "update:sectors": "tsx scripts/updateSectors.ts",
     "smoke:ci": "tsx scripts/ci_smoke_test.ts",
     "dq:check": "tsx scripts/run_data_quality_checks.ts",
     "schema:drift": "tsx scripts/checkSchemaDrift.ts",

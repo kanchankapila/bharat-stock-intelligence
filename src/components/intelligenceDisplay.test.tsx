@@ -8,7 +8,6 @@ import { decodeHtmlEntities, percentPoint, stripHtmlToText } from '../lib/intell
 vi.mock('../lib/trpc', () => ({ trpc: {
   getDLPredictions: { useQuery: () => ({ data: [{ symbol: 'TEST', confidence: 0.75, prob_up_1d: 0.75, prob_dn_1d: 0.25, exp_ret_1d: null, exp_ret_5d: 0.025 }], isLoading: false, refetch: vi.fn() }) },
 } }));
-vi.mock('./ScoreRadial', () => ({ ScoreRadial: ({ score }: { score: number }) => <span>score={score}</span> }));
 
 describe('intelligence display regressions', () => {
   it('renders supplied icon nodes without treating them as constructors', () => {

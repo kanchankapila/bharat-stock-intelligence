@@ -788,7 +788,7 @@ large captured URL corpus. A faithful migration must carry both layers:
 | `updated_urls.json` / `updated_urls_verified.json` | Updated/verified subset | 919 rows each | Supplemental subset, not proof that the other 1,064 raw rows are absent |
 | `et_screeners.json` | ETNow POST request captures | 438 request bodies; one failed source-index capture | Exact `screenerId` + `queryCondition` definitions |
 | `et-marketstats-post-requests.json` | ET Marketstats POST request captures | 91 request bodies | Exact technical/intraday operand payloads; combine with four extras in `etMarketstats.ts` |
-| Former `unique_urls.txt` / `unique_urls_stats.json` | Historical deduplicated merged corpus | 3,103 unique URLs of 9,837 lines | Historical input to the consolidated catalog; the removed flat list is available with full Git history via `git show c2ceae0e^:unique_urls.txt` |
+| Former `unique_urls.txt` | Historical deduplicated merged corpus | 3,103 unique URLs of 9,837 lines | Historical input to the consolidated catalog; the removed flat list is available with full Git history via `git show c2ceae0e^:unique_urls.txt` |
 
 `url_explorer.normalizer` groups by host, path structure, and query-key set. The original malformed
 corpus produces 250 structural templates, matching the historical field report. Running the same
@@ -1115,7 +1115,6 @@ parser_version      text
 | TickerTape numeric scorecard | Premium-gated | Keep categorical values; do not fabricate numbers |
 | TapeTide AI-chat endpoints | Authentication required | Excluded; public score/forecast APIs only |
 | StockEdge per-stock APIs | Missing verified ID resolver | Excluded; market-wide high-delivery only |
-| Indiatimes SAS endpoints in `explore_mc_tl.py` | Discovery probes only | Not scheduled ingestion; promote only after parser/live-test work |
 
 ## 14. Implementation File Inventory
 

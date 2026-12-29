@@ -265,8 +265,8 @@ def _backfill_days_to_results(con, as_of: str | None = None) -> None:
     relative to a different day than the row it's writing into. Measured live: 84.6% of
     37,593 symbol-days across the prior 34 trading days were wrong under the old code.
 
-    `as_of` overrides logical_trading_date() for a one-off historical repair pass (see
-    backfill_days_to_next_results.py) -- the daily scheduled call always passes None.
+    `as_of` overrides logical_trading_date() for a historical repair pass --
+    the daily scheduled call always passes None.
 
     A-07 (2026-10-08): a rescheduled date leaves the old (scid, result_date) row behind, and
     MIN() counted down to it (63 of 64 measured reschedules: the later date was real). The
