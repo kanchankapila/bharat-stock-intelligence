@@ -22,3 +22,10 @@ lots.
 `futures_test.py`, output in `output-futures-test.txt`, rules in `docs/audits/2026-12-28-stock-futures-long-short-preregistration.md`. Long minus short nets +0.106% per 3 sessions on 2013-2021 (t 1.38) and -0.048% on 2022-2026;
 short against NIFTY +0.056% and -0.126%. The ranking is right a little more often than not in both periods; the gain is smaller than the cost since 2022. `fast_filings.py`: reading order wins within a minute does not pay either.
 To repeat: `share_cache.py <folder>`, then `futures_test.py <folder>`; the futures and delivery files come from NSE's daily archive.
+
+## The other December studies on corrected prices (29 December): no verdict changes
+`output-december-rerun.txt`; figures in `docs/measurement-history.md` (AF-20261228-12). To repeat, from the repo root:
+- `rerun_corrected.py research/out/af-20261217-12/<script>.py` runs those studies unchanged, with the recorded split factor in the previous close.
+- The seasonality, sector and turn-of-month scripts read the folder `fix_prev_close.py` writes.
+- `unread_tables_extract.py <folder>` rebuilds the inputs of `research/out/unread-tables-20261225/run.py` in `raw/` and `fix/` (both must exist).
+- `btst_1500.py` splits the 15:00 buys into stocks locked at their price limit and stocks that could be bought.
