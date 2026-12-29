@@ -17,7 +17,6 @@ sid is resolved via scripts/stocklist.json's tickertape_sid field
 lookup — see that script for how sid is obtained.
 """
 
-import json
 from pathlib import Path
 
 import requests
@@ -26,6 +25,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fetch_utils import retry_get
+from stock_codes import load_stock_rows
 
 
 
@@ -56,8 +56,7 @@ def load_tickertape_sid_map() -> dict[str, str]:
     if _symbol_to_sid is not None:
         return _symbol_to_sid
 
-    with open(_STOCKLIST_PATH, encoding="utf-8-sig") as f:
-        rows = json.load(f)
+    rows = load_stock_rows(_STOCKLIST_PATH)
 
     _symbol_to_sid = {
         row["symbol"].upper(): row["tickertape_sid"]

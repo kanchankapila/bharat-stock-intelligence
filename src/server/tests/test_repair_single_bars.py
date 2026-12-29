@@ -243,3 +243,27 @@ def test_adjusted_official_bars_need_a_confirmed_later_bar_and_no_unrecorded_rig
         assert rows('SPLIT') == [tuple(round(v, 4) for v in at(0.5))] * 3            # the split of 2027 has not happened yet
         assert {s: rows(s) for s in stored if s != 'SPLIT'} == {s: v for s, v in before.items() if s != 'SPLIT'}
     assert m.adjusted_ops(pg_conn, [('SPLIT', str(days[0]))])[0] == []               # a second run changes nothing
+
+
+def test_adjusted_official_bars_correct_a_bar_flagged_for_its_price_and_clear_the_flag(pg_conn, dump, tmp_path):
+    """AF-20261229-02: SETCO 2026-06-01 stood at 15.62 against 28.62 at NSE, flagged ohlc_inconsistent. The nightly scan
+    re-judges such a flag and cleared IRISDOREME's with the wrong price still in place. Other flags are not about the price."""
+    m = _load()
+    _seed(pg_conn)
+    pg_conn.execute("ALTER TABLE stock_ohlcv ADD COLUMN adjustment_basis TEXT")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL)")
+    pg_conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, action_type TEXT, record_date DATE)")
+    reasons = {'BADPRICE': 'ohlc_inconsistent', 'CLOSEDDAY': 'closed session: universe-wide flat zero-volume bar'}
+    for sym, reason in reasons.items():
+        for day, k, flag in (('2026-06-19', 0.55, 1), ('2026-06-22', 1.0, 0)):
+            pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,?,?,NULL)",
+                            (sym, day, *(v * k for v in RAW[:4]), RAW[4], flag, reason if flag else None))
+            pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'EQ',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.commit()
+    listed = tmp_path / 'listed.csv'
+    listed.write_text('symbol,date\n' + ''.join(f'{s},2026-06-19\n' for s in reasons))
+    assert m.main(['--official-bars', str(listed), '--adjusted', '--apply', '--dump-path', dump], conn=pg_conn) == 0
+    got = {r[0]: (round(r[1], 4), r[2], r[3]) for r in pg_conn.execute(
+        "SELECT symbol, close, is_suspect, suspect_reason FROM stock_ohlcv WHERE date = '2026-06-19' AND symbol IN ('BADPRICE', 'CLOSEDDAY')").fetchall()}
+    assert got == {'BADPRICE': (round(RAW[3], 4), 0, None),
+                   'CLOSEDDAY': (round(RAW[3] * 0.55, 4), 1, reasons['CLOSEDDAY'])}

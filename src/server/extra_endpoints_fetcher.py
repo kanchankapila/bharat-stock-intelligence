@@ -30,6 +30,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
 from core_universe import core_only
 from db_compat import connect
+from stock_codes import load_stock_rows
 from sveltekit_data import TAPETIDE_SECTIONS, decode_data_json, tapetide_payloads
 from endpoint_registry import (
     ensure_endpoint_registry_schema,
@@ -272,8 +273,7 @@ def main():
         print(f"Error: stocklist.json not found at {STOCKLIST_PATH}")
         sys.exit(1)
 
-    with open(STOCKLIST_PATH, "r", encoding="utf-8-sig") as f:
-        stocks = json.load(f)
+    stocks = load_stock_rows(STOCKLIST_PATH)
 
     if args.symbol:
         stocks = [s for s in stocks if s.get("symbol", "").upper() == args.symbol.upper()]
