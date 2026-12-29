@@ -34,8 +34,8 @@ record when one column holds many shapes. Example: `raw.counterparties[].netQuan
 
 | Status | Columns | JSON keys | JSON keys, endpoint probe | Meaning here |
 |---|---|---|---|---|
-| Active (Used in Signals) | 1,385 | 253 | 0 | Scoring, feature or model code reads it, or it is part of a published score table |
-| Available (Unused) | 3,325 | 6,166 | 7,577 | Stored and filled, but no signal code reads it; pages and research may |
+| Active (Used in Signals) | 1,398 | 254 | 0 | Scoring, feature, model or entry-rule code reads it, or it is part of a published score table |
+| Available (Unused) | 3,312 | 6,165 | 7,577 | Stored and filled, but no signal code reads it; pages and research may |
 | Deprecated | 157 | 46 | 0 | The table or the module behind it is retired or dormant |
 | Orphaned | 188 | 0 | 0 | Always empty, or the table has no rows |
 
@@ -60,12 +60,9 @@ The first group does not need to predict returns to be useful.
 
 | Use | Fields | What it could do | Limits |
 |---|---|---|---|
-| cost and risk | `mc_pricefeed_daily`: `upper_circuit`, `lower_circuit` | Refuse a fill at a locked price band, in backtests and in live entry plans | 2,621 stocks from 2026-06-30; F&O stocks have no fixed band |
-| cost and risk | `orderflow_minute`: `spread_bps` | Replace the assumed trading cost with the measured bid-ask spread | About 50 stocks, from 2026-12-22. The order-flow test on this table is frozen: do not read its results early |
 | cost and risk | `nse_universe_history`: `avg_price` | Fill backtests at the day's average price (VWAP), a steadier assumption than the open or close | From 2021-01-01, whole market; raw prices, so adjust for splits |
 | cost and risk | `stock_option_features_history`: `straddle_pct`, `atm_iv` | Size positions by the move the options market expects, for example before results | 309 symbols from 2021-01-01. As a direction signal, implied volatility and skew have failed |
-| cost and risk | `stock_corporate_action_history`: `announce_date` | Skip a stock for 5 sessions after a bonus or split is announced; the avoid rule is a lead (AF-20261220-19) | The lead still needs a forward run. The date is filled on 98% of the 3,350 bonus and split rows |
-| return ideas, untested or not finished | `nse_filing_financials`: `pat_owners`, `revenue_ytd`, `cfo_ytd` | Post-results drift with owner profit and cash flow, dated by the moment of filing | From 2025-10-08 only. The profit-growth version is a lead that does not yet pay after costs |
+| return ideas, untested or not finished | `nse_filing_financials`: `pat_owners` | Post-results drift on the owners' share of profit | Registered for 2027-06-30 beside AF-20261008-42 (AF-20261229-10); no look before that date. The cash-flow version was tested on 2026-12-29: buying fails, avoiding passes narrowly |
 | return ideas, untested or not finished | `cmots_quarterly_results`: `revenue`, `pat_owners`, `diluted_eps` | A longer history for the same drift test, back to 2001 | 954 stocks. No publication time: join a filing date or assume the legal deadline |
 | return ideas, untested or not finished | `fundamental_observations`: `values_json` | Changes in analyst estimates, stored as they were seen | From 2026-10-24. A forward arm already runs on it; earlier target-revision tests showed no edge |
 | return ideas, untested or not finished | `mc_price_forecast`: `high`, `low` | How far analysts disagree, (high - low) / mean, as a risk flag | 992 stocks from 2026-06-30, few dates per stock. Target upside itself reads negative |
@@ -78,6 +75,8 @@ The first group does not need to predict returns to be useful.
 | Tables | Result |
 |---|---|
 | `nse_participant_positions` | FII and client futures positions: no edge |
+| `et_cashflow_history` | cash flow against profit in the week after results: buying the best fifth fails; avoiding the worst fifth passed narrowly and has faded since 2024 |
+| `orderflow_minute` | its spread column was measured once, for the cost table; the rest belongs to a frozen test, do not read it early |
 | `nse_short_selling` | reported short selling, alone and with news: no edge |
 | `stock_futures_oi_history`, `stock_futures_eod_history` | open-interest change orders stocks correctly but loses after costs; futures carry earns less than it costs |
 | `index_option_oi`, `nt_index_oi_eod`, `index_max_pain` | put-call ratio and option skew: no edge |
@@ -256,7 +255,7 @@ address is not in the file it cites, or a job does not exist.
 | `deep_learning_predictions` | Per-stock predictions of the retired LSTM/TFT deep-learning engine (up/down probabilities at 1/5/15 days, expected return, confidence) plus the realised outcome filled la… | Internal (derived) | Static | 25 / 0 | 0 used, 0 unused, 25 empty |
 | `dl_model_performance` | Daily evaluation and drift rows for the deep-learning model (accuracy, AUC, drift score, retrain flag). | Internal (derived) | EOD | 15 / 0 | 0 used, 9 unused, 6 empty |
 | `early_hours_predictions` | Pre-open list of stocks expected to move early in the session, scored from the pre-open auction gap, order-book imbalance, delivery spike and corporate actions. | Internal (derived) | EOD | 11 / 1 | 12 used, 0 unused |
-| `earnings_calendar_snapshots` | Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue) so a later reader can see what was known on each date. | InvestSights | EOD | 10 / 0 | 0 used, 10 unused |
+| `earnings_calendar_snapshots` | Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue) so a later reader can see what was known on each date. | InvestSights | EOD | 10 / 0 | 3 used, 7 unused |
 | `earnings_preview_snapshots` | Pre-results 'earnings preview' scores per stock for the upcoming quarter (equal-weight and learned variants, percentile, decile, features), frozen per as-of date for forw… | Internal (derived) | EOD | 13 / 13 | 26 used, 0 unused |
 | `eco_calendar` | Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus values. | MoneyControl | EOD | 14 / 0 | 0 used, 14 unused |
 | `engine_composite_scores` | Equal-weight composite of the per-engine scores per stock per day, a research benchmark for the ranker blend. | Internal (derived) | Weekly | 5 / 0 | 0 used, 5 unused |
@@ -379,7 +378,7 @@ address is not in the file it cites, or a job does not exist.
 | `mc_pattern_signals` | Daily per-stock aggregate of MoneyControl's active technical-picks chart patterns (counts of active buy and sell patterns, their net, and the mean target return of the bu… | MoneyControl | EOD | 7 / 0 | 4 used, 3 unused |
 | `mc_price_forecast` | MoneyControl's analyst 12-month price-target range (lowest, mean and highest target) per stock, snapshotted on each fetch day. Read only by dataQualityChecks.ts today. | MoneyControl | EOD | 5 / 0 | 0 used, 5 unused |
 | `mc_price_shockers` | MoneyControl 'price shockers' list: stocks with a large price move since their latest quarterly result, with the gain since the result date. mc_earnings_fetcher.py flags … | MoneyControl | EOD | 7 / 0 | 3 used, 4 unused |
-| `mc_pricefeed_daily` | Daily per-stock snapshot of MoneyControl's NSE equity-cash price feed: price, valuation ratios (standalone and consolidated), long-horizon CAGR, 52-week range, moving ave… | MoneyControl | EOD | 50 / 0 | 28 used, 22 unused |
+| `mc_pricefeed_daily` | Daily per-stock snapshot of MoneyControl's NSE equity-cash price feed: price, valuation ratios (standalone and consolidated), long-horizon CAGR, 52-week range, moving ave… | MoneyControl | EOD | 50 / 0 | 30 used, 20 unused |
 | `mc_quarterly_estimates` | MoneyControl's latest-quarter consensus estimate against the actual for revenue and net profit, with its surprise label; fills the gap left by mc_estimates_hits_misses, w… | MoneyControl | Quarterly | 11 / 0 | 0 used, 11 unused |
 | `mc_scid_map` | Fallback crosswalk from MoneyControl's earnings-feed company code (scid) to the NSE symbol, for companies nse_stocks.mcsymbol cannot place (mostly recent IPO and SME list… | MoneyControl | Weekly | 5 / 0 | 2 used, 3 unused |
 | `mc_seasonality_best_stocks` | MoneyControl seasonality 'high probability stocks' lists: for each calendar month, up to 50 stocks that have historically risen (bullish) or fallen (bearish) in that mont… | MoneyControl | Monthly | 11 / 0 | 0 used, 11 unused |
@@ -403,7 +402,7 @@ address is not in the file it cites, or a job does not exist.
 | `news_sentiment_items` | Scored news items: sentiment label and score, impact, category, tagged symbols, sector, and FinBERT tone probabilities; the source of news features. | NSE India + BSE India + Economic Times + Google News + Mint + CNBC-TV18 + Investing.com + Business Standard | Intraday/Live | 22 / 2 | 9 used, 15 unused |
 | `news_symbol_link` | One row per (news item, symbol) link with publication time and sentiment, the join table news features read. | Internal (derived) | EOD | 4 / 0 | 3 used, 1 unused |
 | `nse_bulk_block_deals` | NSE bulk and block deals (client, side, quantity, price, value) per session. | NSE India | EOD | 12 / 0 | 0 used, 11 unused, 1 empty |
-| `nse_corporate_announcements` | NSE corporate announcements (category, subject, attachment, industry, announced/disseminated times). | NSE India | EOD | 13 / 0 | 0 used, 13 unused |
+| `nse_corporate_announcements` | NSE corporate announcements (category, subject, attachment, industry, announced/disseminated times). | NSE India | EOD | 13 / 0 | 4 used, 9 unused |
 | `nse_filed_corporate_actions` | Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing dates, categories). | InvestSights | EOD | 12 / 0 | 4 used, 8 unused |
 | `nse_filing_financial_observations` | Raw observations of NSE XBRL financial-results filings (payload as filed), kept so parses can be re-derived. | NSE India | Quarterly | 9 / 24 | 0 used, 33 unused |
 | `nse_filing_financials` | Parsed quarterly results from NSE XBRL filings (revenue, PAT, PBT, EPS, assets, YTD cash flow), dated by NSE broadcast time: the point-in-time results source. | NSE India | Quarterly | 25 / 0 | 8 used, 17 unused |
@@ -417,9 +416,9 @@ address is not in the file it cites, or a job does not exist.
 | `nse_results_filings` | Index of NSE financial-results filings (period, audited, consolidated, Ind-AS flags, filing and broadcast times, XBRL URL): the results calendar as it actually happened. | NSE India | Quarterly | 21 / 0 | 5 used, 16 unused |
 | `nse_shareholding_history` | NSE shareholding-pattern filings per stock per quarter (promoter, public, employee-trust %), with submission and broadcast times and revisions. | NSE India | Quarterly | 14 / 0 | 0 used, 14 unused |
 | `nse_short_selling` | NSE's daily short-selling disclosure: shares that clients told their brokers were sold short, per stock and session. | NSE India | EOD | 5 / 0 | 0 used, 5 unused |
-| `nse_stocks` | The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships, F&O eligibility, surveillance flags, vendor ids and universe admission. | NSE India + MoneyControl + NiftyTrader | EOD | 39 / 0 | 16 used, 23 unused |
+| `nse_stocks` | The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships, F&O eligibility, surveillance flags, vendor ids and universe admission. | NSE India + MoneyControl + NiftyTrader | EOD | 39 / 0 | 17 used, 22 unused |
 | `nse_symbol_isin` | Every NSE symbol to ISIN pair seen in the exchange's CM bhavcopy since 2021, with series; lets the backtest admit a bhavcopy-only symbol only when its ISIN is an equity (… | NSE India | EOD | 5 / 0 | 0 used, 5 unused |
-| `nse_universe_history` | Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price, volume, turnover, trades, delivery): survivorship-free raw prices. | NSE India | EOD | 14 / 0 | 10 used, 4 unused |
+| `nse_universe_history` | Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price, volume, turnover, trades, delivery): survivorship-free raw prices. | NSE India | EOD | 14 / 0 | 12 used, 2 unused |
 | `nt_fno_dashboard` | NiftyTrader F&O dashboard per stock per session: price, max pain, PCR, call/put OI and volume, OI changes and an OI direction score. | NiftyTrader | EOD | 18 / 0 | 4 used, 14 unused |
 | `nt_fno_expiry` | F&O symbols with their upcoming expiries and lot sizes from NiftyTrader. | NiftyTrader | Weekly | 4 / 0 | 2 used, 2 unused |
 | `nt_index_change_oi` | Per-strike change in index option OI and its value at the close, per index, expiry and session (NiftyTrader). | NiftyTrader | EOD | 11 / 0 | 0 used, 11 unused |
@@ -473,7 +472,7 @@ address is not in the file it cites, or a job does not exist.
 | `so_option_chain` | End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both calls and puts. | Trendlyne | EOD | 29 / 0 | 8 used, 21 unused |
 | `so_stock_oi_summary` | Per-stock option summary per session: max pain, ATM strike, MWPL usage, call/put IV, PCR. | Trendlyne | EOD | 13 / 0 | 6 used, 4 unused, 3 empty |
 | `stock_block_deal_daily` | Per stock per day aggregate of block deals (buy, sell, net quantity, value, count). | NSE India | EOD | 8 / 0 | 4 used, 4 unused |
-| `stock_corporate_action_history` | MoneyControl corporate-action history (dividend, bonus, rights, split) with announce/record dates, ratio and amount, back to the 1990s. | MoneyControl | Event-driven | 11 / 20 | 3 used, 28 unused |
+| `stock_corporate_action_history` | MoneyControl corporate-action history (dividend, bonus, rights, split) with announce/record dates, ratio and amount, back to the 1990s. | MoneyControl | Event-driven | 11 / 20 | 4 used, 27 unused |
 | `stock_delivery_data` | Daily delivery quantity and percentage per stock (NSE security-wise delivery). | NSE India | EOD | 7 / 0 | 4 used, 3 unused |
 | `stock_delivery_volume` | NSE delivery data per stock per series from the bhavcopy (traded vs deliverable quantity). | NSE India | EOD | 7 / 0 | 5 used, 2 unused |
 | `stock_earnings_beats` | Per-stock quarterly EPS vs consensus (actual, average/high/low estimate, surprise %, beat type). | MoneyControl | Quarterly | 12 / 0 | 8 used, 4 unused |
@@ -572,7 +571,7 @@ address is not in the file it cites, or a job does not exist.
 | `external_screen` | Test of each copied field before a model may use it | Internal (derived) | Event-driven | 12 / 0 | 0 used, 11 unused, 1 empty |
 | `fo_ban` | F&O ban list per session | NSE India | EOD | 2 / 0 | 2 used, 0 unused |
 | `fo_ban_day` | F&O ban list per session | NSE India | EOD | 4 / 0 | 2 used, 2 unused |
-| `fo_daily` | Stock futures per contract and session | NSE India | EOD | 12 / 0 | 7 used, 5 unused |
+| `fo_daily` | Stock futures per contract and session | NSE India | EOD | 12 / 0 | 6 used, 6 unused |
 | `fundamental` | Fundamentals, estimates and shareholding, one row per field and change | MoneyControl + InvestSights + MarketsMojo | Quarterly | 6 / 0 | 6 used, 0 unused |
 | `index_daily` | NSE index levels and valuations | NSE India | EOD | 11 / 0 | 4 used, 7 unused |
 | `index_membership` | Which stocks were in an index, from when to when | NSE India | Event-driven | 5 / 0 | 0 used, 5 unused |
@@ -581,7 +580,7 @@ address is not in the file it cites, or a job does not exist.
 | `job_run` | Steps of the bharat_alpha daily run | Internal (derived) | EOD | 7 / 140 | 3 used, 144 unused |
 | `macro_series` | World indices, currencies, rates and commodities | MoneyControl + FRED | EOD | 5 / 0 | 4 used, 1 unused |
 | `market_flow` | Daily FII and DII cash-market flows | NSE India | EOD | 7 / 0 | 4 used, 3 unused |
-| `model` | Trained models and their test reports | Internal (derived) | Event-driven | 13 / 169 | 21 used, 161 unused |
+| `model` | Trained models and their test reports | Internal (derived) | Event-driven | 13 / 169 | 23 used, 159 unused |
 | `option_daily` | Option summary per stock, date and expiry | NSE India | EOD | 13 / 0 | 9 used, 4 unused |
 | `outcome` | Result of each prediction | Internal (derived) | EOD | 12 / 0 | 7 used, 5 unused |
 | `participant_oi` | F&O open interest by type of participant | NSE India | EOD | 7 / 0 | 6 used, 1 unused |

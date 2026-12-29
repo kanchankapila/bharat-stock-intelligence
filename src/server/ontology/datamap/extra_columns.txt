@@ -221,7 +221,7 @@ n_banned | Number of banned stocks that session | count | deriv
 expiry | Expiry date of the contract | date | time
 close,settle | Closing and settlement price of the contract | INR | price
 underlying | Price of the stock in the same file | INR | price
-open_interest,chg_oi | Open interest and its change | shares | deriv | SHARES (every row checked divides by the lot and equals public.stock_futures_eod_history). features/__init__.py:257-260 treats it as contracts and multiplies by lot_size again
+open_interest,chg_oi | Open interest and its change | shares | deriv | SHARES (every row checked divides by the lot and equals public.stock_futures_eod_history). Never multiply by lot_size: feature set fs1 did, fs2 does not (AF-20261229-09)
 volume | Contracts traded | contracts | vol
 lot_size | Shares in one contract on that date | shares | deriv | NSE revises lots, so use the lot of the same date
 

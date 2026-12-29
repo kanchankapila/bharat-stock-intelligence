@@ -33,27 +33,42 @@ export interface TradeFacts {
   rise: RiseFacts | null;
 }
 
-interface Bar { open: unknown; high: unknown; low: unknown; close: unknown; prev_close: unknown }
+interface Bar { open: unknown; high: unknown; low: unknown; close: unknown; prev_close: unknown; upper?: unknown; lower?: unknown }
+
+export interface BandState {
+  date: string;
+  lock: CircuitLock | null;
+  /** The day's price band as % from the prior close; null for futures stocks and where no band is stored. */
+  upPct: number | null;
+  downPct: number | null;
+}
 
 const num = (v: unknown): number | null => {
   const x = typeof v === 'string' ? Number(v) : v;
   return typeof x === 'number' && Number.isFinite(x) ? x : null;
 };
 
-/** Pure: a bar that traded at one price beyond the prior close was locked at that side's price band. */
+/**
+ * Pure: a close at the exchange's price band is locked at that side. Where no band is stored, a bar that traded at one
+ * price beyond the prior close counts. One-price bars alone found 4 of 471 upper-band closes in liquid names since October.
+ */
 export function circuitLock(bar: Bar): CircuitLock | null {
   const [o, h, l, c, p] = [bar.open, bar.high, bar.low, bar.close, bar.prev_close].map(num);
+  const up = num(bar.upper), down = num(bar.lower);
+  if (c != null && up && c >= up * 0.9995) return 'UPPER';
+  if (c != null && down && c <= down * 1.0005) return 'LOWER';
   if (o == null || h == null || l == null || c == null || p == null) return null;
   if (!(o === h && h === l && l === c)) return null;
   return c > p ? 'UPPER' : c < p ? 'LOWER' : null;
 }
 
 /** The latest clean daily bar per symbol (last 15 days) with its lock state (AF-20261117-08). */
-export async function fetchCircuitLocks(symbols: string[]): Promise<Map<string, { date: string; lock: CircuitLock | null }>> {
-  const out = new Map<string, { date: string; lock: CircuitLock | null }>();
+export async function fetchCircuitLocks(symbols: string[]): Promise<Map<string, BandState>> {
+  const out = new Map<string, BandState>();
   if (!symbols.length) return out;
   const rows = await dbAll<Bar & { symbol: string; date: string }>(`
-    SELECT symbol, date, open, high, low, close, prev_close FROM (
+    SELECT b.*, CASE WHEN COALESCE(s.fno_eligible, 0) = 0 THEN m.upper_circuit END AS upper,
+           CASE WHEN COALESCE(s.fno_eligible, 0) = 0 THEN m.lower_circuit END AS lower FROM (
       SELECT symbol, CAST(date AS TEXT) AS date, open, high, low, close,
              lag(close) OVER (PARTITION BY symbol ORDER BY date) AS prev_close,
              row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
@@ -61,9 +76,14 @@ export async function fetchCircuitLocks(symbols: string[]): Promise<Map<string, 
       WHERE symbol IN (${symbols.map(() => '?').join(',')})
         AND date >= current_date - 15 AND COALESCE(is_suspect, 0) = 0
     ) b
+    LEFT JOIN mc_pricefeed_daily m ON m.symbol = b.symbol AND m.date = CAST(b.date AS DATE)
+    LEFT JOIN nse_stocks s ON s.symbol = b.symbol
     WHERE rn = 1
   `, symbols);
-  for (const r of rows) out.set(r.symbol, { date: r.date, lock: circuitLock(r) });
+  for (const r of rows) {
+    const p = num(r.prev_close), pct = (band: unknown) => (p && num(band) ? (num(band)! / p - 1) * 100 : null);
+    out.set(r.symbol, { date: r.date, lock: circuitLock(r), upPct: pct(r.upper), downPct: pct(r.lower) });
+  }
   return out;
 }
 
@@ -128,7 +148,7 @@ export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, Tr
   const [locks, lists, traded, hv, results, rise] = await Promise.all([
     fetchCircuitLocks(symbols).catch((e) => {
       console.warn('[tradeFacts] price-band lock unavailable:', (e as Error).message);
-      return new Map<string, { date: string; lock: CircuitLock | null }>();
+      return new Map<string, BandState>();
     }),
     // Current exchange lists, from asm_gsm_fetcher. technical_signals.asm_flag is a daily copy that
     // reads 0 for every name on a day the copy did not run (2026-12-18), so it is not read here.

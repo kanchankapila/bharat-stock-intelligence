@@ -5,6 +5,8 @@ import collections
 
 TESTED = [  # unused, and already tested without success: .claude/rules/measurement.md, "Already tested"
     ("nse_participant_positions", "FII and client futures positions: no edge"),
+    ("et_cashflow_history", "cash flow against profit in the week after results: buying the best fifth fails; avoiding the worst fifth passed narrowly and has faded since 2024"),
+    ("orderflow_minute", "its spread column was measured once, for the cost table; the rest belongs to a frozen test, do not read it early"),
     ("nse_short_selling", "reported short selling, alone and with news: no edge"),
     ("stock_futures_oi_history, stock_futures_eod_history", "open-interest change orders stocks correctly but loses after costs; futures carry earns less than it costs"),
     ("index_option_oi, nt_index_oi_eod, index_max_pain", "put-call ratio and option skew: no edge"),
@@ -112,7 +114,7 @@ record when one column holds many shapes. Example: `raw.counterparties[].netQuan
 
 {table(["Status", "Columns", "JSON keys", "JSON keys, endpoint probe", "Meaning here"], [
     (s, n(by[s, "col"]), n(by[s, "key"]), n(by[s, "probe"]), m) for s, m in zip(statuses, (
-        "Scoring, feature or model code reads it, or it is part of a published score table",
+        "Scoring, feature, model or entry-rule code reads it, or it is part of a published score table",
         "Stored and filled, but no signal code reads it; pages and research may",
         "The table or the module behind it is retired or dormant", "Always empty, or the table has no rows"))])}
 

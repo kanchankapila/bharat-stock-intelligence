@@ -202,6 +202,8 @@ def parse_xbrl(text: str, expected_period_end: date | None = None,
         raise XbrlParseError("consolidation_mismatch")
 
     out = {k: money(tags, QUARTER) for k, tags in MONEY_TAGS.items()}
+    if out["pat_owners"] == 0 and out["pat"]:
+        out["pat_owners"] = None  # filers without outside shareholders leave it at 0; that is not a zero profit
     eps = next((facts[(t, QUARTER)] for t in EPS_TAGS if (t, QUARTER) in facts), None)
     out["eps_basic"] = num(eps) if eps is not None and inr(eps, "INRPerShare") else None
     out["total_assets"] = money(("Assets",), INSTANT)

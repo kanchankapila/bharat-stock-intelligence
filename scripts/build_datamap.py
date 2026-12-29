@@ -261,6 +261,7 @@ class Usage:
         files = {f for t in SIGNAL_TABLES for f in line.writers(t) if f.endswith((".py", ".ts"))}
         writes = re.compile(rf"\b(?:UPDATE|INTO)\s+\"?(?:{'|'.join(SIGNAL_TABLES)})\b", re.I)
         files |= {p.name for p in SERVER.glob("*.py") if p.name != "data_integrity_repair.py" and writes.search(text_of(p.name))}
+        files |= {"planGuard.ts", "tradeFacts.ts"}  # they decide whether an entry is allowed
         for f in sorted(files):
             self.scan(f, "public")
         base = ROOT / "bharat_alpha/src/bharat_alpha"

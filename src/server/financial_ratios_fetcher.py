@@ -401,8 +401,8 @@ def compute_ratios(
     tier1_capital = _num(r0.get("keyPerformanceTier1"))
     tier2_capital = _num(r0.get("keyPerformanceTier2"))
     gross_npa_pct = _num(r0.get("grossNPAPercentage"))
-    net_npa_pct = _num(r0.get("netNPAPercentage"))
-    net_npa_to_advances = _num(r0.get("netNPAToAdvancesPercentage"))
+    # The vendor's netNPAPercentage repeats the gross ratio; net NPA to advances is what "net NPA" means (AF-20261229-12).
+    net_npa_to_advances = net_npa_pct = _num(r0.get("netNPAToAdvancesPercentage"))
     num_branches = _num(r0.get("numberOfBranches"))
     int_income_per_employee = _num(r0.get("interestIncomePerEmployee"))
     np_per_employee = _num(r0.get("npPerEmployee"))

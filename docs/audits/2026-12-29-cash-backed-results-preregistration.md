@@ -41,3 +41,19 @@ whether top-fifth excess is higher, paired by cohort week, one-sided t of at lea
 
 ## What a result means
 A pass earns a forward check, never a ranker weight. A fail is recorded and not rerun with another threshold, window or season.
+
+## Result (run once, 2026-12-29; `research/out/cash-backed-results-20261229/output.txt`)
+
+51 cohort weeks, 4,590 filings. Excess over the average eligible name, next open to the open five sessions later, before costs:
+
+| | All | 2021-2023 | 2024-2026 | As first published only (19 weeks) | Frozen outcome |
+|---|---|---|---|---|---|
+| H1, buy the top fifth | +0.12% (t 0.68) | +0.14% (t 0.46) | +0.12% (t 0.49) | +0.05% (t 0.15) | **FAIL**; -0.18% after 0.30% cost |
+| H2, avoid the bottom fifth | -0.43% (t -1.99, bar 1.96) | -0.81% (t -2.36) | -0.20% (t -0.77) | -0.20% (t -0.56) | **PASS**, by 0.03 of a t |
+
+**Judgement, separate from the frozen outcome:** H2 is weak. It clears the bar by a hair, most of it comes from 2021 to 2023, and on figures
+as they were first published, the only ones a trader had, it is not different from zero. It changes no score, label or entry rule. Under the
+rule above it earns a forward check: the same H2 on the March 2027, September 2027 and March 2028
+seasons (about 20 cohort weeks; fewer is LOW-DATA), `nse_filing_financials` figures only, one verdict on 2028-06-30 at t 1.65.
+
+One crash (a decimal and float type error) came before any return was computed; the fix changed no rule.
