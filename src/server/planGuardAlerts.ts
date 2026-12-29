@@ -10,7 +10,7 @@
 import { dbAll, dbGet, dbRun } from './dbAsync';
 import { loadLiveQuotes } from './liveQuotes';
 import { fetchRescaledSincePlan } from './planEvents';
-import { fetchEventRisk, livePlanCheck, planLevels, sessionAfterPublish } from './planGuard';
+import { fetchEntryBlocks, fetchEventRisk, livePlanCheck, planLevels, sessionAfterPublish } from './planGuard';
 import { sanitizeMarkdown, telegramService } from './telegramService';
 
 const IST_MS = 19_800_000;
@@ -106,6 +106,7 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
   const published = plans.map((p) => ({ symbol: p.symbol, publishedAt: p.generated_at ?? p.computed_at }));
   const risk = await fetchEventRisk(published);
   const rescaled = await fetchRescaledSincePlan(published, now);
+  const blocks = await fetchEntryBlocks(plans.map((p) => p.symbol), live);
   const items: Array<{ key: string; line: string }> = [];
   const openActionable: OpenActionablePick[] = [];
   for (const p of plans) {
@@ -116,7 +117,7 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
       const px = quote?.price != null ? ` (₹${quote.price})` : '';
       const of = p.current ? '' : ` (plan of ${String(p.computed_at).slice(0, 10)})`;
       items.push({ key: `${p.symbol}:${check.state}`, line: `• *${sanitizeMarkdown(p.symbol)}* ${sanitizeMarkdown(check.label)}${of}${px}` });
-    } else if (p.current && check && quote?.price != null && (check.state === 'IN_ENTRY_ZONE' || check.state === 'BELOW_ENTRY')) {
+    } else if (p.current && check && !blocks.has(p.symbol) && quote?.price != null && (check.state === 'IN_ENTRY_ZONE' || check.state === 'BELOW_ENTRY')) {
       openActionable.push({
         symbol: p.symbol,
         price: quote.price,

@@ -1,0 +1,5 @@
+one-way half-spread in bps: quartiles over stocks of each stock's median
+a: Rs 10-50 cr       stocks    5 snapshots    255 days  18  p25 2.30  median 2.49  p75 2.72
+b: Rs 50-250 cr      stocks  132 snapshots   6744 days  18  p25 1.45  median 1.76  p75 2.03
+c: above Rs 250 cr   stocks   81 snapshots   4141 days  18  p25 0.95  median 1.19  p75 1.54
+order-flow minutes   stocks   50 days 5  p25 0.81  median 1.11  p75 1.46

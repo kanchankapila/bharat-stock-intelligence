@@ -57,9 +57,9 @@ export const TopPicksWidget: React.FC<{ onSelectStock?: (symbol: string) => void
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs font-bold text-slate-100 shrink-0">{p.symbol}</span>
                     <ConvictionPill level={p.conviction_level} />
-                    {p.upperCircuitLocked && (
-                      <span className="text-[11px] font-bold text-amber-300 shrink-0" title="Locked at its upper circuit; the published entry was not fillable.">
-                        Not fillable
+                    {p.liveCheck?.invalidated && (
+                      <span className="text-[11px] font-bold text-amber-300 shrink-0" title={p.liveCheck.label}>
+                        Do not enter
                       </span>
                     )}
                     {p.sector && <span className="text-[12px] text-slate-500 truncate">{p.sector}</span>}

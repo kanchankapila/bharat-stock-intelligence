@@ -18,6 +18,8 @@ import { telegramService, sanitizeMarkdown } from './telegramService';
 import { normaliseHorizon, type CanonicalHorizon } from './horizon';
 import { parsePythonJson } from './parsePythonJson';
 import { fetchPlanEvents } from './planEvents';
+import { fetchEntryBlocks } from './planGuard';
+import { loadLiveQuotes } from './liveQuotes';
 import { deriveCallState, type ForwardTestReport } from '../lib/callState';
 export { normaliseHorizon } from './horizon';
 
@@ -148,31 +150,16 @@ const BUY_CLASSIFICATIONS = ['Strong Buy', 'Buy'];
 
 export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
   const rows = await dbAll<any>(
-    `WITH picks AS (
-       SELECT symbol, computed_at, unified_score, conviction_level, classification, timeframe,
-              entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
-              trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count, valid_until
-         FROM unified_recommendations
-        WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
-          AND classification IN (?, ?)
-          AND valid_until > CURRENT_TIMESTAMP
-          AND COALESCE(upper(timeframe), 'POSITIONAL') <> 'INTRADAY'
-        ORDER BY unified_score DESC
-        LIMIT ?
-     )
-     SELECT picks.*,
-            (pb.date = (SELECT max(date) FROM stock_ohlcv
-                         WHERE symbol = 'NIFTY50' AND date < substring(picks.computed_at, 1, 10)::date)
-             AND COALESCE(pb.is_suspect, 1) = 0 AND pb.volume > 0
-             AND pb.open = pb.high AND pb.high = pb.low AND pb.low = pb.close) AS prior_single_price
-       FROM picks
-       LEFT JOIN LATERAL (
-         SELECT date, open, high, low, close, volume, is_suspect
-           FROM stock_ohlcv
-          WHERE symbol = picks.symbol AND date < substring(picks.computed_at, 1, 10)::date
-          ORDER BY date DESC LIMIT 1
-       ) pb ON TRUE
-      ORDER BY picks.unified_score DESC`,
+    `SELECT symbol, computed_at, unified_score, conviction_level, classification, timeframe,
+            entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
+            trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count, valid_until
+       FROM unified_recommendations
+      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
+        AND classification IN (?, ?)
+        AND valid_until > CURRENT_TIMESTAMP
+        AND COALESCE(upper(timeframe), 'POSITIONAL') <> 'INTRADAY'
+      ORDER BY unified_score DESC
+      LIMIT ?`,
     [...BUY_CLASSIFICATIONS, limit],
   );
   const events = await fetchPlanEvents(rows.map((r) => ({ symbol: r.symbol, validUntil: r.valid_until })))
@@ -180,6 +167,7 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
       console.warn('[TelegramRecommendations] plan events unavailable:', (e as Error).message);
       return new Map<string, string[]>();
     });
+  const blocks = await fetchEntryBlocks(rows.map((r) => r.symbol), await loadLiveQuotes());
   return rows.map((r) => {
     const scr = parseScreeners(r.screener_names_json);
     return {
@@ -198,9 +186,7 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
       screeners: scr.names,
       screenerCount: r.bullish_screener_count ?? scr.count,
       engineCoverage: r.engine_coverage_count,
-      executionWarning: r.prior_single_price === true
-        ? 'Prior session traded at one price; entry fill is unverified.'
-        : null,
+      executionWarning: blocks.get(r.symbol)?.label ?? null,
       planEvents: events.get(r.symbol) ?? [],
       source: 'unified' as const,
     };
@@ -228,6 +214,7 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
       LIMIT ?`,
     [...BUY_CLASSIFICATIONS, limit],
   );
+  const blocks = await fetchEntryBlocks(rows.map((r) => r.symbol), await loadLiveQuotes());
   return rows.map((r) => {
     const scr = parseScreeners(r.screener_names_json);
     return {
@@ -246,6 +233,7 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
       screeners: scr.names,
       screenerCount: r.bullish_screener_count ?? scr.count,
       engineCoverage: r.engine_coverage_count,
+      executionWarning: blocks.get(r.symbol)?.label ?? null,
       source: 'unified' as const,
     };
   });
