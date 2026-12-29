@@ -32,3 +32,17 @@ def test_both_trainers_pick_the_id_before_writing_the_artifact():
         src = inspect.getsource(fn)
         assert "unused_model_id(" in src, fn.__qualname__
         assert src.index("unused_model_id(") < src.index("dump_bundle("), fn.__qualname__
+
+
+def test_a_model_built_on_other_feature_definitions_never_serves(conn):
+    """AF-20261229-09: a corrected feature changes what the inputs mean, so the old champion must stop scoring."""
+    from bharat_alpha.features import FEATURE_SET_VERSION
+    from bharat_alpha.modeling.registry import serving_model
+    _register(conn, "old-champion")                                     # feature_set 'f'
+    assert serving_model(conn, 5) == (None, "unvalidated")
+    _register(conn, "new", "rejected")
+    with conn.cursor() as cur:
+        cur.execute("UPDATE alpha.model SET feature_set=%s WHERE model_id='new'", (FEATURE_SET_VERSION,))
+    conn.commit()
+    model, status = serving_model(conn, 5)
+    assert (model["model_id"], status) == ("new", "unvalidated")

@@ -23,8 +23,8 @@ def test_parse_reads_the_contract_lot():
 
 
 def test_a_lot_revision_is_not_an_open_interest_change(conn):
-    """NSE halves the lot, so the contract count doubles with the same shares open. On contracts
-    that reads as +100%; the feature must read ~0 and the days-of-ADT level must not move."""
+    """NSE's file gives open interest in SHARES (AF-20261229-09: all 651 rows of 2026-12-28 divide by their lot).
+    When the lot halves with the same shares open, the column does not move and neither may the features."""
     from bharat_alpha.db import read_df
     from bharat_alpha.features import _rolling_mean, fo_features
     from bharat_alpha.ingest.base import run_connector
@@ -39,8 +39,8 @@ def test_a_lot_revision_is_not_an_open_interest_change(conn):
     expiry = sim.dates[-1] + dt.timedelta(days=20)
     for i, d in enumerate(sim.dates):
         assert run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])[0] == "success"
-        lot, contracts = (1000, 300) if i < revision else (500, 600)      # 300_000 shares open throughout
-        raw = HEADER + fut(d, expiry, sym, 100.0, contracts, lot) + fut(d, expiry, other, 50.0, 200, None)
+        lot = 1000 if i < revision else 500
+        raw = HEADER + fut(d, expiry, sym, 100.0, 300_000, lot) + fut(d, expiry, other, 50.0, 200_000, None)
         assert run_connector(conn, NseFoBhavcopy(), d, raw=raw)[0] == "success"
     conn.commit()
     assert set(read_df(conn, "SELECT DISTINCT lot_size FROM alpha.fo_daily").lot_size.dropna()) == {1000.0, 500.0}
@@ -63,6 +63,33 @@ def test_a_lot_revision_is_not_an_open_interest_change(conn):
     step = days_adt.diff().loc[str(sim.dates[revision])]
     assert abs(step) < 0.1 and abs(step) < abs(np.log(2)) / 2     # a doubling would show as ~log(2)
 
-    # a contract whose lot the exchange did not publish has UNKNOWN exposure, never a contract count
-    assert f["fo_oi_days_adt"][oid].isna().all() and f["fo_oi_chg_5"][oid].isna().all()
+    # shares need no lot, so a contract without a published lot still has a known size
+    last = str(sim.dates[-1])
+    assert f["fo_oi_days_adt"][oid].loc[last] == pytest.approx(np.log1p(200_000 / _rolling_mean(p.volume, 20)[oid].loc[last]))
     assert f["fo_listed"][oid].loc[str(sim.dates[revision])] == 1.0       # but it is still listed
+
+
+def test_a_split_does_not_move_open_interest(conn):
+    """The panel's volume is split-adjusted; open interest from the file is not, so it needs the same scaling."""
+    from bharat_alpha.db import read_df
+    from bharat_alpha.features import _rolling_mean, fo_features
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    from bharat_alpha.ingest.sources.nse_fo import NseFoBhavcopy
+    from bharat_alpha.marketdata import load_panel
+    from bharat_alpha.sim import simulate
+
+    sim = simulate(n_stocks=8, n_days=60, seed=11)
+    split, expiry = 40, sim.dates[-1] + dt.timedelta(days=20)
+    for i, d in enumerate(sim.dates):
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+        run_connector(conn, NseFoBhavcopy(), d, raw=HEADER + fut(d, expiry, "SIM005", 100.0, 300_000 if i < split else 600_000, 500))
+    iid = int(read_df(conn, "SELECT instrument_id FROM alpha.symbol_history WHERE symbol='SIM005'").iloc[0, 0])
+    with conn.cursor() as cur:       # a 1:2 split: the same holding is twice the shares
+        cur.execute("INSERT INTO alpha.adjustment(instrument_id, ex_date, factor, source) VALUES (%s,%s,0.5,'test')", (iid, sim.dates[split]))
+    conn.commit()
+    p = load_panel(conn, sim.dates[0], sim.dates[-1])
+    f = fo_features(conn, p)
+    assert f["fo_oi_chg_5"][iid].dropna().abs().max() == pytest.approx(0.0)
+    before = str(sim.dates[split - 1])
+    assert f["fo_oi_days_adt"][iid].loc[before] == pytest.approx(np.log1p(600_000 / _rolling_mean(p.volume, 20)[iid].loc[before]))

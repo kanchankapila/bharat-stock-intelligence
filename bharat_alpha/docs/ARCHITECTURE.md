@@ -255,24 +255,20 @@ Only surprises already knowable enter the dispersion, so a quarter's SUE is fixe
 is published and a later blow-out cannot rewrite it. This needs no new data source: the reported
 EPS comes from `nse_results` (the exchange), which is why the backlog's `mc_earnings` family —
 listed for "reported EPS, the input a standardised surprise needs" — is superseded.
-## Contract lot sizes, and open interest in shares
+## Open interest is in shares
 
-`OpnIntrst` in the F&O bhavcopy counts **contracts**, not shares. NSE revises a stock's lot to
-keep the contract value inside its band, and a revision changes the contract count with no
-change in exposure — halving the lot doubles it. Comparing contract counts over time therefore
-invents an OI change on every revision date, and comparing them across stocks compares
-different units.
+`OpnIntrst` in the F&O bhavcopy counts **shares**: every row divides exactly by its lot, and read as contracts the largest
+single contract of 2026-12-28 would be worth Rs 20 crore crore. Until 2026-12-29 the features multiplied it by the lot again
+(AF-20261229-09). A lot revision therefore does not move it, and it is used as it is:
 
-The lot is published in the same file, as `NewBrdLotQty`, so it is dated and has history. It is
-stored on `alpha.fo_daily` (migration 0009) and open interest is converted to shares before use:
+- `fo_oi_chg_5` is the 5-session change in open interest.
+- `fo_oi_days_adt` is log1p(open interest / 20-day average traded shares), open interest as days of average volume.
+- The panel's volume is split-adjusted and the file is not, so open interest is put on the same share count first.
 
-- `fo_oi_chg_5` is the 5-session change in OI **shares**, so a lot revision reads as 0.
-- `fo_oi_days_adt` is log1p(OI shares / 20-day average traded shares) — open interest as days of
-  average volume, which is comparable across stocks as a contract count is not.
-- Where the exchange published no lot, exposure is **unknown** (NaN), never silently the contract
-  count. `fo_listed` still reads 1: the stock has futures, only its size is unknown.
+The lot (`NewBrdLotQty`) stays on `alpha.fo_daily` for sizing a trade; no feature reads it. `TtlTradgVol` in the same file is in contracts.
 
-Rows ingested before migration 0009 carry no lot until their day is re-ingested.
+A change in what an input means raises `FEATURE_SET_VERSION`. Models built on another version stop serving at once, and the next
+daily run trains replacements.
 
 ## Index valuation regime (`n500_pe*`)
 
