@@ -1,7 +1,7 @@
 # Data source options: what is available, what can stand in for what, and what it is worth
 
 Measured on 2026-12-29 unless a line says otherwise. Starting point: 1,085 captured addresses (`docs/categorized_working_json_urls.*`, local files).
-Every key of the 214 market addresses we do not store is explained in the local dictionary (`docs/data_dictionary.csv`, rows marked "Not collected");
+Vendors rarely publish definitions, so meanings are read from key names, labels and sample values. Every key of the 214 market addresses we do not store is explained in the local dictionary (`docs/data_dictionary.csv`, rows marked "Not collected");
 the list with verdicts is in [datamap.md](datamap.md). Rebuild both with `scripts/build_datamap.py`.
 
 ## 1. In short
@@ -19,7 +19,7 @@ the list with verdicts is in [datamap.md](datamap.md). Rebuild both with `script
 | Index P/E, P/B, dividend yield (`index_valuation`, AF-20261229-14) | The newest row carried the P/E of the day before, P/B was cut to one decimal, holidays got made-up rows, 19 indices had no P/E, P/B or yield | NSE's own daily index file: one request for all 146 indices, in place of about 375 requests and 7.9 minutes |
 | Economic calendar (`eco_calendar`, AF-20261204-07) | MoneyControl lists only the current day, so "coming events" was always empty for India | InvestSights: two requests give 30 days ahead, on 2026-12-29 with 30 India and 250 US events |
 
-Both changes go live when their pull request is merged.
+Both changes go live when their pull request is merged and the production folder is updated: the nightly jobs read that folder.
 
 ## 3. Alternates for each kind of data
 
@@ -52,7 +52,7 @@ Trendlyne refused about 224 requests that day. `ml-daily-ops` takes 153 minutes 
 
 | Step | Saves | Risk |
 |---|---|---|
-| 1. Index valuation from NSE (done, waiting for the merge) | about 270 MoneyControl and 105 Trendlyne requests a day, 7 minutes | none found: equal to our history since 2021 apart from 2 P/E and 19 P/B rows |
+| 1. Index valuation from NSE (done, not live yet) | about 270 MoneyControl and 105 Trendlyne requests a day, 7 minutes | none found: equal to our history since 2021 apart from 2 P/E and 19 P/B rows |
 | 2. Work out Trendlyne's price and technical figures from our own prices | about 1,800 Trendlyne requests and about an hour a day | They are model inputs (`ml_ensemble.py`, `exit_policy.py`), so the models must be retrained and compared first |
 | 3. Read Trendlyne's events calendar in place of the weekly stock-by-stock read of bonuses and splits | about 2,000 MoneyControl requests a week | Compare four weeks side by side first; keep the old read monthly for history |
 | 4. Fall back to TejHQ when NSE's daily file fails | no requests; removes a single point of failure | One small free service: a stand-in only |
@@ -86,11 +86,11 @@ costs (t 0.85, needs 1.96). So buying more balance-sheet data for this idea is n
 |---|---|---|---|---|
 | 1 | Do not enter at a locked price band | `mc_pricefeed_daily` bands | The order cannot be filled, or the share cannot be sold again | live since 29 Dec |
 | 2 | Do not enter for five sessions after a bonus or split announcement | NSE filings | -2.3% (2021-26) and -1.6% (2011-20) against similar stocks: the strongest warning we have | live since 29 Dec; forward test running |
-| 3 | Show the coming RBI, inflation and Fed dates beside a plan | `eco_calendar` | A gap on such a day can jump over a stop. Explains risk; predicts no direction | the Macro page lists 7 days ahead and fills after the merge; plans do not show it yet |
+| 3 | Show the coming RBI, inflation and Fed dates beside a plan | `eco_calendar` | A gap on such a day can jump over a stop. Explains risk; predicts no direction | the Macro page lists 7 days ahead and fills once the change is live; plans do not show it yet |
 | 4 | Stop distance and size from expected movement | `breakout_score`, ATR, India VIX | `breakout_score` orders the size of the next move (t 8.5) but not its direction | forward test running on sizes (AF-20261111-02); not used for stops |
 | 5 | Limit the order size to what the market can take | `orderflow_minute`, `nse_orderbook_depth` | The assumed spread was confirmed (1.2 to 2.5 bps one way). The effect of a larger order can be worked out from the five stored price levels | order books from 3 Dec, order flow from 21 Dec; look again in March 2027 |
 | 6 | Warn when a stock is close to an F&O ban | NiftyTrader `ban-list` | In a ban only closing trades are allowed in its futures and options. Little effect on cash shares | needs a login; low value |
-| 7 | F-score and asset growth | MoneyControl `balance-sheet` with NSE result dates | The two best-known quality tests we have never been able to run | about 1,000 requests once; low odds: seven related ideas failed |
+| 7 | F-score and asset growth | MoneyControl `balance-sheet` with NSE result dates | The two best-known quality tests we have never been able to run | about 1,000 requests once; low odds, judging by the quality and cash-flow tests that failed |
 | 8 | Caution before an anchor lock-in ends | InvestSights `ipo` | Large holders may sell from that day | no history: collect for a year, then test |
 
 ### Do not spend time on

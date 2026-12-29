@@ -1,7 +1,7 @@
 {
  "table": "stock_earnings_beats",
  "purpose": "Per-stock quarterly EPS vs consensus (actual, average/high/low estimate, surprise %, beat type).",
- "grain": "(symbol, quarter_date, period_type)",
+ "grain": "(symbol, quarter_date): one row per period; an annual row replaces the quarterly label for the same date",
  "category": "fundamentals",
  "status": "live",
  "producers": [
@@ -14,7 +14,8 @@
   "reason": "Feeds eps_beat_* features; EPS surprise has information but no paying book."
  },
  "caveats": [
-  "No availability timestamp: quarter_date is the period, not when the surprise was known; 69% lack estimates."
+  "No availability timestamp: quarter_date is the period, not when the surprise was known; wait 60 days after a quarter end, 90 after a year end (earnings_beat_features.PERIOD_LAG_DAYS). About 70% of rows, the quarterly ones, carry only a label and no estimate.",
+  "basis: C consolidated, S standalone (only when the vendor has no consolidated figures). Rows with no basis are standalone figures from before 2026-12-29 and are replaced at the stock's next fetch (AF-20261229-17)."
  ],
  "columns": {
   "id": {
@@ -32,7 +33,7 @@
    "caveat": null
   },
   "quarter_date": {
-   "meaning": "Quarter end.",
+   "meaning": "Last day of the quarter or financial year the row is about.",
    "unit": "date",
    "terminology": "period end",
    "reference": null,
@@ -88,11 +89,11 @@
    "caveat": null
   },
   "surprise_pct": {
-   "meaning": "(actual - consensus)/",
-   "unit": "consensus",
-   "terminology": ".",
+   "meaning": "(reported EPS - average forecast EPS) / average forecast EPS * 100. Annual rows only.",
+   "unit": "percent",
+   "terminology": "EPS surprise",
    "reference": null,
-   "caveat": "percent"
+   "caveat": "The vendor rounds EPS to whole rupees, so a low EPS gives a coarse percentage."
   },
   "fetched_at": {
    "meaning": "Fetch time (text).",
@@ -100,6 +101,13 @@
    "terminology": "fetch time",
    "reference": null,
    "caveat": null
+  },
+  "basis": {
+   "meaning": "Whether the figures are consolidated (C, parent plus subsidiaries) or standalone (S, parent only). One basis per stock.",
+   "unit": "enum: C,S",
+   "terminology": "statement basis",
+   "reference": null,
+   "caveat": "NULL means standalone, stored before the basis was recorded."
   }
  }
 }

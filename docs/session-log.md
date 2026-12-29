@@ -13645,6 +13645,6 @@ Trap: the same column was scaled correctly on five pages and wrongly on three. W
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
 
 The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.
-Fixed: index P/E now comes from NSE's own file, not a day late; the economic calendar gets future dates from InvestSights; stock page ratios fall back to our own table when Trade Brains refuses. All three wait for the merge.
+Fixed: index P/E now comes from NSE's own file, not a day late; the economic calendar gets future dates from InvestSights; stock page ratios fall back to our own table when Trade Brains refuses. All three wait for the merge and an update of the production folder.
 Tested once, registered first: companies that issue shares, and buybacks. Both fail.
 Trap: a "working" address list made from HTTP 200 answers counts refusals: every `webapi.niftytrader.in` address answers 200 with "Unauthorized".
