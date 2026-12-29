@@ -265,6 +265,14 @@ class TestInvestSightsAndTapetideScores:
 # appeared_at populated on 10 rows platform-wide while its suite stayed green. So derive the
 # expected set from the function's own source instead of restating it.
 
+def test_shareholding_that_adds_up_to_more_than_the_company_is_refused():
+    bad = '{"summary": {"promoters": {"percentage": 104.16}, "fii": {"percentage": 96.66, "changeQoQ": 65.57}, "dii": {"percentage": 42.8, "changeQoQ": 27.11}, "mf": {"percentage": 36.81, "changeQoQ": 23.18}}, "quarterDates": [{"date": 1790706600000}]}'
+    feat = efp.extract_features("HEROMOTOCO", [("marketservices_shareholding", bad)])
+    assert feat["ext_fii_holding_pct"] is None and feat["ext_dii_qoq_chg"] is None
+    good = bad.replace("104.16", "34.72").replace("96.66", "31.15").replace("42.8,", "15.69,")
+    assert efp.extract_features("X", [("marketservices_shareholding", good)])["ext_fii_holding_pct"] == 31.15
+
+
 def test_parsed_endpoints_matches_the_branches_in_extract_features():
     import inspect
     import re

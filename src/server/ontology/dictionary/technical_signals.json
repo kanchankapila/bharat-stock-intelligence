@@ -464,7 +464,7 @@
    "unit": "percent",
    "terminology": "MF holding",
    "reference": null,
-   "caveat": null
+   "caveat": "The vendor sometimes adds quarters together (HEROMOTOCO FII 97%); such readings are refused since 2026-12-29 and the stored ones blanked (AF-20261229-12)."
   },
   "mf_fund_count": {
    "meaning": "Funds holding the stock.",
@@ -684,18 +684,18 @@
    "caveat": null
   },
   "analyst_count": {
-   "meaning": "Analysts covering.",
+   "meaning": "Broker reports on the stock in the last 365 days, at most 5: the endpoint returns only the five newest.",
    "unit": "count",
    "terminology": "analyst count",
    "reference": null,
-   "caveat": null
+   "caveat": "Not analyst coverage. 5 means five or more."
   },
   "analyst_buy_pct": {
    "meaning": "Share of Buy ratings.",
    "unit": "percent",
    "terminology": "buy share",
    "reference": null,
-   "caveat": null
+   "caveat": "Share of at most five reports, so it moves in steps of 20."
   },
   "roe_annual": {
    "meaning": "Annual ROE.",
@@ -1115,7 +1115,7 @@
    "unit": "flag",
    "terminology": "earnings shocker",
    "reference": null,
-   "caveat": null
+   "caveat": "1 for about 95% of stocks: the vendor list covers nearly everyone, so it separates almost nothing (AF-20261226-30)."
   },
   "earnings_shocker_gain": {
    "meaning": "Price move after the shocker.",
@@ -1174,11 +1174,11 @@
    "caveat": "Contains NaN."
   },
   "iv_hv_ratio": {
-   "meaning": "IV / HV.",
+   "meaning": "At-the-money implied volatility divided by 20-day realised volatility, both in percent a year. About 1 is normal; above 1.5 options are dear.",
    "unit": "ratio",
    "terminology": "IV/HV",
    "reference": null,
-   "caveat": "Contains NaN."
+   "caveat": "Until 2026-12-29 it was IV rank over volatility, about 0.01 for every stock (AF-20261225-05); history recomputed."
   },
   "eps_revision_3m_pct": {
    "meaning": "Consensus EPS revision over 3 months.",
@@ -1825,11 +1825,11 @@
    "caveat": null
   },
   "mf_flow_vs_sector": {
-   "meaning": "MF flow vs its sector.",
+   "meaning": "Change in fund-held shares minus the sector's median change that day.",
    "unit": "percent",
    "terminology": "relative flow",
    "reference": null,
-   "caveat": null
+   "caveat": "Measured from the sector mean until 2026-12-29, which one first-time purchase could move by thousands of percent."
   },
   "mf_flow_rank": {
    "meaning": "Cross-sectional rank of MF flow.",
@@ -1843,14 +1843,14 @@
    "unit": "percent",
    "terminology": "FII holding",
    "reference": null,
-   "caveat": null
+   "caveat": "The vendor sometimes adds quarters together (HEROMOTOCO FII 97%); such readings are refused since 2026-12-29 and the stored ones blanked (AF-20261229-12)."
   },
   "ext_dii_holding_pct": {
    "meaning": "DII holding per external endpoint.",
    "unit": "percent",
    "terminology": "DII holding",
    "reference": null,
-   "caveat": null
+   "caveat": "The vendor sometimes adds quarters together (HEROMOTOCO FII 97%); such readings are refused since 2026-12-29 and the stored ones blanked (AF-20261229-12)."
   },
   "ext_fii_qoq_chg": {
    "meaning": "FII holding change QoQ.",
@@ -1899,7 +1899,7 @@
    "unit": "rank",
    "terminology": "vendor quality rank",
    "reference": null,
-   "caveat": null
+   "caveat": "Same Trading80 figure as ext_t80_quality_rank under another name, not a second opinion."
   },
   "ext_mojo_valuation_rank": {
    "meaning": "MarketsMojo valuation rank.",
@@ -2028,11 +2028,11 @@
    "caveat": null
   },
   "net_npa_pct": {
-   "meaning": "Net NPA.",
+   "meaning": "Net NPA to advances.",
    "unit": "percent",
    "terminology": "NNPA",
    "reference": null,
-   "caveat": null
+   "caveat": "The vendor field named netNPAPercentage repeats the gross ratio, so this is filled from netNPAToAdvancesPercentage (AF-20261229-12)."
   },
   "net_npa_to_advances": {
    "meaning": "Net NPA / advances.",

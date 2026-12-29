@@ -111,3 +111,12 @@ def test_fetch_et_stats_prefers_list_over_clist():
     fake_session.get.return_value = fake_response
 
     assert esc.fetch_et_stats("1", "Ratio", fake_session) == [{"interestCoverage": "1.0"}]
+
+
+def test_a_doubled_shareholding_is_refused_even_below_100_percent():
+    from et_stats_client import shareholding_adds_up as ok
+    h = lambda p, c: {"percentage": p, "changeQoQ": c}
+    assert not ok({"promoters": h(50.0, 25.2), "fii": h(20.0, 9.8), "dii": h(4.0, 2.0)})   # each stake "rose" by half
+    assert ok({"promoters": h(34.7, 0.0), "fii": h(31.2, -1.1), "dii": h(14.3, 1.4)})
+    assert ok({"promoters": h(60.0, 60.0), "fii": h(8.0, 8.0), "dii": h(9.0, 9.0)})        # first quarter after listing
+    assert ok({"promoters": None, "fii": {"percentage": ""}})

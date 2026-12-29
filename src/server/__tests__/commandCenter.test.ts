@@ -246,7 +246,7 @@ describe('getBuyRecommendations', () => {
   });
 
   // AF-20261117-08: 22 of 9,495 Buys were published on a stock locked limit-up (entry unfillable).
-  it('flags a Buy whose latest bar is locked at the upper circuit, without dropping it', async () => {
+  it('marks a Buy whose latest bar is locked at a circuit "do not enter", without dropping it', async () => {
     const ts = '2026-08-03T00:00:00.000Z';
     await dbExec(`DELETE FROM stock_ohlcv WHERE symbol IN ('LOCKUP', 'FLATDN', 'NORMAL')`);
     for (const sym of ['LOCKUP', 'FLATDN', 'NORMAL']) {
@@ -265,8 +265,8 @@ describe('getBuyRecommendations', () => {
         [sym, day(ago), o, h, l, c]);
     }
     const result = await caller.getBuyRecommendations({ conviction: 'ALL' });
-    const flag = Object.fromEntries(result.picks.map((p: any) => [p.symbol, p.upperCircuitLocked]));
-    expect(flag).toEqual({ LOCKUP: true, FLATDN: false, NORMAL: false });
+    const flag = Object.fromEntries(result.picks.map((p: any) => [p.symbol, p.liveCheck?.state ?? null]));
+    expect(flag).toEqual({ LOCKUP: 'AT_PRICE_BAND', FLATDN: 'AT_PRICE_BAND', NORMAL: null });
   });
 
   it('lists bearish news from the night between publication and the session (AF-20261222-60)', async () => {

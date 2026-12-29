@@ -474,7 +474,7 @@ export interface StrategyFilters {
   maxDrawdown?: number;        // 1-year % e.g. 30
   aboveSma200?: boolean;       // true = only uptrend stocks
   maxPE?: number;              // trailing PE cap
-  minROE?: number;             // return on equity (decimal, e.g. 0.10 = 10%)
+  minROE?: number;             // return on equity in percent (10 = 10%); the column stores 0.10
   maxDebtToEquity?: number;    // D/E cap (Yahoo stores as % so 100 = 1×)
   minPiotroski?: number;       // 0–9
   minMarketCapCr?: number;     // market cap in crores
@@ -543,7 +543,7 @@ export async function getStrategyStocks(
   }
   if (filters.minROE !== undefined) {
     conditions.push('(qs.return_on_equity IS NULL OR qs.return_on_equity >= ?)');
-    params.push(filters.minROE);
+    params.push(filters.minROE / 100);
   }
   if (filters.maxDebtToEquity !== undefined) {
     conditions.push('(qs.debt_to_equity IS NULL OR qs.debt_to_equity <= ?)');

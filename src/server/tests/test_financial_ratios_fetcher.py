@@ -123,7 +123,7 @@ class TestComputeRatios:
         assert result["tier1_capital"] == 17.73
         assert result["tier2_capital"] == 1.98
         assert result["gross_npa_pct"] == 1.15
-        assert result["net_npa_pct"] == 1.15
+        assert result["net_npa_pct"] == 0.38   # the vendor's netNPAPercentage repeats the gross figure
         assert result["net_npa_to_advances"] == 0.38
         assert result["num_branches"] == 9689.0
         assert result["business_per_employee"] == 2.86

@@ -17,7 +17,7 @@ from bharat_alpha.modeling.train import load_bundle
 from bharat_alpha.session import (
     MAX_PARTICIPATION, capitulation, day_flags, day_level, next_session_oc, session_universe,
 )
-from bharat_alpha.session.model import SESSION_HORIZON, SESSION_TOP_K, session_frame
+from bharat_alpha.session.model import FEATURE_SET, SESSION_HORIZON, SESSION_TOP_K, session_frame
 from bharat_alpha.timeutil import next_probable_session
 
 RULE = "capitulation_rule"
@@ -64,7 +64,7 @@ def publish_session(conn: psycopg.Connection, as_of: dt.date) -> dict:
             for r, i in enumerate(ret[names].sort_values().index)]
     out[RULE] = upsert(conn, "alpha.session_pick", rows, key=("strategy", "trade_date", "instrument_id"), update=())
 
-    model, edge = serving_model(conn, SESSION_HORIZON)
+    model, edge = serving_model(conn, SESSION_HORIZON, FEATURE_SET)
     if model is not None:
         bundle = load_bundle(model["artifact_path"])
         X, _, _ = session_frame(conn, p, pd.DatetimeIndex([d]))

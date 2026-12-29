@@ -1,0 +1,502 @@
+# Where each table's rows come from, read by scripts/build_datamap.py.
+# table | sources (split by " ;; ") | cadence of the data itself, or !full text that replaces the job schedule
+#   file~text   the URL literal in that file that contains the text (adjacent string parts are joined)
+#   file=URL    a URL the file builds from parts; its last path part must appear in the file
+#   file!name   a library or stream the file calls instead of a URL
+#   SEE text    the URL differs per row and is stored in the named table
+#   -           derived or typed in here: no outside source
+# Files are under src/server unless they start with scripts/, src/, bharat_alpha/ or backend-python/.
+# The build fails when a cited text is not in the cited file. Tables not listed: every full URL in their non-repair writers,
+# or DERIVED when the dictionary calls them derived.
+[tables]
+analyst_estimates_history | analyst_estimates_snapshot.py~analyst-rating ;; analyst_estimates_snapshot.py~price-forecast ;; analyst_estimates_snapshot.py~earning-forecast
+block_deals | tickertape_deals_fetcher.py~stocks/deals ;; mc_block_deal_history_fetcher.py~mc-block-data ;; block_deal_fetcher.py~api/block-deal
+bulk_block_deals | delivery_trend_fetcher.py~api/block-deal ;; delivery_trend_fetcher.py~deals/list
+bulk_deals | UNMAPPED_NEEDS_REVIEW
+company_profiles | -
+concall_takeaways | investsights_concall_fetcher.py~concall/recent
+corporate_actions | mc_corporate_calendar_fetcher.py~ecalendar/corporate-action ;; mc_corporate_calendar_fetcher.py~corporates-corporateActions ;; ohlcv_quality.py!yfinance
+cmots_quarterly_results | cmots_quarterly_fetcher.py~QuarterlyResults | Quarterly
+cmots_fetch_state | -
+dalalos_financial_trends_history | marketsmojo_financials_fetcher.py~get-financials | Quarterly
+earnings_calendar_snapshots | investsights_earnings_calendar_fetcher.py~fmp-earnings?
+eps_surprise_history | eps_surprise_fetcher.py~actual-estimate | Quarterly
+equisense_big_bulls | equisense_fetcher.py=https://equisense.ai/api/v1/big-bulls/changes
+equisense_concalls | equisense_fetcher.py=https://equisense.ai/api/v1/concalls
+equisense_deals | equisense_fetcher.py=https://equisense.ai/api/v1/smart-money/recent
+equisense_events | equisense_fetcher.py=https://equisense.ai/api/v1/events
+equisense_filings | equisense_fetcher.py=https://equisense.ai/api/v1/discover/filings/glance
+equisense_patterns | equisense_fetcher.py=https://equisense.ai/api/v1/technicals/patterns
+equisense_results | equisense_fetcher.py=https://equisense.ai/api/v1/discover/results/glance | Quarterly
+equisense_top_gainers | equisense_fetcher.py=https://equisense.ai/api/v1/stock/top-gainers
+et_cashflow_history | et_stats_client.py~ET_Stats/mobile | Annual
+tl_financial_quality | et_stats_client.py~ET_Stats/mobile | Annual
+working_capital_history | et_stats_client.py~ET_Stats/mobile | Annual
+et_marketstats_screener_stocks | etMarketstats.ts~technical-data ;; etMarketstats.ts~intraday-stats
+et_mf_universe | mf_sector_allocation_fetcher.py~economictimes.indiatimes.com/{amc_slug}
+etnow_screener_stocks | etnow.ts~screenerByScreenerIdForWeb
+etnow_screeners | etnow.ts~screenerByScreenerIdForWeb
+fii_dii_flow | fii_dii_fetcher.py~fiidiiTradeReact ;; fii_dii_history_fetcher.py~fiidii?days ;; fii_dii_backfill.py~fii-investments ;; fii_dii_backfill.py~dii-investments
+finstack_cashflow_checked | -
+finstack_cashflow_history | finstack_cashflow_fetcher.py!finstack | Annual
+fno_rollover | fno_rollover_fetcher.py~BhavCopy_NSE_FO
+fundamental_observations | - | !Event-driven (database trigger on every write to the source tables)
+fundamentals_history | -
+gdelt_sentiment | gdeltService.ts~gdeltproject
+historical_fno_sentiment | pcr_fetcher.py~option-chain-equities ;; pcr_fetcher.py~option-chain-data ;; pcr_fetcher.py~oiData | EOD
+stock_options_oi | pcr_fetcher.py~option-chain-data ;; stock_option_chain_fetcher.py~option-chain-data | EOD
+historical_fundamentals | fundamentalsSyncService.ts~quoteSummary
+stock_fundamentals | fundamentalsSyncService.ts~quoteSummary
+index_max_pain | mc_index_oi_fetcher.py~oi-change-chart ;; nt_oi_snapshot_fetcher.py~oi-time-range
+index_option_oi | mc_index_oi_fetcher.py~oi-change-chart
+index_provider_map | sync_mc_index_map.py~get-indices-list ;; sync_tl_index_map.py~global-indices-analysis ;; sync_nt_fno_symbols.py~stock-index-data
+index_valuation | nifty_pe_fetcher.py~graph/pe ;; nifty_pe_fetcher.py~graph/pb ;; nifty_pe_fetcher.py~fundamentals/overview ;; nifty_pe_fetcher.py~PE_TTM_SHARE_NOW ;; nifty_pe_fetcher.py~PBV_A_SHARE_NOW ;; nifty_pe_fetcher.py~EPS_TTM
+insider_trades | moneycontrol_fetcher.py~mcinsider ;; tickertape_deals_fetcher.py~stocks/deals
+institutional_deal_signals | institutional_deals_fetcher.py~deals/insight?
+intraday_breadth_snapshots | -
+intraday_day_check | intraday_day_check.py~minutes/15/{t} ;; intraday_fetcher.py~techCharts
+intraday_ohlcv | intraday_fetcher.py~techCharts ;; intraday_fetcher.py~{symbol}.NS ;; intraday_day_check.py~minutes/15/{t}
+investsights_pe_band_history | investsights_pe_band_fetcher.py~pe-band/{symbol}
+investsights_fundamentals_history | investsights_fundamentals_fetcher.py~/ttm ;; investsights_fundamentals_fetcher.py~fmp-ratios ;; investsights_fundamentals_fetcher.py~growth-metrics ;; investsights_fundamentals_fetcher.py~dcf-valuation
+investsights_announcement_intel | investsights_announcement_intel_fetcher.py~documents/
+live_screener_appearances | marketIntelService.ts~live-market-filter-data
+live_screener_runs | marketIntelService.ts~live-market-filter-data
+macro_asset_prices | global_macro_fetcher.py!yfinance ;; global_macro_fetcher.py~section=bo ;; market_regime_fetcher.py~allIndices ;; market_regime_fetcher.py~liveEquity-derivatives ;; market_regime_fetcher.py~getCurrencies ;; india_macro_fetcher.py~get-event-data ;; mc_global_macro_fetcher.py=https://priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getGlobalIndicesListingData ;; mc_earnings_fetcher.py~result-dashboard ;; mc_earnings_fetcher.py~inc-widget ;; mmi_fetcher.py~mmi/now ;; preopen_fetcher.py~section=ii ;; nt_vix_fetcher.py~other-stock-spot-data | EOD
+macro_indicators | global_macro_fetcher.py!yfinance
+market_breadth | mc_advance_decline_fetcher.py~exchange-advdec?ex=N
+mc_advance_decline | mc_advance_decline_fetcher.py~exchange-advdec?ex=N ;; mc_advance_decline_fetcher.py~exchange-advdec?ex=B
+market_holidays | nse_holiday_fetcher.py~holiday-master | !Annual (exchange list, checked by ml-daily-ops Mon-Fri 18:50 IST)
+marketsmojo_financials_checked | -
+marketsmojo_financials_history | marketsmojo_financials_fetcher.py~get-financials | Quarterly
+marketsmojo_fintrend_history | marketsmojo_fintrend_fetcher.py~finTrendGraph | Quarterly
+marketsmojo_shareholding_history | marketsmojo_shareholding_fetcher.py~get_results | Quarterly
+marketsmojo_index_history | marketsmojo_index_fetcher.py~historical-candle ;; marketsmojo_index_fetcher.py~markets/indices
+mc_analyst_ratings | moneycontrol_fetcher.py~analyst-rating
+mc_chart_patterns | mc_chart_patterns_fetcher.py~chart-patterns
+mc_pattern_signals | mc_chart_patterns_fetcher.py~chart-patterns
+mc_earnings_forecast | moneycontrol_fetcher.py~earning-forecast
+mc_earnings_rapid | mc_earnings_fetcher.py~rapid-results | Quarterly
+mc_estimates_hits_misses | moneycontrol_fetcher.py~hits-misses | Quarterly
+mc_general_metrics | moneycontrol_fetcher.py~technicals/v2/details ;; moneycontrol_fetcher.py~mc-essentials ;; moneycontrol_fetcher.py~mc-insights ;; etMarketstats.ts~technical-data
+mc_global_snapshot | mc_global_macro_fetcher.py=https://priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getGlobalIndicesListingData ;; mc_global_macro_fetcher.py=https://priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getCommodityListingData ;; mc_global_macro_fetcher.py=https://api.moneycontrol.com/mcapi/v1/us-markets/getCurrencies ;; mc_global_macro_fetcher.py=https://appfeeds.moneycontrol.com/jsonapi/market/get_indian_adrs
+mc_price_forecast | moneycontrol_fetcher.py~price-forecast
+mc_price_shockers | mc_earnings_fetcher.py~price-shockers
+mc_pricefeed_daily | mc_pricefeed_fetcher.py~pricefeed/nse
+mc_quarterly_estimates | mc_quarterly_estimates_fetcher.py~quarterly-earning/estimates | Quarterly
+mc_scid_map | scripts/sync_mc_scid_map.py~autosuggestion_solr
+mc_seasonality_best_stocks | moneycontrol_fetcher.py=https://api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/get-best-month-stocks | Monthly
+mc_sector_earnings | mc_earnings_fetcher.py~get-performers-detailed | Quarterly
+mc_stock_scans | moneycontrol_fetcher.py~widget/stockscans
+mc_stock_vitals | moneycontrol_fetcher.py~widget/stockvitals
+mc_swot_history | mcApiService.ts~swot/details
+mf_holdings_no_coverage | -
+mf_scheme_sector_allocation | mf_sector_allocation_fetcher.py~topsectorforportfolio | Monthly
+mf_sector_allocation | mf_sector_allocation_fetcher.py~topsectorforportfolio | Monthly
+mf_stock_holdings | mf_stock_holdings_fetcher.py~mfsInvestingInStock | Monthly
+stock_mf_holdings | mf_holdings_fetcher.py~shareholding | Quarterly
+moneycontrol_screeners | moneycontrolScreener.ts~proscanner ;; moneycontrolScreener.ts~techscanner
+moneycontrol_screener_stocks | moneycontrolScreener.ts~proscanner ;; moneycontrolScreener.ts~techscanner
+mover_snapshots | mover_screener_fetcher.py~screenerByScreenerIdForWeb ;; mover_screener_fetcher.py~market_Gainersloser ;; mover_screener_fetcher.py~top-gainers-data ;; mover_screener_fetcher.py~advance-eod-screener-filter ;; mover_screener_fetcher.py~live-market-filter-data ;; mover_screener_fetcher.py~price-shockers
+ndtv_fno_basis | ndtv_fno_basis_fetcher.py~stock-summary?
+news_articles | newsSentimentService.ts~livemint.com/rss/markets ;; newsSentimentService.ts~stocks/rssfeeds/2146843 ;; newsSentimentService.ts~market.xml ;; newsSentimentService.ts~markets-106.rss ;; newsSentimentService.ts~search?q=Indian ;; newsSentimentService.ts~AnnSubCategoryGetData ;; newsSentimentService.ts~Online_announcements.xml ;; newsSentimentService.ts~news_1065.rss
+news_sentiment_items | newsSentimentService.ts~livemint.com/rss/markets ;; newsSentimentService.ts~stocks/rssfeeds/2146843 ;; newsSentimentService.ts~market.xml ;; newsSentimentService.ts~markets-106.rss ;; newsSentimentService.ts~search?q=Indian ;; newsSentimentService.ts~AnnSubCategoryGetData ;; newsSentimentService.ts~Online_announcements.xml ;; newsSentimentService.ts~news_1065.rss
+market_sentiment_snapshots | -
+news_symbol_link | - | !EOD (news-symbol-link Mon-Fri 18:50 IST)
+nse_bulk_block_deals | nse_bulk_block_fetcher.py~{kind}.csv
+nse_corporate_announcements | nse_corporate_announcements_fetcher.py~from_date={f}
+nse_filed_corporate_actions | investsights_corporate_actions_fetcher.py~corporate-actions?
+nse_filing_financials | nse_xbrl_fundamentals_fetcher.py!nsearchives.nseindia.com | Quarterly
+nse_filing_financial_observations | nse_xbrl_fundamentals_fetcher.py!nsearchives.nseindia.com | Quarterly
+nse_fo_activity_contracts | nse_fo_activity_fetcher.py=https://www.nseindia.com/api/snapshot-derivatives-equity?index=contracts&limit=20 ;; nse_fo_activity_fetcher.py=https://www.nseindia.com/api/live-analysis-oi-spurts-contracts
+nse_fo_oi_spurts_underlyings | nse_fo_activity_fetcher.py=https://www.nseindia.com/api/live-analysis-oi-spurts-underlyings
+nse_fo_ban_list | nse_fo_market_positioning_fetcher.py~fo_secban.csv
+nse_participant_positions | nse_fo_market_positioning_fetcher.py~fao_participant_{kind}
+nse_ipo_calendar | nse_ipo_calendar_fetcher.py=https://www.nseindia.com/api/ipo-current-issue ;; nse_ipo_calendar_fetcher.py=https://www.nseindia.com/api/all-upcoming-issues?category=ipo
+nse_pit_disclosures | nse_pit_fetcher.py=https://www.nseindia.com/api/corporates-pit?index=equities&from_date={f}&to_date={t}
+insider_transactions | insider_transactions_fetcher.py~corporates-pit
+nse_results_filings | nse_results_filings_fetcher.py=https://www.nseindia.com/api/corporates-financial-results?index=equities&from_date={f}&to_date={t}&period={p} ;; nse_results_filings_fetcher.py=https://www.nseindia.com/api/integrated-filing-results?index=equities&from_date={f}&to_date={t} | Quarterly
+nse_shareholding_history | nse_shareholding_master_fetcher.py=https://www.nseindia.com/api/corporate-share-holdings-master?index=equities&symbol={s} | Quarterly
+nse_short_selling | nse_short_selling_fetcher.py~{d:%d%m%Y}
+nse_stocks | nse_equity_master_fetcher.py~EQUITY_L.csv ;; nse_equity_master_fetcher.py~symbolchange ;; scripts/sync_mc_scid_map.py~autosuggestion_solr ;; asm_gsm_fetcher.py~reportASM ;; asm_gsm_fetcher.py~reportGSM ;; index_membership_fetcher.py~ind_nifty50list ;; sync_nt_fno_symbols.py~psymbol-list
+nt_fno_expiry | sync_nt_fno_symbols.py~symbol-expiry-all
+nt_index_change_oi | nt_change_oi_fetcher.py~change-oi-time-range
+nt_index_oi_eod | nt_oi_snapshot_fetcher.py~oi-time-range
+nt_index_pcr_ts | nt_pcr_ts_fetcher.py~oi-pcr-data ;; nt_vix_fetcher.py~other-stock-spot-data
+ohlcv_adjustment_factors | scripts/repair/repair_tej_truth.py~actions ;; mc_corporate_calendar_fetcher.py~corporates-corporateActions | Event-driven
+ohlcv_corporate_actions_checked | -
+orderflow_minute | heatchartingAuth.ts!heatcharting.com
+preopen_snapshot | preopen_fetcher.py~key=NIFTY ;; preopen_fetcher.py~section=mi ;; preopen_fetcher.py~section=ii | Intraday/Live
+preopen_stock_snapshot | preopen_fetcher.py~key=ALL ;; preopen_fetcher.py~key=FO | Intraday/Live
+proprietary_scores_history | tickertape_client.py~stocks/scorecard ;; mc_stockvitals_history_fetcher.py~stockvitals/historical ;; niftytraderService.ts~stock-analysis-data ;; trendlyne_fundamentals_fetcher.py~{param}/
+screener_appearances | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner ;; moneycontrolScreener.ts~techscanner ;; etMarketstats.ts~technical-data ;; etnow.ts~screenerByScreenerIdForWeb
+screener_history_log | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner
+screener_master | trendlyneScreener.ts~all-in-one-screener-data-get ;; moneycontrolScreener.ts~proscanner ;; etMarketstats.ts~technical-data ;; etnow.ts~screenerByScreenerIdForWeb | Event-driven
+screener_instances | -
+sector_rrg_history | investsights_sector_intel_fetcher.py~sector-rrg?weeks
+sector_correlation_pairs | investsights_sector_intel_fetcher.py~sector-correlation?period
+sector_correlation_stats | investsights_sector_intel_fetcher.py~sector-correlation?period
+sector_correlation_summary | investsights_sector_intel_fetcher.py~sector-correlation?period
+sector_fo_sentiment | -
+sector_global_corr | -
+semantic_feature_definition | -
+so_option_chain | so_option_chain_fetcher.py~option/chain
+so_stock_oi_summary | so_option_chain_fetcher.py~option/chain
+stock_block_deal_daily | block_deal_fetcher.py~api/block-deal ;; block_deal_fetcher.py~historical/block-deals?
+stock_corporate_action_history | mc_corporate_actions_fetcher.py~corporate-action?deviceType | Event-driven
+stock_delivery_data | deliveryFetcher.ts~sec_bhavdata_full
+stock_delivery_volume | delivery_volume_fetcher.py~MTO_{date}
+stock_earnings_beats | earnings_surprise_fetcher.py~hits-misses ;; earnings_surprise_fetcher.py~earning-forecast | Quarterly
+stock_earnings_dates | mc_earnings_fetcher.py~get-earnings-data
+stock_event_triggers | -
+stock_futures_eod_history | nse_fo_bhav_history_fetcher.py~BhavCopy_NSE_FO ;; nse_fo_bhav_history_fetcher.py~historical/DERIVATIVES
+stock_option_features_history | nse_fo_bhav_history_fetcher.py~BhavCopy_NSE_FO ;; nse_fo_bhav_history_fetcher.py~historical/DERIVATIVES
+stock_ohlcv | nse_bhavcopy_fetcher.py~sec_bhavdata_full ;; backfill_ohlcv.py~finance/chart ;; mc_ohlcv_backfill.py~techCharts ;; scripts/repair/repair_tej_truth.py~actions ;; mc_index_ohlc_fetcher.py~market/graph&format=json | EOD
+superstar_investor_activity | investsights_investor_activity_fetcher.py~{slug}/activity?limit ;; investsights_investor_activity_fetcher.py~only_superstars | Quarterly
+technical_composite_scores | trendlyneService.ts~adv-technical-analysis
+technical_scans | marketData.ts~techindicator/{dur}
+tl_sector_members | tl_sector_map_fetcher.py=https://trendlyne.com/equity/api/market-constituents/{level}/{tl_id}/?format=json
+tl_sector_snapshots | tl_sector_map_fetcher.py=https://trendlyne.com/equity/api/sector-industry-analysis/overall/{slug}/?format=json
+trendlyne_analyst_targets | trendlyne_overview_fetcher.py~overview-second-part | Event-driven
+trendlyne_stock_profile | trendlyne_overview_fetcher.py~fundamental-profile ;; trendlyne_overview_fetcher.py~overview-second-part | Quarterly
+trendlyne_checklist | trendlyneService.ts~checklist-bypk
+trendlyne_div_yield_history | trendlyne_fundamentals_fetcher.py~{param}/
+trendlyne_eps_history | trendlyne_fundamentals_fetcher.py~{param}/ | Quarterly
+trendlyne_dvm_scores | trendlyne_fundamentals_fetcher.py~{param}/
+trendlyne_pb_history | mc_pricefeed_fetcher.py~pricefeed/nse ;; trendlyne_fundamentals_fetcher.py~{param}/
+trendlyne_pe_history | mc_pricefeed_fetcher.py~pricefeed/nse ;; trendlyne_fundamentals_fetcher.py~{param}/
+trendlyne_fno_activity | trendlyne_fno_activity_fetcher.py~market/filter
+trendlyne_screener_pk_history | trendlyne_screener_discovery.py~screeners/{pk}
+trendlyne_screener_stocks | trendlyneScreener.ts~all-in-one-screener-data-get
+trendlyne_screeners | trendlyne_screener_discovery.py~screeners/{pk} ;; trendlyneScreener.ts~all-in-one-screener-data-get
+trendlyne_technical_snapshots | trendlyneService.ts~adv-technical-analysis
+trendlyne_adv_tech_daily | trendlyne_adv_tech_fetcher.py~adv-technical-analysis
+trendlyne_price_analysis | trendlyne_price_analysis_fetcher.py~price-performance-analysis
+job_heartbeat | -
+job_run_history | -
+job_sweep_results | -
+data_quality_history | -
+data_quality_results | -
+daily_research_reports | -
+deep_learning_predictions | -
+dl_model_performance | -
+early_hours_predictions | -
+earnings_preview_snapshots | -
+engine_composite_scores | -
+factor_edge_history | -
+feature_importance_log | -
+feature_store | -
+high_flyer_candidates | -
+high_flyer_daily_stats | -
+high_flyer_retrospective | -
+live_screener_outcomes | -
+market_claim | -
+market_claim_evidence | -
+market_data_contract | -
+market_data_watermark | -
+market_decision_event | -
+market_decision_evidence | -
+market_decision_outcome | -
+market_endpoint_registry | -
+market_evidence | -
+market_graph_edge | -
+market_graph_node | -
+market_identifier | -
+market_identifier_gap | -
+market_instrument | -
+market_issuer | -
+market_lab_agreement_shadow | -
+market_listing | -
+market_regimes | -
+model_registry | -
+mover_study_results | -
+pgmigrations | - | !Event-driven (each database change)
+portfolio_holdings | -
+mf_portfolio_holdings | -
+price_alerts | -
+watchlist | -
+users | -
+user_sessions | -
+signal_excursions | -
+signal_outcomes | -
+signal_portfolio_correlation | -
+signal_source_weights | -
+signal_type_stats | - | EOD
+signal_type_stats_history | - | EOD
+signal_type_weights | -
+signal_type_weights_history | -
+stock_factor_breakdown | -
+stock_factor_breakdown_history | -
+technical_signals | -
+unified_signal_outcomes | -
+unified_signals | -
+url_candidates_validation_audit | -
+url_endpoints | -
+url_field_correlations | -
+url_fields | -
+url_params | -
+v_endpoint_discovery_summary | - | !Event-driven (view: always current with market_endpoint_registry)
+v_fno_endpoints | - | !Event-driven (view: always current with market_endpoint_registry)
+v_stock_screeners | - | !Event-driven (view: always current with market_endpoint_registry)
+v_technical_signal_write_activity | - | !Event-driven (view: always current with technical_signal_observations)
+v_technical_signals_current | - | !Intraday/Live (view: always current with technical_signals)
+v_working_market_endpoints | - | !Event-driven (view: always current with market_endpoint_registry)
+technical_signal_observations | - | !Event-driven (database trigger on every write to the source tables)
+app_settings | - | !Event-driven (each key is written by its own job)
+extra_endpoint_responses | SEE ai_endpoint_registry.url_template: one URL per endpoint_name [extra_endpoints_fetcher.py]
+url_fetches | SEE url_endpoints.template: one URL per endpoint_id [url_explorer/store.py] | !Static (one-off probe of each endpoint, mostly 2026-08-03)
+[columns]
+# table.column[,column] | sources as above, where a column has its own source
+nse_stocks.name,isin,listing_date,exchange_master_updated_at | nse_equity_master_fetcher.py~EQUITY_L.csv
+nse_stocks.mcsymbol | scripts/sync_mc_scid_map.py~autosuggestion_solr
+nse_stocks.is_asm,gsm_stage,surveillance_updated_at | asm_gsm_fetcher.py~reportASM ;; asm_gsm_fetcher.py~reportGSM
+nse_stocks.is_nifty50,is_nifty100,is_nifty200,is_midcap150,is_smallcap250,index_flags_updated_at | index_membership_fetcher.py~ind_nifty50list ;; index_membership_fetcher.py~ind_nifty100list ;; index_membership_fetcher.py~ind_nifty200list ;; index_membership_fetcher.py~ind_niftymidcap150list ;; index_membership_fetcher.py~ind_niftysmallcap250list
+nse_stocks.sector,industry | backfill_sector_industry.py~quoteSummary ;; backfill_sector_mc.py~pricefeed
+nse_stocks.fno_eligible | sync_nt_fno_symbols.py~psymbol-list
+nse_stocks.lot_size,fno_lot_updated_at | sync_nt_fno_symbols.py~stock-index-data ;; sync_nt_fno_symbols.py~psymbol-list
+nse_stocks.instrument_type | nse_equity_master_fetcher.py~EQUITY_L.csv ;; nse_equity_master_fetcher.py~eq_etfseclist
+[crons]
+# Scheduled jobs that src/server/jobRegistry.ts does not list: name | cron in UTC | file that holds it
+corporate-actions-ingest | 0 14 * * 6 | jobs/sync.jobs.ts
+company-profiles-sync | 15 19 * * 6 | jobs/sync.jobs.ts
+tickertape-scorecard-sync | 0 13 * * 6 | jobs/sync.jobs.ts
+screener-performance | 40 16 * * 1-5 | jobs/sync.jobs.ts
+dl-regime | 15 11 * * 1-5 | jobs/dl.jobs.ts
+mover-capture | 0 4-8 * * 1-5 | queues.ts
+technical-signals | */30 3-10 * * 1-5 | queues.ts
+trendlyne-midweek | 30 14 * * 2 | jobs/trendlyneWeekly.jobs.ts
+[jobs]
+# writer file | jobs that run it (names from jobRegistry.ts or [crons])
+accuracy_scorecard.py | ml-nightly-extras
+analyst_estimates_snapshot.py | analyst-estimates-sync
+analyst_revision.py | ml-daily-ops
+asm_gsm_fetcher.py | ml-daily-ops
+auditor_agent.py | agent-auditor
+avwap_features.py | ml-daily-ops
+backfill_ohlcv.py | ohlcv-official-close
+backfill_sector_industry.py | nse-sync
+backfill_sector_mc.py | nse-sync
+backfill_sectors.py | nse-sync
+backfill_technical_features.py | ml-daily-ops
+backtest_live_screener.py | screener-performance
+backtester.py | ml-weekly-retrain
+block_deal_fetcher.py | ml-daily-ops
+breakout_classifier.py | ml-daily-ops
+bse_event_classifier.py | ml-daily-ops
+call_attribution.py | ml-nightly-extras
+closed_at_high_shadow.py | intraday-preopen, ml-daily-ops
+cmots_quarterly_fetcher.py | cmots-quarterly
+combo_reversal_shadow.py | ml-nightly-extras
+commodity_sensitivity.py | ml-daily-ops
+companyProfileSyncService.ts | company-profiles-sync
+confluenceEngine.ts | confluence-compute
+confluence_ml_engine.py | confluence-outcomes
+confluence_outcome_tracker.py | confluence-outcomes
+credit_rating_fetcher.py | ml-daily-ops
+dataQualityChecks.ts | data-quality-daily
+data_integrity_repair.py | ml-daily-ops
+data_scientist_agent.py | agent-data-scientist
+delivery_trend_fetcher.py | ml-daily-ops
+delivery_volume_fetcher.py | ml-daily-ops
+densify_feature_matrix.py | ml-daily-ops
+drift_detector.py | ml-daily-ops
+early_hours_predictor.py | preopen-snapshot
+earnings_beat_features.py | ml-daily-ops
+earnings_preview.py | ml-nightly-extras
+earnings_revision_shadow.py | ml-nightly-extras
+earnings_surprise_fetcher.py | ml-weekly-data, q2-drift-shadow-arm
+engine_composite.py | ml-weekly-retrain
+eps_surprise_fetcher.py | ml-daily-ops
+equisense_fetcher.py | equisense-sync
+etMarketstatsSync.ts | et-marketstats-sync
+etnowScreenerSync.ts | etnow-screener-sync
+event_triggers.py | ml-daily-ops
+exit_labeler.py | ml-daily-ops, ml-weekly-data
+exit_policy.py | ml-weekly-retrain
+expiry_features.py | ml-daily-ops
+extra_endpoints_fetcher.py | ml-weekly-data, ml-daily-ops
+extra_features_parser.py | ml-daily-ops
+factor_backtest.py | stock-scoring
+factor_breakdown_snapshot.py | ml-daily-ops
+factor_edge.py | ml-weekly-retrain
+feature_engineering.py | dl-feature-refresh
+fii_dii_fetcher.py | ml-daily-ops
+fii_dii_history_fetcher.py | ml-daily-ops
+fill_vendor_codes.py | nse-sync
+financial_ratios_fetcher.py | trendlyne-ratios-monthly
+finbert_scorer.py | ml-daily-ops
+finstack_cashflow_fetcher.py | ml-weekly-data
+fintrend_forward_test.py | ml-weekly-data
+fno_rollover_fetcher.py | ml-daily-ops
+fundamentalsSyncService.ts | fundamentals-sync
+fundamentals_snapshot.py | ml-daily-ops
+gap_up_delay_shadow.py | ml-nightly-extras
+global_macro_fetcher.py | dl-macro-fetch
+high_flyer_retrospective.py | ml-daily-ops
+hv_features.py | ml-daily-ops
+index_membership_fetcher.py | index-membership, nse-sync
+india_macro_fetcher.py | ml-daily-ops
+insider_features.py | ml-daily-ops
+insider_transactions_fetcher.py | ml-weekly-data
+institutional_deals_fetcher.py | ml-daily-ops
+intradayBreadth.ts | market-regime-refresh
+intraday_day_check.py | intraday-preopen, ml-daily-ops
+intraday_features.py | ml-daily-ops
+intraday_fetcher.py | intraday-fetcher
+intraday_outcome_resolver.py | ml-daily-ops
+intraday_ranker.py | intraday-preopen, intraday-ranker
+intraday_regime.py | intraday-preopen, market-regime-refresh
+intraday_strategy_learner.py | ml-daily-ops
+investsights_announcement_intel_fetcher.py | ml-nightly-extras
+investsights_concall_fetcher.py | ml-daily-ops
+investsights_corporate_actions_fetcher.py | ml-daily-ops
+investsights_earnings_calendar_fetcher.py | ml-daily-ops
+investsights_factor_scores_fetcher.py | ml-daily-ops
+investsights_fundamentals_fetcher.py | ml-daily-ops
+investsights_investor_activity_fetcher.py | ml-nightly-extras
+investsights_pe_band_fetcher.py | ml-nightly-extras
+investsights_sector_intel_fetcher.py | ml-daily-ops
+iv_features.py | ml-daily-ops
+liquid_hold_shadow.py | ml-nightly-extras
+liveScreenerCollector.ts | live-screener-collect
+liveStockData.ts | stock-refresh, market-regime-refresh
+live_capitulation_screener.py | live-screener-collect
+live_screener_optimizer.py | screener-performance
+live_screener_resolver.py | outcome-resolver, ml-nightly-extras, screener-performance
+market_breadth.py | ml-daily-ops
+market_regime_fetcher.py | intraday-preopen, market-regime-refresh
+marketsmojo_financials_fetcher.py | ml-weekly-data
+marketsmojo_fintrend_fetcher.py | ml-weekly-data
+marketsmojo_index_fetcher.py | ml-nightly-extras
+marketsmojo_shareholding_fetcher.py | ml-weekly-data
+marketsmojo_stock_picks_fetcher.py | ml-daily-ops
+marketsmojo_technical_fetcher.py | ml-nightly-extras
+mc_advance_decline_fetcher.py | ml-daily-ops
+mc_block_deal_history_fetcher.py | ml-weekly-data
+mc_broker_reco_fetcher.py | ml-daily-ops
+mc_chart_patterns_fetcher.py | ml-daily-ops
+mc_corporate_actions_fetcher.py | trendlyne-ratios-monthly
+mc_corporate_calendar_fetcher.py | ml-daily-ops
+mc_earnings_fetcher.py | ml-daily-ops
+mc_eco_calendar_fetcher.py | ml-daily-ops
+mc_global_macro_fetcher.py | dl-macro-fetch
+mc_index_ohlc_fetcher.py | ml-daily-ops
+mc_index_oi_fetcher.py | ml-daily-ops
+mc_price_features_ohlcv.py | ml-daily-ops
+mc_pricefeed_fetcher.py | ml-daily-ops
+mc_quarterly_estimates_fetcher.py | trendlyne-ratios-monthly
+mc_stock_futures_oi_fetcher.py | ml-daily-ops
+mc_stockvitals_history_fetcher.py | trendlyne-ratios-monthly
+mc_techscanner_fetcher.py | ml-daily-ops
+mf_holdings_fetcher.py | ml-weekly-data
+mf_sector_allocation_fetcher.py | ml-daily-ops
+mf_stock_holdings_fetcher.py | trendlyne-ratios-monthly
+ml_calibration.py | ml-daily-ops
+ml_ensemble.py | ml-daily-ops, ml-weekly-retrain
+mmi_fetcher.py | ml-daily-ops
+moneycontrolScreener.ts | mc-screener-sync
+moneycontrol_fetcher.py | ml-daily-ops, trendlyne-ratios-monthly
+morning_alpha_agent.py | agent-morning-alpha
+mover_screener_fetcher.py | mover-capture, mover-study-weekly
+multi_factor_scorer.py | quant-scoring
+ndtv_fno_basis_fetcher.py | ml-daily-ops
+newsSentimentService.ts | news-sentiment
+nifty_pe_fetcher.py | ml-daily-ops
+nseService.ts | nse-sync
+nse_bhavcopy_fetcher.py | intraday-preopen, ml-daily-ops
+nse_bulk_block_fetcher.py | nse-bulk-block
+nse_corporate_announcements_fetcher.py | ml-nightly-extras
+nse_equity_master_fetcher.py | nse-sync
+nse_fo_activity_fetcher.py | ml-nightly-extras
+nse_fo_bhav_history_fetcher.py | q2-drift-shadow-arm, ml-daily-ops
+nse_fo_market_positioning_fetcher.py | q2-drift-shadow-arm, ml-daily-ops
+nse_ipo_calendar_fetcher.py | ml-nightly-extras
+nse_orderbook_depth_fetcher.py | nse-orderbook-depth
+nse_results_filings_fetcher.py | q2-drift-shadow-arm
+nse_shareholding_master_fetcher.py | nse-shareholding-master
+nse_short_selling_fetcher.py | nse-bulk-block
+nse_symbol_isin_fetcher.py | ml-daily-ops
+nse_xbrl_fundamentals_fetcher.py | q2-drift-shadow-arm
+nt_change_oi_fetcher.py | ml-daily-ops
+nt_dashboard_fetcher.py | ml-daily-ops
+nt_oi_snapshot_fetcher.py | ml-daily-ops
+nt_pcr_ts_fetcher.py | ml-daily-ops
+nt_vix_fetcher.py | ml-daily-ops
+ohlcv_adjust.py | trendlyne-ratios-monthly
+ohlcv_quality.py | outcome-resolver, ml-daily-ops, corporate-actions-ingest
+oi_delta_features.py | ml-daily-ops
+optimizer_agent.py | agent-optimizer
+outcome_resolver.py | outcome-resolver, ml-weekly-data
+ownership_relative.py | ml-daily-ops
+paper_book.py | ml-nightly-extras
+pcr_fetcher.py | intraday-preopen, market-regime-refresh, ml-daily-ops
+performance_tracker.py | ml-nightly-extras, ml-weekly-retrain
+preopen_fetcher.py | preopen-snapshot
+q2_drift_shadow_arm.py | q2-drift-shadow-arm
+quantScoringService.ts | quant-scoring
+ranker_challenger_gate.py | ml-nightly-extras
+ranker_input_snapshot.py | unified-ranker
+recPlanAlerts.ts | intraday-fetcher
+reconcile_stock_ohlcv_from_bhavcopy.py | ohlcv-official-close, ml-daily-ops, nse-sync
+regime_detector.py | dl-regime
+relative_strength.py | ml-daily-ops
+researchEngine.ts | research-premarket, research-postclose
+reverse_engineering_study.py | mover-study-weekly
+reward_engine.py | ml-daily-ops
+risk_metrics_engine.py | quant-scoring
+screenerClassifier.ts | screener-performance
+screener_catalog_enricher.py | screener-performance
+screener_features_fetcher.py | ml-daily-ops, screener-performance
+screener_ohlcv_backfill.py | screener-performance
+screener_performance.py | screener-performance
+screener_sector_rotation.py | ml-daily-ops, screener-performance
+sector_fo_proxy.py | ml-daily-ops
+sector_global_corr.py | dl-macro-fetch, ml-daily-ops
+signal_lifecycle.py | stuck-signal-resolver
+signals.ts | ai-signals
+sizing_shadow_arm.py | ml-nightly-extras
+so_option_chain_fetcher.py | ml-daily-ops
+stock_option_chain_fetcher.py | ml-daily-ops
+stockedge_high_delivery_fetcher.py | ml-daily-ops
+strategist_agent.py | agent-strategist
+syncAllStockMappings.ts | nse-sync
+sync_mc_index_map.py | ml-weekly-data
+sync_mc_scid_map.py | nse-sync
+sync_nt_fno_symbols.py | ml-weekly-data
+sync_tl_index_map.py | ml-weekly-data
+technicalSignalsService.ts | ml-daily-ops, technical-signals
+technical_analysis_engine.py | ml-daily-ops
+tickertape_deals_fetcher.py | ml-daily-ops
+tickertape_scorecard_fetcher.py | tickertape-scorecard-sync
+tl_sector_map_fetcher.py | tl-sector-map
+trading80_call_alerts_fetcher.py | ml-daily-ops
+trendlyneScreener.ts | trendlyne-intraday
+trendlyne_adv_tech_fetcher.py | trendlyne-midweek, trendlyne-catchup
+trendlyne_fundamentals_fetcher.py | ml-weekly-data, trendlyne-catchup
+trendlyne_overview_fetcher.py | trendlyne-catchup
+trendlyne_price_analysis_fetcher.py | trendlyne-midweek, trendlyne-catchup
+trendlyne_screener_discovery.py | screener-performance
+unified_ranker.py | unified-ranker
+working_capital_fetcher.py | trendlyne-ratios-monthly
+scoring_engine.py | stock-scoring
+semantic_identity.py | ontology-refresh
+semantic_contracts.py | ontology-refresh
+semantic_evidence.py | unified-ranker
+syncProprietaryScores.ts | quant-eod-sync
+technicalIntelligenceService.ts | quant-eod-sync
+deliveryFetcher.ts | quant-eod-sync
+trendlyneDailyFetchService.ts | trendlyne-daily-fetch
+trailingStopUpdater.ts | ml-daily-ops
+nse_holiday_fetcher.py | ml-daily-ops
+newsBrokerCalls.ts | news-sentiment
+etMarketstats.ts | et-marketstats-sync
+
+# Columns whose value reaches a signal in memory, so no SQL in a signal file reads the table: table.columns | module that copies it | where it goes
+[used]
+mf_stock_holdings.net_share_chg_pct,num_funds | mf_stock_holdings_fetcher.py | technical_signals.mf_net_share_chg_pct, mf_fund_count
+mc_pattern_signals.bull_count,bear_count,net_score,avg_target_pct | mc_chart_patterns_fetcher.py | technical_signals.mc_cp_*
+mf_scheme_sector_allocation.mom_change_pct,sector | mf_sector_allocation_fetcher.py | technical_signals.mf_sector_flow_pct
+mc_advance_decline.adv_dec_ratio | mc_advance_decline_fetcher.py | market_breadth.adv_decline_ratio
+
+# app_settings keys whose writer was removed: key | module | commit
+[retired_keys]
+live_screener_ml_model_status | live_screener_ml_ranker.py | e731ef5b

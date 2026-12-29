@@ -70,7 +70,7 @@ export const miscRouter = router({
         enriched.forward_pe           = fund.forward_pe;
         enriched.price_to_book        = fund.price_to_book;
         enriched.eps_ttm              = fund.eps_ttm;
-        enriched.debt_to_equity       = fund.debt_to_equity;
+        enriched.debt_to_equity       = fund.debt_to_equity != null ? +(fund.debt_to_equity / 100).toFixed(2) : null; // stored as a percent; the prompt guide reads a ratio
         enriched.roe_pct              = fund.return_on_equity != null ? +(fund.return_on_equity * 100).toFixed(1) : null;
         enriched.revenue_growth_pct   = fund.revenue_growth   != null ? +(fund.revenue_growth   * 100).toFixed(1) : null;
         enriched.earnings_growth_pct  = fund.earnings_growth  != null ? +(fund.earnings_growth  * 100).toFixed(1) : null;

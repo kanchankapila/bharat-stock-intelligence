@@ -60,6 +60,12 @@ def test_a_real_holding_is_classified_ok():
     assert payload["mf_holding_pct"] == 12.5
 
 
+def test_holdings_that_add_up_to_more_than_the_company_are_refused():
+    # HEROMOTOCO, live 2026-12-29: the vendor added three quarters together (AF-20261229-12).
+    verdict, payload = mf.fetch_mf_holding("HEROMOTOCO", "1", _Session(_Resp(200, {"summary": {"promoters": {"percentage": 104.16}, "fii": {"percentage": 96.66, "changeQoQ": 65.57}, "dii": {"percentage": 42.8, "changeQoQ": 27.11}, "mf": {"percentage": 36.81, "changeQoQ": 23.18}}, "quarterDates": [{"date": 1790706600000}]})))
+    assert (verdict, payload) == ("error", None)
+
+
 def test_a_clean_200_with_no_mf_holdings_is_empty_and_cacheable():
     """The genuine case: vendor answered fine, this stock simply has no MF holdings."""
     verdict, payload = mf.fetch_mf_holding("3PLAND", "1", _Session(_Resp(200, {"summary": {}})))

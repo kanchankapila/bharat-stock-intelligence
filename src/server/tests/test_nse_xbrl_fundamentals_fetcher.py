@@ -95,6 +95,14 @@ class TestParseXbrl:
         assert v["revenue"] == pytest.approx(48211.0)
         assert v["finance_costs"] == 0.0
 
+    def test_owner_profit_left_at_zero_beside_a_profit_is_not_reported(self):
+        # ABB 2025-09-30: profit 409.04 cr, owners' share typed 0. 1,391 stored filings had it (AF-20261229-11).
+        import re
+        text = re.sub(r"(<[^>]*:ProfitOrLossAttributableToOwnersOfParent[^>]*>)[^<]*<", r"\g<1>0<", INFY)
+        assert text != INFY
+        v = xf.parse_xbrl(text, date(2026, 6, 30), True)
+        assert v["pat_owners"] is None and v["pat"] == pytest.approx(7775.0)
+
     def test_dimensional_fact_with_the_same_tag_is_ignored(self):
         decoy = ('<in-capmkt:RevenueFromOperations contextRef="OneReportable1D" decimals="-7" '
                  'unitRef="INR">1</in-capmkt:RevenueFromOperations>')
