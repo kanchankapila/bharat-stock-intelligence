@@ -155,12 +155,15 @@ def listed_ops(conn, listed):
 
 
 _SCALE_TOL = 0.001
+# Flags about the price itself (ohlcv_quality.OWNED_REASONS): the official bar settles them. Any other flag stays.
+_PRICE_FLAGS = ("impossible_move", "nonpositive_price", "ohlc_inconsistent")
 _LISTED_BARS = """
     SELECT o.symbol, o.date, o.open, o.high, o.low, o.close, o.volume, COALESCE(o.is_suspect, 0),
            n.open, n.high, n.low, n.close, n.volume,
            (SELECT exp(sum(ln(f.factor::float8))) FROM ohlcv_adjustment_factors f
              WHERE f.symbol = o.symbol AND f.factor > 0 AND CAST(f.ex_date AS date) > o.date
-               AND CAST(f.ex_date AS date) <= (SELECT max(date) FROM nse_universe_history))
+               AND CAST(f.ex_date AS date) <= (SELECT max(date) FROM nse_universe_history)),
+           o.suspect_reason
       FROM stock_ohlcv o
       LEFT JOIN (SELECT DISTINCT ON (symbol, date) * FROM nse_universe_history WHERE close > 0 AND symbol = ANY(?)
                   ORDER BY symbol, date, (series = 'EQ') DESC) n ON n.symbol = o.symbol AND n.date = o.date
@@ -192,7 +195,7 @@ def adjusted_ops(conn, listed):
                 anchor = (d, abs(prod[3] / new[3] - 1) <= _SCALE_TOL)
             continue
         seen.add((sym, d.isoformat()))
-        why = ("no complete official bar" if not new else "quarantined" if r[7]
+        why = ("no complete official bar" if not new else "quarantined" if r[7] and r[14] not in _PRICE_FLAGS
                else "no later bar to confirm the scale" if anchor is None
                else "the next bar is not on that scale" if not anchor[1]
                else "a rights issue without a stored factor"
@@ -211,7 +214,7 @@ def adjusted_ops(conn, listed):
         where = "o.symbol = ? AND o.date = v.s AND o.date BETWEEN ? AND ?"
         ops.append(Op(f"stock_ohlcv[{s}]", "update", f"SELECT count(*) FROM stock_ohlcv o JOIN {_ADJ_VIEW} ON {where}",
                       "UPDATE stock_ohlcv o SET open = v.op, high = v.h, low = v.l, close = v.c, volume = v.vol, "
-                      f"adjustment_basis = 'split_only' FROM {_ADJ_VIEW} WHERE {where}",
+                      f"adjustment_basis = 'split_only', is_suspect = 0, suspect_reason = NULL FROM {_ADJ_VIEW} WHERE {where}",
                       (*cols, s, min(days), max(days))))
     notes = [f"official bars on the adjusted scale: {sum(map(len, fixes.values()))} of {len(want)} listed bars to replace"]
     return ops, notes + [f"  refused, {why}: {len(v)} ({', '.join(v[:5])})" for why, v in sorted(refused.items())]
