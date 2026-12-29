@@ -13623,3 +13623,7 @@ Traps: `redis-cli` without the password prints NOAUTH and lists no active jobs, 
 
 Owner's decision. The nightly step and its freshness check are gone; the table and its 177 rows stay. No result either way: the app stopped logging the day before the verdict window opened.
 Lesson: a forward test that reads another app's log needs a check that the app is running, not only a check on our own copy.
+## 2026-12-29 (Claude) - MITTAL's 1-for-10 consolidation applied (AF-20261229-06)
+
+On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
+Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
