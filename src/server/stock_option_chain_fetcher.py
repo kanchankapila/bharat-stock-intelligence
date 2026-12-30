@@ -286,6 +286,19 @@ def load_listed_expiries(engine) -> dict:
     return {s: sorted(set(v)) for s, v in out.items()}
 
 
+def fetch_live_chain(session: requests.Session, symbol: str, today: str, listed: list) -> dict | None:
+    """The nearest chain that still trades after `today`. On expiry day the vendor's default is the contract that expired
+    at 15:30, which has no time left and so no implied volatility (blank for every stock on 2026-12-29); the exchange's
+    next listed contract is read instead. If that one is missing the default is kept."""
+    data = fetch_chain(session, symbol)
+    oc = (data or {}).get("opDatas") or (data or {}).get("optionChain") or []
+    expiry = str(oc[0].get("expiry_date") or "")[:10] if oc else ""
+    if expiry and expiry <= today:
+        nxt = pick_next_expiry(listed, datetime.date.fromisoformat(today))
+        return (fetch_chain(session, symbol, expiry=nxt.isoformat()) if nxt else None) or data
+    return data
+
+
 def next_month_iv(session: requests.Session, symbol: str, near_expiry_str: str,
                   next_expiry: "datetime.date | None" = None) -> tuple[float | None, str | None]:
     """Fetch the next-month expiry's chain and return its ATM IV, for the term-structure
@@ -537,7 +550,7 @@ def main():
     term_missed: list[str] = []
 
     def _fetch_one(symbol):
-        result_data = fetch_chain(session, symbol)
+        result_data = fetch_live_chain(session, symbol, today, listed_expiries.get(symbol, []))
         if result_data is None:
             # Both vendor APIs for this data went dead 2026-09-04 (see so_chain_source's
             # docstring for the measurements). Re-shape our own already-fetched SmartOptions
