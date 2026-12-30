@@ -61,3 +61,5 @@ One run of the committed script (`c62265a3`), `output.txt`. **Both tests fail.**
 - L2 orders stocks slightly in the right direction (rank correlation +0.054, not judged), but the best 10 earn -0.04% before costs.
 
 As the rules say, no other time, list size or exit is tried on these sessions.
+
+This test is AF-20261230-29 in the ledger. It was written as -23, an id another session had taken.

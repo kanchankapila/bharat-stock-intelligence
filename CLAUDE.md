@@ -2,12 +2,23 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 349 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1008 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1010 `.py` files including tests).
 
-**Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
-survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
+**Goal (owner, 2026-12-30):** work as a market analyst and a quant analyst. Understand all the data we collect, then use it, alone and in combination,
+to recommend NSE/BSE stocks for three horizons: **intraday, short term (days to weeks) and long term (months)**, as accurately as the evidence allows.
+Compare every recommendation with what the stock then did, learn from the misses, and improve. The web may supply ideas; only our own test makes one usable.
+**State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
 point-in-time integrity, cost realism, risk control or honest grading moves the goal. Another indicator, engine or score does not,
 until it passes the bar in `.claude/rules/measurement.md`.
+
+**Purpose check for new work (owner, 2026-12-30).** Before writing a new module, table, job, column or page, name these three in the plan and the pull request.
+If one is missing, do not build it: say what is missing and ask.
+
+1. **The decision it improves**, and for which horizon (or the data fault, risk or cost it removes).
+2. **Who reads its output**: a `file:line` that exists, or is added in the same pull request.
+3. **The check that proves it works**: a test shown failing first, or for a trading idea a pre-registered test against "Already tested".
+
+A repair names the fault instead of a horizon. Before adding, look for something to extend or remove.
 
 What the product is for and the contracts a change must preserve: `CONTEXT.md`. Skills, commands,
 subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full architecture notes:

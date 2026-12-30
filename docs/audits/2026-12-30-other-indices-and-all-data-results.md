@@ -1,6 +1,6 @@
 # Other indices, stocks against their sector or market, and all stored data together: results (2026-12-30)
 
-AF-20261230-22. The owner asked, after the first index-change test (AF-20261230-21): do other indices than the Nifty 500 work, is a stock that moves against its sector or the market a better
+AF-20261230-28 (written as -22, renumbered because another session had taken that id). The owner asked, after the first index-change test (AF-20261230-21): do other indices than the Nifty 500 work, is a stock that moves against its sector or the market a better
 buy, and do all our other data improve the picks? **Answer: no buy rule passes. A stock that rises 3% or more on a weak market day is a clear loser over the next week.**
 
 ## This test was not registered before its result

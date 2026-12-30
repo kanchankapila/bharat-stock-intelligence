@@ -45,3 +45,32 @@ The frozen live tests (AF-20261227-25, AF-20261103-12) go on either way. Test 1 
   28 December). Only the comparison with today's score is new. A pass is a reason to run it live beside the score, not proof.
 - The stand-in follows only the part of the score that comes from these inputs. Fundamentals, news and vendor scores in the real score are missed.
 - The price panel keeps stocks that traded well at some time in 2021 to 2026, which favours survivors equally on both sides.
+
+---
+
+# Results (added after the run, 2026-12-30)
+
+One run, `research/out/replacement-model-20261230/output.txt`, on the committed script (`aed9214e`). Rules above unchanged.
+
+| | Today's score | Replacement | Calm stocks | Replacement minus today's score |
+|---|---|---|---|---|
+| **Test 2, 2023 to July 2026, 177 periods of 5 sessions:** rank IC | +0.011 | +0.072 | +0.042 | **+0.061, t 6.2, PASS** (better in each of the 4 years) |
+| top 50 over the average stock, after costs | -0.17% | **+0.04%, t 0.4, FAIL** | -0.14% | +0.22%, t 1.7 |
+| worst fifth against the average stock, before costs | -0.10% | -0.29% | -0.05% | |
+| **Test 1, the score as published, August to December 2026 (17 periods):** rank IC | +0.056 | +0.096 | +0.051 | +0.040, t 2.0 (p 0.13), same direction |
+| top 50 over the average stock, after costs | +0.29% | +0.37% | +0.07% | +0.09%, t 0.3 |
+| **Test 3, 20 sessions, 43 periods:** rank IC | +0.028 | +0.064 | +0.035 | +0.036, t 1.9 |
+| top 50 over the average stock, after costs | +0.06% | +0.51%, t 1.5 | -0.72% | +0.45%, t 0.9 |
+
+**Frozen verdict: "better order" passes, "worth buying" fails. NO REPLACEMENT.** It ranks better and earns nothing proven.
+
+On the 36 later lists that the stand-in was not fitted on, it read IC +0.063 against +0.055 for the formula it copies, so the copy did not lose skill there (7 periods, LOW-DATA).
+
+## Judgement, written after the result, not part of the verdict
+- Today's score orders stocks worse than simply putting calm stocks first in 2023 to July 2026 (+0.011 against +0.042). The live period (+0.056) was kinder to it.
+- The skill of the replacement is mostly in naming the losers. That helps a buyer skip stocks; it does not pay for buying the top ones.
+- The best case for a live trial is 20 sessions (+0.51% after costs, both halves above 0), but t 1.5 is not proof and it was a reference line, not a deciding one.
+
+## How long would the running live test of the ML part need?
+Arithmetic from the earlier replay (AF-20261227-25: IC difference +0.0065, t 0.97 over 82 dates): if that is the true size, 100 sessions give t of about 1.1.
+Reaching its bar of 2.6 would take about 590 sessions. So mid 2027 would most likely say "not proven" too. The frozen rule is unchanged.

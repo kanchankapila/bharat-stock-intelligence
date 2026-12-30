@@ -30,6 +30,21 @@ describe('weekly learning review (AF-20261119)', () => {
     expect(text).toContain('no arm has earned promotion');
   });
 
+  it('shows the other holding periods, each beside the random-pick rate (AF-20261230-20)', () => {
+    const text = formatLearningReview({
+      ...att, overall: { ...att.overall, hit_rate_per_date: 0.45, random_hit_rate: 0.44 },
+      miss_lagged_sector_share: 0.878, random_miss_lagged_sector_share: 0.888,
+      horizons: {
+        '0': { horizon: 0, calls: 900, calls_shown: 0, overall: { hit_rate_per_date: 0.36, random_hit_rate: 0.38, mean_excess_pct: -0.41, eff_dates: 58, low_data: false } },
+        '63': { horizon: 63, calls: 2000, overall: { hit_rate_per_date: 0.5, random_hit_rate: 0.42, mean_excess_pct: 2.1, eff_dates: 0.2, low_data: true } },
+      },
+    }, null, 'd');
+    expect(text).toContain('hit 45%, random pick 44%');
+    expect(text).toContain('88% of misses lagged their own sector; for a random stock that misses it is 89%');
+    expect(text).toContain('same day, never shown to users: 900 calls, hit 36%, random pick 38%, mean excess -0.41% (58.0 independent windows)');
+    expect(text).toContain('63 sessions: 2000 calls, hit 50%, random pick 42%, mean excess 2.10% (0.2 independent windows, LOW-DATA)');
+  });
+
   it('names a promotion candidate and flags an invalid gate', () => {
     expect(formatLearningReview(att, { status: 'OK', candidates: ['reblend_learned'] }, 'd')).toContain('Promotion candidate:* reblend_learned');
     expect(formatLearningReview(null, { status: 'INVALID' }, 'd')).toContain('INVALID');

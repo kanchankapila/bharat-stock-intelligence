@@ -117,7 +117,7 @@
    "unit": "text",
    "terminology": null,
    "reference": null,
-   "caveat": "No canonical sector table backs it; cross-table sector joins can lose names."
+   "caveat": "Blank on about 8% of rows before the 2026-12-30 ranker fix: fill from nse_stocks. No canonical sector table backs it; cross-table sector joins can lose names."
   },
   "screener_stock_score": {
    "meaning": "Screener engine score: aggregate evidence from the stock's screener memberships (Trendlyne/MoneyControl/ET), as blended by unified_ranker.py. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
