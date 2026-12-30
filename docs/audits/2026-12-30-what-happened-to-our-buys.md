@@ -20,7 +20,7 @@ liquid stock did that on the same days. **Windows** are independent periods: und
 - **Users never saw these Buys.** The intraday safety gate is closed: none of these days' final lists showed a Buy. We grade what it held back.
 - The gate is right to stay closed. Before costs these picks were 0.05% worse than the average stock, so cheaper trading would not save them.
 - The 2.5-point lead over a random pick is within its error (3.4 points). This is the only horizon with enough days for a verdict.
-- 81% of our misses lagged their sector, against 75% for any stock's misses. The gap was 6.1 points (± 2.6) in this sample, so these picks may be
+- 81% of our misses lagged their sector, against 75% for any stock's misses. The gap was 5.9 points (± 2.6) in this sample, so these picks may be
   slightly weak inside their sector. Worth a second look on new days.
 
 ## Short term, 5 sessions
