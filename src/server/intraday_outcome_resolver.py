@@ -163,7 +163,7 @@ _DIRECTION_CLASSIFICATIONS = {
 }
 
 
-def _load_recs(conn, d: str, direction: str):
+def _load_recs(conn, d: str, direction: str, symbols=None):
     """First Buy/Strong-Buy (direction='LONG') or Sell/Strong-Sell (direction='SHORT') cycle of
     the day per symbol, from the append-only history table. A symbol can have both a first-LONG
     and a first-SHORT cycle on the same day (e.g. it flips from bullish to bearish intraday) --
@@ -174,12 +174,17 @@ def _load_recs(conn, d: str, direction: str):
     15-min cycle of the day looked like -- often near the close with no time left to reach
     target. The history table carries cycle_at, which is also what makes an honest
     post-signal-only simulation possible at all.
+
+    `symbols` narrows the read to those names: the table's index starts with symbol, so a caller that walks many
+    days (call_attribution.py) avoids a full scan per day.
     """
     cls_a, cls_b = _DIRECTION_CLASSIFICATIONS[direction]
+    only = f"AND h.symbol IN ({','.join('?' for _ in symbols)})" if symbols else ""
     rows = conn.execute(
-        """SELECT h.symbol, h.cycle_at, h.entry_price, h.target_1, h.stop_loss
+        f"""SELECT h.symbol, h.cycle_at, h.entry_price, h.target_1, h.stop_loss, h.classification,
+                  h.intraday_regime, h.intraday_score, h.breakout_score, h.reversal_score, h.bullish_count
            FROM intraday_recommendations_history h
-           WHERE h.computed_at = ? AND h.classification IN (?, ?)
+           WHERE h.computed_at = ? {only} AND h.classification IN (?, ?)
              AND h.entry_price IS NOT NULL AND h.target_1 IS NOT NULL AND h.stop_loss IS NOT NULL
              AND h.cycle_at = (
                  SELECT MIN(h2.cycle_at) FROM intraday_recommendations_history h2
@@ -187,7 +192,7 @@ def _load_recs(conn, d: str, direction: str):
                    AND h2.classification IN (?, ?)
                    AND h2.entry_price IS NOT NULL AND h2.target_1 IS NOT NULL
                    AND h2.stop_loss IS NOT NULL
-             )""", (d, cls_a, cls_b, cls_a, cls_b)
+             )""", (d, *(symbols or ()), cls_a, cls_b, cls_a, cls_b)
     ).fetchall()
     return [dict(r) for r in rows]
 

@@ -571,7 +571,7 @@ ROWS: list = [
     ("call_attribution", "symbol", "symbol"),
     ("call_attribution", "call_session", "signal_date",
      "Session the call belongs to (published before that session's next open)."),
-    ("call_attribution", "horizon", "horizon_days", "Trading sessions, not calendar days."),
+    ("call_attribution", "horizon", "horizon_days", "Trading sessions, not calendar days; 0 = intraday."),
     ("call_attribution", "classification", "classification"),
     ("call_attribution", "unified_score", "unified_score"),
     ("call_attribution", "sector", "sector"),

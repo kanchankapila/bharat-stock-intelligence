@@ -18,16 +18,21 @@ const CAUSE_LABEL: Record<string, string> = {
   UNFILLABLE: 'unfillable (locked limit-up at entry)',
 };
 
-interface Bucket { calls?: number; hit_rate?: number; mean_excess_pct?: number; eff_dates?: number; low_data?: boolean; t_eff?: number }
+interface Bucket { calls?: number; hit_rate?: number; hit_rate_per_date?: number; random_hit_rate?: number; mean_excess_pct?: number; eff_dates?: number; low_data?: boolean; t_eff?: number }
 interface AttributionSummary {
   horizon?: number; calls?: number; hits?: number; misses?: number; overall?: Bucket;
   cause_share?: Record<string, number | null>; buckets?: Record<string, Record<string, Bucket>>;
+  miss_lagged_sector_share?: number; random_miss_lagged_sector_share?: number; calls_shown?: number; horizons?: Record<string, AttributionSummary>;
   stops?: { winner_mae_p80_pct?: number; median_stop_dist_pct?: number; winners_whose_mae_crossed_stop?: number };
 }
 interface GateSnapshot { status?: string; candidates?: string[]; arms?: Record<string, { verdict?: string }> }
 
 const pct = (v: unknown, dp = 0) => (typeof v === 'number' && Number.isFinite(v) ? `${(v * 100).toFixed(dp)}%` : 'n/a');
 const num = (v: unknown, dp = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(dp) : 'n/a');
+
+const hitVsRandom = (o: Bucket) => o.random_hit_rate === undefined
+  ? `hit ${pct(o.hit_rate)}` : `hit ${pct(o.hit_rate_per_date)}, random pick ${pct(o.random_hit_rate)}`;
+const windows = (o: Bucket) => `${num(o.eff_dates, 1)} independent windows${o.low_data ? ', LOW-DATA' : ''}`;
 
 export function formatLearningReview(att: AttributionSummary | null, gate: GateSnapshot | null, date: string): string {
   const lines = [`🧭 *Weekly learning review* — ${sanitizeMarkdown(date)}`];
@@ -36,14 +41,22 @@ export function formatLearningReview(att: AttributionSummary | null, gate: GateS
   } else {
     const o = att.overall ?? {};
     lines.push(`${att.calls} Buy calls graded at ${att.horizon ?? 5} sessions vs the liquid universe after costs: ` +
-      `hit ${pct(o.hit_rate)}, mean excess ${num(o.mean_excess_pct)}% ` +
-      `(${num(o.eff_dates, 1)} independent windows${o.low_data ? ', LOW-DATA' : ''})`);
+      `${hitVsRandom(o)}, mean excess ${num(o.mean_excess_pct)}% (${windows(o)})`);
+    for (const h of Object.values(att.horizons ?? {}).filter(x => x.calls)) {
+      const name = h.horizon === 0 ? `same day${h.calls_shown === 0 ? ', never shown to users' : ''}` : `${h.horizon} sessions`;
+      lines.push(`• ${name}: ${h.calls} calls, ${hitVsRandom(h.overall ?? {})}, ` +
+        `mean excess ${num(h.overall?.mean_excess_pct)}% (${windows(h.overall ?? {})})`);
+    }
     const share = Object.entries(att.cause_share ?? {})
       .filter(([, v]) => typeof v === 'number' && v > 0)
       .sort((a, b) => (b[1] as number) - (a[1] as number));
     if (share.length) {
       lines.push('', `*Why the ${att.misses} misses missed:*`);
       for (const [c, v] of share) lines.push(`• ${pct(v)} ${CAUSE_LABEL[c] ?? c}`);
+      if (att.random_miss_lagged_sector_share !== undefined) {
+        lines.push(`${pct(att.miss_lagged_sector_share)} of misses lagged their own sector; ` +
+          `for a random stock that misses it is ${pct(att.random_miss_lagged_sector_share)}.`);
+      }
     }
     const s = att.stops;
     if (s && typeof s.winner_mae_p80_pct === 'number') {

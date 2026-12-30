@@ -539,7 +539,9 @@ def cards() -> Tuple[DataCard, ...]:
                     "Cause shares are descriptive. A rule built on them ships only as a shadow arm "
                     "through ranker_challenger_gate.py (AF-20261119-06/-08).",
                     "Re-derived nightly from unified_recommendations_history + stock_ohlcv, so a "
-                    "row can change when prices are repaired.")),
+                    "row can change when prices are repaired.",
+                    "Always filter `horizon`: 5, 21 and 63 sessions grade the same published Buys, and 0 is the "
+                    "intraday ranking before its emission gate, which users do not see while the gate is closed.")),
 
         _c("intraday_recommendations", "Intraday recommendations", "Recommendation",
            ("symbol", "computed_at"),

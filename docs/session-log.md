@@ -13665,3 +13665,10 @@ The six largest rule files are now checklists; the full text moved word for word
 `claude-config.test.mjs` fails when a rule file passes 27 KB. The query-the-graph-first reminder hook was removed: over 16 headless Sonnet sessions (4 questions, 2 runs
 each way) it used 11% more tokens. Sessions told to start with `graphify query` used about 25% fewer tokens on a cross-file question and more on the three simple ones, so
 `CLAUDE.md` now says Grep for a name and graphify for how one part reaches another. Two runs a cell is a small sample. RepoMapper's MCP server was removed.
+
+## 2026-12-30 (Claude) - every Buy graded at every holding period (AF-20261230-20)
+`call_attribution.py` now grades published Buys at 5, 21 and 63 sessions and the intraday ranking at horizon 0, each beside the random-pick rate, and lists what differed before entry between
+WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars, cost) and matches its stored prices on all 9,489 calls. No horizon pays after costs. "63% wrong picks" is what
+any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
+The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
+(AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.

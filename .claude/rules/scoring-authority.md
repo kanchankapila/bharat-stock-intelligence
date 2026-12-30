@@ -76,6 +76,7 @@ It runs inside `ml-daily-ops` and never edits a weight or a published score.
 1. **Grade** every published call: `forward_test_report.py` (next open, 25 bps a side, against the same session's liquid universe).
    `plan_ledger.py` stands beside it: the same Buys closed at the first of stop, target or deadline, against random names with equally wide levels.
 2. **Attribute** every miss to one cause: `call_attribution.py`, checked in the order UNFILLABLE, EVENT, STOP_TOO_TIGHT, COST, TOO_SLOW, SECTOR_DRAG, WRONG_PICK.
+   Horizons 5, 21 and 63 sessions, and 0 for the intraday ranking before its gate. Quote a hit rate beside `random_hit_rate`; `separators` are leads, not rules.
 3. **Shadow arms**: `accuracy_scorecard.py` rebuilds the published blend, re-blends and a random control. The learned arm uses only windows closed before the session it scores.
 4. **Gate**: `ranker_challenger_gate.py`, protocol frozen in `app_settings.ranker_challenger_protocol`. It proposes. Promotion is an owner decision recorded in
    `docs/audit-findings.md`, then watched by the `forward-test-live-decay` check.

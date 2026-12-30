@@ -28180,7 +28180,8 @@
         "Outcome-side end to end: every graded column is a label. Use it to decide which part of the plan to change, never as a model input.",
         "Fractions, not percents (`fwd`, `excess`, `mae`, `mfe`, `stop_dist`).",
         "Cause shares are descriptive. A rule built on them ships only as a shadow arm through ranker_challenger_gate.py (AF-20261119-06/-08).",
-        "Re-derived nightly from unified_recommendations_history + stock_ohlcv, so a row can change when prices are repaired."
+        "Re-derived nightly from unified_recommendations_history + stock_ohlcv, so a row can change when prices are repaired.",
+        "Always filter `horizon`: 5, 21 and 63 sessions grade the same published Buys, and 0 is the intraday ranking before its emission gate, which users do not see while the gate is closed."
       ],
       "bsi:hasColumn": [
         {
@@ -28262,7 +28263,7 @@
       },
       "bsi:semanticType": "count",
       "bsi:leakageRisk": "none",
-      "bsi:note": "Trading sessions, not calendar days."
+      "bsi:note": "Trading sessions, not calendar days; 0 = intraday."
     },
     {
       "@id": "_:col_call_attribution_classification",

@@ -1158,3 +1158,9 @@ MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, 
 ## 2026-12-30 - rule files became checklists
 
 `.claude/rules/*.md` holds one line per rule; the story is under the same heading in `docs/rules-history/`. Add new classes the same way. Broad searches may go to a subagent without asking (`CLAUDE.md`, "Keep sessions small").
+
+## 2026-12-30 (Claude) - Buys graded at every holding period (AF-20261230-20)
+
+Filter `call_attribution` by `horizon` (5, 21, 63, 0 = intraday, pre-gate and never shown to users). Quote a miss cause only beside the same share for random stocks. `db_compat` rows are dicts: alias SQL columns to the DataFrame names or they become NaN.
+
+Before adding a breakdown to a nightly report, check that it does not show a running frozen test's own split. In `densify_feature_matrix.py` a one-day event belongs in `NEVER_FILL`, never `CARRY`.
