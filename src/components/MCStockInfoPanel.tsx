@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
+import { keyMetrics } from '../lib/keyMetrics';
 import { useStockList } from '../data/lazyStockData';
 import {
   TrendingUp, TrendingDown, Activity, Zap, Info, AlertCircle,
@@ -490,6 +491,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
     { enabled: isVisible && activeTab === 'overview', staleTime: 300000 }
   );
 
+  const { data: fundamentals } = trpc.getStockFundamentals.useQuery({ symbol }, { enabled: isVisible, staleTime: 300000 });
+
   const { data: nseStock } = trpc.getNSEStockBySymbol.useQuery(
     { symbol },
     { enabled: isVisible }
@@ -662,6 +665,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
   const technicalRating = mc.technicalRating;
   const chartPatterns = mc.chartPatterns;
   const tb = (unifiedData as any).tradebrains;
+  const km = keyMetrics(tb, fundamentals);
 
   const currentPrice = eq?.pricecurrent || sp?.lastPrice || tech?.close?.toString() || '—';
   const changePct = eq?.pricepercentchange || sp?.perChange || '—';
@@ -980,11 +984,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-2">
             <CompactMetricCard label="Price" value={`₹${currentPrice}`} sub={changePct ? `${parseFloat(String(changePct)) >= 0 ? '+' : ''}${changePct}%` : undefined}
               color={parseFloat(String(changePct || 0)) >= 0 ? 'text-emerald-400' : 'text-rose-400'} icon={Activity} />
-            <CompactMetricCard label="P/E (TTM)" value={eq?.PE || sp?.scTtm || essentials?.pe || tb?.keyMetrics?.pe || '—'} sub={`Sec: ${essentials?.sectorPe || eq?.IND_PE || tb?.keyMetrics?.industry_pe || '—'}`} icon={BarChart3} />
+            <CompactMetricCard label="P/E (TTM)" value={eq?.PE || sp?.scTtm || essentials?.pe || km.pe || '—'} sub={`Sec: ${essentials?.sectorPe || eq?.IND_PE || km.industry_pe || '—'}`} icon={BarChart3} />
             <CompactMetricCard label="P/B Ratio" value={eq?.PB || essentials?.pb || sp?.priceBook || '—'} icon={PieChart} />
-            <CompactMetricCard label="ROE %" value={tb?.keyMetrics?.roe != null ? `${Number(tb.keyMetrics.roe).toFixed(1)}%` : '—'} color="text-emerald-400" icon={TrendingUp} />
+            <CompactMetricCard label="ROE %" value={km.roe != null ? `${Number(km.roe).toFixed(1)}%` : '—'} color="text-emerald-400" icon={TrendingUp} />
             <CompactMetricCard label="Market Cap" value={essentials?.marketCap || eq?.MKTCAP ? `₹${String(eq?.MKTCAP || essentials?.marketCap || '0').replace(/[^\d.]/g, '')}Cr` : '—'} color="text-blue-400" icon={Users} />
-            <CompactMetricCard label="Div Yield" value={essentials?.dividendYield ? `${essentials.dividendYield}%` : eq?.DY ? `${eq.DY}%` : tb?.keyMetrics?.divyield ? `${tb.keyMetrics.divyield}%` : '—'} color="text-amber-400" icon={Zap} />
+            <CompactMetricCard label="Div Yield" value={essentials?.dividendYield ? `${essentials.dividendYield}%` : eq?.DY ? `${eq.DY}%` : km.divyield ? `${km.divyield}%` : '—'} color="text-amber-400" icon={Zap} />
             {trendlyneOverview?.dvm && (
               <CompactMetricCard 
                 label="Trendlyne DVM" 
@@ -1534,22 +1538,22 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               </div>
             )}
           </div>
-          {(fov || tb?.keyMetrics) && (
+          {(fov || tb?.keyMetrics || fundamentals) && (
             <Card title="Valuation & Profitability Matrix" icon={BarChart3}>
               <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-2">
                 {[
-                  { label: 'TTM EPS',    val: fov?.ttmEpsText || tb?.keyMetrics?.eps, color: 'text-blue-400' },
-                  { label: 'TTM PE',     val: fov?.ttmPeText || tb?.keyMetrics?.pe,   color: 'text-amber-400' },
-                  { label: 'P/B Ratio',  val: fov?.pbText || tb?.keyMetrics?.pb,      color: 'text-purple-400' },
-                  { label: 'Ind. PE',    val: tb?.keyMetrics?.industry_pe,            color: 'text-slate-400' },
-                  { label: 'PEG Ratio',  val: tb?.keyMetrics?.peg_ratio,              color: 'text-violet-400' },
-                  { label: 'ROE %',      val: tb?.keyMetrics?.roe != null ? `${Number(tb.keyMetrics.roe).toFixed(1)}%` : null, color: 'text-emerald-400' },
-                  { label: 'ROCE %',     val: tb?.keyMetrics?.roce != null ? `${Number(tb.keyMetrics.roce).toFixed(1)}%` : null, color: 'text-emerald-400' },
-                  { label: 'ROA %',      val: tb?.keyMetrics?.roa != null ? `${Number(tb.keyMetrics.roa).toFixed(1)}%` : null, color: 'text-teal-400' },
-                  { label: 'Debt/Eq',    val: tb?.keyMetrics?.debt_equity,            color: (Number(tb?.keyMetrics?.debt_equity) > 1) ? 'text-rose-400' : 'text-emerald-400' },
-                  { label: 'Cur. Ratio', val: tb?.keyMetrics?.current_ratio,         color: (Number(tb?.keyMetrics?.current_ratio) >= 1.5) ? 'text-emerald-400' : 'text-amber-400' },
-                  { label: 'Div Yield',  val: tb?.keyMetrics?.divyield != null ? `${tb.keyMetrics.divyield}%` : null, color: 'text-amber-400' },
-                  { label: 'EV/Sales',   val: tb?.keyMetrics?.ev_sales,               color: 'text-slate-400' },
+                  { label: 'TTM EPS',    val: fov?.ttmEpsText || km.eps, color: 'text-blue-400' },
+                  { label: 'TTM PE',     val: fov?.ttmPeText || km.pe,   color: 'text-amber-400' },
+                  { label: 'P/B Ratio',  val: fov?.pbText || km.pb,      color: 'text-purple-400' },
+                  { label: 'Ind. PE',    val: km.industry_pe,            color: 'text-slate-400' },
+                  { label: 'PEG Ratio',  val: km.peg_ratio,              color: 'text-violet-400' },
+                  { label: 'ROE %',      val: km.roe != null ? `${Number(km.roe).toFixed(1)}%` : null, color: 'text-emerald-400' },
+                  { label: 'ROCE %',     val: km.roce != null ? `${Number(km.roce).toFixed(1)}%` : null, color: 'text-emerald-400' },
+                  { label: 'ROA %',      val: km.roa != null ? `${Number(km.roa).toFixed(1)}%` : null, color: 'text-teal-400' },
+                  { label: 'Debt/Eq',    val: km.debt_equity,            color: (Number(km.debt_equity) > 1) ? 'text-rose-400' : 'text-emerald-400' },
+                  { label: 'Cur. Ratio', val: km.current_ratio,         color: (Number(km.current_ratio) >= 1.5) ? 'text-emerald-400' : 'text-amber-400' },
+                  { label: 'Div Yield',  val: km.divyield != null ? `${km.divyield}%` : null, color: 'text-amber-400' },
+                  { label: 'EV/Sales',   val: km.ev_sales,               color: 'text-slate-400' },
                 ].filter(m => m.val != null && m.val !== '').map((m, i) => (
                   <CompactMetricCard key={i} label={m.label} value={String(m.val)} color={m.color} />
                 ))}

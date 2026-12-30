@@ -1,0 +1,34 @@
+sessions 4012 2010-10-01 2026-12-24 | listings matched 1161 | events by year
+year  2011  2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+tag                                                                                                 
+H1      11     1     4     1    13    21    32    20    10    11    47    38    50    79    96    87
+H2       0     0     0     0     0     0     0     0     0     0     0    14    51    71    99    92
+stocks a month with all three parts: {2013: 73, 2014: 109, 2015: 129, 2016: 126, 2017: 257, 2018: 175, 2019: 245, 2020: 448, 2021: 457, 2022: 548, 2023: 788, 2024: 794, 2025: 748, 2026: 915}
+   events 521 median -2.02
+   events 327 median -3.33
+   events 520 median 0.34
+H2                                       months  39 -2.26% (t -4.65) | first part -3.00% (t -3.31) | second -1.94% (t -3.36) | right sign in years: + 20%
+   H2 PASS (t in the expected direction +4.65, bar 2.5)
+H3                                       months  63 +2.94% (t +3.80) | first part +3.67% (t +2.34) | second +2.69% (t +3.00) | right sign in years: + 77%
+   H3 PASS (t in the expected direction +3.80, bar 2.39)
+H1                                       months  63 -1.24% (t -2.38) | first part -2.10% (t -1.50) | second -1.02% (t -1.85) | right sign in years: + 25%
+   H1 PASS (t in the expected direction +2.38, bar 2.24)
+H4                                       months 162 +0.24% (t +1.23) | first part +0.32% (t +1.01) | second +0.16% (t +0.71) | right sign in years: + 57%
+   H4 FAIL (t in the expected direction +1.23, bar 1.96)
+descriptive:
+   events 383 median -2.02
+H1 at Rs 50 crore                        months  49 -1.66% (t -3.25) | first part -3.81% (t -4.34) | second -1.36% (t -2.44) | right sign in years: + 20%
+average eligible stock, before costs     +14.8% a year, worst fall -45%, months up 63%
+all three, net                           +18.8% a year, worst fall -26%, months up 66%
+   less the average                      months 162 +0.24% (t +1.23) | first part +0.32% (t +1.01) | second +0.16% (t +0.71) | right sign in years: + 57%
+    stocks 106 changed a month 20%
+momentum, net                            +19.8% a year, worst fall -35%, months up 61%
+   less the average                      months 162 +0.39% (t +2.21) | first part +0.40% (t +1.44) | second +0.37% (t +1.71) | right sign in years: + 64%
+    stocks 105 changed a month 21%
+growth, net                              +17.3% a year, worst fall -42%, months up 64%
+   less the average                      months 162 +0.19% (t +1.36) | first part +0.07% (t +0.29) | second +0.31% (t +2.12) | right sign in years: + 71%
+    stocks 97 changed a month 25%
+lowvol, net                              +11.9% a year, worst fall -27%, months up 62%
+   less the average                      months 162 -0.31% (t -1.22) | first part -0.15% (t -0.38) | second -0.45% (t -1.53) | right sign in years: + 43%
+    stocks 107 changed a month 13%
+{2013: 1.21, 2014: -1.16, 2015: 0.26, 2016: -0.21, 2017: 0.22, 2018: 1.61, 2019: 0.68, 2020: -0.06, 2021: 0.63, 2022: -0.27, 2023: -0.19, 2024: 0.62, 2025: 0.44, 2026: -0.07}

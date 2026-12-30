@@ -3,7 +3,7 @@
 What the platform stores, where each field comes from, what it means and whether a signal uses it.
 Captured 2026-12-29 from the live databases. This page is generated: change the sources listed under "How it is built", then rebuild.
 
-**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, 19,097 rows and 12 fields.** This page is the overview and the audit.
+**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, 19,097 rows and 12 fields, plus 6,302 rows for keys we do not collect.** This page is the overview and the audit.
 The CSV holds sample values from vendors, so it stays on this machine and is not committed. Build it with the commands below.
 
 ## Find a field
@@ -107,6 +107,246 @@ Vendors define these differently, so use the source of truth and do not mix.
 | Bulk and block deals | public.block_deals (merged, read by the features); public.nse_bulk_block_deals (the raw NSE files, to settle a dispute) | 6 tables | block_deals merges NSE, MoneyControl and Tickertape, so count a deal once |
 | Insider trades | public.nse_pit_disclosures | 2 tables | The exchange filing itself, with its publication time |
 | Sector and industry | public.nse_stocks.sector | 32 tables | One classification for every stock; vendor sector names do not match each other |
+
+## Offered by vendors, not collected
+
+214 addresses with 6,302 keys that vendors offer and no table holds, from the URL list of 2026-12-29. In the CSV their table name starts with `external.`
+and their status is `Not collected`; 0 keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
+`login` marks NiftyTrader addresses that answer "Unauthorized" without an account. Which source can stand in for which: `docs/data-source-options.md`.
+
+**Worth collecting: 5 addresses**
+
+| Vendor | Address | Gives | Why |
+|---|---|---|---|
+| InvestSights | `investsights.in/api/v2/ipo/` | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | The only source here of lock-in end dates. The page asks for upcoming issues; status=listed with limit=300 gives 297 listed since May 2026. New issues trail the market when the 90-day lock-in ends (AF-20261229-18) |
+| InvestSights | `investsights.in/api/v2/market/economic-events` | Economic calendar with importance, previous, forecast and actual, up to 30 days ahead | MoneyControl lists the current day only. Wired into mc_eco_calendar_fetcher on 2026-12-29 for India and the US (AF-20261204-07) |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/balance-sheet` | Yearly balance sheet of one company, up to 23 years, standalone and consolidated | Our filings hold total assets for two years only; debt, current assets and share capital by year are stored nowhere. No filing dates: take each year as known only after its results date |
+| TejHQ | `api.tejhq.dev/v1/snapshot/nse` | Every NSE share's prices of one day in one call, with ISIN, trades and turnover | Closes equal NSE's file for all 3,036 and 3,025 shares on 28 and 29 December 2026, the same evening. Best stand-in when NSE's site refuses us |
+| Trendlyne | `trendlyne.com/equity/api/events/calendar-v2/` | Corporate events of a week for all stocks in one call: dividend, bonus, split, board meeting | Could replace the weekly read of about 2,000 stocks one by one for the same facts, and backs up NSE's filing feed for the bonus and split entry rule |
+
+**Alternate for data we hold: 146 addresses**
+
+| Vendor | Address | Gives | Why |
+|---|---|---|---|
+| ETNow / Economic Times | `economictimes.indiatimes.com/feed_marketslisting.cms` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `economictimes.indiatimes.com/viewandrecofeed.cms` | Broker views of the day as news stories | mc_broker_reco and et_calls hold the calls as fields |
+| ETNow / Economic Times | `etapi.indiatimes.com/et-screener/sector-listing-data` (empty) | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `etapi.indiatimes.com/et-screener/sector-summary` (empty) | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `etapi.indiatimes.com/et-screener/stats-home-page` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `etapi.indiatimes.com/ipo/listed-ipos` | Recent listings: issue price, listing price, return, total subscription | Second source for the first-day price of a new listing |
+| ETNow / Economic Times | `etmarketsapis.indiatimes.com/ET_MfScreeners/getCategoryList` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `etmarketsapis.indiatimes.com/ET_Stats/getMarketBand` | Index, gold and currency ticker | Live index sources already run. Not price bands, in spite of the name |
+| ETNow / Economic Times | `etmarketsapis.indiatimes.com/ET_Stats/sectorperformance` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/Gain` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/corporateannounce` | Company announcements | nse_corporate_announcements is the exchange's own |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/indexsummary` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/industryListingController` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/ratioperformance` | Ratios of one company | Same figures as mc_pricefeed_daily |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/ET_Community/sectors` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/marketband.json` | Index, gold and currency ticker | Live index sources already run. Not price bands, in spite of the name |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/marketband_nifty.json` | Index, gold and currency ticker | Live index sources already run. Not price bands, in spite of the name |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/markets_bse.json` | ET home page for BSE | One call, but only 5 rows a list |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/markets_nse.json` | ET home page: movers, 52-week lists, corporate actions, currencies | One call, but only 5 rows a list |
+| ETNow / Economic Times | `json.bselivefeeds.indiatimes.com/technicalscreener.json` | Technical lists | ET screeners already run |
+| ETNow / Economic Times | `marketservices.indiatimes.com/marketservices/companyshortdata` | Index, sector or company lists, or articles | ET lists already run |
+| ETNow / Economic Times | `sas.indiatimes.com/TechnicalsClient/getRSI.htm` | RSI list | We compute RSI |
+| InvestSights | `investsights.in/api/v2/consistency/leaderboard/bottom` | Companies whose management met or missed its own guidance | equisense_concalls.guidance_delivery holds the same idea per company |
+| InvestSights | `investsights.in/api/v2/consistency/leaderboard/top` | Companies whose management met or missed its own guidance | equisense_concalls.guidance_delivery holds the same idea per company |
+| InvestSights | `investsights.in/api/v2/investors/vijay-kumar-reddy` | Holdings of one known investor | equisense_big_bulls and the shareholding filings |
+| InvestSights | `investsights.in/api/v2/market-pulse/items` | Vendor's news feed and its counts | investsights_announcement_intel already stores the items that matter |
+| InvestSights | `investsights.in/api/v2/market-pulse/summary` | Vendor's news feed and its counts | investsights_announcement_intel already stores the items that matter |
+| InvestSights | `investsights.in/api/v2/market/commodities` | Gold, silver, oil and metals prices | mc_global_snapshot holds them |
+| InvestSights | `investsights.in/api/v2/market/earnings-season` | Results declared this season, beats and misses, by sector | Our calendar and eps_surprise hold it; 74% of the companies had no estimate |
+| InvestSights | `investsights.in/api/v2/market/economic-indicators` | US series (inflation, jobs, rates) and India repo rate, inflation, GDP growth, 10-year yield | macro_indicators holds these from FRED and others |
+| InvestSights | `investsights.in/api/v2/market/ideas` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/popular-stocks` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/related/{symbol}` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/sector-rotation` | Sector returns, relative strength quadrant, top members | sector_rrg_history already takes the vendor's rotation graph |
+| InvestSights | `investsights.in/api/v2/market/stock-history/{symbol}` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/stock-price/{symbol}` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/stock-returns/{symbol}` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/today-focus/count` (empty) | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/market/top-movers` | Prices, returns, movers or lists by the vendor | We compute these from NSE prices |
+| InvestSights | `investsights.in/api/v2/news/` | News list | Same stories as our news feeds |
+| MarketsMojo | `frapi.marketsmojo.com/Stocks_Returnanalysis/stock_return_beta` | Returns against the index over many periods, beta | We compute these |
+| MarketsMojo | `frapi.marketsmojo.com/screener/search` | Peers or search | Reference data |
+| MarketsMojo | `frapi.marketsmojo.com/stocks_Returnanalysis/returnAnalysis` | Returns against the index over many periods, beta | We compute these |
+| MarketsMojo | `www.marketsmojo.com/technical_card/getPeersData` | Peers or search | Reference data |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/earnings/result-calendar` | Number of results by day | Our earnings calendar |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/explore/explore-market` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/fno/options/getStrikePrice` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/marketinfo/getMarketInfo` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/proscanner/scanner-landing-detail` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/capital-structure` | Paid-up shares and capital by year | Paid-up capital by quarter is already in marketsmojo_financials_history. Dilution and buybacks were tested on it on 2026-12-29: no edge |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/cash-flow` | Yearly cash flow of one company, 12 to 16 years | et_cashflow_history holds the yearly cash flow; this checks it and may reach further back |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/peers-comparison` | Peer group with valuation and return ratios | Same figures as mc_pricefeed_daily and our own sector table |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/profit-loss` | Yearly profit and loss account of one company with growth of each line | marketsmojo_financials_history has the lines by quarter since 2012 |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/sector/gainer-loser` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/stock/market-depth` | Best five buy and sell orders of one stock | nse_orderbook_depth is the exchange's own |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/stock/search` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/stock/technical-trend` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/swiftapi/v1/mutualfunds/getScreenerCollection` | Page, search or list data | Reference data we hold |
+| MoneyControl | `api.moneycontrol.com/swiftapi/v1/returns/stock` | Page, search or list data | Reference data we hold |
+| MoneyControl | `appfeeds.moneycontrol.com/jsonapi/stocks/quarterly_results_responsive` | Quarterly results, banks included, with bad loans | The NSE filings; bank fields are useful for checking |
+| MoneyControl | `appfeeds.moneycontrol.com/jsonapi/stocks/yearly_results_responsive` | Yearly results | The NSE filings |
+| MoneyControl | `priceapi.moneycontrol.com/pricefeed/usMarket/bond/{instrument}` | US 10-year yield with its changes | macro_indicators holds it from FRED |
+| MoneyControl | `priceapi.moneycontrol.com/techCharts/indianMarket/stock/marks` | Page, search or list data | Reference data we hold |
+| MoneyControl | `priceapi.moneycontrol.com/techCharts/intra` | Page, search or list data | Reference data we hold |
+| MoneyControl | `priceapi.moneycontrol.com/technicalCompanyData/oiData/getFnoOiTrends` | F&O stocks with open-interest change and build-up label, several per call | We build this from the exchange's daily file. Useful intraday only; the labels have no edge |
+| MoneyControl | `www.moneycontrol.com/mc/widget/stockdetails/getChartInfo` | Page, search or list data | Reference data we hold |
+| NiftyTrader | `api.niftytrader.in/api/Option/historical-greeks` | Greeks by strike through the day | nt_* tables already store the index greeks |
+| NiftyTrader | `api.niftytrader.in/api/Option/intraday-greeks` | Greeks by strike through the day | nt_* tables already store the index greeks |
+| NiftyTrader | `api.niftytrader.in/api/Option/max-pain-intraday-chart` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `api.niftytrader.in/api/Option/trending-oi-data` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `api.niftytrader.in/api/Other/date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `api.niftytrader.in/api/Other/high-low-chart-data` | New highs and lows through the day | market_breadth |
+| NiftyTrader | `api.niftytrader.in/api/Resource/derivative-summary-data` | Futures and options summary by contract | Current on www.niftytrader.in, frozen at May 2026 on api.niftytrader.in. We have the exchange file |
+| NiftyTrader | `api.niftytrader.in/api/Symbol/symbol-fut-expiry-all` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `api.niftytrader.in/api/Symbol/symbol-strike-price-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `api.niftytrader.in/api/Symbol/top-gainers-historical-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `mf.niftytrader.in/api/historical-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/symbol-analysis-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/delta-option-chain` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/max-pain-intraday-chart` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/opt-simulator-expiry-lot-list` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-chain-calculator-data` | Full option chain with greeks | Fourth source for the option chain |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-hottest` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-premium-chart-data` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/trending-oi-data` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/trending-oi-data-specific` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/arbitrage` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/charts` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/controls` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/events` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/expected-move` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/kpi` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/regime` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/screener` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/ai-news-pagination` | News list | Same stories as our feeds |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/high-low-chart-data` | New highs and lows through the day | market_breadth |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/bulk-deal-data` | Bulk deals by day | nse_bulk_block_deals is the exchange's own file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/contrubutors-date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/derivative-summary-data` | Futures and options summary by contract | Current on www.niftytrader.in, frozen at May 2026 on api.niftytrader.in. We have the exchange file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/fno-lot-size` | Lot size of every F&O contract by month | The NSE F&O file carries it |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/index-contribution` | Index points added or taken by each member | Can be worked out from weights and prices |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/industry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/screener-group-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/delta-symbol-expiry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/future-expiry-chart-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/future-expiry-data` (empty) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/sector-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/sector-wise-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/stock-iv-data` | Implied volatility of one symbol through the day | One call per symbol; iv_features.py computes it from the NSE file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/stock-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/symbol-ltp-chart` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/symbol-strike-price-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/today-prev-spot-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/trading-fno-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/trading-stock-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/symbol/symbol-expiry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/usstock/global-market` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/resource/contributors-data` | Index points by member over a period | Can be worked out from weights and prices |
+| StockEdge | `api.stockedge.com/Api/DealsDashboardApi/GetLatestBulkDeals` | Latest bulk deals with the buyer or seller | Ten rows a page; nse_bulk_block_deals is complete |
+| StockEdge | `api.stockedge.com/Api/IPODashboardApi/GetOngoingIPOs` | Issues open now: dates, price band, shares offered | Second source for nse_ipo_calendar |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetLatestFIIAndMainIndices` | FII and DII flow beside the index | fii_dii_flow |
+| StockEdge | `api.stockedge.com/Api/SectorDashboardApi/GetSectorPeerList/{id}` | Members of a sector with price and valuation | Our sector table |
+| StockEdge | `api.stockedge.com/Api/SecurityDashboardApi/GetTechnicalIndicators/{id}` | Indicators of one stock | We compute these |
+| TapeTide | `screener-api.tapetide.com/api/screener/trending` | Technical events of the day | We compute these |
+| TapeTide | `tapetide.com/api/data/v1/insight/index-levels` | Index closes | NSE's own file |
+| TapeTide | `tapetide.com/api/screener/sectors` | Sector names | Reference |
+| TapeTide | `tapetide.com/api/screener/trending` | Technical events of the day | We compute these |
+| TejHQ | `api.tejhq.dev/v1/ohlcv/nse/{symbol}` | Daily prices of one stock with trades | Already used to settle price disputes |
+| Tickertape | `analyze.api.tickertape.in/v2/stocks/summary/{symbol}` | Company page: ratios against the sector, holdings, dividends | Same figures as mc_pricefeed_daily and the filings |
+| Tickertape | `api.tickertape.in/stocks/charts/intra/{symbol}` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Tickertape | `api.tickertape.in/stocks/charts/peers/{symbol}` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Tickertape | `api.tickertape.in/stocks/info/{symbol}` | Company profile with ratios and labels | Same figures as mc_pricefeed_daily |
+| Tickertape | `api.tickertape.in/stocks/infolite/` | Company profile with ratios and labels | Same figures as mc_pricefeed_daily |
+| Tickertape | `api.tickertape.in/stocks/performers` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Tickertape | `api.tickertape.in/stocks/quotes` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Tickertape | `api.tickertape.in/stocks/summary/{symbol}` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Tickertape | `gms-api.tickertape.in/market/{symbol}/status` | US and world quotes and market hours | mc_global_snapshot and Yahoo |
+| Tickertape | `gms-api.tickertape.in/quotes/{symbol}/latest` | US and world quotes and market hours | mc_global_snapshot and Yahoo |
+| Tickertape | `gms-api.tickertape.in/us/securities/info` | US and world quotes and market hours | mc_global_snapshot and Yahoo |
+| Tickertape | `quotes-api.tickertape.in/quotes` | Quotes, charts, peers or events | We hold these from NSE and MoneyControl |
+| Trendlyne | `smartoptions.trendlyne.com/phoenix/api/dashboard/all` | F&O home page: index breadth, FII and DII, most active contracts, position-limit use | Our NSE files hold the same |
+| Trendlyne | `smartoptions.trendlyne.com/phoenix/api/fno/GetStockLivePrice/` | Live price and returns | Three live price sources already run |
+| Trendlyne | `smartoptions.trendlyne.com/phoenix/api/options/oi/chart/` | Open interest by strike, max pain, put-call ratio, one contract's greeks | Third source for the option chain |
+| Trendlyne | `smartoptions.trendlyne.com/phoenix/api/upcoming/events/flatdata/` | Upcoming events of F&O stocks | Same content as the events calendar |
+| Trendlyne | `trendlyne.com/api/next/financials/tab/{id}/annual-results/` | Quarterly and yearly accounts with ratios of one company | Same statements as the NSE filings and marketsmojo_financials_history. Trendlyne limits our requests, so do not add more |
+
+**Page context only: 12 addresses**
+
+| Vendor | Address | Gives | Why |
+|---|---|---|---|
+| ETNow / Economic Times | `mcxlivefeeds.indiatimes.com/mf/featuredschemes.htm` | Mutual fund lists | Not about shares |
+| ETNow / Economic Times | `mcxlivefeeds.indiatimes.com/mf/returnlatestfund.htm` | Mutual fund lists | Not about shares |
+| InvestSights | `investsights.in/api/v2/market/digest` | Daily market summary text | Machine-written text |
+| InvestSights | `investsights.in/api/v2/market/market-risk-premium` | Equity and country risk premium by country | One number for India, changes a few times a year; for a cost-of-equity estimate on the valuation page |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/indices/fundamentals/epsdetail` | Earnings per share of an index by quarter | For the index valuation page |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/ban-list` | Stocks in the F&O ban, with position-limit use today and yesterday | nse_fo_ban_list comes from the exchange. This adds the percent of the limit for about 218 stocks, so it shows who is close to a ban; the exchange publishes the same figure in its own file |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetTrendingStockInsights` | Stocks with a new high or unusual activity, as text | We compute new highs |
+| Tickertape | `api.tickertape.in/screener/screens/load/{symbol}` | One saved screen with field definitions | Definitions of the vendor's ratios |
+| Tickertape | `api.tickertape.in/stocks/commentaries/{symbol}` | Vendor's short sentences on holdings, growth, valuation | Text |
+| Tickertape | `ecosystem.api.tickertape.in/mf-screener/query` | Mutual fund table: size, returns, risk | Not about shares |
+| Trendlyne | `trendlyne.com/api/next/financials/param-details/` | The vendor's definitions of its account codes | Glossary for Trendlyne codes; already used for this dictionary |
+| Trendlyne | `trendlyne.com/api/next/financials/params/` | List of account items | Glossary |
+
+**Not worth collecting: 51 addresses**
+
+| Vendor | Address | Gives | Why |
+|---|---|---|---|
+| ETNow / Economic Times | `etapi.indiatimes.com/chartpatterns/scanner/api/v1/patterns` | Chart patterns with breakout volume | Stock names are hidden without a paid login; the same family was tested and failed |
+| ETNow / Economic Times | `etforex.indiatimes.com/ET_Forex/currencymaster` | Currency list | Reference |
+| ETNow / Economic Times | `etinsights.indiatimes.com/ET_TechnicalIndicator/getPriceBehaviourData` | Share of up and down days since 2005 | Vendor's count without costs; we can compute it |
+| ETNow / Economic Times | `etinsights.indiatimes.com/ET_TechnicalIndicator/getTechnicalDashboardData` | Past crossings of an indicator and the move after | No costs, no universe; crossings were tested and failed |
+| ETNow / Economic Times | `etinsights.indiatimes.com/ET_TechnicalIndicator/getTechnicalMobileDetail` | Past crossings of an indicator and the move after | No costs, no universe; crossings were tested and failed |
+| ETNow / Economic Times | `etpwaapi.economictimes.com/request` | Article search | News search |
+| InvestSights | `investsights.in/api/v2/content/stock-of-the-day` | One featured stock | Promotion |
+| InvestSights | `investsights.in/api/v2/fundamentals/live-quote` (empty) | Live quote, pivots, averages, intraday VWAP | Answered without data on 2026-12-29 |
+| InvestSights | `investsights.in/api/v2/fundamentals/moving-averages` (empty) | Live quote, pivots, averages, intraday VWAP | Answered without data on 2026-12-29 |
+| InvestSights | `investsights.in/api/v2/fundamentals/pivot-levels` (empty) | Live quote, pivots, averages, intraday VWAP | Answered without data on 2026-12-29 |
+| InvestSights | `investsights.in/api/v2/fundamentals/vwap-intraday` (empty) | Live quote, pivots, averages, intraday VWAP | Answered without data on 2026-12-29 |
+| InvestSights | `investsights.in/api/v2/market/fmp-dividends` | Upcoming dividends | Empty on 2026-12-29 |
+| InvestSights | `investsights.in/api/v2/market/index-valuation` | P/E, P/B, dividend yield of seven NIFTY indices since 2016 | Dates run one session late against NSE's own file, which is free and complete |
+| InvestSights | `investsights.in/api/v2/market/market-momentum` | One market momentum score a day | We compute breadth and share above averages from our own prices |
+| InvestSights | `investsights.in/api/v2/market/psychology` | One market mood score a day with five components | One value for the whole market, vendor's own mix |
+| MarketsMojo | `frapi.trading80.com/callsapi/getChart/` | Chart of a call alert | Picture data |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/search` | Average same-month return by stock | Tested: no edge |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/stock-list` | Average same-month return by stock | Tested: no edge |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/stock/estimates/check-forecast` | Whether MoneyControl has a forecast for the stock | Asking first would cost more requests than it saves: 84% of our stocks have a forecast |
+| MoneyControl | `api.moneycontrol.com/mcapi/v1/technicals/market-mood` | Market mood gauge | One value for the whole market |
+| NiftyTrader | `api.niftytrader.in/api/Option/option-strike-price-chart` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `api.niftytrader.in/api/Option/option-strike-price-comparision` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `api.niftytrader.in/api/Resource/gap-analysis` | Gap up and gap down lists | We compute gaps; tested, no edge |
+| NiftyTrader | `api.niftytrader.in/api/Resource/gap-analysis-date-list` | Gap up and gap down lists | We compute gaps; tested, no edge |
+| NiftyTrader | `api.niftytrader.in/api/Resource/open-analysis` | Open equals high or low lists | We compute it from prices |
+| NiftyTrader | `webapi.niftytrader.in/webapi/Alert/stock-alert-list` (login) | Price alerts of the signed-in account | Not market data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-simulator-expiry-data` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-simulator-future-expiry-data` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-strategy-expiry-list` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-strategy-filter` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/global-data` | Site settings, broker advertisements | Not market data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/fibonacci-Default` | Fibonacci levels | Arithmetic on two prices; no test passed |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/open-analysis` | Open equals high or low lists | We compute it from prices |
+| StockEdge | `api.stockedge.com/Api/AlertsApi/GetRelevantListingCategories` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/DailyDashboardApi/GetPriceChangePeriodTypes` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/ExchangeDashboardApi/GetExchanges` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayChartSecurities` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayDate` (empty) | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayMarketTimings` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayPricesByListingID_V2/{id}` | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetLatestDate` (empty) | Dates, hours, lists or one price | Reference data we hold |
+| StockEdge | `api.stockedge.com/api/LatestListingPriceDashboardApi/GetLatestListingPrice/{id}` | Dates, hours, lists or one price | Reference data we hold |
+| Tickertape | `api.tickertape.in/stocks/reco/{symbol}` (empty) | Share of analysts with a buy call | Empty on 2026-12-29 for the tested stock |
+| Tickertape | `gold.api.tickertape.in/price` | Gold price with tax | mc_global_snapshot holds gold |
+| Trendlyne | `trendlyne.com/mapp/v1/stock/web/ohlc/{id}/{symbol}/` | Daily prices of one stock | Trendlyne limits our requests; Upstox, Yahoo and MoneyControl serve prices |
+| Trendlyne | `trendlyne.com/mutual-fund/get-mf-analysis-data/` (empty) | Mutual fund pages | Answered without data |
+| Trendlyne | `trendlyne.com/mutual-fund/getMFEoD/7383/` (empty) | Mutual fund pages | Answered without data |
+| Trendlyne | `trendlyne.com/mutual-fund/getMFdata/` (empty) | Mutual fund pages | Answered without data |
+| Trendlyne | `trendlyne.com/mutual-fund/getMFinfo/` (empty) | Mutual fund pages | Answered without data |
+| Trendlyne | `trendlyne.com/mutual-fund/mf-index-eod/7383/` (empty) | Mutual fund pages | Answered without data |
+| NSE India | `www.nseindia.in/api/NextApi/apiClient/marketWatchApi` (empty) | NSE market watch page | Answered without data |
 
 ## Always empty
 
@@ -218,7 +458,7 @@ backend-python/venv/Scripts/python.exe scripts/build_datamap.py --check         
 ```
 
 Column meanings come from `src/server/ontology/dictionary/`. Everything else is in `src/server/ontology/datamap/`: `json_meanings.txt` (keys), `extra_columns.txt`
-(views and `bharat_alpha`), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
+(views and `bharat_alpha`), `external_*` (endpoints we do not store), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
 address is not in the file it cites, or a job does not exist.
 
 ## Tables in `bharat_intel`
@@ -257,7 +497,7 @@ address is not in the file it cites, or a job does not exist.
 | `early_hours_predictions` | Pre-open list of stocks expected to move early in the session, scored from the pre-open auction gap, order-book imbalance, delivery spike and corporate actions. | Internal (derived) | EOD | 11 / 1 | 12 used, 0 unused |
 | `earnings_calendar_snapshots` | Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue) so a later reader can see what was known on each date. | InvestSights | EOD | 10 / 0 | 3 used, 7 unused |
 | `earnings_preview_snapshots` | Pre-results 'earnings preview' scores per stock for the upcoming quarter (equal-weight and learned variants, percentile, decile, features), frozen per as-of date for forw… | Internal (derived) | EOD | 13 / 13 | 26 used, 0 unused |
-| `eco_calendar` | Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus values. | MoneyControl | EOD | 14 / 0 | 0 used, 14 unused |
+| `eco_calendar` | Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus values. | MoneyControl + InvestSights | EOD | 14 / 0 | 0 used, 14 unused |
 | `engine_composite_scores` | Equal-weight composite of the per-engine scores per stock per day, a research benchmark for the ranker blend. | Internal (derived) | Weekly | 5 / 0 | 0 used, 5 unused |
 | `eps_surprise_history` | Quarterly results versus consensus per stock (net profit, revenue and EPS actual, estimate and surprise) from MoneyControl. | MoneyControl | Quarterly | 13 / 0 | 4 used, 9 unused |
 | `equisense_big_bulls` | A named large investor's new, added, trimmed or exited stake (from shareholding patterns) or bulk/block deal, from Equisense big-bulls/changes. | Equisense | EOD | 22 / 24 | 0 used, 46 unused |
@@ -293,7 +533,7 @@ address is not in the file it cites, or a job does not exist.
 | `index_max_pain` | Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total call/put open interest for the session. Written by two providers side by side… | MoneyControl + NiftyTrader | EOD | 9 / 0 | 0 used, 9 unused |
 | `index_option_oi` | Per-strike call and put open interest and day change for NIFTY50 and NIFTYBANK options, the raw chain behind MoneyControl's index_max_pain rows. Read only by dataQualityC… | MoneyControl | EOD | 11 / 0 | 0 used, 9 unused, 2 empty |
 | `index_provider_map` | Maps each platform index name to the id a provider uses for it, so index fetchers (MoneyControl OHLC/PE, Trendlyne, NiftyTrader) and indexValuationService.ts can call the… | MoneyControl + NiftyTrader + Trendlyne | Weekly | 3 / 0 | 0 used, 3 unused |
-| `index_valuation` | Daily index-level valuation history (P/E, P/B, EPS, dividend yield) for NSE/BSE indices. feature_engineering.py reads NIFTY50 pe as the market-context feature nifty_pe; a… | MoneyControl + Trendlyne | EOD | 7 / 0 | 3 used, 4 unused |
+| `index_valuation` | Daily index-level valuation history (P/E, P/B, EPS, dividend yield) for NSE/BSE indices. feature_engineering.py reads NIFTY50 pe as the market-context feature nifty_pe; a… | NSE India + MoneyControl + Trendlyne | EOD | 7 / 0 | 3 used, 4 unused |
 | `insider_trades` | Promoter, director and designated-person buy/sell disclosures (SEBI PIT) per stock. insider_features.py turns it into insider_buy_pct_90d and related features read by fea… | MoneyControl + Tickertape | EOD | 11 / 0 | 7 used, 4 unused |
 | `insider_transactions` | NSE corporates-pit (SEBI Prohibition of Insider Trading) filings per stock with mode, value and before/after holding percent. Shown on FlowTerminalPage via misc.router.ts… | NSE India | Weekly | 10 / 0 | 0 used, 10 unused |
 | `institutional_deal_signals` | MoneyControl's ranked weekly aggregate of the largest institutional bulk/block buyers and sellers per stock. unified_ranker.py sums buy-side deal_value_cr_1w into its sma… | MoneyControl | EOD | 14 / 0 | 4 used, 10 unused |

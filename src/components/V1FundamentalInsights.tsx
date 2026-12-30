@@ -5,6 +5,7 @@ import {
 import { motion } from 'motion/react';
 import { Filter, Activity, TrendingUp, PieChart, History, BarChart3 } from 'lucide-react';
 import { trpc } from '../lib/trpc';
+import { keyMetrics } from '../lib/keyMetrics';
 import { Card } from './Card';
 
 // Extracted from App.tsx (2026-08-02 perf pass) so it's lazy-loaded instead of always
@@ -13,33 +14,25 @@ import { Card } from './Card';
 export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) => {
   const { data: unifiedData, isLoading: loadingUnified } = trpc.getAlphaQuantDetail.useQuery({ symbol });
   const { data: funds, isLoading: loadingFunds } = trpc.getTrendlyneFundamentals.useQuery({ symbol });
+  const { data: stored } = trpc.getStockFundamentals.useQuery({ symbol });
   const { data: actions, isLoading: loadingActions } = trpc.getCorporateActions.useQuery({ symbol });
 
   if (loadingUnified || loadingFunds || loadingActions) return <div className="p-20 text-center animate-pulse text-slate-400">Auditing financials...</div>;
 
-  // Extract ratios from consolidated data
-  const ratioItems = (unifiedData as any)?.ratios?.item || [];
   const detailedInsights = (unifiedData as any)?.detailedInsights;
 
   const getRatio = (name: string, fallbackNames: string[] = []) => {
     const allNames = [name, ...fallbackNames].map(n => n.toLowerCase().replace(/[^a-z0-9]/g, ''));
 
-    // 1. Try primary ratios items
-    const row = ratioItems.find((r: any) => {
-      const label = (r.label || "").toLowerCase().replace(/[^a-z0-9]/g, '');
-      return allNames.some(an => label.includes(an));
-    });
-    if (row && row.value !== undefined) return row.value;
-
-    // 2. Try industry comparison in detailed insights
+    // 1. Try industry comparison in detailed insights
     const icRow = detailedInsights?.industryComparison?.find((ic: any) => {
       const title = (ic.title || "").toLowerCase().replace(/[^a-z0-9]/g, '');
       return allNames.some(an => title.includes(an));
     });
     if (icRow && icRow.value !== undefined) return icRow.value;
 
-    // 3. Try Tradebrains key metrics fallback
-    const tbMetrics = (unifiedData as any)?.tradebrains?.keyMetrics;
+    // 2. Trade Brains key metrics, or our stored figures
+    const tbMetrics = keyMetrics((unifiedData as any)?.tradebrains, stored);
     if (tbMetrics) {
       // Direct match or include
       const tbEntry = Object.entries(tbMetrics).find(([k, v]) => {

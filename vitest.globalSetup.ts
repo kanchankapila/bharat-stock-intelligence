@@ -109,7 +109,6 @@ export async function setup() {
     await client.end();
     throw err;
   }
-  await client.query(`CREATE SCHEMA "${schema}"`);
   // Stamp the schema with its own birth time, then reap anything older than REAP_AFTER_MS.
   // teardown() drops this run's schema, but a run KILLED before teardown (a timeout, a Ctrl+C,
   // the vitest process being SIGKILLed) leaks all ~227 tables into production with nothing to
@@ -123,10 +122,11 @@ export async function setup() {
   // Reaping by AGE, not by "any schema that isn't mine": concurrent vitest runs are legitimate
   // (the unit and live projects each build their own), and dropping a sibling's schema
   // mid-run would fail that run with a hundred "relation does not exist" errors.
-  await client.query(
-    `CREATE TABLE "${schema}".__vitest_meta (created_at timestamptz NOT NULL DEFAULT now())`,
-  );
-  await client.query(`INSERT INTO "${schema}".__vitest_meta DEFAULT VALUES`);
+  // Schema and marker go in one query, so one transaction: a run starting at the same moment must never see the
+  // schema without its marker, or it reaps it as an old leak (two shards did this on 2026-12-30).
+  await client.query(`CREATE SCHEMA "${schema}";
+    CREATE TABLE "${schema}".__vitest_meta (created_at timestamptz NOT NULL DEFAULT now());
+    INSERT INTO "${schema}".__vitest_meta DEFAULT VALUES`);
   try {
     const REAP_AFTER_MS = 6 * 60 * 60 * 1000;
     const { rows: stale } = await client.query<{ nspname: string }>(

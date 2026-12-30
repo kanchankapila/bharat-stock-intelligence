@@ -13605,6 +13605,7 @@ Traps: `round_to_tick` raises on NaN and inf, and the live replay could not show
 Owner said yes to both. 64 files and the 4 tests that covered only them are gone (PR 273; `git show 658ed89f:<path>` brings one back). New Saturday step `vendor-code-backfill` finds missing ET, Tickertape and MarketsMojo codes by ISIN; the dry run found 161, covering all 23 served stocks that had none.
 Trap: the ledger asked for the codes to be saved to `nse_stocks`, but seven readers in six fetcher modules opened `scripts/stocklist.json` directly, so the column would have filled and no fetcher would have changed. They now read through `stock_codes.load_stock_rows()`.
 Trap 2 (AF-20261229-05): filling blanks from a second store brings back what someone blanked on purpose. `nse_stocks` still gave BI BRITANNIA's ET code, which had been removed from the file in November. `load_stock_rows()` now refuses a code two stocks claim. Before merging two sources, count the ids the result shares.
+The wrong codes had also left another company's figures under PREMIER and SIL: 55 source rows deleted and the copies in `technical_signals` cleared (backup kept). Removing a wrong code does not remove what was already stored through it, so check the tables it fed.
 
 ## 2026-12-29 (Claude) - Flagged bars corrected, filler bars flagged (AF-20261229-02, -04)
 
@@ -13628,6 +13629,11 @@ Lesson: a forward test that reads another app's log needs a check that the app i
 On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
 Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
 
+## 2026-12-29 (Claude) - First evening run of the trading-pause fix; rounding differences flagged good bars
+
+- The evening price steps ran with PR 287 at 19:32 and 19:36 IST. AF-20261229-04, -06 and -07 closed on what they left in production.
+- AF-20261229-19 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
+
 ## 2026-12-29 (Claude) - data map and data dictionary
 
 `docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
@@ -13641,3 +13647,34 @@ Tested once, registered first: cash behind the profit in the week after results.
 Corrected in code and in stored rows: futures open interest (`bharat_alpha`, feature set fs2), owner profit filed as 0, net bad loans, implied over realised volatility, doubled share-holding quarters, a sector mean that one bad value could move.
 Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
 Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.
+
+## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
+
+The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.
+Fixed: index P/E now comes from NSE's own file, not a day late; the economic calendar gets future dates from InvestSights; stock page ratios fall back to our own table when Trade Brains refuses. All three wait for the merge and an update of the production folder.
+Tested once, registered first: companies that issue shares, and buybacks. Both fail.
+Trap: a "working" address list made from HTTP 200 answers counts refusals: every `webapi.niftytrader.in` address answers 200 with "Unauthorized". That is the old host; the same paths on `www.niftytrader.in/api/niftytrader/` are open.
+Later the same evening (AF-20261229-17, -18): the owner explained MoneyControl's S (standalone) and C (consolidated). The earnings-surprise fetcher asked for S only, and one model input used a surprise before it was published; both fixed, with a new `basis` column. A dead ratios call was removed from three pages. Every request parameter now has a meaning and a tested effect in `docs/data-source-parameters.md`.
+Tested once, registered first: new issues around the anchor lock-in dates (the 90-day end is a sound avoid rule, -2.26% in 8 sessions; buying after the 30-day end goes to a forward test) and momentum with profit growth and low volatility (fails).
+Trap: a vendor can keep two series and stop updating one. Choose by the newest period, not by which basis is better in principle.
+
+## 2026-12-30 (Claude) - stocks that join or leave an NSE index, tested once (AF-20261230-21)
+
+498 press releases of NSE Indices were read into 4,297 dated stock-changes. Registered first, run once. Joining the Nifty 500 passes the frozen rule (+2.07% net against matched stocks, t 3.06) but is
+judged a lead: half the events lose and a few winners make the mean. Joining or leaving the Nifty 50 or 100 fails. Leaving the Nifty 500 is LOW-DATA. Nothing was built. The owner decides whether to keep a paper reading.
+Trap: one release can carry two effective dates, and a postponed review is announced twice. Compare each parsed date with the release's title.
+
+## 2026-12-30 (Claude) - shorter rule files and smaller sessions
+
+Measured over 14 days (109 sessions): 89% of re-read tokens came from calls already above 200k context, and one fetcher edit loaded about 209 KB of rule text.
+The six largest rule files are now checklists; the full text moved word for word to `docs/rules-history/` (same names, same headings) and is searched, not loaded.
+`claude-config.test.mjs` fails when a rule file passes 27 KB. The query-the-graph-first reminder hook was removed: over 16 headless Sonnet sessions (4 questions, 2 runs
+each way) it used 11% more tokens. Sessions told to start with `graphify query` used about 25% fewer tokens on a cross-file question and more on the three simple ones, so
+`CLAUDE.md` now says Grep for a name and graphify for how one part reaches another. Two runs a cell is a small sample. RepoMapper's MCP server was removed.
+
+## 2026-12-30 (Claude) - every Buy graded at every holding period (AF-20261230-20)
+`call_attribution.py` now grades published Buys at 5, 21 and 63 sessions and the intraday ranking at horizon 0, each beside the random-pick rate, and lists what differed before entry between
+WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars, cost) and matches its stored prices on all 9,489 calls. No horizon pays after costs. "63% wrong picks" is what
+any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
+The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
+(AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.

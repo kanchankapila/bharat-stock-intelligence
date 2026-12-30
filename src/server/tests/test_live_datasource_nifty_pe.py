@@ -29,10 +29,9 @@ class TestNiftyPeFetcherLiveDataSource:
         result = npf.fetch_mc_pe_pb(NIFTY50_IND_ID, days=30)
         assert result, "fetch_mc_pe_pb returned no data at all for NIFTY50"
 
-        import datetime
-        today = datetime.date.today().isoformat()
-        entry = result.get(today)
-        assert entry is not None, f"no entry for today ({today}) -- overview fetch may have failed"
+        # The overview is stored under the graph's last finished session, never under today (AF-20261229-14).
+        assert npf._today().isoformat() not in result
+        entry = result[max(result)]
 
         assert "div_yield" in entry, "div_yield missing -- check ov.get('div_yield') is still the real MC key"
         assert_numeric_and_finite(entry["div_yield"], context="index_valuation.div_yield")
@@ -47,3 +46,11 @@ class TestNiftyPeFetcherLiveDataSource:
         # exercises the real end-to-end call, not just the overview leg in isolation.
         assert_numeric_and_finite(entry.get("pe"), context="index_valuation.pe")
         assert_numeric_and_finite(entry.get("pb"), context="index_valuation.pb")
+
+    def test_nse_index_file_covers_our_nse_indices(self):
+        got = npf.fetch_nse({"NIFTY50", "NIFTYBANK", "NIFTYFINSRV", "NIFTY500MUL", "NIFTYSRVR"}, days=7)
+        assert len(got) == 5, f"NSE renamed an index or moved the file: {sorted(got)}"
+        latest = got["NIFTY50"][max(got["NIFTY50"])]
+        for k, low, high in (("pe", 8, 60), ("pb", 1, 10), ("div_yield", 0.3, 5), ("eps", 100, 10000)):
+            assert_numeric_and_finite(latest[k], context=f"index_valuation.{k}")
+            assert low < latest[k] < high, (k, latest[k])

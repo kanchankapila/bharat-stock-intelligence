@@ -426,10 +426,10 @@ const MetricCategoryCard: React.FC<{
 };
 
 /** stock_fundamentals stores rupees for market cap and fractions for ROE, margin and growth; earnings_yield is already a percent. */
-export function fundamentalRows(f: any, ratios: any): Record<'valuation' | 'profitability' | 'growth' | 'leverage', [string, any][]> {
+export function fundamentalRows(f: any): Record<'valuation' | 'profitability' | 'growth' | 'leverage', [string, any][]> {
   const times = (v: any, k: number) => (v == null ? null : Number(v) * k);
   return {
-    valuation: [['Market Cap (Cr)', times(f?.market_cap, 1e-7)], ['P/E', f?.trailing_pe ?? ratios?.pe], ['P/B', f?.price_to_book ?? ratios?.pb],
+    valuation: [['Market Cap (Cr)', times(f?.market_cap, 1e-7)], ['P/E', f?.trailing_pe], ['P/B', f?.price_to_book],
       ['Earnings Yield %', f?.earnings_yield]],
     profitability: [['ROE %', times(f?.return_on_equity, 100)], ['Operating Margin %', times(f?.operating_margins, 100)],
       ['Piotroski F-Score', f?.piotroski_f_score]],
@@ -440,7 +440,6 @@ export function fundamentalRows(f: any, ratios: any): Record<'valuation' | 'prof
 
 const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
   const { data: fundamentals } = trpc.getStockFundamentals.useQuery({ symbol });
-  const { data: ratios } = trpc.getRatios.useQuery({ symbol });
   const { data: dvm } = trpc.getTrendlyneDVM.useQuery({ symbol });
   const { data: checklist } = trpc.getTrendlyneChecklist.useQuery({ symbol });
 
@@ -452,7 +451,7 @@ const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
     );
   }
 
-  const rows = fundamentalRows(fundamentals, ratios);
+  const rows = fundamentalRows(fundamentals);
   const dvmRows: [string, any][] = [
     ['Durability', dvm?.durability],
     ['Valuation', dvm?.valuation],

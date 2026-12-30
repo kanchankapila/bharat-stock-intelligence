@@ -34,6 +34,7 @@ import polars as pl
 from db_compat import connect
 from as_of import logical_write_floor
 from financial_ratios_fetcher import deliver_latest_quality
+from preopen_fetcher import deliver_to_signals
 
 # Below this coverage on a normal trading day, a column is treated as sporadically-written
 # enrichment rather than a genuinely-daily series.
@@ -87,6 +88,8 @@ NEVER_FILL = {
     'days_to_ex_div', 'days_to_board_meeting', 'upcoming_div_pct',
     # A two-day news average (AF-20261225-32): filled forward, last month's news read as today's.
     'news_sentiment_score',
+    # A deal happens on one day (AF-20261230-23): carried, one deal read as a new one every session for months.
+    'block_deal_net_qty', 'block_deal_value_cr',
     'close', 'cmp', 'open', 'high', 'low', 'volume', 'change_pct',
     'entry_zone', 'stop_loss', 'targets', 'setup_quality', 'time_horizon',
     'enrichment_ffill_age_days',   # this script's own bookkeeping column
@@ -104,7 +107,7 @@ NEVER_FILL = {
 # Add a column only if its last reported value still holds until the next report.
 CARRY = {
     'adx_tl', 'analyst_buy_pct', 'analyst_count', 'analyst_count_chg', 'analyst_upside_pct',
-    'atm_iv', 'atr_pct_tl', 'beta_1y_tl', 'block_deal_net_qty', 'block_deal_value_cr',
+    'atm_iv', 'atr_pct_tl', 'beta_1y_tl',
     'business_per_employee', 'capital_adequacy', 'ccc_trend', 'ccc_ttm', 'cff_cagr_3y',
     'cff_cagr_5y', 'cff_growth', 'cfi_cagr_3y', 'cfi_cagr_5y', 'cfi_growth',
     'cost_of_carry_ann', 'cost_to_income', 'days_since_dividend', 'days_since_upgrade',
@@ -226,6 +229,11 @@ def run(since: str, dry: bool) -> None:
             delivered = deliver_latest_quality(conn, anchor)
             conn.commit()
             _log(f"financial-ratio source delivery: {delivered} matched rows on {anchor}")
+            # A week, not one day: a night this job did not run is caught up by the next one.
+            week_ago = (datetime.date.fromisoformat(anchor) - datetime.timedelta(days=7)).isoformat()
+            delivered = deliver_to_signals(conn, week_ago, anchor)
+            conn.commit()
+            _log(f"pre-open delivery: {delivered} rows filled, {week_ago} to {anchor}")
         conn.execute("ALTER TABLE technical_signals "
                      "ADD COLUMN IF NOT EXISTS enrichment_ffill_age_days INTEGER")
         conn.commit()

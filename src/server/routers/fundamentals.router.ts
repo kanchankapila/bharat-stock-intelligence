@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fetchMCRatios, fetchETShareholding, fetchETCorporateActions, fetchMFInvestments } from "../marketData";
+import { fetchETShareholding, fetchETCorporateActions, fetchMFInvestments } from "../marketData";
 import { fetchTrendlyneFundamentals, fetchCompanyOverview } from "../trendlyneService";
 import { getMoneycontrolInsights } from "../moneycontrolService";
 import { getStockInsights } from "../insightService";
@@ -50,15 +50,11 @@ export const fundamentalsRouter = router({
       return row ?? null;
     }),
 
-  // Ratios/shareholding/corporate-actions/MF-investment data changes at most quarterly, but
+  // Shareholding/corporate-actions/MF-investment data changes at most quarterly, but
   // previously called the live MoneyControl/ET upstream on every single stock-page view with
   // no caching. fetchWithCache (Redis/in-memory fallback + in-flight de-dup) already existed
   // in this codebase (used correctly by getSuperstarList/getEarningsSummary) -- these simply
   // weren't calling it.
-  getRatios: publicProcedure
-    .input(z.object({ symbol: z.string() }))
-    .query(async ({ input }) => fetchWithCache(`fund:ratios:${input.symbol}`, () => fetchMCRatios(input.symbol), 3600)),
-
   // NSE equity filings (nse_corporate_announcements_fetcher.py); market-wide when no symbol is given.
   getCompanyAnnouncements: publicProcedure
     .input(z.object({ symbol: z.string().optional(), limit: z.number().int().min(1).max(100).default(30) }).default({ limit: 30 }))

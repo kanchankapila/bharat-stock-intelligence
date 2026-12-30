@@ -45,6 +45,7 @@ import ta
 from db_compat import connect, read_df, use_postgres, ConnWrapper
 from sqlalchemy.exc import OperationalError, PendingRollbackError, InterfaceError
 from as_of import read_as_of_history, logical_write_floor
+from earnings_beat_features import PERIOD_LAG_DAYS
 from insider_features import insider_buy_pct_series
 from mc_symbol_map import MC_TO_SYMBOL_SQL
 
@@ -924,7 +925,8 @@ class FeatureEngineer:
         backfilled map for recently-listed names the universe tables predate;
         scripts/sync_mc_scid_map.py maintains it). last_eps_surprise_pct
         / last_beat_score read stock_earnings_beats as-of (already symbol-keyed;
-        latest quarter_date <= the feature date, stale beyond 400 days reads as
+        latest period whose results could have been published by the feature date,
+        PERIOD_LAG_DAYS after its end; stale beyond 400 days reads as
         missing -- a year-old surprise is not information). earnings_in_5d flags
         the announcement-risk window; never forward-filled (NaN = no known upcoming
         earnings, not 0).
@@ -974,7 +976,7 @@ class FeatureEngineer:
             feat["earnings_in_5d"] = np.where(in5, 1.0, np.nan)
 
         beats = read_df(
-            """SELECT quarter_date, surprise_pct, beat_score FROM stock_earnings_beats
+            """SELECT quarter_date, period_type, surprise_pct, beat_score FROM stock_earnings_beats
                WHERE symbol=? AND quarter_date IS NOT NULL ORDER BY quarter_date""",
             (symbol,),
         )
@@ -986,7 +988,9 @@ class FeatureEngineer:
             q = np.sort(beats["_q"].to_numpy())
             sp = pd.to_numeric(beats["surprise_pct"], errors="coerce").to_numpy()
             bs = pd.to_numeric(beats["beat_score"], errors="coerce").to_numpy()
-            right = np.searchsorted(q, days, side="right")
+            lag = beats["period_type"].map(PERIOD_LAG_DAYS).fillna(max(PERIOD_LAG_DAYS.values()))
+            known = q + pd.to_timedelta(lag, unit="D").to_numpy()
+            right = np.searchsorted(known, days, side="right")
             have = right > 0
             sel = np.maximum(right - 1, 0)
             stale = (days - q[sel]) > np.timedelta64(400, "D")

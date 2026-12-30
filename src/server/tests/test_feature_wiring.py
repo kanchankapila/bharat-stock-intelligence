@@ -258,6 +258,10 @@ def _seed_analyst(con):
     ], ["symbol", "reco_date", "broker", "target_price", "known_at"])
 
 
+def _ago(days):
+    return (pd.Timestamp.today() - pd.Timedelta(days=days)).strftime("%Y-%m-%d")
+
+
 def _seed_earnings(con):
     nxt = (pd.Timestamp.today() + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
     prv = (pd.Timestamp.today() - pd.Timedelta(days=20)).strftime("%Y-%m-%d")
@@ -283,8 +287,11 @@ def _seed_earnings(con):
          "known_at": D[0], "fetched_at": D[-1]},
     ], ["scid", "result_date", "known_at", "fetched_at"])
     _ins(con, "stock_earnings_beats", [
-        {"symbol": "TEST", "quarter_date": prv, "beat_score": 3, "surprise_pct": 7.5},
-    ], ["symbol", "quarter_date", "beat_score", "surprise_pct"])
+        {"symbol": "TEST", "quarter_date": _ago(165), "period_type": "quarterly", "beat_score": 3, "surprise_pct": 7.5},
+        {"symbol": "TEST", "quarter_date": _ago(20), "period_type": "quarterly", "beat_score": -1, "surprise_pct": -9},
+        # ended, but not due to be reported yet (60 days for a quarter, 90 for a year): AF-20261229-17
+        {"symbol": "TEST", "quarter_date": _ago(75), "period_type": "annual", "beat_score": -1, "surprise_pct": -8},
+    ], ["symbol", "quarter_date", "period_type", "beat_score", "surprise_pct"])
 
 
 def _seed_delivery(con):

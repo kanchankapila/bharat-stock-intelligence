@@ -2,12 +2,23 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 349 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1001 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1010 `.py` files including tests).
 
-**Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
-survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
+**Goal (owner, 2026-12-30):** work as a market analyst and a quant analyst. Understand all the data we collect, then use it, alone and in combination,
+to recommend NSE/BSE stocks for three horizons: **intraday, short term (days to weeks) and long term (months)**, as accurately as the evidence allows.
+Compare every recommendation with what the stock then did, learn from the misses, and improve. The web may supply ideas; only our own test makes one usable.
+**State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
 point-in-time integrity, cost realism, risk control or honest grading moves the goal. Another indicator, engine or score does not,
 until it passes the bar in `.claude/rules/measurement.md`.
+
+**Purpose check for new work (owner, 2026-12-30).** Before writing a new module, table, job, column or page, name these three in the plan and the pull request.
+If one is missing, do not build it: say what is missing and ask.
+
+1. **The decision it improves**, and for which horizon (or the data fault, risk or cost it removes).
+2. **Who reads its output**: a `file:line` that exists, or is added in the same pull request.
+3. **The check that proves it works**: a test shown failing first, or for a trading idea a pre-registered test against "Already tested".
+
+A repair names the fault instead of a horizon. Before adding, look for something to extend or remove.
 
 What the product is for and the contracts a change must preserve: `CONTEXT.md`. Skills, commands,
 subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full architecture notes:
@@ -45,6 +56,11 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
    **Wrong data counts as not working** (2026-12-28): settle who is right with a third source, correct the stored rows, and when the other source is better, **move to it permanently** so the fault cannot return.
 2. **Fix the issue in the same pass as reporting it, and before moving on** (2026-12-28): an error noticed along the way is fixed first, never worked around or left for the end.
 3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
+4. **Look the data up before deciding how to use it, or which source to use** (2026-12-30). In this order: `python -m ontology use "<SQL or file>"` from `src/server`
+   (meaning, unit, grain, traps); the column or JSON key in `docs/datamap.md` or the local `docs/data_dictionary.csv`; the vendor address's verdict in
+   `src/server/ontology/datamap/external_sources.txt`; its parameters in `docs/data-source-parameters.md`; stand-ins, load and tested uses in `docs/data-source-options.md`.
+   Say in the plan or pull request what they told you. Where they are silent or end in "?", measure it or ask, and correct the entry in the same change.
+   The dictionary CSV stays on this machine: never publish it, not even without the sample values.
 
 ## Resolve findings, don't just log them
 
@@ -111,10 +127,18 @@ runs, no `deny`/`ask` rule applies, no plugin loads. So there, run the checks ab
 `.claude/commands/` review for what you touch, and before code work run `bash .claude/hooks/session-start.sh` once (under two minutes:
 npm and Python packages, the knowledge graph).
 
-## Knowledge graph
+## Keep sessions small (owner, 2026-12-30)
 
-Query before reading source files: `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"`
-(bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
+Every call re-sends the whole conversation, so a long session is the main cost here.
+
+- **One goal per session.** When it is finished, say so and suggest `/clear`. If unrelated work arrives in a long session, suggest a new one
+  once, then do as asked. For unfinished work, offer `/claude-mem:handoff` first.
+- **Broad searches go to a subagent; this is standing permission to start one.** When an answer means reading more than about five files and only
+  the conclusion matters, use `Explore` or `graphify-explorer` and ask for `file:line` plus the conclusion. Not for a known file, a single grep, or an edit.
+- **Grep first to find a name; `graphify` for how one part reaches another** ("how does X get into table Y"):
+  `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"` (bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or
+  `path "A" "B"` / `explain "Symbol"`). Run `graphify update .` after significant changes.
+- **Rule files are checklists.** The story behind a line is under the same heading in `docs/rules-history/`: grep it, never load it whole.
 
 ## Architecture facts that constrain changes
 
@@ -148,7 +172,7 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 ## Closing a session
 
 `/session-close` walks it against the real diff: append `docs/session-log.md`; add or extend memory for anything
-durable (update `MEMORY.md`); add a recurring bug class to its area file (index: `recurring-bugs.md`); close what you fixed in
+durable (update `MEMORY.md`); add a recurring bug class as one line in its area file, with the incident in `docs/rules-history/` (index: `recurring-bugs.md`); close what you fixed in
 `docs/audit-findings.md` (date + evidence) and state why anything left open is still open. Run `graphify update .`
 if files changed significantly.
 

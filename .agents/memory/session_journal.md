@@ -1146,3 +1146,26 @@ To find any field, search `docs/data_dictionary.csv` (local) or `docs/datamap.md
 
 `stock_fundamentals`/`quant_scores`: return_on_equity, margins and growth are fractions, debt_to_equity is a percent, market_cap is rupees. `nse_filing_financials` money is Rs crore whatever `unit_scale` says. `iv_hv_ratio` is now ATM IV over 20-day volatility (about 0.75).
 `planGuard.fetchEntryBlocks` is the one place that decides "do not enter"; add a new entry rule there. The ensemble scores the new `iv_hv_ratio` with old weights until the retrain of 2027-01-03; it is out of the published blend.
+
+## 2026-12-29 (Claude) - vendor source review
+
+Before proposing a new vendor address, search `src/server/ontology/datamap/external_sources.txt` for its verdict. `Equity Capital` in `marketsmojo_financials_history` is rupee capital: splits do not move it, bonus issues do. The price pickle for long studies needs the system Python 3.11 (pyarrow), not the venv.
+
+MoneyControl keeps a standalone and a consolidated series and may stop updating one; `earnings_surprise_fetcher.fetch_stock` shows how to choose. Companies enter `nse_stocks` only after 60 sessions, on purpose, so recent IPOs are missing from it: use `nse_ipo_calendar`. To rebuild the data map for a branch without copying files into the live folder, hand the generator the branch's files in memory.
+
+MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, not Nifty (123). A guess marked "?" in the parameter list was wrong twice: compare prices before using one.
+
+## 2026-12-30 - NSE index changes, 2010-2026 (AF-20261230-21)
+
+`research/out/index-changes-20261230/` rebuilds the dated list of additions and removals from public press releases (download, parse, events, prices, run). Two files are missing on niftyindices.com and exist on `nsearchives.nseindia.com/content/indices/`.
+`run.py --placebo` runs random stocks through the whole test before the rules are frozen. In its output the verdict lines are after costs, the descriptive lines before.
+
+## 2026-12-30 - rule files became checklists
+
+`.claude/rules/*.md` holds one line per rule; the story is under the same heading in `docs/rules-history/`. Add new classes the same way. Broad searches may go to a subagent without asking (`CLAUDE.md`, "Keep sessions small").
+
+## 2026-12-30 (Claude) - Buys graded at every holding period (AF-20261230-20)
+
+Filter `call_attribution` by `horizon` (5, 21, 63, 0 = intraday, pre-gate and never shown to users). Quote a miss cause only beside the same share for random stocks. `db_compat` rows are dicts: alias SQL columns to the DataFrame names or they become NaN.
+
+Before adding a breakdown to a nightly report, check that it does not show a running frozen test's own split. In `densify_feature_matrix.py` a one-day event belongs in `NEVER_FILL`, never `CARRY`.

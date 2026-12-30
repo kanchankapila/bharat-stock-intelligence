@@ -36,6 +36,7 @@ def grid(pg_conn, monkeypatch):
     pg_conn.commit()
     monkeypatch.setattr(densify, "connect", lambda: _KeepOpen(pg_conn))
     monkeypatch.setattr(densify, "deliver_latest_quality", lambda conn, anchor: 0)
+    monkeypatch.setattr(densify, "deliver_to_signals", lambda conn, since, until: 0)
     return pg_conn
 
 

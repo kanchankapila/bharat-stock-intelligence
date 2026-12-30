@@ -9,11 +9,14 @@ Two endpoints used per stock:
 
   1. earning-forecast (primary) — annual EPS: actual + analyst avg/high/low consensus.
      Gives surprise_pct = (actual − avg) / avg × 100 for completed years.
-     URL: /mcapi/v1/stock/estimates/earning-forecast?scId={mcsymbol}&ex=N&deviceType=W&frequency=12&financialType=S
+     URL: /mcapi/v1/stock/estimates/earning-forecast?scId={mcsymbol}&ex=N&deviceType=W&frequency=12&financialType=C
 
   2. hits-misses (quarterly supplement) — quarterly beat/miss/inline classification.
      No magnitude (estimates locked), but provides recency at quarterly cadence.
-     URL: /mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId={mcsymbol}&ex=N&type=eps&financialType=S
+     URL: /mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId={mcsymbol}&ex=N&type=eps&financialType=C
+
+financialType is C (consolidated) or S (standalone). Both are read and one is kept per stock, stored in `basis`
+(fetch_stock, AF-20261229-17).
 
 Beat scoring:
   - Annual rows: beat_score derived from surprise_pct threshold (±2%).
@@ -37,7 +40,7 @@ from curl_cffi import requests
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from core_universe import core_only
-from db_compat import get_engine, use_postgres
+from db_compat import get_engine
 from pydantic import BaseModel, Field
 
 HEADERS = {
@@ -52,11 +55,11 @@ HEADERS = {
 
 FORECAST_URL = (
     "https://api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast"
-    "?scId={scid}&ex=N&deviceType=W&frequency=12&financialType=S"
+    "?scId={scid}&ex=N&deviceType=W&frequency=12&financialType={basis}"
 )
 HITS_URL = (
     "https://api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses"
-    "?deviceType=W&scId={scid}&ex=N&type=eps&financialType=S"
+    "?deviceType=W&scId={scid}&ex=N&type=eps&financialType={basis}"
 )
 
 BEAT_THRESHOLD_PCT = 2.0   # |surprise| < 2% → inline; avoids noise from rounding
@@ -73,12 +76,15 @@ BATCH_GAP_SEC  = 0.5
 # ── helpers ────────────────────────────────────────────────────────────────────
 
 def _get(session, url: str) -> dict | None:
+    """The answer; {} when the vendor has nothing for this company (204); None when the request failed."""
     for attempt in range(MAX_RETRIES):
         try:
             r = session.get(url, headers=HEADERS, timeout=10, impersonate="chrome110")
             if r.status_code == 429:
                 time.sleep(RETRY_DELAY_SEC * (attempt + 1))
                 continue
+            if r.status_code == 204:
+                return {}
             if r.status_code != 200:
                 return None
             payload = r.json()
@@ -113,15 +119,11 @@ def _period_to_date(period_str: str) -> str | None:
 
 # ── per-stock fetch ─────────────────────────────────────────────────────────────
 
-def _annual_rows(session, mcsymbol: str) -> list[dict]:
+def _annual_rows(payload: dict) -> list[dict]:
     """
-    Returns list of dicts ready for upsert, derived from the earning-forecast endpoint.
+    Returns list of dicts ready for upsert, derived from the earning-forecast answer.
     Only includes rows where `actual` is non-empty (completed fiscal years).
     """
-    payload = _get(session, FORECAST_URL.format(scid=mcsymbol))
-    if not payload:
-        return []
-
     eps_list = payload.get("data", {}).get("eps", [])
     rows = []
     for item in eps_list:
@@ -160,15 +162,11 @@ def _annual_rows(session, mcsymbol: str) -> list[dict]:
     return rows
 
 
-def _quarterly_rows(session, mcsymbol: str) -> list[dict]:
+def _quarterly_rows(payload: dict) -> list[dict]:
     """
-    Returns list of dicts from the hits-misses endpoint (quarterly cadence).
+    Returns list of dicts from the hits-misses answer (quarterly cadence).
     Surprise % is not available (locked), but provides recent beat/miss classification.
     """
-    payload = _get(session, HITS_URL.format(scid=mcsymbol))
-    if not payload:
-        return []
-
     rows = []
     for item in payload.get("data", {}).get("list", []):
         period_date = _period_to_date(item.get("quarter", ""))
@@ -191,41 +189,54 @@ def _quarterly_rows(session, mcsymbol: str) -> list[dict]:
     return rows
 
 
+def fetch_stock(session, mcsymbol: str) -> tuple[str | None, list[dict]]:
+    """(basis, rows) on the basis with the newer completed year, then the newer quarter; consolidated wins a tie. The vendor
+    stopped the consolidated series of some companies years ago. A failed request ends the stock for this run, so it is
+    never taken for "no figures"."""
+    best, best_key = (None, []), ("", "")
+    for basis in ("C", "S"):
+        forecast = _get(session, FORECAST_URL.format(scid=mcsymbol, basis=basis))
+        hits = _get(session, HITS_URL.format(scid=mcsymbol, basis=basis)) if forecast is not None else None
+        if hits is None:
+            return None, []
+        annual = _annual_rows(forecast)
+        annual_dates = {r["period_date"] for r in annual}
+        rows = annual + [r for r in _quarterly_rows(hits) if r["period_date"] not in annual_dates]
+        key = (max(annual_dates, default=""), max((r["period_date"] for r in rows), default=""))
+        if key > best_key:
+            best, best_key = (basis, rows), key
+    return best
+
+
 # ── db write ────────────────────────────────────────────────────────────────────
 
-def upsert_rows(conn, symbol: str, rows: list[dict]) -> int:
+def upsert_rows(conn, symbol: str, rows: list[dict], basis: str) -> int:
+    """Store one stock's rows on one basis. Rows on the other basis (or from before it was recorded) are removed first:
+    a standalone profit is not comparable with a consolidated one."""
+    conn.execute(text("DELETE FROM stock_earnings_beats WHERE symbol = :sym AND basis IS DISTINCT FROM :basis"),
+                 {"sym": symbol, "basis": basis})
     count = 0
     for r in rows:
-        if use_postgres():
-            conn.execute(text("""
-                INSERT INTO stock_earnings_beats
-                    (symbol, quarter_date, period_type, beat_type, beat_score,
-                     eps_actual, eps_avg, eps_high, eps_low, surprise_pct, fetched_at)
-                VALUES (:sym, :pd, :pt, :bt, :bs, :ea, :ag, :hi, :lo, :sp, CURRENT_TIMESTAMP)
-                ON CONFLICT (symbol, quarter_date)
-                DO UPDATE SET period_type  = EXCLUDED.period_type,
-                              beat_type    = EXCLUDED.beat_type,
-                              beat_score   = EXCLUDED.beat_score,
-                              eps_actual   = COALESCE(EXCLUDED.eps_actual, stock_earnings_beats.eps_actual),
-                              eps_avg      = COALESCE(EXCLUDED.eps_avg,    stock_earnings_beats.eps_avg),
-                              eps_high     = COALESCE(EXCLUDED.eps_high,   stock_earnings_beats.eps_high),
-                              eps_low      = COALESCE(EXCLUDED.eps_low,    stock_earnings_beats.eps_low),
-                              surprise_pct = COALESCE(EXCLUDED.surprise_pct, stock_earnings_beats.surprise_pct),
-                              fetched_at   = CURRENT_TIMESTAMP
-            """), {"sym": symbol, "pd": r["period_date"], "pt": r["period_type"],
-                   "bt": r["beat_type"], "bs": r["beat_score"],
-                   "ea": r["eps_actual"], "ag": r["eps_avg"],
-                   "hi": r["eps_high"], "lo": r["eps_low"], "sp": r["surprise_pct"]})
-        else:
-            conn.execute(text("""
-                INSERT OR REPLACE INTO stock_earnings_beats
-                    (symbol, quarter_date, period_type, beat_type, beat_score,
-                     eps_actual, eps_avg, eps_high, eps_low, surprise_pct, fetched_at)
-                VALUES (:sym, :pd, :pt, :bt, :bs, :ea, :ag, :hi, :lo, :sp, CURRENT_TIMESTAMP)
-            """), {"sym": symbol, "pd": r["period_date"], "pt": r["period_type"],
-                   "bt": r["beat_type"], "bs": r["beat_score"],
-                   "ea": r["eps_actual"], "ag": r["eps_avg"],
-                   "hi": r["eps_high"], "lo": r["eps_low"], "sp": r["surprise_pct"]})
+        conn.execute(text("""
+            INSERT INTO stock_earnings_beats
+                (symbol, quarter_date, period_type, beat_type, beat_score,
+                 eps_actual, eps_avg, eps_high, eps_low, surprise_pct, basis, fetched_at)
+            VALUES (:sym, :pd, :pt, :bt, :bs, :ea, :ag, :hi, :lo, :sp, :basis, CURRENT_TIMESTAMP)
+            ON CONFLICT (symbol, quarter_date)
+            DO UPDATE SET period_type  = EXCLUDED.period_type,
+                          beat_type    = EXCLUDED.beat_type,
+                          beat_score   = EXCLUDED.beat_score,
+                          eps_actual   = COALESCE(EXCLUDED.eps_actual, stock_earnings_beats.eps_actual),
+                          eps_avg      = COALESCE(EXCLUDED.eps_avg,    stock_earnings_beats.eps_avg),
+                          eps_high     = COALESCE(EXCLUDED.eps_high,   stock_earnings_beats.eps_high),
+                          eps_low      = COALESCE(EXCLUDED.eps_low,    stock_earnings_beats.eps_low),
+                          surprise_pct = COALESCE(EXCLUDED.surprise_pct, stock_earnings_beats.surprise_pct),
+                          basis        = EXCLUDED.basis,
+                          fetched_at   = CURRENT_TIMESTAMP
+        """), {"sym": symbol, "pd": r["period_date"], "pt": r["period_type"],
+               "bt": r["beat_type"], "bs": r["beat_score"],
+               "ea": r["eps_actual"], "ag": r["eps_avg"],
+               "hi": r["eps_high"], "lo": r["eps_low"], "sp": r["surprise_pct"], "basis": basis})
         count += 1
     return count
 
@@ -269,26 +280,22 @@ def run(limit: int | None = None, symbol_filter: str | None = None, filed_within
 
         def _fetch_one(args):
             symbol, mcsymbol = args
-            annual    = _annual_rows(session, mcsymbol)
-            quarterly = _quarterly_rows(session, mcsymbol)
-            annual_dates = {r["period_date"] for r in annual}
-            combined = annual + [r for r in quarterly if r["period_date"] not in annual_dates]
-            return symbol, mcsymbol, annual, combined
+            return symbol, mcsymbol, *fetch_stock(session, mcsymbol)
 
         for batch_start in range(0, len(stocks), BATCH_SIZE):
             batch = stocks[batch_start:batch_start + BATCH_SIZE]
             with ThreadPoolExecutor(max_workers=len(batch)) as pool:
                 futures = [pool.submit(_fetch_one, item) for item in batch]
                 for fut in as_completed(futures):
-                    symbol, mcsymbol, annual, combined = fut.result()
+                    symbol, mcsymbol, basis, combined = fut.result()
                     done += 1
                     if not combined:
                         print(f"  [{done}/{len(stocks)}] {symbol} ({mcsymbol}) — no data")
                         continue
-                    n = upsert_rows(conn, symbol, combined)
+                    n = upsert_rows(conn, symbol, combined, basis)
                     conn.commit()
                     total_rows += n
-                    annual_with_surprise = [r for r in annual if r["surprise_pct"] is not None]
+                    annual_with_surprise = [r for r in combined if r["surprise_pct"] is not None]
                     surprise_summary = ""
                     if annual_with_surprise:
                         spcts = [f"{r['surprise_pct']:+.1f}%" for r in sorted(annual_with_surprise, key=lambda x: x["period_date"])[-3:]]

@@ -783,8 +783,10 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // one index -- NIFTY50 -- other engines depend on; this is supplementary breadth).
   { id: 'marketsmojo-index-history-freshness', label: 'marketsmojo_index_history (SENSEX/BSE-family/NSE sectoral index daily prices)',
     category: 'macro', critical: false, table: 'marketsmojo_index_history', dateColumn: 'date', nativeDateColumn: true, warnDays: 3, failDays: 5 },
-  { id: 'eco-calendar-recency', label: 'eco_calendar (MC economic calendar)',
+  { id: 'eco-calendar-recency', label: 'eco_calendar (MC economic calendar)', where: "calendar_id NOT LIKE 'IS-%'",
     category: 'macro', critical: false, table: 'eco_calendar', dateColumn: 'fetched_at', warnDays: 14 },
+  { id: 'eco-calendar-coming-events-recency', label: 'eco_calendar (InvestSights, events of the next 30 days)', where: "calendar_id LIKE 'IS-%'",
+    category: 'macro', critical: false, table: 'eco_calendar', dateColumn: 'fetched_at', warnDays: 5 },
   { id: 'index-valuation-freshness', label: 'index_valuation (Nifty/Sensex PE-PB)',
     category: 'macro', critical: false, table: 'index_valuation', dateColumn: 'date', warnDays: 3, failDays: 5 },
   { id: 'mc-global-snapshot-freshness', label: 'mc_global_snapshot (global indices/currencies/ADRs/commodities)',

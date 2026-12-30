@@ -65,3 +65,49 @@ def test_other_fields_survive_when_pe_is_dropped():
     c["2025-09-03"]["div_yield"] = 1.27
     kept = f._drop_implausible(c)
     assert kept["2025-09-03"].get("div_yield") == 1.27
+
+
+# AF-20261229-14: MoneyControl's graph and overview carry the previous session's values under the run's own date.
+def _mc(monkeypatch, today):
+    graph = [{"date": "2026-12-24", "data": 20.59}, {"date": "2026-12-28", "data": 20.68}, {"date": today, "data": 20.68}]
+
+    class R:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return {"data": self.d}
+    monkeypatch.setattr(f.requests, "get", lambda url, **k: R({"div_yield": "1.34", "ttmEps": "1,227.79"} if "overview" in url else {"graphData": graph}))
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    monkeypatch.setattr(f, "_today", lambda: f.datetime.date.fromisoformat(today))
+
+
+@pytest.mark.parametrize("today", ["2026-12-29", "2026-12-30"])  # a session, and any later day such as a holiday
+def test_moneycontrol_values_are_dated_to_the_last_finished_session(monkeypatch, today):
+    _mc(monkeypatch, today)
+    got = f.fetch_mc_pe_pb(9, 30)
+    assert today not in got
+    assert got["2026-12-28"] == {"pe": 20.68, "pb": 20.68, "div_yield": 1.34, "eps": 1227.79}
+
+
+NSE = ("Index Name,Index Date,Open Index Value,High Index Value,Low Index Value,Closing Index Value,Points Change,Change(%),Volume,Turnover (Rs. Cr.),P/E,P/B,Div Yield\n"
+       "Nifty 50,29-12-2026,1,1,1,25274.85,-115.8,-.46,1,1,20.59,3.1,1.35\n"
+       "Nifty Total Market,29-12-2026,1,1,1,100,0,0,1,1,25,4,1\n"
+       "India VIX,29-12-2026,1,1,1,14,0,0,-,-,-,-,-\n")
+
+
+def test_nse_file_gives_official_ratios_under_platform_names():
+    got = f.parse_nse_file(NSE, {"NIFTY50", "NIFTY750", "SENSEX"})
+    assert got == {"NIFTY50": {"2026-12-29": {"pe": 20.59, "pb": 3.1, "div_yield": 1.35, "eps": 1227.53}},
+                   "NIFTY750": {"2026-12-29": {"pe": 25.0, "pb": 4.0, "div_yield": 1.0, "eps": 4.0}}}
+
+
+def test_indices_in_the_nse_file_are_not_asked_from_moneycontrol(monkeypatch):
+    asked, rows = [], []
+    monkeypatch.setattr(f, "_ensure_table", lambda: None)
+    monkeypatch.setattr(f, "_build_index_map", lambda: {9: ("NIFTY50", 1887), 4: ("SENSEX", None)})
+    monkeypatch.setattr(f, "fetch_nse", lambda names, days: {"NIFTY50": {"2026-12-29": {"pe": 20.59}}})
+    monkeypatch.setattr(f, "fetch_mc_pe_pb", lambda i, days: asked.append(i) or {"2026-12-28": {"pe": 21.0}, "2026-12-24": {"pe": 21.1}})
+    monkeypatch.setattr(f, "executemany", lambda sql, recs: rows.extend(recs))
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    f.run()
+    assert asked == [4]
+    assert ("NIFTY50", "2026-12-29", 20.59) in [r[:3] for r in rows]
