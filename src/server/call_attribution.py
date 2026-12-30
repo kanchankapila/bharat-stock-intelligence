@@ -30,7 +30,8 @@ rate carries the random-pick rate: the share of that session's liquid universe t
   * WRONG_PICK is the usual shape of any miss: read `miss_lagged_sector_share` beside the random one (about equal).
   * `separators` compares WRONG_PICK with HIT on fields known before entry, within each date. Leads for a
     pre-registered test, never a rule.
-No 10-session horizon: that is the frozen test AF-20261225-02, which gets one look.
+No 10-session horizon: that is the frozen test AF-20261225-02, which gets one look. For the same reason the multi-day
+summaries leave traded value blank for calls from its start date; the stored rows keep it.
 
 Usage (from src/server):
     python call_attribution.py [--since 2026-09-01] [--horizons 5 21 63 0] [--json] [--persist]
@@ -52,6 +53,7 @@ import pandas as pd
 import forward_test_report as F
 import intraday_outcome_resolver as I
 from factor_edge import MIN_DATES_RELIABLE, _effective_dates
+from liquid_hold_shadow import PROTOCOL as FROZEN_LIQUID_TEST
 from plan_rule_measure import load_ex_dates
 from signal_eval import calibrated_nw
 
@@ -201,7 +203,8 @@ def separators(att: pd.DataFrame, horizon: int) -> dict:
 
     out = {"fields": {}, "sectors": {}, "regimes": {}}
     for f in (f for f in SEPARATOR_FIELDS if f in d):
-        pct = d.groupby("date")[f].rank(pct=True)
+        by = d.groupby("date")[f]
+        pct = by.rank(pct=True).where(by.transform("nunique") > 1)      # one value for all that day compares nothing
         real = gap(pct, wrong)
         if len(real):
             r = _gap_stats(real, horizon)
@@ -346,6 +349,15 @@ CALL_COLS = ["symbol", "generated_at", "unified_score", "classification", "regim
              "confluence_score", "technical_score", "engine_coverage_count"]
 
 
+def load_sectors(con) -> dict:
+    return dict(con.execute("SELECT symbol, sector FROM nse_stocks WHERE sector NOT IN ('', 'Unknown', 'OTHER', 'NA')").fetchall())
+
+
+def fill_sector(sector: pd.Series, symbol: pd.Series, known: dict) -> pd.Series:
+    """The sector stored with the call, or today's where the ranker left it blank. They agree wherever both exist."""
+    return sector.where(sector.notna() & ~sector.isin(("", "Unknown", "OTHER", "NA"))).fillna(symbol.map(known))
+
+
 def load_calls(con, since: str) -> pd.DataFrame:
     lo = (pd.Timestamp(since) - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
     df = pd.DataFrame(con.execute(f"SELECT {', '.join(CALL_COLS)} FROM unified_recommendations_history "
@@ -354,6 +366,7 @@ def load_calls(con, since: str) -> pd.DataFrame:
     df["generated_at"] = pd.to_datetime(df["generated_at"], utc=True).dt.tz_convert("Asia/Kolkata")
     for c in ("unified_score", *CALL_COLS[6:]):
         df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["sector"] = fill_sector(df["sector"], df["symbol"], load_sectors(con))
     return df
 
 
@@ -408,6 +421,9 @@ def load_context(con, since: str, horizons: list[int]) -> dict:
 
 
 def _summary(att: pd.DataFrame, since: str, horizon: int, cost: float) -> dict:
+    if horizon != INTRADAY and not att.empty:
+        # AF-20261225-02 judges heavily traded Buys from this date, once. Remove after its verdict (about October 2027).
+        att = att.assign(**{c: att[c].where(att["date"] < FROZEN_LIQUID_TEST["start_date"]) for c in ("adt", "adt_band")})
     out = {"since": since, "horizon": horizon, "cost_round_trip": cost,
            "generated_at": datetime.datetime.now().isoformat(timespec="seconds"), **summarise(att, horizon, cost)}
     return out if att.empty else {**out, "separators": separators(att, horizon)}
@@ -432,8 +448,9 @@ def run_intraday(con, since: str) -> tuple[pd.DataFrame, dict]:
     ranked["day"] = ranked["day"].astype(str).str[:10]
     sessions = F.load_sessions(con)
     adt = load_adt_before(con, (pd.Timestamp(since) - pd.Timedelta(days=45)).strftime("%Y-%m-%d"), sessions)
-    sector = dict(con.execute("SELECT DISTINCT ON (symbol) symbol, sector FROM unified_recommendations_history "
-                              "WHERE generated_at >= ? ORDER BY symbol, generated_at DESC", (since,)).fetchall())
+    sector = {**load_sectors(con), **dict(con.execute(
+        "SELECT DISTINCT ON (symbol) symbol, sector FROM unified_recommendations_history WHERE generated_at >= ? "
+        "AND sector NOT IN ('', 'Unknown', 'OTHER', 'NA') ORDER BY symbol, generated_at DESC", (since,)).fetchall())}
     raw = load_raw_closes(con, set(graded["symbol"]), (pd.Timestamp(since) - pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
     parts = []
     for day, g in graded.groupby("day"):

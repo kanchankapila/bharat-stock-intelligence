@@ -16,13 +16,14 @@ OLD = (100.0, 105.0, 95.0, 106.0, 100.0, 105.0, 105.0, "TARGET", 4.5, "WIN")
 def _conn():
     c = pg_memory_conn()
     c.execute("CREATE TEMP TABLE intraday_recommendations_history (symbol TEXT, computed_at TEXT, cycle_at TEXT, "
-              "classification TEXT, entry_price FLOAT8, target_1 FLOAT8, stop_loss FLOAT8)")
+              "classification TEXT, entry_price FLOAT8, target_1 FLOAT8, stop_loss FLOAT8, intraday_regime TEXT, "
+              "intraday_score FLOAT8, breakout_score FLOAT8, reversal_score FLOAT8, bullish_count INTEGER)")
     c.execute("CREATE TEMP TABLE intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT, open FLOAT8, high FLOAT8, "
               "low FLOAT8, close FLOAT8)")
     c.execute("CREATE TEMP TABLE intraday_recommendation_outcomes (symbol TEXT, computed_at TEXT, direction TEXT, "
               "entry_price FLOAT8, target_1 FLOAT8, stop_loss FLOAT8, day_high FLOAT8, day_low FLOAT8, day_close FLOAT8, "
               "exit_price FLOAT8, exit_reason TEXT, pnl_pct FLOAT8, outcome TEXT, resolved_at TIMESTAMP)")
-    c.execute("INSERT INTO intraday_recommendations_history VALUES (?,?,?,?,?,?,?)",
+    c.execute("INSERT INTO intraday_recommendations_history VALUES (?,?,?,?,?,?,?,NULL,NULL,NULL,NULL,NULL)",
               ("AAA", DAY, "2026-12-01T04:20:00Z", "Buy", 100.0, 105.0, 95.0))
     for i, (o, h, lo, cl) in enumerate([(100, 101, 99, 100), (100, 100, 94, 96), (96, 97, 95, 96)]):
         c.execute("INSERT INTO intraday_ohlcv VALUES (?,?,?,?,?,?,?)",

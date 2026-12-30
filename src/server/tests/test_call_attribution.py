@@ -254,6 +254,39 @@ def test_separators_find_a_planted_gap_and_not_a_shuffled_one():
     assert f["unified_score"]["low_data"] is False and CA.separators(_separable(), 5)["fields"]["adt"]["low_data"] is True
 
 
+def test_a_day_on_which_every_buy_has_the_same_value_is_not_evidence_of_no_difference():
+    """Since late October every Buy has two scoring engines, so those days say nothing about engine agreement."""
+    att = _separable()
+    days = att["date"].unique()
+    att["engine_coverage_count"] = np.where(att["date"].isin(days[:10]), 3 + (att["cause"] == "HIT"), 2)
+    f = CA.separators(att, 1)["fields"]["engine_coverage_count"]
+    assert f["dates"] == 10 and f["gap_points"] < -40
+    assert "engine_coverage_count" not in CA.separators(att.assign(engine_coverage_count=2), 1)["fields"]
+
+
+def test_a_blank_sector_in_the_history_is_read_from_the_stock_list():
+    """About 8% of history rows were written before the ranker filled the sector (AF-20261230-22). A stored one wins."""
+    got = CA.fill_sector(pd.Series([None, "Unknown", "Bank", None]), pd.Series(["A", "B", "C", "Z"]), {"A": "IT", "B": "Energy", "C": "IT"})
+    assert got.iloc[:3].tolist() == ["IT", "Energy", "Bank"] and pd.isna(got.iloc[3])
+
+
+def test_traded_value_is_hidden_for_calls_the_frozen_liquid_hold_test_will_judge():
+    """AF-20261225-02 gets one look at whether heavily traded Buys pay. A nightly split by traded value would be a running one."""
+    att = _separable()
+    att["adt_band"], att["date"] = ">=50cr", pd.bdate_range("2026-11-02", periods=30).repeat(40)
+    att = att.assign(adt=att["unified_score"], excess=0.0, fwd=0.0, base_hit=0.5, excess_2h=0.0, idio=0.0, base_miss_lag=0.5,
+                     mae=np.nan, stop_dist=np.nan)
+    old = att[att["date"] < "2026-12-01"]
+    late = att.assign(date=att["date"] + pd.Timedelta(days=56))
+    both = pd.concat([old, late])
+    s = CA._summary(both, "2026-11-01", 5, 0.005)
+    assert s["calls"] == len(both) and s["separators"]["fields"]["unified_score"]["dates"] == both["date"].nunique()
+    assert s["separators"]["fields"]["adt"]["dates"] == old["date"].nunique()
+    assert s["buckets"]["adt_band"][">=50cr"]["calls"] == len(old)
+    assert CA._summary(both, "2026-11-01", 0, 0.005)["buckets"]["adt_band"][">=50cr"]["calls"] == len(both)
+    assert both["adt"].notna().all()
+
+
 def test_a_failing_horizon_does_not_take_the_others_down(monkeypatch):
     con = _SettingsCon()
     good = {"horizon": 5, "calls": 1}
@@ -301,13 +334,15 @@ def test_run_intraday_reads_the_resolvers_grades_and_reconciles_with_them():
                 " entry_price DOUBLE PRECISION, target_1 DOUBLE PRECISION, stop_loss DOUBLE PRECISION)",
                 "intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT, open DOUBLE PRECISION, high DOUBLE PRECISION, low DOUBLE PRECISION, close DOUBLE PRECISION)",
                 "unified_recommendations_history (symbol TEXT, generated_at TIMESTAMPTZ, sector TEXT)",
+                "nse_stocks (symbol TEXT, sector TEXT)",
                 "nse_universe_history (date DATE, symbol TEXT, series TEXT, close DOUBLE PRECISION)"):
         con.execute("CREATE TABLE " + ddl)
     names = {"A": 103, "A2": 103, "B": 101, "C": 99, "C2": 99}
     days = [d.date().isoformat() for d in pd.bdate_range(end="2026-11-03", periods=25)]
     con.executemany("INSERT INTO stock_ohlcv VALUES (?,?,100,1000000,0)", [(s, d) for s in (*names, "NIFTY50") for d in days])
     con.executemany("INSERT INTO intraday_recommendations VALUES (?,'2026-11-03','Hold')", [(s,) for s in names])
-    con.executemany("INSERT INTO unified_recommendations_history VALUES (?,'2026-11-02T12:00:00Z','IT')", [(s,) for s in names])
+    con.executemany("INSERT INTO unified_recommendations_history VALUES (?,'2026-11-02T12:00:00Z',?)", [(s, None if s == "A" else "IT") for s in names])
+    con.executemany("INSERT INTO nse_stocks VALUES (?,?)", [("A", "IT"), ("B", "Bank"), ("C", "Unknown")])
     con.execute("INSERT INTO intraday_recommendations_history VALUES ('A','2026-11-03','2026-11-03T04:02:00','Buy','NEUTRAL',70,60,55,3,100,104,98)")
     con.execute("INSERT INTO intraday_recommendation_outcomes VALUES ('A','2026-11-03','LONG',100,103)")
     con.executemany("INSERT INTO intraday_ohlcv VALUES (?,?,'15m',?,?,?,?)",
