@@ -1,0 +1,23 @@
+sessions 4014 2010-10-01 2026-12-29
+why           effective after the last price  graded  no trade or locked at entry  removal under 5 sessions' notice  thin or new  under 2 sessions
+grp                                                                                                                                               
+broad in                                   1     549                            0                                 0          497                11
+broad other                                1    2037                            2                                 0         1190                17
+sector in                                  2     408                            4                                 0           94                 0
+sector out                                 2     353                            0                                 2          101                 1
+strategy in                              121    1958                            1                                 0          129                16
+strategy out                             121    1724                            0                               182          144                14
+months with 3 or more events, by first year of period:
+p             2010-14  2015-18  2019-20  2021-23  2024-26
+grp                                                      
+broad in            8       11        6        7        6
+broad other         9       20        8       10        8
+sector in           5        8        7        8       10
+sector out          3        6        6        6        7
+strategy in         7       20       12       15       15
+strategy out        4       13       11       14       13
+strong stock on a weak day: days 633 events 6392 months with 3 or more 175 | sector label on 91% of these, 94% of index events
+balance N1 strategy in, 1212 events: gap in sd, 5d -0.01 126d +0.14 252d +0.17 volatility -0.00 traded value +0.29
+balance N2 sector in, 408 events: gap in sd, 5d +0.00 126d -0.02 252d +0.14 volatility +0.10 traded value +0.11
+balance N3 strategy out, 1219 events: gap in sd, 5d +0.03 126d -0.15 252d +0.03 volatility +0.05 traded value +0.19
+all-data model: 2915 additions, 61 inputs; share present by input group: {'return 252d': '99%', 'against sector 20d': '92%', 'delivery share 5d': '100%', 'profit growth on sales': '77%', 'days since results': '60%', 'SP500 20d': '61%', 'India VIX': '63%', 'fii_net 20d': '90%'}

@@ -177,6 +177,11 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Avoid a new IPO for 8 sessions from day 83, when the 90-day anchor lock-in ends | -2.26% against the average stock (t -4.65, 39 months, 327 events), pre-registered 2026-12-29; listings from before the rule show +0.1% on the same days | an avoid rule, not a short; one look so far (AF-20261229-18) |
 | Skip published Buys caught by any of five avoid rules, 5 sessions | kept minus skipped +0.62% (t 1.89), 2026-08 to 2026-12, LOW-DATA | no unused dates, halves disagree; skips 6.5% of Buys, so the average Buy gains 0.03% (AF-20261230-24) |
 | Buy a new IPO about day 34, hold 20 sessions | +2.94% net (t 3.80), pre-registered 2026-12-29 | half the events lose to the average, a few winners make the mean, t 1.75 at Rs 50 cr: forward test only (AF-20261229-18) |
+| Buy a stock joining the Nifty 500 at the next open, sell at the close before the effective date | +2.07% net against matched stocks (t 3.06, 31 months, 369 events), pre-registered 2026-12-30, frozen PASS | half the events lose, a few winners make the mean, own return +0.33% net from 2019. Joining (+0.86% net, t 1.07) or leaving (-0.77%, t -0.79) the Nifty 50 or 100 fails; leaving the Nifty 500 is LOW-DATA (-3.05%, 19 months) (AF-20261230-21) |
+| Joining or leaving strategy and sector indices; all stored data used to pick among additions (AF-20261230-28) | none passes after 0.50% | rules were not registered first |
+| Buy a stock up 3%+ on a day the average stock falls 1%+ (AF-20261230-28) | -1.19% over 5 sessions, t -6.90 | an avoid reading, not a buy |
+| NiftyTrader 09:30 live screen for intraday, alone or with all early data (AF-20261230-29) | -0.59% after costs from 09:45 to 15:15, t -3.61; adds nothing to a model | it names strong finishers after they have moved (+6.18% by 09:30) |
+| Gradient-boosted model on 44 stored inputs in place of today's score, 5 sessions (AF-20261230-27) | rank IC +0.072 against +0.011 (t 6.2, 177 periods, every year), top 50 +0.04% after costs (t 0.4) | ranks better, earns nothing proven; not adopted |
 | Turn of the month | +0.83% a month on an equal-weight basket (t 3.99) | NIFTY 50 itself earns -0.07% net on 2011-2020; the basket cannot be traded at the assumed cost (AF-20261221-01) |
 | Momentum 12-1 | 2026-12-21: +0.89% a month at Rs 5 cr (t 1.73; 1.39 at the frozen 50% clamp), +1.27% at Rs 1 cr (t 2.51; 2.02); renamed companies counted once 2026-12-23: +0.87% (t 1.69) and +1.31% (t 2.63). Superseded: +0.80% (t 1.67-1.73, Rs 1 cr) | bar is t 3.45 for 89 factors; halved at Rs 10 cr (2026-11-10); t 1.32 against NIFTY 500 at Rs 5 cr; pre-registered 2011-2020 test fails (+0.18%, t 0.61). The 300% clamp is a ruling, confirmed by the owner 2026-12-26 (AF-20261213-08) |
 | Book to price | 2026-12-21: +0.51% a month at Rs 5 cr (t 1.25; 1.04 at the frozen 50% clamp), +0.67% at Rs 1 cr (t 1.67; 1.48); renamed companies counted once 2026-12-23: +0.48% (t 1.18) and +0.61% (t 1.54). Superseded: +0.67% to +0.75% (t 1.8-2.0) | negative in 2025 and 2026; vendor history may be restated |
@@ -219,7 +224,8 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 
 - **Consensus surprise and revisions as history:** archived revisions start 2026-10-24 and stored surprise fields are empty.
 - **Mutual-fund and foreign holding changes:** about five usable quarters.
-- **Piotroski F-score point in time:** the dated filings lack 7 of the 9 inputs.
+- **Piotroski F-score and asset growth point in time:** the dated filings lack 7 of the 9 inputs, and balance sheets by year are not held. Studied 2026-12-30, not worth fetching:
+  about +2% a year expected in liquid names, before costs, against 3.0-4.4% (t 1.96) or 4.2-6.1% (t 3) provable on 2013-2026 with a monthly top-fifth book (AF-20261230-26).
 - **Continuous-session order-book imbalance:** no history. One-minute order flow is stored from 2026-12-21 (AF-20261221-07).
 - **Fundamentals from vendor snapshots:** daily rows since 2026-06-30 are only two or three independent quarters.
   `return_on_equity` collapsed from 86% to 6% coverage between 2026-07 and 2026-09-20; do not grade across it.

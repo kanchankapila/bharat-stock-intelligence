@@ -1,0 +1,48 @@
+91 published lists, 2026-08-10 to 2026-12-24; on the later 41: stand-in against today's formula 0.82 in rank, 34% of the top 50; today's formula against the published score 0.77 in rank
+REAL RETURNS
+
+TEST 1, the score as published, 5 sessions: 86 sessions, 17 independent periods, median 947 stocks, 2026-08-10 to 2026-12-17
+  today's score            IC +0.056  top 50 over the average stock: before costs +0.54%, after +0.29%  own return after costs -0.10%  replaced 68%  worst fifth -0.29%
+  today's formula          IC +0.049  top 50 over the average stock: before costs +0.40%, after +0.10%  own return after costs -0.29%  replaced 79%  worst fifth -0.34%
+  replacement              IC +0.096  top 50 over the average stock: before costs +0.54%, after +0.37%  own return after costs -0.01%  replaced 69%  worst fifth -0.50%
+  calm stocks (reference)  IC +0.051  top 50 over the average stock: before costs +0.17%, after +0.07%  own return after costs -0.31%  replaced 46%  worst fifth -0.25%
+  the average stock itself -0.36%
+  BETTER ORDER   IC, new minus old                +0.040  t +2.00  p 0.1330  halves +0.027 / +0.053  fail
+  (reference) top 50 after costs, new minus old   +0.085  t +0.26  p 0.8313  halves +0.050 / +0.121  fail
+  WORTH BUYING   new top 50 after costs over average  +0.372  t +1.40  p 0.2794  halves +0.015 / +0.728  fail
+  (reference) IC, new minus calm stocks           +0.045  t +2.67  p 0.0460  halves +0.052 / +0.038  fail
+  by year, IC old / new: 2026 +0.056/+0.096 
+  by year, top 50 after costs old / new: 2026 +0.29/+0.37
+
+CHECK, what the stand-in loses (lists it was not fitted on): 36 sessions, 7 independent periods, median 962 stocks, 2026-10-26 to 2026-12-17
+  today's score            IC +0.068  top 50 over the average stock: before costs +0.78%, after +0.70%  own return after costs +0.73%  replaced 68%  worst fifth -0.30%
+  today's formula          IC +0.055  top 50 over the average stock: before costs +0.36%, after +0.46%  own return after costs +0.48%  replaced 74%  worst fifth -0.33%
+  stand-in                 IC +0.063  top 50 over the average stock: before costs +0.55%, after +0.64%  own return after costs +0.66%  replaced 70%  worst fifth -0.20%
+  calm stocks (reference)  IC +0.075  top 50 over the average stock: before costs +0.20%, after -0.06%  own return after costs -0.04%  replaced 44%  worst fifth -0.56%
+  the average stock itself +0.41%
+
+TEST 2, stand-in for today's formula, 5 sessions: 177 sessions, 177 independent periods, median 886 stocks, 2023-01-06 to 2026-07-29
+  today's score            IC +0.011  top 50 over the average stock: before costs +0.03%, after -0.17%  own return after costs -0.00%  replaced 66%  worst fifth -0.10%
+  replacement              IC +0.072  top 50 over the average stock: before costs +0.28%, after +0.04%  own return after costs +0.21%  replaced 75%  worst fifth -0.29%
+  calm stocks (reference)  IC +0.042  top 50 over the average stock: before costs -0.02%, after -0.14%  own return after costs +0.03%  replaced 37%  worst fifth -0.05%
+  the average stock itself +0.17%
+  BETTER ORDER   IC, new minus old                +0.061  t +6.22  p 0.0002  halves +0.051 / +0.071  PASS
+  (reference) top 50 after costs, new minus old   +0.216  t +1.71  p 0.0967  halves +0.151 / +0.282  fail
+  WORTH BUYING   new top 50 after costs over average  +0.041  t +0.43  p 0.6641  halves +0.005 / +0.078  fail
+  (reference) IC, new minus calm stocks           +0.030  t +4.70  p 0.0002  halves +0.025 / +0.035  PASS
+  by year, IC old / new: 2023 +0.011/+0.048  2024 +0.013/+0.073  2025 +0.003/+0.101  2026 +0.017/+0.062 
+  by year, top 50 after costs old / new: 2023 -0.18/-0.25  2024 -0.08/+0.23  2025 -0.28/+0.22  2026 -0.17/-0.12
+
+TEST 3, stand-in for today's formula, 20 sessions: 43 sessions, 43 independent periods, median 895 stocks, 2023-01-30 to 2026-06-23
+  today's score            IC +0.028  top 50 over the average stock: before costs +0.32%, after +0.06%  own return after costs +1.68%  replaced 77%  worst fifth -0.75%
+  replacement              IC +0.064  top 50 over the average stock: before costs +0.85%, after +0.51%  own return after costs +2.13%  replaced 85%  worst fifth -0.64%
+  calm stocks (reference)  IC +0.035  top 50 over the average stock: before costs -0.44%, after -0.72%  own return after costs +0.90%  replaced 70%  worst fifth -0.02%
+  the average stock itself +1.51%
+  BETTER ORDER   IC, new minus old                +0.036  t +1.88  p 0.0965  halves +0.006 / +0.065  fail
+  (reference) top 50 after costs, new minus old   +0.451  t +0.93  p 0.3899  halves +0.305 / +0.597  fail
+  WORTH BUYING   new top 50 after costs over average  +0.512  t +1.54  p 0.1540  halves +0.496 / +0.527  fail
+  (reference) IC, new minus calm stocks           +0.029  t +1.95  p 0.0867  halves +0.044 / +0.014  fail
+  by year, IC old / new: 2023 +0.050/+0.017  2024 +0.041/+0.080  2025 -0.001/+0.095  2026 +0.018/+0.058 
+  by year, top 50 after costs old / new: 2023 +0.25/-0.38  2024 +0.68/+1.12  2025 -0.67/+0.85  2026 +0.06/+0.19
+
+VERDICT better order: True; worth buying: False; Test 1 agrees in direction: True; stand-in close enough (0.60): True  ->  NO REPLACEMENT

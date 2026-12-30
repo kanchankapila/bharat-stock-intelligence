@@ -4779,6 +4779,22 @@ The live rule stays; final read at 100 sessions.
 - **2026-12-29 — measured bid-ask spread (`research/out/spread-20261229/`).** Half-spread, one way, median stock: 2.49 bps at Rs 10-50 cr of daily value (5 stocks only), 1.76 at Rs 50-250 cr (132), 1.19 above Rs 250 cr (81),
   from 11,140 order books on 18 sessions. The cost table already assumed about this much: on 2026-12-29 the new floors raise the estimate on 115 of 948 ranked stocks, by 0.02 percentage points at most. Past backtests were not re-run. Below Rs 10 cr it still rests on one afternoon.
 
+- **2026-12-30 — stocks that join or leave an NSE index (AF-20261230-21; `docs/audits/2026-12-30-index-changes-preregistration.md`, committed first, run once).** 129 NSE Indices releases from 2010-10 to 2026-12 change a
+  broad index: 4,297 stock-events with announcement and effective dates. Buy the next open after the announcement, sell at the close before the effective date (about 22 sessions), against 20 matched stocks,
+  Rs 5 cr names, one observation a month with 3 or more events, Holm over three. Joins Nifty 500: +2.07% net of 0.50% (t 3.06, 31 months, 369 events; +2.60% to 2018, +1.70% from 2019), frozen PASS.
+  Joins Nifty 50 or 100: +0.86% net (t 1.07, -0.03% from 2019), FAIL. Leaves Nifty 50 or 100: -0.77% (t -0.79), FAIL. Leaves Nifty 500: -3.05% (t -3.58) on 19 months, LOW-DATA. Random stocks on the same
+  dates: +0.10%, -0.06% and -0.12% before costs. Judged a lead, not a buy rule: 49% of events beat their controls after costs, the mean is about zero without the best 5% of events, about +0.9% net (t about 1.4) with every
+  event counted by half-year, and the stock's own return is +0.33% net from 2019. Moves between the Nifty 200, Midcap and Smallcap tiers (1,597 events) got no verdict; none was clear.
+
+- **2026-12-30 — other indices, moves against sector or market, all data together (AF-20261230-28; `docs/audits/2026-12-30-other-indices-and-all-data-results.md`; NOT registered before its result, disclosed there).** After 0.50%: joins a strategy index
+  +0.59% (t 1.14), joins a sector index -0.99% (t -1.54), leaves a strategy index -0.72% (t -1.65, no cost), best picks of an all-data model among additions +0.98% (t 2.25; only +0.37%, t 1.13, over all additions):
+  none passes. A stock up 3% or more on a day the average stock falls 1% or more: **-1.19% over the next week, t -6.90**, a clear loser.
+- **2026-12-30 — NiftyTrader's 09:30 live screen as an early intraday edge (AF-20261230-29; `docs/audits/2026-12-30-live-screener-early-edge-preregistration.md`, committed first, run once).** 73 sessions with captures, 48 judged. 48.1% of the early picks finish on the +5%
+  list against 2.8% of all stocks, but they are already up 6.18% at 09:30; from 09:45 to 15:15 they lose 0.41%, 0.59% after costs (t -3.61). A return model on all early data: -0.22% after costs; the live screen adds -0.04%
+  to it (t -0.69). Both FAIL. The vendor's end-of-day list agrees with ours on 1,198 of 1,203. Captures are deleted after 120 days, so this source never holds more than about 80 sessions.
+- **2026-12-30 — a replacement model against today's score on past days (AF-20261230-27; `docs/audits/2026-12-30-replacement-model-preregistration.md`, committed first, run once).** Gradient-boosted trees on 44 price, volume, delivery, futures, options, insider and results inputs,
+  refitted each January, against a return-blind copy of today's formula (0.82 rank agreement). 177 separate 5-session periods, 2023 to July 2026: rank IC +0.072 against +0.011, difference +0.061 (t 6.2, better every year), but its
+  top 50 earn +0.04% over the average stock after costs (t 0.4). On the 86 lists really published: +0.096 against +0.056 (17 periods, LOW-DATA). Frozen verdict: ranks better, earns nothing proven, NO REPLACEMENT.
 - **2026-12-30 — five avoid rules as one filter on published Buys (AF-20261230-24; `docs/audits/2026-12-30-combined-avoid-filter-preregistration.md`, committed first, run once).** 12,413 Buys of 2026-08-10 to
   2026-12-18, Rs 5 cr names, next open, 5 sessions; 812 (6.5%) skipped, 656 of them only by "up 3 points or more, no results in 20 sessions". Kept minus skipped +0.62% (t 1.89, one-sided p 0.077; halves -0.09% and +1.33%;
   larger than 99.8% of random removals). Verdict LOW-DATA, fixed in advance: 14.4 independent periods and no date the rules had not already used. All Buys -0.54% after 0.50%, kept Buys -0.51%. Forward test from 2026-12-31.
