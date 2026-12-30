@@ -99,6 +99,31 @@ class TestParseNiftytraderChain:
         for p in captured:
             assert datetime.datetime.fromisoformat(p["fetched_at"]).utcoffset() is not None
 
+    def test_gex_is_dated_by_the_session_the_chain_describes(self, monkeypatch):
+        """AF-20261230-31: a 07:50 run gets the previous session's chain; stored as today it passed for fresh positioning."""
+        import pcr_fetcher
+
+        captured = []
+
+        class _Conn:
+            def execute(self, _sql, params):
+                captured.append(params)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        row = {**_row(100, 10, 12, spot=100), "created_at": "2026-12-24T00:00:00"}
+        body = {"resultData": {"opDatas": [row], "opTotals": {"total_calls_puts": {"total_calls_oi": 10, "total_puts_oi": 12}}}}
+        resp = type("R", (), {"raise_for_status": lambda self: None, "json": lambda self: body})()
+        f = pcr_fetcher.PCRFetcher.__new__(pcr_fetcher.PCRFetcher)
+        f.session = type("S", (), {"get": lambda self, *a, **k: resp})()
+        f.engine = type("E", (), {"begin": lambda self: _Conn()})()
+        f.save_nifty_gex(f.fetch_nifty_gex())
+        assert {p["date"] for p in captured} == {"2026-12-24"}
+
     def test_uses_optionchain_key_fallback(self):
         out = parse_niftytrader_chain({"optionChain": [_row(100, 10, 10)]}, "X")
         assert out is not None and out["call_oi"] == 10
