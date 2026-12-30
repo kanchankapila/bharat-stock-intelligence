@@ -220,23 +220,23 @@ const TopRatedStocks: React.FC<{
             {isRefreshing ? 'Reloading results...' : 'Reload Rankings'}
           </button>
           <div className="flex items-center gap-3">
-            {isErrorLT ? <span role="alert" className="text-xs text-amber-400">Long-term reload failed; any displayed results may be outdated.</span> : <GenerationFreshness stocks={longTermStocks} label="long-term" />}
+            {isErrorLT ? <span role="alert" className="text-xs text-amber-400">Positional reload failed; any displayed results may be outdated.</span> : <GenerationFreshness stocks={longTermStocks} label="positional" />}
             {isErrorID ? <span role="alert" className="text-xs text-amber-400">Intraday reload failed; any displayed results may be outdated.</span> : <GenerationFreshness stocks={intradayStocks} label="intraday" />}
           </div>
         </div>
       </div>
 
       <div className="rounded-lg border border-slate-800 px-3 py-2 text-xs text-slate-400">
-        Long-term reads canonical unified recommendations filtered to POSITIONAL; intraday reads the canonical intraday ranker.
+        Positional reads canonical unified recommendations for up to 15 trading sessions; intraday reads the canonical intraday ranker.
         Scores are rankings, not calibrated probabilities of profit. Reloading reads available results; it does not recompute them.
         Generation age is not a guarantee that every underlying input is fresh.
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
         <div className="xl:col-span-3 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Column 1: Long Term */}
+          {/* Column 1: Positional */}
           <RankingList 
-            title="Institutional Long Term" 
+            title="Positional (up to 15 sessions)" 
             subtitle="Fundamental + Multi-Factor Consensus"
             stocks={longTermStocks || []} 
             isLoading={isLoadingLT}
@@ -277,7 +277,7 @@ const TopRatedStocks: React.FC<{
               <div className="v1-card p-3">
                 <p className="text-[12px] font-bold text-ink mb-1 sentence">Weight Distribution</p>
                 <p className="text-[12px] text-slate-400 leading-relaxed font-medium">
-                  Long-term rows come from the unified ranking, which blends the active scoring engines. Intraday rows come from a separate intraday ranking. Neither has shown a profit after costs yet.
+                  Positional rows come from the unified ranking, which blends the active scoring engines. Intraday rows come from a separate intraday ranking. Neither has shown a profit after costs yet.
                 </p>
               </div>
             </div>
@@ -294,7 +294,7 @@ const TopRatedStocks: React.FC<{
             <h3 className="text-[12px] font-bold text-slate-400 mb-4 sentence">Discovery Metrics</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="v1-card p-3 text-center">
-                <p className="text-[11px] font-bold text-slate-400 mb-1 sentence">LT Coverage</p>
+                <p className="text-[11px] font-bold text-slate-400 mb-1 sentence">Positional Coverage</p>
                 <p className="text-lg font-bold text-ink">{longTermStocks?.length || 0}</p>
               </div>
               <div className="v1-card p-3 text-center">
