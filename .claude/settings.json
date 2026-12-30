@@ -100,26 +100,6 @@
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/env-guard.mjs"]
           }
         ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
-          }
-        ]
       }
     ],
     "Stop": [

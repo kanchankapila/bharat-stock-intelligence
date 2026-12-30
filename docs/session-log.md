@@ -13657,3 +13657,11 @@ Trap: a "working" address list made from HTTP 200 answers counts refusals: every
 Later the same evening (AF-20261229-17, -18): the owner explained MoneyControl's S (standalone) and C (consolidated). The earnings-surprise fetcher asked for S only, and one model input used a surprise before it was published; both fixed, with a new `basis` column. A dead ratios call was removed from three pages. Every request parameter now has a meaning and a tested effect in `docs/data-source-parameters.md`.
 Tested once, registered first: new issues around the anchor lock-in dates (the 90-day end is a sound avoid rule, -2.26% in 8 sessions; buying after the 30-day end goes to a forward test) and momentum with profit growth and low volatility (fails).
 Trap: a vendor can keep two series and stop updating one. Choose by the newest period, not by which basis is better in principle.
+
+## 2026-12-30 (Claude) - shorter rule files and smaller sessions
+
+Measured over 14 days (109 sessions): 89% of re-read tokens came from calls already above 200k context, and one fetcher edit loaded about 209 KB of rule text.
+The six largest rule files are now checklists; the full text moved word for word to `docs/rules-history/` (same names, same headings) and is searched, not loaded.
+`claude-config.test.mjs` fails when a rule file passes 27 KB. The query-the-graph-first reminder hook was removed: over 16 headless Sonnet sessions (4 questions, 2 runs
+each way) it used 11% more tokens. Sessions told to start with `graphify query` used about 25% fewer tokens on a cross-file question and more on the three simple ones, so
+`CLAUDE.md` now says Grep for a name and graphify for how one part reaches another. Two runs a cell is a small sample. RepoMapper's MCP server was removed.

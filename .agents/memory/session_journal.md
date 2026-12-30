@@ -1154,3 +1154,7 @@ Before proposing a new vendor address, search `src/server/ontology/datamap/exter
 MoneyControl keeps a standalone and a consolidated series and may stop updating one; `earnings_surprise_fetcher.fetch_stock` shows how to choose. Companies enter `nse_stocks` only after 60 sessions, on purpose, so recent IPOs are missing from it: use `nse_ipo_calendar`. To rebuild the data map for a branch without copying files into the live folder, hand the generator the branch's files in memory.
 
 MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, not Nifty (123). A guess marked "?" in the parameter list was wrong twice: compare prices before using one.
+
+## 2026-12-30 - rule files became checklists
+
+`.claude/rules/*.md` holds one line per rule; the story is under the same heading in `docs/rules-history/`. Add new classes the same way. Broad searches may go to a subagent without asking (`CLAUDE.md`, "Keep sessions small").

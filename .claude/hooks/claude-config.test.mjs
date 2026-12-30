@@ -37,6 +37,30 @@ it('measurement.md stays a rulebook; the narrative goes to docs/measurement-hist
   expect(readFileSync('.claude/rules/measurement.md').length).toBeLessThan(40_000);
 });
 
+// One fetcher edit loaded about 209 KB of rule text (2026-12-30). The checklist loads by itself; the narrative is searched.
+describe('the split rule files stay short checklists with their history kept', () => {
+  const HISTORY = 'docs/rules-history';
+  const split = existsSync(HISTORY) ? readdirSync(HISTORY).filter(f => f.endsWith('.md')) : [];
+  it('all six split files have a history file', () => {
+    expect(split.sort()).toEqual(['bugs-data-layer.md', 'bugs-jobs-runtime.md', 'bugs-monitoring.md', 'bugs-testing-env.md',
+      'data-sources.md', 'ml-model-bugs.md']);
+  });
+  for (const f of RULES.filter(r => r !== 'measurement.md')) {
+    it(`${f} is under 27 KB (move the story to ${HISTORY}/, keep the rule)`, () => {
+      expect(readFileSync(`.claude/rules/${f}`).length).toBeLessThan(27_000);
+    });
+  }
+  for (const f of split) {
+    it(`${f} names its history file and keeps every section heading that history has`, () => {
+      const rule = readFileSync(`.claude/rules/${f}`, 'utf8');
+      expect(rule).toContain(`${HISTORY}/${f}`);
+      const heads = t => [...t.matchAll(/^## (.+?)\r?$/gm)].map(m => m[1]);
+      const kept = heads(rule);
+      if (f !== 'data-sources.md') expect(heads(readFileSync(`${HISTORY}/${f}`, 'utf8')).filter(h => !kept.includes(h))).toEqual([]);
+    });
+  }
+});
+
 describe('AGENTS.md / CONTEXT.md name only real things, and every real skill/command', () => {
   const docs = { 'AGENTS.md': readFileSync('AGENTS.md', 'utf8'), 'CONTEXT.md': readFileSync('CONTEXT.md', 'utf8') };
 

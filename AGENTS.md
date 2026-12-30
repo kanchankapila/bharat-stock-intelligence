@@ -18,7 +18,7 @@ memory and model-specific instruction files point there rather than owning indep
 | File | Covers |
 |---|---|
 | `.claude/rules/recurring-bugs.md` | index of every bug class that has recurred — skim before any Python/SQL/TS |
-| `.claude/rules/bugs-data-layer.md`, `bugs-jobs-runtime.md`, `bugs-monitoring.md`, `bugs-testing-env.md` | the classes themselves, split by area (the index names which file holds which) |
+| `.claude/rules/bugs-data-layer.md`, `bugs-jobs-runtime.md`, `bugs-monitoring.md`, `bugs-testing-env.md` | the classes themselves, one line each, split by area (the index names which file holds which); the incidents are in `docs/rules-history/` |
 | `.claude/rules/data-sources.md` | fetchers, provider ids, endpoint registry, "vendor is dead" protocol |
 | `.claude/rules/scoring-authority.md` | the canonical ranking, the four signal tables |
 | `.claude/rules/measurement.md` | how to measure edge, and every current verdict |
@@ -63,8 +63,8 @@ they stay out of the model's skill list; to run one yourself, Read the file and 
 - `graphify-explorer` — codebase questions answered from the knowledge graph (`graphify-out/`).
 - `fetcher-live-verifier` — fast gate: does a fetcher have its live test + freshness check?
 
-When you spawn any subagent for code exploration, tell it to run `graphify query` first — the
-PreToolUse hook only reminds the parent session.
+Broad searches go to `Explore` or `graphify-explorer` (`CLAUDE.md`, "Keep sessions small"). Tell it to use `graphify query` when the
+question is how one part reaches another, and Grep to find a name.
 
 ## Hooks (`.claude/settings.json`, all `node .claude/hooks/*.mjs`, all unit-tested)
 They run in sessions on Amit's computer. Cloud threads of a claude.ai project run none of them (`CLAUDE.md`, Definition of done).
@@ -73,7 +73,6 @@ They run in sessions on Amit's computer. Cloud threads of a claude.ai project ru
 |---|---|---|
 | SessionStart | `run-session-start.mjs` → `session-start.sh` | venv / POSTGRES_URL / Postgres socket / memory / graph-freshness check |
 | PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file, and the review command if one fits, for the path, and what the data dictionary says about each table in the new text (once per table per session); guards `.env` |
-| PreToolUse Bash, Read\|Glob | `graphify-pointer.mjs` | query-the-graph-first reminder |
 | Stop | `verify-gate.mjs` | blocks "done" if this session changed `.ts`/`.py`, committed or not, without a passing check after the last edit (reads real Bash output): for `.py`, every test file that uses the changed module; for `.ts`, one full vitest run. Also asks once per write for the session's own files to be pushed and in a pull request |
 
 Changing a hook: run `npx vitest run .claude/hooks` — `settings-hooks.replay.test.mjs` replays

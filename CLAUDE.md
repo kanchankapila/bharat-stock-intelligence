@@ -116,10 +116,18 @@ runs, no `deny`/`ask` rule applies, no plugin loads. So there, run the checks ab
 `.claude/commands/` review for what you touch, and before code work run `bash .claude/hooks/session-start.sh` once (under two minutes:
 npm and Python packages, the knowledge graph).
 
-## Knowledge graph
+## Keep sessions small (owner, 2026-12-30)
 
-Query before reading source files: `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"`
-(bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
+Every call re-sends the whole conversation, so a long session is the main cost here.
+
+- **One goal per session.** When it is finished, say so and suggest `/clear`. If unrelated work arrives in a long session, suggest a new one
+  once, then do as asked. For unfinished work, offer `/claude-mem:handoff` first.
+- **Broad searches go to a subagent; this is standing permission to start one.** When an answer means reading more than about five files and only
+  the conclusion matters, use `Explore` or `graphify-explorer` and ask for `file:line` plus the conclusion. Not for a known file, a single grep, or an edit.
+- **Grep first to find a name; `graphify` for how one part reaches another** ("how does X get into table Y"):
+  `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"` (bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or
+  `path "A" "B"` / `explain "Symbol"`). Run `graphify update .` after significant changes.
+- **Rule files are checklists.** The story behind a line is under the same heading in `docs/rules-history/`: grep it, never load it whole.
 
 ## Architecture facts that constrain changes
 
@@ -153,7 +161,7 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 ## Closing a session
 
 `/session-close` walks it against the real diff: append `docs/session-log.md`; add or extend memory for anything
-durable (update `MEMORY.md`); add a recurring bug class to its area file (index: `recurring-bugs.md`); close what you fixed in
+durable (update `MEMORY.md`); add a recurring bug class as one line in its area file, with the incident in `docs/rules-history/` (index: `recurring-bugs.md`); close what you fixed in
 `docs/audit-findings.md` (date + evidence) and state why anything left open is still open. Run `graphify update .`
 if files changed significantly.
 
