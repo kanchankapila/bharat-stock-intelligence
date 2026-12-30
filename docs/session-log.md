@@ -13698,3 +13698,15 @@ The owner then asked whether our data is sound. Closes since 1 September match N
 Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
 frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
 Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
+## 2026-12-30 (Claude) - Vendor data live, two repairs, open sessions closed (AF-20261229-12, -14, -16, -17, AF-20261230-40..-42)
+
+The owner asked for all open sessions to be answered, merged and closed. PRs 283, 285, 293, 294 and 296 went through one combined pull request (295), so CI ran once. The merge check compared every ledger row
+with main and with each branch: PR 294 had silently dropped AF-20261229-08 in an earlier conflict, and it was restored. Live since 10:36 to 11:18 IST: migration `basis`, `bharat-server`, `ml-api`, `engine-worker`, website.
+Fund holdings: a rule on our own columns also catches real increases, so each suspect was put to the vendor, whose own total for the tripled stocks exceeds 100%. 3,425 rows of 86 stocks blanked from the first bad
+session; the earlier repair began three weeks later and the nightly fill copied the older bad values forward again. On an expiry day the option step now reads the next contract.
+The correction of 23,762 old earnings-surprise rows waits for the nightly backup. Trap: a script that ignores unknown options runs when you ask it for help; read it first.
+
+## 2026-12-31 (Claude) - Leftovers of the sessions stopped by the usage limit (AF-20261229-14, -17, -19, AF-20261226-33, AF-20261230-23)
+
+Six sessions stopped before they could report. Their overnight checks were read and five findings closed. Two approved corrections ran on the backup of 30 December: index P/E history and old earnings surprises.
+Trap: a session's open question can be out of date. Check production before asking the owner again: the block-deal repair was asked for here after another session had done it.
