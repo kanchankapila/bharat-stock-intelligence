@@ -13653,6 +13653,8 @@ Trap: the same column was scaled correctly on five pages and wrongly on three. W
 Study only, nothing fetched. Answer: not worth running; the expected gain (about 2% a year before costs) is less than 2013-2026 can prove (3.0-4.4%). Page: `docs/audits/2026-12-30-long-term-list-study.md`.
 Trap: the long price file (`deep.pkl`) keeps every EQ-series row, funds included. Drop `INF` ISINs, and newer funds by hand, before counting companies or survivors.
 
+Owner said yes to both: the work stops, and "Institutional Long Term" on `/top-rated` became "Positional (up to 15 sessions)". Not live until merge and `npm run web:release`.
+
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
 
 The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.

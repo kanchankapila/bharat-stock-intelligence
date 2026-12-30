@@ -29,7 +29,9 @@ The fetch is cheap: 1,686 requests to MoneyControl for asset growth, about 3,400
 earlier figure of 1,000 covered today's list only, and testing only today's survivors flatters any result. The real cost is a result we could not act on:
 a pass could not be confirmed for years, and a fail would not prove the idea wrong.
 
-## Decisions needed from you
+## Decisions (owner said yes to both, 2026-12-30)
+
+The list is now called "Positional (up to 15 sessions)". The questions as they were asked:
 
 1. **Agree to stop here?** I recommend yes. I would reopen this for
    dated accounts that include dead companies, or good evidence of 5% a year or more in large, liquid Indian stocks.
