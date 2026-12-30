@@ -566,7 +566,7 @@ if __name__ == "__main__":
 
 
 def test_end_of_day_screens_are_stored_under_the_session_they_describe(monkeypatch):
-    """AF-20261230-24: NiftyTrader still serves the previous session at 16:50; its rows were stored as today's."""
+    """AF-20261230-30: NiftyTrader still serves the previous session at 16:50; its rows were stored as today's."""
     import json
     row = lambda src, **p: (src, "TCS", 1, 5.2, None, json.dumps(p))
     monkeypatch.setattr(msf, "fetch_niftytrader", lambda *a, **k: [])
