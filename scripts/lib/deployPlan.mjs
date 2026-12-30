@@ -69,3 +69,7 @@ export function isNoop(plan) {
   return !plan.restart.length && !plan.migrate && !plan.npmInstall && !plan.pipInstall.length
     && !plan.build && !plan.ecosystemReload;
 }
+
+const OPTIONS = ['--pull', '--force', '--dry-run'];
+/** Options the deploy script does not know; it must refuse them, because running without a known option deploys. */
+export const unknownArgs = (argv) => argv.filter((a) => !OPTIONS.includes(a));

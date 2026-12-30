@@ -136,7 +136,7 @@
    "unit": "percent",
    "terminology": "dividend yield",
    "reference": null,
-   "caveat": null
+   "caveat": "Yahoo figure. On 2026-12-29 it was far from the dividends actually paid (technical_signals.div_yield_ttm) for 61 of 673 served stocks: TCS 1.94 against 5.41 (AF-20261230-41)."
   },
   "analyst_rating": {
    "meaning": "Mean rating text (1 = Strong Buy).",

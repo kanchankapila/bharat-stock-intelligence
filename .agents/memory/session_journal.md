@@ -1169,3 +1169,8 @@ MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, 
 Filter `call_attribution` by `horizon` (5, 21, 63, 0 = intraday, pre-gate and never shown to users). Quote a miss cause only beside the same share for random stocks. `db_compat` rows are dicts: alias SQL columns to the DataFrame names or they become NaN.
 
 Before adding a breakdown to a nightly report, check that it does not show a running frozen test's own split. In `densify_feature_matrix.py` a one-day event belongs in `NEVER_FILL`, never `CARRY`.
+
+## 2026-12-30 (Claude) - Closing many sessions at once
+
+Combine finished branches into one pull request with `git merge-tree --write-tree`, then compare the ledger rows with main AND with every branch: a clean merge can still lose a row that a branch dropped earlier.
+When a repaired column is also filled forward at night, blank the whole run from its first bad session, or the fill brings the old value back. Never run a script with `--help` before reading how it handles options.

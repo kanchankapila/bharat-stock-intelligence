@@ -13685,3 +13685,11 @@ WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars,
 any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
 The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
 (AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
+
+## 2026-12-30 (Claude) - Vendor data live, two repairs, open sessions closed (AF-20261229-12, -14, -16, -17, AF-20261230-40..-42)
+
+The owner asked for all open sessions to be answered, merged and closed. PRs 283, 285, 293, 294 and 296 went through one combined pull request (295), so CI ran once. The merge check compared every ledger row
+with main and with each branch: PR 294 had silently dropped AF-20261229-08 in an earlier conflict, and it was restored. Live since 10:36 to 11:18 IST: migration `basis`, `bharat-server`, `ml-api`, `engine-worker`, website.
+Fund holdings: a rule on our own columns also catches real increases, so each suspect was put to the vendor, whose own total for the tripled stocks exceeds 100%. 3,425 rows of 86 stocks blanked from the first bad
+session; the earlier repair began three weeks later and the nightly fill copied the older bad values forward again. On an expiry day the option step now reads the next contract.
+The correction of 23,762 old earnings-surprise rows waits for the nightly backup. Trap: a script that ignores unknown options runs when you ask it for help; read it first.
