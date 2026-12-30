@@ -1,0 +1,70 @@
+sessions 73 (2026-09-01 to 2026-12-29), judged after the first 25: 48; stocks a day (middle) 1108; stock-days 80592 of 188078; dropped {'no bars or daily history': 15053, 'under Rs 5 crore a day': 86692, 'on a surveillance list today': 4882, "15:15 price over 3% from the day's close": 631, 'no trading range in the entry bar': 160, 'split, bonus or rights within a session': 68}
+inputs: 27 without the live screen, 41 filters; pre-open prices on 72 sessions; middle cost 0.183%
+*** PLACEBO: outcomes shuffled among the day's stocks, +0.00% planted on 11% of them; no real result below ***
+
+L1 forecast: the 10 stocks a day most likely to finish on the strong list, against up to 5 stocks of the same day within 0.5 points of the same move at 09:30
+ with the live screen: 3.5% of picks finish strong, 1.7% weak (all stocks 2.8%, 2.1%); 472 of 480 picks have a match; up -0.72% at 09:30, +0.04% more from 09:45 to 15:15
+  finish strong, picks minus matches                                 +1.155 points (t +1.14) | first half +2.500 | second half -0.190
+  finish weak, picks minus matches                                   -0.774 points (t -0.97) | first half -1.602 | second half +0.053
+  09:45 to 15:15, picks minus matches, before costs                  +0.181% (t +2.27) | first half +0.344 | second half +0.017
+  own return of the picks, after costs                               -0.140% (t -1.31) | first half +0.042 | second half -0.323
+ without the live screen: 3.5% of picks finish strong, 1.7% weak (all stocks 2.8%, 2.1%); 468 of 480 picks have a match; up -0.57% at 09:30, -0.07% more from 09:45 to 15:15
+  finish strong, picks minus matches                                 +1.356 points (t +1.51) | first half +2.648 | second half +0.065
+  finish weak, picks minus matches                                   -0.626 points (t -0.90) | first half -1.613 | second half +0.361
+  09:45 to 15:15, picks minus matches, before costs                  +0.065% (t +0.78) | first half +0.090 | second half +0.040
+  own return of the picks, after costs                               -0.258% (t -2.62) | first half -0.206 | second half -0.310
+
+L2 money: buy the 10 best of the return model at the 09:45 open, sell at 15:15
+ with the live screen:
+  against the average stock, after costs                             -0.235% (t -3.24) | first half -0.307 | second half -0.162
+  own return, after costs                                            -0.308% (t -3.24) | first half -0.347 | second half -0.268
+  own return, after 0.30%                                            -0.425% (t -4.48) | first half -0.465 | second half -0.386
+  own return, before costs                                           -0.125% (t -1.32) | first half -0.165 | second half -0.086
+  days that end positive after costs 25%; rank correlation with the return +0.0051
+  500 random lists of 10, same minute, same costs: -0.186% on average, 95% between -0.344% and -0.043%; 72.8% do at least as well
+ without the live screen:
+  against the average stock, after costs                             -0.247% (t -3.25) | first half -0.346 | second half -0.148
+  own return, after costs                                            -0.320% (t -3.34) | first half -0.386 | second half -0.254
+  own return, after 0.30%                                            -0.438% (t -4.57) | first half -0.504 | second half -0.371
+  own return, before costs                                           -0.138% (t -1.43) | first half -0.204 | second half -0.071
+  days that end positive after costs 33%; rank correlation with the return +0.0048
+  what the live screen adds, a session                               +0.012% (t +0.18) | first half +0.039 | second half -0.014
+
+VERDICT (Holm over two, two-sided 5%)
+  L2 FAIL: p 0.0022 against 0.025, other conditions False, 48 sessions, smallest effect it could prove 0.168
+  L1 FAIL: p 0.2592 against 0.050, other conditions False, 48 sessions, smallest effect it could prove 2.342
+sessions 73 (2026-09-01 to 2026-12-29), judged after the first 25: 48; stocks a day (middle) 1108; stock-days 80592 of 188078; dropped {'no bars or daily history': 15053, 'under Rs 5 crore a day': 86692, 'on a surveillance list today': 4882, "15:15 price over 3% from the day's close": 631, 'no trading range in the entry bar': 160, 'split, bonus or rights within a session': 68}
+inputs: 27 without the live screen, 41 filters; pre-open prices on 72 sessions; middle cost 0.183%
+*** PLACEBO: outcomes shuffled among the day's stocks, +0.60% planted on 11% of them; no real result below ***
+
+L1 forecast: the 10 stocks a day most likely to finish on the strong list, against up to 5 stocks of the same day within 0.5 points of the same move at 09:30
+ with the live screen: 14.8% of picks finish strong, 1.9% weak (all stocks 4.1%, 2.1%); 476 of 480 picks have a match; up +1.75% at 09:30, +0.67% more from 09:45 to 15:15
+  finish strong, picks minus matches                                 +8.162 points (t +4.41) | first half +11.627 | second half +4.697
+  finish weak, picks minus matches                                   -0.089 points (t -0.14) | first half +0.887 | second half -1.065
+  09:45 to 15:15, picks minus matches, before costs                  +0.579% (t +6.18) | first half +0.662 | second half +0.496
+  own return of the picks, after costs                               +0.487% (t +3.97) | first half +0.603 | second half +0.370
+ without the live screen: 12.3% of picks finish strong, 1.7% weak (all stocks 4.1%, 2.1%); 458 of 480 picks have a match; up +2.61% at 09:30, +0.39% more from 09:45 to 15:15
+  finish strong, picks minus matches                                 +5.370 points (t +3.07) | first half +6.884 | second half +3.856
+  finish weak, picks minus matches                                   -0.891 points (t -1.07) | first half -1.208 | second half -0.574
+  09:45 to 15:15, picks minus matches, before costs                  +0.253% (t +2.81) | first half +0.409 | second half +0.097
+  own return of the picks, after costs                               +0.209% (t +2.09) | first half +0.415 | second half +0.003
+
+L2 money: buy the 10 best of the return model at the 09:45 open, sell at 15:15
+ with the live screen:
+  against the average stock, after costs                             +0.288% (t +4.18) | first half +0.329 | second half +0.246
+  own return, after costs                                            +0.281% (t +3.03) | first half +0.356 | second half +0.206
+  own return, after 0.30%                                            +0.164% (t +1.77) | first half +0.239 | second half +0.089
+  own return, before costs                                           +0.464% (t +5.00) | first half +0.539 | second half +0.389
+  days that end positive after costs 69%; rank correlation with the return +0.0775
+  500 random lists of 10, same minute, same costs: -0.186% on average, 95% between -0.346% and -0.044%; 0.0% do at least as well
+ without the live screen:
+  against the average stock, after costs                             +0.196% (t +2.20) | first half +0.084 | second half +0.307
+  own return, after costs                                            +0.189% (t +1.57) | first half +0.111 | second half +0.268
+  own return, after 0.30%                                            +0.072% (t +0.60) | first half -0.007 | second half +0.150
+  own return, before costs                                           +0.372% (t +3.08) | first half +0.293 | second half +0.450
+  days that end positive after costs 60%; rank correlation with the return +0.0641
+  what the live screen adds, a session                               +0.092% (t +0.96) | first half +0.245 | second half -0.061
+
+VERDICT (Holm over two, two-sided 5%)
+  L1 PASS: p 0.0001 against 0.025, other conditions True, 48 sessions, smallest effect it could prove 4.283
+  L2 PASS: p 0.0001 against 0.050, other conditions True, 48 sessions, smallest effect it could prove 0.159
