@@ -20,7 +20,7 @@ Currently automated (15 checks; the multi-word-cast check was retired 2026-12-03
 
 ## Where each class lives (split 2026-09-26)
 
-This file used to hold every class (~127 KB) and loaded on the first `.py`/`.ts` read. The classes now live in four area files, each with its own `paths:` scope, so Claude Code loads only the areas you touch. **Before writing code in an area, read its file** — the sections moved verbatim; nothing was dropped. A reference elsewhere to "recurring-bugs.md's X entry" means the section named X below.
+This file used to hold every class (~127 KB) and loaded on the first `.py`/`.ts` read. The classes now live in four area files, each with its own `paths:` scope, so Claude Code loads only the areas you touch. **Before writing code in an area, read its file** — since 2026-12-30 each is a one-line-per-class checklist, and the full text sits under the same headings in `docs/rules-history/<same name>` (search it, never load it whole; an audit that covers one section reads that section there). A reference elsewhere to "recurring-bugs.md's X entry" means the section named X below.
 
 | Section | File |
 |---|---|
@@ -71,4 +71,4 @@ This file used to hold every class (~127 KB) and loaded on the first `.py`/`.ts`
 | One thin session blanks every rolling window; top-up `--days N` upsert overwriting older history with NULL (2026-11-29); F&O 15:15 closing auction session cutoff (2026-11-30) | `bugs-data-layer.md` |
 | A provider's code served under `symbol`; a short company name matching inside a longer one (2026-11-30) | `bugs-data-layer.md` |
 
-When you add a class, put it in the area file whose `paths:` cover the code it bites, and add its row here.
+When you add a class: one line (the rule, plus its fix or tell) in the area file whose `paths:` cover the code it bites, the incident under the same heading in `docs/rules-history/`, and its row here. `claude-config.test.mjs` fails when a rule file outgrows its limit.

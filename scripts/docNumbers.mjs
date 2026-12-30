@@ -156,11 +156,10 @@ if (CHECK) {
   }
 
   // Elapsed `~DATE` forecasts in rule files with no outcome written back (AF-20261026-47).
-  const rulesDir = join(ROOT, '.claude', 'rules');
   const today = new Date().toISOString().slice(0, 10);
-  for (const f of readdirSync(rulesDir).filter((n) => n.endsWith('.md'))) {
-    for (const s of findStaleForecasts(readFileSync(join(rulesDir, f), 'utf8'), today)) {
-      stale.push(`.claude/rules/${f}:${s.line}: forecast ~${s.date} has passed with no outcome on the line ` +
+  for (const dir of ['.claude/rules', 'docs/rules-history']) for (const f of readdirSync(join(ROOT, dir)).filter((n) => n.endsWith('.md'))) {
+    for (const s of findStaleForecasts(readFileSync(join(ROOT, dir, f), 'utf8'), today)) {
+      stale.push(`${dir}/${f}:${s.line}: forecast ~${s.date} has passed with no outcome on the line ` +
         `(add ELAPSED/GRADED/SUPERSEDED with what happened, or drop the ~ if it is a historical date)`);
     }
   }

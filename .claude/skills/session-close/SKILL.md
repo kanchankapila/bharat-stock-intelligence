@@ -58,9 +58,10 @@ Ask: did this session hit a bug whose *shape* (not just its specific instance) w
 future session again? If yes and it's a genuinely new class, add it to the matching area file
 (`bugs-data-layer.md`, `bugs-jobs-runtime.md`, `bugs-monitoring.md`, `bugs-testing-env.md` or
 `ml-model-bugs.md`; `recurring-bugs.md` is the index, so add a row there only for a new section)
+as ONE line (rule plus fix or tell), the incident under the same heading in `docs/rules-history/<same file>`,
 with a signature grep-able enough that the next person (or
 `scripts/check_recurring_bugs.py`) can catch it before it recurs a second time — match the
-existing entries' format (signature, why it breaks, recurrence count). If it's a second or third
+existing lines' format; evidence and recurrence count go in the history file. If it's a second or third
 occurrence of an *existing* entry, extend that entry in place rather than duplicating it — the
 existing entries show that pattern (e.g. the skip-path-stamped-as-success class was found 5
 times and lives as one entry, not five). If nothing new surfaced, say so — most sessions won't

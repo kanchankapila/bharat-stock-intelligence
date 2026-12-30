@@ -128,10 +128,10 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
     if [ -n "$graph_commit" ] && [ -n "$head_commit" ] && [ "${head_commit:0:8}" != "${graph_commit:0:8}" ]; then
       say "  ! graphify graph built from ${graph_commit:0:8}, HEAD is ${head_commit:0:8} — stale; run \`graphify update .\` after changes (queries still fine for stable areas)"
     else
-      say "  ✓ graphify graph fresh${graph_commit:+ (${graph_commit:0:8})} — query/explain/path before reading source files (PreToolUse hooks will remind you)"
+      say "  ✓ graphify graph fresh${graph_commit:+ (${graph_commit:0:8})} — query/explain/path for how one part reaches another"
     fi
   else
-    say "  ! no graphify-out/graph.json — the query-first rule has nothing to orient against"
+    say "  ! no graphify-out/graph.json — use grep instead"
   fi
 
   if [ "$problems" -gt 0 ]; then
@@ -236,8 +236,8 @@ else
 fi
 
 # Knowledge graph --------------------------------------------------------------
-# graphify-out/ is gitignored, so a fresh container has no graph and CLAUDE.md's query-first rule
-# has nothing to query. Own venv: its pins must not touch the ones the test suites use.
+# graphify-out/ is gitignored, so a fresh container has no graph for
+# `graphify query` to read. Own venv: its pins must not touch the ones the test suites use.
 GRAPHIFY_VENV="$HOME/.graphify-venv"
 if [ -f graphify-out/graph.json ]; then
   say "  ✓ graphify graph present"
