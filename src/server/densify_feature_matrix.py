@@ -34,6 +34,7 @@ import polars as pl
 from db_compat import connect
 from as_of import logical_write_floor
 from financial_ratios_fetcher import deliver_latest_quality
+from preopen_fetcher import deliver_to_signals
 
 # Below this coverage on a normal trading day, a column is treated as sporadically-written
 # enrichment rather than a genuinely-daily series.
@@ -226,6 +227,11 @@ def run(since: str, dry: bool) -> None:
             delivered = deliver_latest_quality(conn, anchor)
             conn.commit()
             _log(f"financial-ratio source delivery: {delivered} matched rows on {anchor}")
+            # A week, not one day: a night this job did not run is caught up by the next one.
+            week_ago = (datetime.date.fromisoformat(anchor) - datetime.timedelta(days=7)).isoformat()
+            delivered = deliver_to_signals(conn, week_ago, anchor)
+            conn.commit()
+            _log(f"pre-open delivery: {delivered} rows filled, {week_ago} to {anchor}")
         conn.execute("ALTER TABLE technical_signals "
                      "ADD COLUMN IF NOT EXISTS enrichment_ffill_age_days INTEGER")
         conn.commit()
