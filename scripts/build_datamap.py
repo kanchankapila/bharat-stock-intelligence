@@ -30,6 +30,7 @@ FIELDS = ["schema.table", "column_or_json_path", "data_type", "sample_value", "s
           "indian_market_meaning", "unit_and_scale", "analytical_purpose", "caveats_and_gotchas", "mapped_status"]
 UNMAPPED = "UNMAPPED_NEEDS_REVIEW"
 ACTIVE, UNUSED, DEPRECATED, ORPHANED = "Active (Used in Signals)", "Available (Unused)", "Deprecated", "Orphaned"
+NOT_COLLECTED = "Not collected"  # a key some vendor offers and no table holds; its rows are named external.<vendor>
 
 # What a field of each kind is good for. Kept general on purpose: whether it predicts returns is a tested question, not a label.
 PURPOSE = {
@@ -507,6 +508,62 @@ def build(cache: dict, endpoints: dict):
     return rows, info, over
 
 
+VERDICTS = {"USE": "Worth collecting", "BACKUP": "Alternate for data we hold", "CONTEXT": "Page context only", "SKIP": "Not worth collecting"}
+ACCESS = {"open": "answers without a login", "login": "answers only with a NiftyTrader login", "empty": "answered without data"}
+
+
+def external() -> tuple[list[dict], list[dict]]:
+    """(rows, endpoints) for payloads we do not store. The input holds addresses, keys and types, never a value: the repo is public."""
+    ends = json.loads((DATAMAP / "external_endpoints.json").read_text(encoding="utf-8"))
+    about = [cells(x) for x in (DATAMAP / "external_sources.txt").read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    own, main_ = Meanings(DATAMAP / "external_meanings.txt"), Meanings()
+    local = [k for k in dict.fromkeys([*own.exact, *own.regex]) if k.startswith("ext:")]
+    rows = []
+    for e in ends:
+        hit = next((a for a in about if a[0].lower() in e["address"].lower()), None)
+        if not hit or hit[2] not in VERDICTS:
+            raise SystemExit(f"{e['address']}: no line in external_sources.txt")
+        e.update(gives=hit[1], verdict=hit[2], why=hit[3])
+        scopes = [k for k in local if k[4:] in e["address"]] + [e["vendor"]]
+        for path, types in e["paths"].items():
+            m = own.find(scopes, path) or main_.find([e["vendor"], "common", "MarketsMojo + trading80", "marketservices", "mfapps"], path) or (
+                f"{UNMAPPED}: found in the answer of {e['address']}; no vendor text or sibling value explains it", UNMAPPED, "meta", "")
+            rows.append(dict(zip(FIELDS, [f"external.{e['vendor']}", f"<{e['method']} {e['address']}>.{path}", types, "(not stored)", e["address"], e["vendor"],
+                                          "Not fetched", clip(m[0], 420), describe_unit(m[1]), PURPOSE.get(m[2], PURPOSE["meta"]),
+                                          f"{VERDICTS[e['verdict']]}: {e['why']}. Address {ACCESS[e['access']]}." + (f" {m[3]}." if m[3] else ""), NOT_COLLECTED])))
+    return rows, ends
+
+
+def verify_external(rows: list[dict], ends: list[dict]) -> list[str]:
+    want = collections.Counter(f"<{e['method']} {e['address']}>.{p}" for e in ends for p in e["paths"])
+    have = collections.Counter(r[FIELDS[1]] for r in rows)
+    return ([f"missing or repeated: {k}" for k in want | have if want[k] != 1 or have[k] != 1]
+            + [f"empty {f}: {r[FIELDS[1]]}" for r in rows for f in FIELDS if not str(r[f]).strip()])
+
+
+def request_params() -> tuple[dict, dict]:
+    """({plain name: (kind, meaning)}, {address: its parameters}) of the captured vendor addresses."""
+    known = {}
+    for line in (DATAMAP / "request_params.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            names, kind, meaning = (x.strip() for x in line.split(" | ", 2))
+            for name in names.split(","):
+                if name in known:
+                    raise SystemExit(f"request_params.txt: {name} twice")
+                known[name] = (kind, meaning)
+    return known, json.loads((DATAMAP / "request_examples.json").read_text(encoding="utf-8"))
+
+
+def param_name(name: str, known: dict) -> str:
+    plain = re.sub(r"[_\-\[\]]", "", name.removeprefix("body:").lower()) or "callback"
+    return plain if plain in known else plain.split(".")[-1]
+
+
+def verify_params(known: dict, ends: dict) -> list[str]:
+    gone = {n: a for a, e in ends.items() for n in e["params"] if param_name(n, known) not in known}
+    return [f"{a}: parameter {n} has no meaning in request_params.txt" for n, a in gone.items()]
+
+
 def needs_review(r: dict) -> bool:
     return any(UNMAPPED in str(v) for v in r.values())
 
@@ -547,17 +604,24 @@ def main():
     if a.check:
         with open(CSV_OUT, encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        bad = verify(rows, cache)
+        ext = [r for r in rows if r[FIELDS[11]] == NOT_COLLECTED]
+        rows = [r for r in rows if r[FIELDS[11]] != NOT_COLLECTED]
+        bad = verify(rows, cache) + verify_external(ext, external()[1])
     else:
         rows, info, over = build(cache, load_endpoints())
-        bad = verify(rows, cache)
+        ext, ends = external()
+        bad = verify(rows, cache) + verify_external(ext, ends)
         with open(CSV_OUT, "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, FIELDS)
             w.writeheader()
-            w.writerows(rows)
-        from datamap_page import page
-        MD_OUT.write_text(page(rows, info, over, sections("unused_leads.txt"), cache, FIELDS, UNMAPPED, (ACTIVE, UNUSED, DEPRECATED, ORPHANED)), encoding="utf-8", newline="\n")
-    print(f"{len(rows)} rows, {sum(needs_review(r) for r in rows)} need review, {len(bad)} problems")
+            w.writerows(rows + ext)
+        from datamap_page import page, params_page
+        known, asks = request_params()
+        bad += verify_params(known, asks)
+        if not verify_params(known, asks):
+            (ROOT / "docs/data-source-parameters.md").write_text(params_page(known, asks, lambda n: param_name(n, known)), encoding="utf-8", newline="\n")
+        MD_OUT.write_text(page(rows, info, over, sections("unused_leads.txt"), cache, FIELDS, UNMAPPED, (ACTIVE, UNUSED, DEPRECATED, ORPHANED), ext, ends, VERDICTS), encoding="utf-8", newline="\n")
+    print(f"{len(rows)} rows, {sum(map(needs_review, rows))} need review; {len(ext)} keys not collected, {sum(map(needs_review, ext))} need review; {len(bad)} problems")
     print("\n".join(bad[:40]))
     return 1 if bad else 0
 

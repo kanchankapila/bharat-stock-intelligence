@@ -35,6 +35,7 @@ import db_compat
 from db_compat import connect, ConnWrapper
 from sql_translate import use_postgres
 from hypertable_safe_write import safe_keyed_update
+from ohlcv_quality import OHLC_INCONSISTENT_SQL
 
 # A bar is physically impossible if OHLC is internally inconsistent, or if it implies a
 # 1-day move beyond what NSE circuit limits allow, with no corporate action to explain it.
@@ -54,7 +55,7 @@ def _find_bad_bars(conn: ConnWrapper) -> dict:
     found = {}
     checks = [
         ("ohlc_inconsistent",
-         "close > high OR close < low OR open > high OR open < low OR high < low"),
+         OHLC_INCONSISTENT_SQL),
         ("nonpositive_price",
          "close <= 0 OR open <= 0 OR high <= 0 OR low <= 0"),
     ]

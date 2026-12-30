@@ -1,0 +1,9545 @@
+{
+"accounts.stockedge.com/.well-known/openid-configuration": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+]
+}
+}
+},
+"accounts.stockedge.com/.well-known/openid-configuration/jwks": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+]
+}
+}
+},
+"agi-static.indiatimes.com/cms-common/ibeat_153.json": {
+"collected": false,
+"params": {}
+},
+"agi-static.indiatimes.com/cms-common/ibeat_domain_host_mapping.json": {
+"collected": false,
+"params": {}
+},
+"ai-chat.tapetide.com/models": {
+"collected": false,
+"params": {}
+},
+"analyze.api.tickertape.in/faqs/stocks": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"RLXO"
+],
+"tried": "RELI",
+"effect": "other values"
+}
+}
+},
+"analyze.api.tickertape.in/homepage/indices": {
+"collected": true,
+"params": {}
+},
+"analyze.api.tickertape.in/homepage/stocks": {
+"collected": true,
+"params": {
+"universe": {
+"examples": [
+"MidCap",
+"SmallCap",
+"LargeCap"
+],
+"tried": "LargeCap",
+"effect": "other rows"
+},
+"type": {
+"examples": [
+"active"
+],
+"tried": "eps",
+"effect": "refused (http 400)"
+},
+"count": {
+"examples": [
+"10000",
+"1"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+},
+"offset": {
+"examples": [
+"0",
+"2"
+],
+"tried": "2",
+"effect": "other fields"
+}
+}
+},
+"analyze.api.tickertape.in/stocks/deals": {
+"collected": true,
+"params": {
+"order": {
+"examples": [
+"desc"
+],
+"tried": "asc",
+"effect": "other fields"
+},
+"orderBy": {
+"examples": [
+"date"
+],
+"tried": "asc",
+"effect": "refused (http 400)"
+},
+"count": {
+"examples": [
+"40"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"analyze.api.tickertape.in/stocks/deals/insight": {
+"collected": true,
+"params": {
+"type": {
+"examples": [
+"BUY"
+],
+"tried": "eps",
+"effect": "refused (http 400)"
+},
+"duration": {
+"examples": [
+"6m",
+"1w"
+],
+"tried": "1Y",
+"effect": "refused (http 400)"
+},
+"sortBy": {
+"examples": [
+"VALUE"
+]
+}
+}
+},
+"analyze.api.tickertape.in/stocks/scorecard/JKIN": {
+"collected": false,
+"params": {}
+},
+"analyze.api.tickertape.in/stocks/scorecard/{symbol}": {
+"collected": true,
+"params": {},
+"in_path": {
+"3": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "no change"
+}
+}
+},
+"analyze.api.tickertape.in/v2/homepage/events": {
+"collected": true,
+"params": {
+"count": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "other rows"
+},
+"offset": {
+"examples": [
+"0"
+],
+"tried": "2",
+"effect": "other values"
+},
+"sids": {
+"examples": [],
+"tried": "RELI",
+"effect": "other fields"
+},
+"type": {
+"examples": [
+"news"
+],
+"tried": "eps",
+"effect": "refused (http 400)"
+}
+}
+},
+"analyze.api.tickertape.in/v2/stocks/summary/{symbol}": {
+"collected": false,
+"params": {},
+"in_path": {
+"4": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/marketinsights/v1/markets/get-bse-reports": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"all"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"scId": {
+"examples": [
+"RI"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/aibackend/v1/forum/ai/insights/{symbol}": {
+"collected": true,
+"params": {},
+"in_path": {
+"7": {
+"from": "RI",
+"tried": "IT",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/extdata/v2/mc-essentials": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"ed"
+],
+"tried": "eps",
+"effect": "other fields"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/extdata/v2/mc-insights": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"RI",
+"BE03",
+"IT"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"c",
+"d"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"section": {
+"examples": [
+"et"
+],
+"tried": "all",
+"effect": "other fields"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"appVersion": {
+"examples": [
+"185"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/technicalpicks/chart-patterns": {
+"collected": true,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"version": {
+"examples": [
+"174",
+"195"
+],
+"tried": "175",
+"effect": "no change"
+},
+"start": {
+"examples": [
+"0"
+]
+},
+"limit": {
+"examples": [
+"12"
+]
+},
+"pattern_type": {
+"examples": [
+"all"
+]
+},
+"sc_id": {
+"examples": [
+"IT",
+"BE03"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/technicals/v2/details": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03",
+"IT"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"dur": {
+"examples": [
+"D",
+"W",
+"M"
+],
+"tried": "W",
+"effect": "other values"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/ecalendar/get-event-data": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "other rows"
+},
+"startDate": {
+"examples": [
+"2026-11-10"
+]
+},
+"endDate": {
+"examples": [
+"2026-11-10"
+]
+},
+"appVersion": {
+"examples": [
+"115"
+],
+"tried": "175",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/explore/explore-market": {
+"collected": false,
+"params": {
+"deviceType": {
+"examples": [
+"A"
+],
+"tried": "W",
+"effect": "refused (http 422)"
+},
+"version": {
+"examples": [
+"155"
+],
+"tried": "175",
+"effect": "no change"
+},
+"language": {
+"examples": [
+"EN"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/bonds/list": {
+"collected": false,
+"params": {
+"cat": {
+"examples": [
+"corporate-bonds"
+]
+},
+"ip_freq": {
+"examples": []
+},
+"credit_rating": {
+"examples": []
+},
+"yeild": {
+"examples": [
+"0.00_100.00"
+]
+},
+"dur": {
+"examples": [
+"2026/11/19_2080/11/19"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/broker-research/stock-ideas": {
+"collected": false,
+"params": {
+"start": {
+"examples": [
+"0"
+]
+},
+"limit": {
+"examples": [
+"24"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/currency/getGlobalCurrencyRates": {
+"collected": false,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/deals/get-stock-news": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/deals/insight": {
+"collected": true,
+"params": {
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"9",
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"value": {
+"examples": [
+"value"
+]
+},
+"range": {
+"examples": [
+"1W"
+],
+"tried": "1M",
+"effect": "other values"
+},
+"action": {
+"examples": [
+"buy"
+]
+},
+"dealsType": {
+"examples": [
+"topInsider",
+"topInvestor",
+"topDeal"
+],
+"tried": "topDeal",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/deals/largedeals-insight": {
+"collected": true,
+"params": {
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "other fields"
+},
+"limit": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"orderBy": {
+"examples": [
+"dealsValue"
+],
+"tried": "asc",
+"effect": "refused (http 422)"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/deals/list": {
+"collected": true,
+"params": {
+"start": {
+"examples": [
+"0",
+"24",
+"16"
+],
+"tried": "0",
+"effect": "other fields"
+},
+"limit": {
+"examples": [
+"24",
+"500",
+"8"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+},
+"orderBy": {
+"examples": [
+"deal_date",
+"dealsValue"
+],
+"tried": "asc",
+"effect": "refused (http 422)"
+},
+"sortBy": {
+"examples": [
+"DESC"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"dealType": {
+"examples": [
+"topStock",
+"large",
+"topStockSectorWise"
+]
+},
+"apiVersion": {
+"examples": [
+"177"
+]
+},
+"scId": {
+"examples": [
+"BE03"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/actual-estimate": {
+"collected": true,
+"params": {
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"6",
+"20"
+],
+"tried": "5",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/get-earnings-data": {
+"collected": true,
+"params": {
+"indexId": {
+"examples": [
+"All"
+],
+"tried": "9",
+"effect": "refused (http 204)"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "empty or much shorter"
+},
+"startDate": {
+"examples": [
+"2025-09-16",
+"2026-06-26",
+"2026-07-13"
+]
+},
+"endDate": {
+"examples": [
+"2025-09-16",
+"2026-06-26",
+"2026-07-13"
+]
+},
+"sector": {
+"examples": []
+},
+"limit": {
+"examples": [
+"18"
+],
+"tried": "5",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/get-performers-detailed": {
+"collected": true,
+"params": {
+"sortBy": {
+"examples": [
+"std",
+"all"
+]
+},
+"orderBy": {
+"examples": [
+"mc"
+],
+"tried": "asc",
+"effect": "refused (http 422)"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other rows"
+},
+"seq": {
+"examples": [
+"desc"
+],
+"tried": "asc",
+"effect": "not read"
+},
+"type": {
+"examples": [
+"all"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/inc-widget": {
+"collected": true,
+"params": {
+"indexId": {
+"examples": [
+"all"
+],
+"tried": "9",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/price-shockers": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"8"
+],
+"tried": "5",
+"effect": "not read"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "not read"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/rapid-results": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"9",
+"21"
+],
+"tried": "5",
+"effect": "other values"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"WP",
+"BP",
+"NT"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"subType": {
+"examples": [
+"qoq",
+"yoy"
+],
+"tried": "yoy",
+"effect": "other values"
+},
+"category": {
+"examples": [
+"all"
+]
+},
+"sortBy": {
+"examples": [
+"growth"
+]
+},
+"indexId": {
+"examples": [
+"N"
+]
+},
+"sector": {
+"examples": []
+},
+"search": {
+"examples": []
+},
+"seq": {
+"examples": [
+"desc",
+"asc"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/result-calendar": {
+"collected": false,
+"params": {
+"indexId": {
+"examples": [
+"All"
+],
+"tried": "9",
+"effect": "other values"
+},
+"fromDate": {
+"examples": [
+"2025-09-16",
+"2026-06-26",
+"2026-07-13"
+]
+},
+"toDate": {
+"examples": [
+"2025-09-21",
+"2026-07-01",
+"2026-07-18"
+]
+},
+"sector": {
+"examples": []
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/earnings/result-dashboard": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/ecalendar/corporate-action": {
+"collected": true,
+"params": {
+"indexId": {
+"examples": [
+"All"
+],
+"tried": "9",
+"effect": "empty or much shorter"
+},
+"page": {
+"examples": [
+"4"
+],
+"tried": "1",
+"effect": "other values"
+},
+"event": {
+"examples": [
+"All"
+]
+},
+"apiVersion": {
+"examples": [
+"161"
+],
+"tried": "175",
+"effect": "no change"
+},
+"orderBy": {
+"examples": [
+"asc"
+],
+"tried": "desc",
+"effect": "other values"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"duration": {
+"examples": [
+"UP"
+],
+"tried": "1Y",
+"effect": "refused (http 422)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/ecalendar/get-indicator-details": {
+"collected": false,
+"params": {
+"country": {
+"examples": [
+"India"
+]
+},
+"category": {
+"examples": [
+"Major Indicators"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/ecalendar/get-upcoming-event-data": {
+"collected": true,
+"params": {
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "empty or much shorter"
+},
+"pageSize": {
+"examples": [
+"7"
+],
+"tried": "5",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/extdata/mc-block-data": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other rows"
+},
+"page": {
+"examples": [
+"2"
+],
+"tried": "1",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/extdata/mc-essentials": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"ed",
+"all"
+],
+"tried": "eps",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/extdata/mc-insights": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"c",
+"d"
+],
+"tried": "eps",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/fno/futures/getExpDts": {
+"collected": true,
+"params": {
+"id": {
+"examples": [
+"BE03"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/fno/futures/getFuturesData": {
+"collected": true,
+"params": {
+"fut": {
+"examples": [
+"FUTSTK"
+],
+"tried": "FUTIDX",
+"effect": "refused (http 400)"
+},
+"id": {
+"examples": [
+"BE03"
+]
+},
+"expirydate": {
+"examples": [
+"'2025-10-28"
+],
+"tried": "2026-12-29",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/fno/options/getExpDts": {
+"collected": true,
+"params": {
+"id": {
+"examples": [
+"IT"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/fno/options/getStrikePrice": {
+"collected": false,
+"params": {
+"id": {
+"examples": [
+"BE03"
+]
+},
+"expirydate": {
+"examples": [
+"2025-09-30"
+],
+"tried": "2026-12-29",
+"effect": "other fields"
+},
+"optiontype": {
+"examples": [
+"CE"
+],
+"tried": "PE",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/fys/api/v1/follower-count": {
+"collected": false,
+"params": {
+"scIds": {
+"examples": [
+"Z01"
+],
+"tried": "IT",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/ad-ratio/category-wise-list": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"B",
+"N"
+],
+"tried": "N",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"sector"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"categoryId": {
+"examples": [
+"2"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/chart/exchange-advdec": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/fundamentals/epsdetail": {
+"collected": false,
+"params": {
+"indId": {
+"examples": [
+"9"
+],
+"tried": "4",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/fundamentals/graph/pb": {
+"collected": true,
+"params": {
+"indId": {
+"examples": [
+"9"
+],
+"tried": "4",
+"effect": "other fields"
+},
+"duration": {
+"examples": [
+"1Y"
+],
+"tried": "6m",
+"effect": "refused (http 422)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/fundamentals/graph/pe": {
+"collected": true,
+"params": {
+"indId": {
+"examples": [
+"9"
+],
+"tried": "4",
+"effect": "other values"
+},
+"duration": {
+"examples": [
+"5Y",
+"1Y"
+],
+"tried": "1Y",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/fundamentals/overview": {
+"collected": true,
+"params": {
+"indId": {
+"examples": [
+"9"
+],
+"tried": "4",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/get-indian-indices": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/indices/get-indices-details": {
+"collected": true,
+"params": {
+"indexId": {
+"examples": [
+"4"
+],
+"tried": "9",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/get-indices-list": {
+"collected": true,
+"params": {
+"appVersion": {
+"examples": [
+"137",
+"136"
+],
+"tried": "175",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/getAllIndexContribution": {
+"collected": false,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+},
+"fromDate": {
+"examples": [
+"2026-11-18"
+]
+},
+"toDate": {
+"examples": [
+"2026-11-19"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"indexIds": {
+"examples": [
+"9,23,27,6,28,49,7,53,31,113,36,136"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/indices/market-terminal/category": {
+"collected": false,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/ipo/calendar-data": {
+"collected": false,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/details": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"stock"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"id": {
+"examples": [
+"HDF01"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/get-best-month-stocks": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other values"
+},
+"id": {
+"examples": [
+"7"
+]
+},
+"month": {
+"examples": [
+"06",
+"07",
+"09"
+],
+"tried": "11",
+"effect": "other values"
+},
+"year": {
+"examples": [
+"2026",
+"2025"
+],
+"tried": "2025",
+"effect": "other values"
+},
+"tab": {
+"examples": [
+"hps",
+"bes",
+"bus"
+]
+},
+"limit": {
+"examples": [
+"5",
+"50"
+],
+"tried": "10",
+"effect": "other rows"
+},
+"trend": {
+"examples": [
+"bearish",
+"bullish"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/search": {
+"collected": false,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other values"
+},
+"text": {
+"examples": [
+"Infosys"
+],
+"tried": "Reliance",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/stock-list": {
+"collected": false,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "empty or much shorter"
+},
+"type": {
+"examples": [
+"bearish",
+"bullish"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"id": {
+"examples": [
+"7"
+]
+},
+"month": {
+"examples": [
+"07"
+],
+"tried": "11",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/marketinfo/getMarketInfo": {
+"collected": false,
+"params": {
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other rows"
+},
+"criteria": {
+"examples": [
+"marketcap"
+]
+},
+"limit": {
+"examples": [
+"5000"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/mudrex/coins/ticker": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/mudrex/coinsets/ticker": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/news/indices": {
+"collected": false,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/article": {
+"collected": true,
+"params": {
+"slug": {
+"examples": [
+"trade-setup",
+"international-markets",
+"mc-essentials"
+],
+"tried": "market-cues",
+"effect": "other fields"
+},
+"limit": {
+"examples": [
+"1",
+"4"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/get-global-marketdata": {
+"collected": true,
+"params": {
+"section": {
+"examples": [
+"ii",
+"mi",
+"bo"
+],
+"tried": "all",
+"effect": "refused (http 400)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/getBrokerResearchReco": {
+"collected": true,
+"params": {
+"sublevel": {
+"examples": [
+"stocks"
+]
+},
+"start": {
+"examples": [
+"0",
+"8"
+],
+"tried": "8",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"8",
+"6",
+"20"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/getFllActivityData": {
+"collected": true,
+"params": {
+"type": {
+"examples": [
+"cash"
+],
+"tried": "eps",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/getMarketNewsData": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"6"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/getMarketViewsData": {
+"collected": true,
+"params": {
+"cat": {
+"examples": [
+"all"
+],
+"tried": "corporate-bonds",
+"effect": "other values"
+},
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"9"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/premarket/getStockToWatchData": {
+"collected": true,
+"params": {
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "empty or much shorter"
+},
+"limit": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"sortby": {
+"examples": [
+"rank"
+]
+},
+"sortorder": {
+"examples": [
+"asc"
+],
+"tried": "desc",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/proscanner/scanner-detail": {
+"collected": true,
+"params": {
+"catId": {
+"examples": [
+"1",
+"9",
+"4"
+]
+},
+"scanId": {
+"examples": [
+"432",
+"423",
+"181"
+],
+"tried": "178",
+"effect": "other fields"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/proscanner/scanner-landing-detail": {
+"collected": false,
+"params": {}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/balance-sheet": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"VC16",
+"BE03"
+],
+"tried": "IT",
+"effect": "other fields"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/capital-structure": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other rows"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/cash-flow": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"TT14"
+],
+"tried": "IT",
+"effect": "other rows"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/estimates": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"RI",
+"BE03"
+],
+"tried": "IT",
+"effect": "empty or much shorter"
+},
+"type": {
+"examples": [
+"eps"
+],
+"tried": "sales",
+"effect": "refused (http 422)"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"financialType": {
+"examples": [
+"C"
+],
+"tried": "S",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/peers-comparison": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other fields"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"section": {
+"examples": [
+"BALANCE_SHEET"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/quarterly-earning/profit-loss": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"RMG"
+],
+"tried": "IT",
+"effect": "other fields"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/gainer-loser": {
+"collected": false,
+"params": {
+"dur": {
+"examples": [
+"1m",
+"1d",
+"5d"
+],
+"tried": "D",
+"effect": "refused (http 422)"
+},
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"name": {
+"examples": [
+"Finance"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/get-all-stocks/financials": {
+"collected": true,
+"params": {
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"slug": {
+"examples": [
+"finance"
+],
+"tried": "trade-setup",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/get-all-stocks/performance": {
+"collected": true,
+"params": {
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"slug": {
+"examples": [
+"finance"
+],
+"tried": "trade-setup",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/get-all-stocks/ratios": {
+"collected": true,
+"params": {
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"slug": {
+"examples": [
+"finance"
+],
+"tried": "trade-setup",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/get-all-stocks/technical": {
+"collected": true,
+"params": {
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"slug": {
+"examples": [
+"finance"
+],
+"tried": "trade-setup",
+"effect": "refused (http 204)"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/listing": {
+"collected": true,
+"params": {
+"dur": {
+"examples": [
+"1d"
+],
+"tried": "D",
+"effect": "refused (http 422)"
+},
+"section": {
+"examples": [
+"sector"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"secName": {
+"examples": [
+"finance"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/sector/performance": {
+"collected": true,
+"params": {
+"dur": {
+"examples": [
+"5d",
+"1d"
+],
+"tried": "D",
+"effect": "refused (http 422)"
+},
+"type": {
+"examples": [
+"top",
+"under"
+],
+"tried": "eps",
+"effect": "refused (http 422)"
+},
+"section": {
+"examples": [
+"sector",
+"industry"
+],
+"tried": "all",
+"effect": "refused (http 422)"
+},
+"limit": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "other rows"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/corporate-action": {
+"collected": true,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other fields"
+},
+"scId": {
+"examples": [
+"BE03",
+"TI09",
+"WSL"
+],
+"tried": "IT",
+"effect": "other fields"
+},
+"section": {
+"examples": [
+"an",
+"all",
+"bm"
+],
+"tried": "d",
+"effect": "empty or much shorter"
+},
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "other fields"
+},
+"limit": {
+"examples": [
+"5",
+"4",
+"25"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"appVersion": {
+"examples": [
+"161"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/analyst-rating": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"VIP",
+"IT",
+"BE03"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/check-forecast": {
+"collected": false,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"scId": {
+"examples": [
+"RI"
+],
+"tried": "IT",
+"effect": "no change"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/consensus": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"WGS",
+"BE03",
+"IT"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"frequency": {
+"examples": [
+"12"
+],
+"tried": "3",
+"effect": "other values"
+},
+"financialType": {
+"examples": [
+"C",
+"S"
+],
+"tried": "S",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses": {
+"collected": true,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"scId": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"type": {
+"examples": [
+"eps"
+],
+"tried": "sales",
+"effect": "refused (http 422)"
+},
+"financialType": {
+"examples": [
+"C",
+"S"
+],
+"tried": "S",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/price-forecast": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "other values"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/estimates/valuation": {
+"collected": true,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+},
+"scId": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other values"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+},
+"financialType": {
+"examples": [
+"C"
+],
+"tried": "S",
+"effect": "refused (http 204)"
+},
+"appVersion": {
+"examples": [
+"190"
+],
+"tried": "175",
+"effect": "other values"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/financial-historical/overview": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03",
+"IT"
+],
+"tried": "IT",
+"effect": "empty or much shorter"
+},
+"ex": {
+"examples": [
+"N"
+],
+"tried": "B",
+"effect": "no change"
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/get-stock-price": {
+"collected": true,
+"params": {
+"scIdList": {
+"examples": [
+"BE03,AIE01,BHE,T,GMM01"
+]
+},
+"scId": {
+"examples": [
+"BE03"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/market-depth": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/price-volume": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03",
+"IT"
+]
+},
+"ex": {
+"examples": []
+},
+"appVersion": {
+"examples": [
+"175"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/search": {
+"collected": false,
+"params": {
+"query": {
+"examples": [
+"NIFTY 50"
+]
+},
+"type": {
+"examples": [
+"fno"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/stock/technical-trend": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"bullish"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/swot/details": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+]
+},
+"type": {
+"examples": [
+"all"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/technical-trends/downtrend/bearish": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+},
+"index": {
+"examples": [
+"FNO",
+"7",
+"LCAP"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"order": {
+"examples": [
+"asc"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"sort": {
+"examples": [
+"performance"
+]
+},
+"appVersion": {
+"examples": [
+"142"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/technical-trends/downtrend/turning-bearish": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+},
+"index": {
+"examples": [
+"FNO",
+"7",
+"LCAP"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"order": {
+"examples": [
+"desc"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"sort": {
+"examples": [
+"changeDate"
+]
+},
+"appVersion": {
+"examples": [
+"142"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/technical-trends/uptrend/bullish": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+},
+"index": {
+"examples": [
+"FNO",
+"7"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"order": {
+"examples": [
+"desc"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"sort": {
+"examples": [
+"performance"
+]
+},
+"appVersion": {
+"examples": [
+"142"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/technical-trends/uptrend/turning-bullish": {
+"collected": true,
+"params": {
+"ex": {
+"examples": [
+"N"
+]
+},
+"index": {
+"examples": [
+"FNO",
+"7"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"order": {
+"examples": [
+"desc"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"sort": {
+"examples": [
+"changeDate"
+]
+},
+"appVersion": {
+"examples": [
+"142"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/technicals/market-mood": {
+"collected": false,
+"params": {
+"indexId": {
+"examples": [
+"9"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/techscanner/scanner-detail": {
+"collected": true,
+"params": {
+"catId": {
+"examples": [
+"25",
+"17"
+]
+},
+"scanId": {
+"examples": [
+"OHLC_D_P_BPBULL",
+"OHLC_D_I_DSMARTBULLC",
+"OHLC_D_I_MOMRAVBU"
+]
+}
+}
+},
+"api.moneycontrol.com/mcapi/v1/us-markets/getCurrencies": {
+"collected": true,
+"params": {}
+},
+"api.moneycontrol.com/swiftapi/v1/markets/multi-asset-info": {
+"collected": false,
+"params": {
+"asset_ids": {
+"examples": [
+"in;SEN-II,in;NSX-II"
+]
+},
+"responseType": {
+"examples": [
+"pb"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/markets/stats/52-week-high": {
+"collected": false,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"appVersion": {
+"examples": [
+"180"
+]
+},
+"ex": {
+"examples": [
+"N"
+]
+},
+"section": {
+"examples": [
+"overview"
+]
+},
+"indexId": {
+"examples": [
+"7"
+]
+},
+"dur": {
+"examples": [
+"1d"
+]
+},
+"fields": {
+"examples": []
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"sortBy": {
+"examples": [
+"perChange"
+]
+},
+"orderBy": {
+"examples": [
+"desc"
+]
+},
+"stocklbl": {
+"examples": [
+"true"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/markets/stats/gainer": {
+"collected": false,
+"params": {
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"appVersion": {
+"examples": [
+"180"
+]
+},
+"ex": {
+"examples": [
+"N"
+]
+},
+"section": {
+"examples": [
+"overview"
+]
+},
+"indexId": {
+"examples": [
+"7"
+]
+},
+"dur": {
+"examples": [
+"1d"
+]
+},
+"fields": {
+"examples": []
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"sortBy": {
+"examples": [
+"perChange"
+]
+},
+"orderBy": {
+"examples": [
+"desc"
+]
+},
+"stocklbl": {
+"examples": [
+"true"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/marketturnover/tabs": {
+"collected": false,
+"params": {}
+},
+"api.moneycontrol.com/swiftapi/v1/mutualfunds/getScreenerCollection": {
+"collected": false,
+"params": {
+"responseType": {
+"examples": [
+"json"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"pageSize": {
+"examples": [
+"1000000"
+]
+},
+"collection": {
+"examples": [
+"LONG_TERM_WEALTH_GENERATORS"
+]
+},
+"tab": {
+"examples": [
+"RETURNS"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/returns/stock": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"RI"
+]
+},
+"type": {
+"examples": [
+"absolute"
+]
+},
+"exchange": {
+"examples": [
+"N"
+]
+},
+"responseType": {
+"examples": [
+"json"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/stock/peers/landing": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"RI"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"type": {
+"examples": [
+"mcap"
+]
+},
+"appVersion": {
+"examples": [
+"170"
+]
+}
+}
+},
+"api.moneycontrol.com/swiftapi/v1/stockvitals/historical": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"BE03"
+]
+},
+"metric": {
+"examples": [
+"graham",
+"altman",
+"dupont"
+]
+},
+"responseType": {
+"examples": [
+"json"
+]
+}
+}
+},
+"api.niftytrader.in/api/Option/historical-greeks": {
+"collected": false,
+"params": {
+"body:exchange": {
+"examples": [
+"nse"
+]
+},
+"body:expiryDate": {
+"examples": [
+"2026-05-26"
+]
+},
+"body:strikePrice": {
+"examples": [
+"14100,14125,14150"
+]
+},
+"body:symbol": {
+"examples": [
+"midcpnifty"
+]
+}
+}
+},
+"api.niftytrader.in/api/Option/intraday-greeks": {
+"collected": false,
+"params": {
+"body:exchange": {
+"examples": [
+"nse"
+]
+},
+"body:expiryDate": {
+"examples": [
+"2026-05-26"
+]
+},
+"body:interval": {
+"examples": [
+"5min"
+]
+},
+"body:strikePrice": {
+"examples": [
+"27500,27550,27600"
+]
+},
+"body:symbol": {
+"examples": [
+"finnifty"
+]
+}
+}
+},
+"api.niftytrader.in/api/Option/max-pain-intraday-chart": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"wipro"
+],
+"tried": "reliance",
+"effect": "other values"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Option/option-strike-price-chart": {
+"collected": false,
+"params": {
+"body:exchange": {
+"examples": [
+"nse"
+]
+},
+"body:expiryDate": {
+"examples": [
+"2026-05-26"
+]
+},
+"body:strikePrice": {
+"examples": [
+"27500,27550,27600"
+]
+},
+"body:symbol": {
+"examples": [
+"finnifty"
+]
+}
+}
+},
+"api.niftytrader.in/api/Option/option-strike-price-comparision": {
+"collected": false,
+"params": {
+"body:exchange": {
+"examples": [
+"nse"
+]
+},
+"body:expiryDate": {
+"examples": [
+"2026-05-26"
+]
+},
+"body:interval": {
+"examples": [
+"5min"
+]
+},
+"body:strikePrice": {
+"examples": [
+"1320,1330,1340"
+]
+},
+"body:symbol": {
+"examples": [
+"reliance"
+]
+}
+}
+},
+"api.niftytrader.in/api/Option/trending-oi-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"strike_price": {
+"examples": [
+"25200,25250,25300,25350,25400,25450"
+]
+},
+"expiry_date": {
+"examples": [
+"2026-05-12T00:00:00"
+]
+},
+"interval": {
+"examples": [
+"5"
+],
+"tried": "15",
+"effect": "other rows"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+},
+"created_at": {
+"examples": []
+}
+}
+},
+"api.niftytrader.in/api/Other/date-list": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"trending_oi_historical"
+],
+"tried": "eps",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Other/high-low-chart-data": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/Resource/derivative-summary-data": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/Resource/gap-analysis": {
+"collected": false,
+"params": {
+"Date": {
+"examples": [
+"2026-05-08"
+],
+"tried": "2026-12-28",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Resource/gap-analysis-date-list": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/Resource/nse-break-out-data": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/Resource/open-analysis": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/Symbol/symbol-expiry-all": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"wipro"
+],
+"tried": "reliance",
+"effect": "no change"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Symbol/symbol-fut-expiry-all": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"banknifty"
+],
+"tried": "reliance",
+"effect": "no change"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Symbol/symbol-strike-price-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"reliance"
+],
+"tried": "infy",
+"effect": "other rows"
+},
+"expiryDate": {
+"examples": [
+"2026-05-26"
+],
+"tried": "2026-12-29",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/Symbol/top-gainers-historical-data": {
+"collected": false,
+"params": {
+"range_type": {
+"examples": [
+"gainers"
+]
+},
+"range_days": {
+"examples": [
+"day"
+]
+}
+}
+},
+"api.niftytrader.in/api/option/option-chain-data": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+},
+"expiryDate": {
+"examples": [
+"2026-12-29"
+],
+"tried": "2027-01-05",
+"effect": "empty or much shorter"
+},
+"atmBelow": {
+"examples": [
+"0"
+]
+},
+"atmAbove": {
+"examples": [
+"0"
+]
+}
+}
+},
+"api.niftytrader.in/api/symbol/psymbol-list": {
+"collected": false,
+"params": {
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.niftytrader.in/api/symbol/stock-index-data": {
+"collected": false,
+"params": {}
+},
+"api.niftytrader.in/api/symbol/today-spot-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+],
+"tried": "reliance",
+"effect": "no change"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/AlertsApi/GetRelevantListingCategories": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/DailyDashboardApi/GetPriceChangePeriodTypes": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/DealsDashboardApi/GetLatestBulkDeals": {
+"collected": false,
+"params": {
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"pageSize": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/EdgeEventDashboardApi/GetWebinarListForLearn": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/ExchangeDashboardApi/GetExchanges": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/HelpTopicDashboardApi/GetNavigationHelpTopicBySection": {
+"collected": false,
+"params": {
+"PageName": {
+"examples": [
+"learn-category"
+]
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/IPODashboardApi/GetOngoingIPOs": {
+"collected": false,
+"params": {
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "empty or much shorter"
+},
+"pageSize": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/InvestmentCaseDashboardApi/GetInvestmentCases": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/LearnTopicDashboardApi/GetLearnGroupDetails": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/LearnTopicDashboardApi/GetLearnTopicsByLearnCategory/{id}": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayChartSecurities": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayDate": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayMarketTimings": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetIntradayPricesByListingID_V2/{id}": {
+"collected": false,
+"params": {
+"FromDate": {
+"examples": [
+"2026-11-11T00:00:00"
+]
+},
+"ToDate": {
+"examples": [
+"2026-11-11T00:00:00"
+]
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetLatestDate": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetLatestFIIAndMainIndices": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MarketHomeDashboardApi/GetTrendingStockInsights": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/MetaDetailDashboardApi/GetMetaDetailByPageName": {
+"collected": false,
+"params": {
+"PageName": {
+"examples": [
+"learn",
+"equities"
+]
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/SectorDashboardApi/GetSectorPeerList/{id}": {
+"collected": false,
+"params": {
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"pageSize": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/SecurityDashboardApi/GetTechnicalIndicators/{id}": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/Api/WebAppBannerDashboardApi/GetBanner": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+]
+}
+}
+},
+"api.stockedge.com/Api/WidgetsApi/GetHighDeliveryQuantityStocks": {
+"collected": true,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.stockedge.com/api/LatestListingPriceDashboardApi/GetLatestListingPrice/{id}": {
+"collected": false,
+"params": {
+"lang": {
+"examples": [
+"en"
+],
+"tried": "HI",
+"effect": "no change"
+}
+}
+},
+"api.tapetide.com/api/v1/charts/price/RELIANCE": {
+"collected": false,
+"params": {
+"interval": {
+"examples": [
+"1y",
+"max"
+]
+}
+}
+},
+"api.tapetide.com/api/v1/companies/RELIANCE/analyst-ratings": {
+"collected": false,
+"params": {}
+},
+"api.tapetide.com/api/v1/companies/RELIANCE/forecasts": {
+"collected": false,
+"params": {}
+},
+"api.tapetide.com/api/v1/companies/RELIANCE/score": {
+"collected": false,
+"params": {}
+},
+"api.tapetide.com/api/v1/insight/fii-dii/bar-chart": {
+"collected": false,
+"params": {
+"interval": {
+"examples": [
+"1m",
+"max"
+]
+}
+}
+},
+"api.tapetide.com/api/v1/quote/RELIANCE": {
+"collected": false,
+"params": {}
+},
+"api.tapetide.com/api/v1/stocks/link-index": {
+"collected": false,
+"params": {}
+},
+"api.tejhq.dev/v1/actions/{symbol}": {
+"collected": true,
+"params": {}
+},
+"api.tejhq.dev/v1/ohlcv/nse/{symbol}": {
+"collected": false,
+"params": {
+"from": {
+"examples": [
+"2025-01-01"
+]
+},
+"to": {
+"examples": [
+"2025-01-10"
+]
+}
+}
+},
+"api.tejhq.dev/v1/snapshot/nse": {
+"collected": false,
+"params": {
+"date": {
+"examples": [
+"2024-03-02"
+],
+"tried": "2026-12-28",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/mmi/now": {
+"collected": true,
+"params": {}
+},
+"api.tickertape.in/product/banners": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/product/labels": {
+"collected": false,
+"params": {
+"tag": {
+"examples": [
+"indexRatio"
+]
+}
+}
+},
+"api.tickertape.in/product/plans": {
+"collected": false,
+"params": {
+"device-type": {
+"examples": [
+"web"
+]
+}
+}
+},
+"api.tickertape.in/product/tape": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/screener/screens/load/SCR0010": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/screener/screens/load/{symbol}": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/stocks/charts/intra/{symbol}": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/stocks/charts/peers/{symbol}": {
+"collected": false,
+"params": {
+"start": {
+"examples": [
+"1762869204437"
+],
+"tried": "0",
+"effect": "empty or much shorter"
+},
+"end": {
+"examples": [
+"1794405204437"
+]
+}
+}
+},
+"api.tickertape.in/stocks/commentaries/{symbol}": {
+"collected": false,
+"params": {
+"keys[]": {
+"examples": [
+"financialStatement",
+"interimFinancialStatement",
+"corporates"
+],
+"tried": "corporates",
+"effect": "other fields"
+}
+},
+"in_path": {
+"3": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other values"
+}
+}
+},
+"api.tickertape.in/stocks/estimates/history/{symbol}": {
+"collected": true,
+"params": {},
+"in_path": {
+"4": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/stocks/financials/income/{symbol}/annual/normal": {
+"collected": true,
+"params": {
+"count": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+}
+},
+"in_path": {
+"4": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/stocks/financials/income/{symbol}/interim/normal": {
+"collected": true,
+"params": {
+"count": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+}
+},
+"in_path": {
+"4": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/stocks/info/JKIN": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/stocks/info/{symbol}": {
+"collected": false,
+"params": {},
+"in_path": {
+"3": {
+"from": "RLXO",
+"tried": "INFY",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/stocks/infolite": {
+"collected": false,
+"params": {
+"sids": {
+"examples": [
+"LIQUD,DSPL,GBES,IPEG,GOMS,SBIG,NETFS,NBE"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.tickertape.in/stocks/performers": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"index"
+],
+"tried": "eps",
+"effect": "refused (http 400)"
+},
+"count": {
+"examples": [
+"100"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+}
+}
+},
+"api.tickertape.in/stocks/quotes": {
+"collected": false,
+"params": {
+"sids": {
+"examples": [
+"RLXO"
+],
+"tried": "RELI",
+"effect": "other fields"
+}
+}
+},
+"api.tickertape.in/stocks/reco/{symbol}": {
+"collected": false,
+"params": {}
+},
+"api.tickertape.in/stocks/summary/{symbol}": {
+"collected": false,
+"params": {}
+},
+"api.upstox.com/v3/historical-candle/{instrument_key}/minutes/{id}/{date}/{date}": {
+"collected": true,
+"params": {}
+},
+"api.upstox.com/v3/historical-candle/intraday/{instrument_key}/minutes/1": {
+"collected": true,
+"params": {}
+},
+"api.upstox.com/v3/historical-candle/intraday/{instrument_key}/minutes/{id}": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/fno/overview&format=json&inst_type=Futures&id=BANKNIFTY&ExpiryDate=": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/fno/overview&format=json&inst_type=Options&id=BANKNIFTY&ExpiryDate=": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/fno/overview&format=json&inst_type=options&option_type=CE&id=NIFTY&ExpiryDate=": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/fno/overview&format=json&inst_type=options&option_type=PE&id=NIFTY&ExpiryDate=": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/get_indian_adrs": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=23&range=1d&type=area": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1d&type=area": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1d&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1d&type=ohlc": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1d&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1m&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=1yr&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=2yr&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=3m&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=5d&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=5yr&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=6m&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=38&range=max&type=line": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=1d": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=1d&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=1m&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=1yr&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=2yr&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=3m&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=5d&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=5yr&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=6m&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&ind_id=in;gsx&range=max&type=stick": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph&format=json&range=1d%20&ind_id=in;gsx": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/graph{embedded_parameters}": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/indices&format=json&ind_id=23": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/indices&format=json&ind_id=38": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/indices{embedded_parameters}": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/marketmap&format=json&type=0&ind_id=23": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/marketmap&format=json&type=0&ind_id=38": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/marketmap&format=json&type=1&ind_id=23": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/marketmap&format=json&type=1&ind_id=38": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/market/marketmap&format=json&type=2&ind_id=38": {
+"collected": true,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/messages/topic_messages&format=json&tab=1&user_id=&token=&start=pageno&topic_id=509989": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/messages/topic_messages&format=json&tab=1&user_id=&token=&start=pageno&topic_id=509989\"": {
+"collected": false,
+"params": {}
+},
+"appfeeds.moneycontrol.com/jsonapi/stocks/quarterly_results_responsive": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"CUB",
+"WSL"
+],
+"tried": "IT",
+"effect": "other fields"
+},
+"type_format": {
+"examples": [
+"quarterly"
+],
+"tried": "yearly",
+"effect": "empty or much shorter"
+},
+"start": {
+"examples": [
+"0"
+],
+"tried": "8",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"40"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"appfeeds.moneycontrol.com/jsonapi/stocks/yearly_results_responsive": {
+"collected": false,
+"params": {
+"sc_id": {
+"examples": [
+"WSL"
+]
+},
+"type_format": {
+"examples": [
+"yearly"
+]
+},
+"start": {
+"examples": [
+"0"
+]
+},
+"limit": {
+"examples": [
+"40"
+]
+}
+}
+},
+"assets.tickertape.in/lottie/alerts.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/compare_xirr.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/compare_xirr_new.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/diversification_score.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/forecast.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/og_alerts.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/og_compare_xirr_new.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/og_diversification_score.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/og_forecast.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/og_red_flags.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/lottie/red_flags.json": {
+"collected": false,
+"params": {}
+},
+"assets.tickertape.in/tt-config/featureFlags.json": {
+"collected": false,
+"params": {}
+},
+"cms.smallcase.com/advanced-charts-config": {
+"collected": false,
+"params": {}
+},
+"cms.smallcase.com/stocks-collections": {
+"collected": false,
+"params": {}
+},
+"cms.smallcase.com/us-homepage-market": {
+"collected": false,
+"params": {}
+},
+"economictimes.indiatimes.com/etstatic/ads/ad-configs/desktop/L1_AL_1715249553.json": {
+"collected": false,
+"params": {}
+},
+"economictimes.indiatimes.com/etstatic/ads/ad-configs/desktop/commonads.json": {
+"collected": false,
+"params": {}
+},
+"economictimes.indiatimes.com/etstatic/breakingnews/etjson_bnews.html": {
+"collected": false,
+"params": {}
+},
+"economictimes.indiatimes.com/feed_marketslisting.cms": {
+"collected": false,
+"params": {
+"feedtype": {
+"examples": [
+"json"
+]
+},
+"msid": {
+"examples": [
+"1977021501"
+]
+},
+"curpg": {
+"examples": [
+"1"
+]
+},
+"callback": {
+"examples": []
+}
+}
+},
+"economictimes.indiatimes.com/feed_sectionnews.cms": {
+"collected": false,
+"params": {
+"feedtype": {
+"examples": [
+"etjson"
+]
+},
+"listcount": {
+"examples": [
+"1"
+]
+},
+"msid": {
+"examples": [
+"50991765"
+]
+}
+}
+},
+"economictimes.indiatimes.com/reactfeed_menu.cms": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"menu"
+],
+"tried": "eps",
+"effect": "no change"
+},
+"feedtype": {
+"examples": [
+"etjson"
+]
+},
+"pos": {
+"examples": [
+"navhover"
+]
+}
+}
+},
+"economictimes.indiatimes.com/reactfeed_technav.cms": {
+"collected": false,
+"params": {
+"feedtype": {
+"examples": [
+"etjson"
+]
+},
+"msid": {
+"examples": [
+"78404305"
+]
+}
+}
+},
+"economictimes.indiatimes.com/viewandrecofeed.cms": {
+"collected": false,
+"params": {
+"feedtype": {
+"examples": [
+"sjson"
+]
+}
+}
+},
+"ecosystem.api.tickertape.in/mf-screener/query": {
+"collected": false,
+"params": {
+"body:count": {
+"examples": [
+"4",
+"50",
+"10"
+]
+},
+"body:mfIds[]": {
+"examples": [
+"M_UTXU",
+"M_HD5Y",
+"M_SBYF"
+]
+},
+"body:offset": {
+"examples": [
+"0"
+]
+},
+"body:project[]": {
+"examples": [
+"option",
+"subsector",
+"aum"
+]
+},
+"body:sortBy": {
+"examples": [
+"ret1y",
+"aum",
+"ret1m"
+]
+},
+"body:sortOrder": {
+"examples": [
+"-1",
+"1"
+]
+},
+"body:match.option[]": {
+"examples": [
+"Growth"
+]
+},
+"body:match.ret1m.g": {
+"examples": [
+"-100"
+]
+}
+}
+},
+"etapi.indiatimes.com/chartpatterns/scanner/api/v1/patterns": {
+"collected": false,
+"params": {
+"timeframe": {
+"examples": [
+"1d"
+]
+},
+"pattern": {
+"examples": [
+"bullish"
+]
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"size": {
+"examples": [
+"4"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"etapi.indiatimes.com/charts/mrkts/history": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"NSE INDEX"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"50"
+],
+"tried": "nse",
+"effect": "no change"
+},
+"resolution": {
+"examples": [
+"1"
+],
+"tried": "1D",
+"effect": "empty or much shorter"
+}
+}
+},
+"etapi.indiatimes.com/et-screener/sector-listing-data": {
+"collected": false,
+"params": {
+"sortedField": {
+"examples": [
+"sectorMarketCap"
+]
+},
+"sortedOrder": {
+"examples": [
+"DESC"
+]
+}
+}
+},
+"etapi.indiatimes.com/et-screener/sector-summary": {
+"collected": false,
+"params": {
+"sectorId": {
+"examples": [
+"15"
+]
+}
+}
+},
+"etapi.indiatimes.com/et-screener/stats-home-page": {
+"collected": false,
+"params": {
+"statstype": {
+"examples": [
+"losers"
+]
+},
+"pagesize": {
+"examples": [
+"4"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "other values"
+}
+}
+},
+"etapi.indiatimes.com/et-screener/v2/intraday-stats": {
+"collected": true,
+"params": {
+"body:apiType": {
+"examples": [
+"losers",
+"gainers",
+"most-active-value"
+]
+},
+"body:filterType": {
+"examples": [
+"index"
+]
+},
+"body:pageno": {
+"examples": [
+"1",
+"2"
+]
+},
+"body:pagesize": {
+"examples": [
+"100",
+"7"
+]
+},
+"body:viewId": {
+"examples": [
+"6935",
+"6925",
+"6941"
+]
+},
+"body:duration": {
+"examples": [
+"1D"
+]
+},
+"body:filterValue[]": {
+"examples": [
+"2371",
+"2365"
+]
+},
+"body:timespan": {
+"examples": [
+"3D"
+]
+}
+}
+},
+"etapi.indiatimes.com/et-screener/v2/technical-data": {
+"collected": true,
+"params": {
+"body:apiType": {
+"examples": [
+"fall-from-intraday-high",
+"gainers",
+"hourly-gainers"
+]
+},
+"body:filterType": {
+"examples": [
+"index"
+]
+},
+"body:pageno": {
+"examples": [
+"1",
+"4"
+]
+},
+"body:pagesize": {
+"examples": [
+"100"
+]
+},
+"body:viewId": {
+"examples": [
+"7848",
+"7849",
+"6935"
+]
+},
+"body:duration": {
+"examples": [
+"1D"
+]
+},
+"body:timespan": {
+"examples": [
+"3D"
+]
+},
+"body:firstOperand": {
+"examples": [
+"lastTradedPrice",
+"currentRsi",
+"R1DayReturn"
+]
+},
+"body:operationType": {
+"examples": [
+"Above",
+"Below",
+"CrossedAbove"
+]
+},
+"body:secondOperand": {
+"examples": [
+"0",
+"20",
+"80"
+]
+}
+}
+},
+"etapi.indiatimes.com/ipo/listed-ipos": {
+"collected": false,
+"params": {
+"tabType": {
+"examples": [
+"bottom"
+]
+},
+"pageSize": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"etforex.indiatimes.com/ET_Forex/currencymaster": {
+"collected": false,
+"params": {}
+},
+"etinsights.indiatimes.com/ET_TechnicalIndicator/getPriceBehaviourData": {
+"collected": false,
+"params": {
+"scripCode": {
+"examples": [
+"BEMLEQ",
+"BELEQ"
+]
+},
+"period": {
+"examples": [
+"1d"
+],
+"tried": "D",
+"effect": "empty or much shorter"
+},
+"excludeGlobalMeltdown": {
+"examples": [
+"false"
+]
+},
+"excludeCovidCrisis": {
+"examples": [
+"false"
+]
+}
+}
+},
+"etinsights.indiatimes.com/ET_TechnicalIndicator/getTechnicalDashboardData": {
+"collected": false,
+"params": {
+"indicatorName": {
+"examples": [
+"EMA20"
+]
+},
+"crossoverType": {
+"examples": [
+"Bullish"
+]
+},
+"exchange": {
+"examples": [
+"bse"
+],
+"tried": "nse",
+"effect": "other values"
+},
+"sortby": {
+"examples": [
+"percentChange"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+],
+"tried": "asc",
+"effect": "no change"
+},
+"pagesize": {
+"examples": [
+"6"
+],
+"tried": "5",
+"effect": "other values"
+}
+}
+},
+"etinsights.indiatimes.com/ET_TechnicalIndicator/getTechnicalMobileDetail": {
+"collected": false,
+"params": {
+"scripCode": {
+"examples": [
+"BEMLEQ",
+"BELEQ"
+]
+},
+"companytype": {
+"examples": [
+"equity"
+]
+}
+}
+},
+"etmarketsapis.indiatimes.com/ET_MfScreeners/getCategoryList": {
+"collected": false,
+"params": {}
+},
+"etmarketsapis.indiatimes.com/ET_MfScreeners/getFilteredData": {
+"collected": true,
+"params": {
+"body:customFilterDtoList[].firstOperand": {
+"examples": [
+"primaryObjectiveManual",
+"secondaryObjectiveManual",
+"vrRating"
+]
+},
+"body:customFilterDtoList[].max": {
+"examples": []
+},
+"body:customFilterDtoList[].min": {
+"examples": []
+},
+"body:customFilterDtoList[].operator": {
+"examples": [
+"EQUALS"
+]
+},
+"body:customFilterDtoList[].secondOperand": {
+"examples": []
+},
+"body:customFilterDtoList[].value": {
+"examples": [
+"Equity",
+"5",
+"Flexi Cap"
+]
+},
+"body:pageNumber": {
+"examples": [
+"1"
+]
+},
+"body:pageSize": {
+"examples": [
+"3"
+]
+},
+"body:sortedField": {
+"examples": [
+"r3Year"
+]
+},
+"body:sortedOrder": {
+"examples": [
+"desc"
+]
+}
+}
+},
+"etmarketsapis.indiatimes.com/ET_Stats/getMarketBand": {
+"collected": false,
+"params": {}
+},
+"etmarketsapis.indiatimes.com/ET_Stats/mobile": {
+"collected": true,
+"params": {
+"companyId": {
+"examples": [
+"11975",
+"11945"
+],
+"tried": "11945",
+"effect": "other values"
+},
+"events": {
+"examples": [
+"Ratio",
+"CashFlow",
+"Balance"
+]
+},
+"last": {
+"examples": [
+"5"
+]
+},
+"bType": {
+"examples": [
+"all"
+]
+}
+}
+},
+"etmarketsapis.indiatimes.com/ET_Stats/sectorperformance": {
+"collected": false,
+"params": {
+"pagesize": {
+"examples": [
+"25"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"NSE"
+],
+"tried": "bse",
+"effect": "other rows"
+},
+"pageno": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other rows"
+},
+"marketcap": {
+"examples": []
+}
+}
+},
+"etmarketsapis.indiatimes.com/ET_TechnicalScreeners/getFilteredData/{symbol}": {
+"collected": true,
+"params": {}
+},
+"etmarketsapis.indiatimes.com/ET_TechnicalScreeners/topTrendingScreeners": {
+"collected": true,
+"params": {
+"exchangeId": {
+"examples": [
+"50"
+],
+"tried": "47",
+"effect": "other values"
+},
+"pageNumber": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other rows"
+},
+"pageSize": {
+"examples": [
+"6"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"innerPageSize": {
+"examples": [
+"3"
+],
+"tried": "6",
+"effect": "other values"
+},
+"_": {
+"examples": []
+}
+}
+},
+"etpwaapi.economictimes.com/api/mercury/indexfilters": {
+"collected": false,
+"params": {
+"marketcap": {
+"examples": [
+"true"
+]
+}
+}
+},
+"etpwaapi.economictimes.com/api/mercury/shorturlmapping/marketstats": {
+"collected": false,
+"params": {}
+},
+"etpwaapi.economictimes.com/request": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"web_marketshp_justin"
+],
+"tried": "eps",
+"effect": "empty or much shorter"
+},
+"platform": {
+"examples": [
+"web"
+]
+}
+}
+},
+"etwebcast.indiatimes.com/ET_WebCast/getEventData": {
+"collected": false,
+"params": {
+"body:conditions[].fieldName": {
+"examples": [
+"eventStatus",
+"streamFlag",
+"dayCount"
+]
+},
+"body:conditions[].operation": {
+"examples": [
+"in",
+"equal"
+]
+},
+"body:conditions[].value[]": {
+"examples": [
+"3",
+"5",
+"1"
+]
+},
+"body:conditions[].value": {
+"examples": [
+"0"
+]
+},
+"body:multiSort[].field": {
+"examples": [
+"eventStatus",
+"endTime"
+]
+},
+"body:multiSort[].type": {
+"examples": [
+"asc",
+"desc"
+]
+},
+"body:pageNumber": {
+"examples": [
+"1"
+]
+},
+"body:pageSize": {
+"examples": [
+"5"
+]
+}
+}
+},
+"frapi.marketsmojo.com/Stocks_Returnanalysis/stock_return_beta": {
+"collected": false,
+"params": {
+"se": {
+"examples": []
+},
+"cardlist": {
+"examples": []
+},
+"period": {
+"examples": [],
+"tried": "1d",
+"effect": "no change"
+},
+"alphabet": {
+"examples": []
+},
+"sid": {
+"examples": [
+"468567"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "no change"
+},
+"cid": {
+"examples": [
+"34"
+]
+}
+}
+},
+"frapi.marketsmojo.com/Stocks_Thingsknow/thingsknow": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"363433"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "no change"
+}
+}
+},
+"frapi.marketsmojo.com/apiv1/markets/indices": {
+"collected": true,
+"params": {
+"index_ids": {
+"examples": [
+"1,2,3,4,10,213,215,23,27,45,61,62,202,20",
+"1,213,215,4,123,128,145,129,14,5,15,37,5"
+]
+}
+}
+},
+"frapi.marketsmojo.com/apiv1/markets/indices/{index_id}/details": {
+"collected": true,
+"params": {
+"period": {
+"examples": [
+"10Y"
+],
+"tried": "1d",
+"effect": "empty or much shorter"
+}
+}
+},
+"frapi.marketsmojo.com/apiv1/markets/screener": {
+"collected": true,
+"params": {
+"filter_type": {
+"examples": [
+"top-gainers"
+]
+},
+"filter_by": {
+"examples": [
+"index"
+]
+},
+"filter_value": {
+"examples": [
+"4"
+]
+},
+"period": {
+"examples": [
+"10y"
+],
+"tried": "1d",
+"effect": "other fields"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other fields"
+},
+"per_page": {
+"examples": [
+"30"
+],
+"tried": "10",
+"effect": "other rows"
+}
+}
+},
+"frapi.marketsmojo.com/market_Gainersloser/getData": {
+"collected": true,
+"params": {
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"1",
+"0"
+],
+"tried": "eps",
+"effect": "other fields"
+}
+}
+},
+"frapi.marketsmojo.com/market_events/getData": {
+"collected": true,
+"params": {}
+},
+"frapi.marketsmojo.com/market_marketaction/getData": {
+"collected": true,
+"params": {}
+},
+"frapi.marketsmojo.com/market_marketoverview/getData": {
+"collected": true,
+"params": {}
+},
+"frapi.marketsmojo.com/market_marketoverview/getGraphData": {
+"collected": true,
+"params": {
+"indice": {
+"examples": [
+"2",
+"127",
+"1"
+]
+},
+"period": {
+"examples": [
+"1w",
+"1D"
+],
+"tried": "1d",
+"effect": "other rows"
+}
+}
+},
+"frapi.marketsmojo.com/market_resultscorner/getStockResult": {
+"collected": true,
+"params": {
+"sort": {
+"examples": [
+"score",
+"res_dt_ltst",
+"res_dt_upcmg"
+]
+}
+}
+},
+"frapi.marketsmojo.com/optimizer_Portfoliodignostic/getMojostocksHist": {
+"collected": true,
+"params": {
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "no change"
+},
+"type": {
+"examples": [
+"0"
+],
+"tried": "eps",
+"effect": "no change"
+}
+}
+},
+"frapi.marketsmojo.com/screener/search": {
+"collected": false,
+"params": {}
+},
+"frapi.marketsmojo.com/stocks_Returnanalysis/returnAnalysis": {
+"collected": false,
+"params": {
+"se": {
+"examples": []
+},
+"cardlist": {
+"examples": []
+},
+"period": {
+"examples": [],
+"tried": "1d",
+"effect": "no change"
+},
+"alphabet": {
+"examples": []
+},
+"sid": {
+"examples": [
+"468567"
+],
+"tried": "RELI",
+"effect": "other fields"
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "no change"
+},
+"page": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other fields"
+},
+"cards": {
+"examples": [
+"4"
+]
+},
+"1w": {
+"examples": []
+},
+"cid": {
+"examples": [
+"34"
+]
+}
+}
+},
+"frapi.marketsmojo.com/stocks_Stocksid/returnContri_info": {
+"collected": true,
+"params": {
+"se": {
+"examples": []
+},
+"cardlist": {
+"examples": []
+},
+"period": {
+"examples": [],
+"tried": "1d",
+"effect": "no change"
+},
+"alphabet": {
+"examples": []
+},
+"sid": {
+"examples": [
+"363433"
+],
+"tried": "RELI",
+"effect": "other fields"
+},
+"stockID": {
+"examples": [
+"363433"
+]
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "no change"
+}
+}
+},
+"frapi.marketsmojo.com/stocks_quality/vcardinfo": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"984165"
+],
+"tried": "RELI",
+"effect": "other fields"
+}
+}
+},
+"frapi.marketsmojo.com/stocks_stocksid/header_info": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"363433"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "other values"
+}
+}
+},
+"frapi.trading80.com/callsapi/getCallAlerts": {
+"collected": true,
+"params": {
+"w": {
+"examples": [
+"yes"
+]
+}
+}
+},
+"frapi.trading80.com/callsapi/getChart": {
+"collected": false,
+"params": {}
+},
+"frapi.trading80.com/stocks_stocksid/header_info": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"640544"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"exchange": {
+"examples": [
+"0"
+],
+"tried": "nse",
+"effect": "other values"
+}
+}
+},
+"gms-api.tickertape.in/market/{symbol}/status": {
+"collected": false,
+"params": {}
+},
+"gms-api.tickertape.in/quotes/{symbol}/stream-status": {
+"collected": false,
+"params": {}
+},
+"gms-api.tickertape.in/quotes/{symbol}/latest": {
+"collected": false,
+"params": {
+"tickers": {
+"examples": [
+"IXIC,GSPC,NDX,DJI,SKHY,SPCX,TSLA,NVDA,AA"
+],
+"tried": "SPC",
+"effect": "empty or much shorter"
+}
+}
+},
+"gms-api.tickertape.in/us/securities/info": {
+"collected": false,
+"params": {
+"ticker": {
+"examples": [
+"AAPL,AAXJ,ABBV,ABT,ACHR,ADBE,AIQ,ALAB,AM"
+],
+"tried": "AAPL",
+"effect": "empty or much shorter"
+}
+}
+},
+"gold.api.tickertape.in/price": {
+"collected": false,
+"params": {
+"force": {
+"examples": [
+"false"
+]
+},
+"type": {
+"examples": [
+"BUY"
+],
+"tried": "eps",
+"effect": "refused (http 400)"
+}
+}
+},
+"investsights.in/api/v2/audio/market-digest/latest": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/concall/recent": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"20"
+],
+"tried": "5",
+"effect": "not read"
+}
+}
+},
+"investsights.in/api/v2/concalls/config": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/consistency/leaderboard/bottom": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"investsights.in/api/v2/consistency/leaderboard/top": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"investsights.in/api/v2/content/lists": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/content/lists/undervalued-large-cap-stocks-india-2026": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/content/meta/{symbol}": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/content/stock-of-the-day": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/analyst-estimates": {
+"collected": true,
+"params": {
+"period": {
+"examples": [
+"annual"
+],
+"tried": "1d",
+"effect": "not read"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/announcement-intelligence": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/dcf-valuation": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/fmp-ratios": {
+"collected": true,
+"params": {
+"period": {
+"examples": [
+"annual"
+],
+"tried": "1d",
+"effect": "empty or much shorter"
+},
+"limit": {
+"examples": [
+"1"
+],
+"tried": "5",
+"effect": "other fields"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/growth-metrics": {
+"collected": true,
+"params": {
+"period": {
+"examples": [
+"annual"
+]
+},
+"limit": {
+"examples": [
+"1"
+]
+}
+}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/price-target": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/pros-cons": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/revenue-mix": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/ttm": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/fundamentals/history": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"BHARTIARTL"
+],
+"tried": "reliance",
+"effect": "no change"
+},
+"resolution": {
+"examples": [
+"default"
+],
+"tried": "1D",
+"effect": "no change"
+},
+"from": {
+"examples": [
+"default"
+]
+},
+"to": {
+"examples": [
+"default"
+]
+},
+"currencyCode": {
+"examples": [
+"default"
+]
+}
+}
+},
+"investsights.in/api/v2/fundamentals/live-quote": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"WIPRO"
+],
+"tried": "reliance",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/{symbol}/fiidii": {
+"collected": true,
+"params": {
+"days": {
+"examples": [
+"1",
+"9999"
+],
+"tried": "90",
+"effect": "other rows"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/moving-averages": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"16552"
+],
+"tried": "IT",
+"effect": "no change"
+},
+"period": {
+"examples": [
+"default"
+],
+"tried": "1d",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/pivot-levels": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"11945"
+],
+"tried": "IT",
+"effect": "no change"
+},
+"classic": {
+"examples": [
+"default"
+]
+},
+"period": {
+"examples": [
+"default"
+],
+"tried": "1d",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/fundamentals/vwap-intraday": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"RLXO"
+],
+"tried": "IT",
+"effect": "no change"
+},
+"period": {
+"examples": [
+"default"
+],
+"tried": "1d",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/investors": {
+"collected": true,
+"params": {
+"only_superstars": {
+"examples": [
+"true"
+],
+"tried": "false",
+"effect": "other values"
+},
+"sort_by": {
+"examples": [
+"last_activity_date",
+"total_stocks_held"
+]
+},
+"page": {
+"examples": [
+"0"
+],
+"tried": "1",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"60"
+],
+"tried": "5",
+"effect": "empty or much shorter"
+}
+}
+},
+"investsights.in/api/v2/investors/vijay-kumar-reddy": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/investors/vijay-kumar-reddy/activity": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"100"
+],
+"tried": "5",
+"effect": "no change"
+}
+}
+},
+"investsights.in/api/v2/ipo": {
+"collected": false,
+"params": {
+"status": {
+"examples": [
+"upcoming"
+]
+},
+"limit": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other values"
+}
+}
+},
+"investsights.in/api/v2/landing/config": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market-pulse/items": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"5",
+"100"
+],
+"tried": "10",
+"effect": "other rows"
+},
+"dt": {
+"examples": [
+"2026-07-28"
+]
+}
+}
+},
+"investsights.in/api/v2/market-pulse/stock/{symbol}/corporate-actions": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/market-pulse/stock/{symbol}/documents": {
+"collected": true,
+"params": {
+"limit": {
+"examples": [
+"60"
+],
+"tried": "5",
+"effect": "other fields"
+}
+}
+},
+"investsights.in/api/v2/market-pulse/summary": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/commodities": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/corporate-actions": {
+"collected": true,
+"params": {
+"days_back": {
+"examples": [
+"45"
+]
+},
+"days_ahead": {
+"examples": [
+"180"
+]
+}
+}
+},
+"investsights.in/api/v2/market/digest": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/earnings-season": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/economic-events": {
+"collected": false,
+"params": {
+"days_ahead": {
+"examples": [
+"60"
+]
+}
+}
+},
+"investsights.in/api/v2/market/economic-indicators": {
+"collected": false,
+"params": {
+"years": {
+"examples": [
+"5"
+]
+}
+}
+},
+"investsights.in/api/v2/market/fmp-dividends": {
+"collected": false,
+"params": {
+"days_ahead": {
+"examples": [
+"60"
+]
+},
+"days_back": {
+"examples": [
+"14"
+]
+},
+"indian_only": {
+"examples": [
+"true"
+]
+}
+}
+},
+"investsights.in/api/v2/market/fmp-earnings": {
+"collected": true,
+"params": {
+"days_ahead": {
+"examples": [
+"120"
+]
+},
+"days_back": {
+"examples": [
+"14"
+]
+},
+"indian_only": {
+"examples": [
+"true"
+]
+}
+}
+},
+"investsights.in/api/v2/market/ideas": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/index-valuation": {
+"collected": false,
+"params": {
+"index": {
+"examples": [
+"NIF50",
+"NIF500"
+]
+}
+}
+},
+"investsights.in/api/v2/market/indices": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/market/market-momentum": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/market-risk-premium": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/mtf/config": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/pe-band/{symbol}": {
+"collected": true,
+"params": {
+"days": {
+"examples": [
+"1095"
+]
+}
+}
+},
+"investsights.in/api/v2/market/popular-stocks": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"8"
+]
+}
+}
+},
+"investsights.in/api/v2/market/psychology": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/related/{symbol}": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/sector-correlation": {
+"collected": true,
+"params": {
+"period": {
+"examples": [
+"60"
+]
+}
+}
+},
+"investsights.in/api/v2/market/sector-rotation": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/sector-rrg": {
+"collected": true,
+"params": {
+"weeks": {
+"examples": [
+"12"
+]
+}
+}
+},
+"investsights.in/api/v2/market/stock-history/{symbol}": {
+"collected": false,
+"params": {
+"days": {
+"examples": [
+"1300"
+]
+}
+}
+},
+"investsights.in/api/v2/market/stock-price/{symbol}": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/stock-returns/{symbol}": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/today-focus/count": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/market/top-movers": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"5"
+]
+}
+}
+},
+"investsights.in/api/v2/news": {
+"collected": false,
+"params": {
+"limit": {
+"examples": [
+"50",
+"12"
+]
+},
+"offset": {
+"examples": [
+"0"
+]
+},
+"category": {
+"examples": [
+"commodity",
+"market",
+"macro"
+]
+}
+}
+},
+"investsights.in/api/v2/stocks/{symbol}/score": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/stocks/{symbol}/score-history": {
+"collected": true,
+"params": {
+"days": {
+"examples": [
+"90"
+]
+}
+}
+},
+"investsights.in/api/v2/stocks/disclaimer/config": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/stocks/feature-page/config": {
+"collected": false,
+"params": {}
+},
+"investsights.in/api/v2/symbols/resolve/{symbol}": {
+"collected": true,
+"params": {}
+},
+"investsights.in/api/v2/watchdog/config": {
+"collected": false,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/Gain": {
+"collected": false,
+"params": {
+"pagesize": {
+"examples": [
+"5"
+],
+"tried": "10",
+"effect": "other rows"
+},
+"sortby": {
+"examples": [
+"percentchange"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+],
+"tried": "asc",
+"effect": "other values"
+},
+"sort": {
+"examples": [
+"intraday"
+]
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/bsensejson": {
+"collected": true,
+"params": {
+"companyid": {
+"examples": [
+"16552"
+]
+},
+"callback": {
+"examples": []
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/companypagedata": {
+"collected": true,
+"params": {
+"companyid": {
+"examples": [
+"8581"
+]
+},
+"companytype": {
+"examples": []
+},
+"callback": {
+"examples": []
+},
+"_": {
+"examples": []
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/corporateannounce": {
+"collected": false,
+"params": {
+"pageno": {
+"examples": [
+"1"
+],
+"tried": "2",
+"effect": "other values"
+},
+"exchange": {
+"examples": [
+"47"
+],
+"tried": "nse",
+"effect": "no change"
+},
+"pagesize": {
+"examples": [
+"3"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"mobile": {
+"examples": [
+"true"
+]
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/holidaylist": {
+"collected": true,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/indexsummary": {
+"collected": false,
+"params": {
+"sortby": {
+"examples": [
+"value"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+],
+"tried": "asc",
+"effect": "other values"
+},
+"pagesize": {
+"examples": [
+"100"
+],
+"tried": "5",
+"effect": "no change"
+},
+"exchange": {
+"examples": [
+"nse"
+],
+"tried": "bse",
+"effect": "other fields"
+},
+"callback": {
+"examples": []
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/industryListingController": {
+"collected": false,
+"params": {
+"pagesize": {
+"examples": [
+"250"
+]
+},
+"pid": {
+"examples": [
+"256"
+]
+},
+"pageno": {
+"examples": [
+"1"
+]
+},
+"exchange": {
+"examples": [
+"NSE"
+]
+},
+"callback": {
+"examples": []
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/ratioperformance": {
+"collected": false,
+"params": {
+"default": {
+"examples": [
+"true"
+]
+},
+"companyid": {
+"examples": [
+"11945",
+"11975"
+],
+"tried": "11975",
+"effect": "other rows"
+},
+"exchange": {
+"examples": [
+"50"
+],
+"tried": "nse",
+"effect": "empty or much shorter"
+},
+"companytype": {
+"examples": [
+"equity"
+]
+},
+"pagesize": {
+"examples": [
+"10"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/ET_Community/sectors": {
+"collected": false,
+"params": {
+"exchange": {
+"examples": []
+},
+"callback": {
+"examples": []
+}
+}
+},
+"json.bselivefeeds.indiatimes.com/marketband.json": {
+"collected": false,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/marketband_nifty.json": {
+"collected": false,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/markets_bse.json": {
+"collected": false,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/markets_nse.json": {
+"collected": false,
+"params": {}
+},
+"json.bselivefeeds.indiatimes.com/technicalscreener.json": {
+"collected": false,
+"params": {
+"_": {
+"examples": []
+}
+}
+},
+"kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get": {
+"collected": true,
+"params": {
+"perPageCount": {
+"examples": [
+"200",
+"1000"
+]
+},
+"pageNumber": {
+"examples": [
+"0",
+"2"
+]
+},
+"screenpk": {
+"examples": [
+"556782",
+"48091",
+"153269"
+]
+},
+"groupType": {
+"examples": [
+"all"
+]
+},
+"groupName": {
+"examples": [
+"Revenue and EPS positive surprise for th",
+"Buys by Superstar Investors"
+]
+}
+}
+},
+"kayal.trendlyne.com/clientapi/kayal/content/checklist-bypk/175": {
+"collected": false,
+"params": {}
+},
+"marketservices.indiatimes.com/marketservices/companyshortdata": {
+"collected": false,
+"params": {
+"companyid": {
+"examples": [
+"11945"
+],
+"tried": "11975",
+"effect": "other values"
+},
+"companytype": {
+"examples": [
+"equity"
+]
+}
+}
+},
+"marketservices.indiatimes.com/marketservices/shareholding": {
+"collected": true,
+"params": {
+"companyid": {
+"examples": [
+"11945"
+],
+"tried": "11975",
+"effect": "other values"
+}
+}
+},
+"mcxlivefeeds.indiatimes.com/mf/featuredschemes.htm": {
+"collected": false,
+"params": {
+"outputtype": {
+"examples": [
+"json"
+]
+},
+"classify": {
+"examples": [
+"true"
+]
+},
+"pagesize": {
+"examples": [
+"25"
+],
+"tried": "5",
+"effect": "other fields"
+}
+}
+},
+"mcxlivefeeds.indiatimes.com/mf/returnlatestfund.htm": {
+"collected": false,
+"params": {
+"schemeid": {
+"examples": [
+"284,24080"
+]
+}
+}
+},
+"mf.niftytrader.in/api/historical-data": {
+"collected": false,
+"params": {
+"instrument": {
+"examples": [
+"NSE_INDEX|Nifty 50"
+]
+},
+"symbol": {
+"examples": [
+"NIFTY 50"
+],
+"tried": "reliance",
+"effect": "no change"
+},
+"interval": {
+"examples": [
+"15"
+],
+"tried": "5",
+"effect": "other rows"
+},
+"type": {
+"examples": [
+"index"
+],
+"tried": "eps",
+"effect": "no change"
+},
+"expiry": {
+"examples": [
+"1900-01-01T00:00:00"
+],
+"tried": "2026-12-29",
+"effect": "no change"
+},
+"resolution": {
+"examples": [
+"minutes"
+],
+"tried": "1D",
+"effect": "refused (http 400)"
+},
+"from": {
+"examples": [
+"1791966139"
+]
+},
+"to": {
+"examples": [
+"1794385339"
+]
+},
+"limit": {
+"examples": [
+"2000"
+],
+"tried": "5",
+"effect": "no change"
+}
+}
+},
+"mf.niftytrader.in/api/upstox-instruments": {
+"collected": false,
+"params": {}
+},
+"mfapps.indiatimes.com/ET_Calculators/ssy/PennyStocks.htm": {
+"collected": false,
+"params": {
+"pagesize": {
+"examples": [
+"25"
+]
+},
+"sortby": {
+"examples": [
+"weekPercentChange"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+]
+},
+"marketcap": {
+"examples": []
+},
+"callback": {
+"examples": []
+},
+"pageno": {
+"examples": [
+"1"
+]
+}
+}
+},
+"mfapps.indiatimes.com/Ulip/mfsInvestingInStock.htm": {
+"collected": true,
+"params": {
+"pagesize": {
+"examples": [
+"25"
+]
+},
+"sortby": {
+"examples": [
+"numberOfSharesHeld"
+]
+},
+"companyid": {
+"examples": [
+"11984",
+"11945"
+]
+},
+"marketcap": {
+"examples": []
+},
+"callback": {
+"examples": []
+},
+"pageno": {
+"examples": [
+"1"
+]
+}
+}
+},
+"platform-ecosystem.api.tickertape.in/proMembership/offers": {
+"collected": false,
+"params": {
+"planId": {
+"examples": [
+"P0038"
+]
+},
+"allPlanIds": {
+"examples": [
+"P0036,P0037,P0038"
+]
+},
+"locked": {
+"examples": [
+"all"
+]
+}
+}
+},
+"platform-ecosystem.api.tickertape.in/widget/smallcase": {
+"collected": false,
+"params": {
+"types": {
+"examples": [
+"smallcases,fd"
+]
+}
+}
+},
+"portal.staging.sensibull.com/banner/{symbol}/no_plan/-1/-1/{symbol}/no_adv": {
+"collected": false,
+"params": {
+"is_anon_user": {
+"examples": []
+}
+}
+},
+"priceapi.moneycontrol.com/pricefeed/bse/equitycash/IT": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/bse/equitycash/{symbol}": {
+"collected": true,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/mcx/commodityindex/MCXENRGDEX": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/notapplicable/inidicesindia/in%3BNSX": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/notapplicable/inidicesindia/{index_id}": {
+"collected": true,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/nse/currencyfuture/EURINR": {
+"collected": false,
+"params": {
+"expiry": {
+"examples": [
+"2026-11-26"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/pricefeed/nse/equitycash/BE03": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/nse/equitycash/{symbol}": {
+"collected": true,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/D/BE03": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/D/in%3Bnbx": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/M/BE03": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/M/in%3Bnbx": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/{symbol}/{symbol}": {
+"collected": true,
+"params": {},
+"in_path": {
+"4": {
+"from": "BE03",
+"tried": "IT",
+"effect": "other fields"
+}
+}
+},
+"priceapi.moneycontrol.com/pricefeed/techindicator/{symbol}/{index_id}": {
+"collected": true,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/usMarket/bond/GIND5Y:IND": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/usMarket/bond/{instrument}": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/pricefeed/usMarket/currency/DXY:CUR": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/techCharts/indianMarket/stock/config": {
+"collected": false,
+"params": {}
+},
+"priceapi.moneycontrol.com/techCharts/indianMarket/stock/history": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"INFY",
+"CARERATING"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"resolution": {
+"examples": [
+"1D",
+"3",
+"1"
+],
+"tried": "15",
+"effect": "other values"
+},
+"from": {
+"examples": [
+"1672531200",
+"1781207490",
+"1782069930"
+]
+},
+"to": {
+"examples": [
+"1794320035",
+"1782071490",
+"1782071730"
+]
+},
+"countback": {
+"examples": [
+"2",
+"1",
+"1500"
+]
+},
+"currencyCode": {
+"examples": [
+"INR"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/techCharts/indianMarket/stock/marks": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"INFY"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"from": {
+"examples": [
+"1741145400"
+]
+},
+"to": {
+"examples": [
+"2114361000"
+]
+},
+"resolution": {
+"examples": [
+"1D"
+],
+"tried": "15",
+"effect": "empty or much shorter"
+}
+}
+},
+"priceapi.moneycontrol.com/techCharts/indianMarket/stock/symbols": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"RELIANCE"
+],
+"tried": "infy",
+"effect": "not read"
+}
+}
+},
+"priceapi.moneycontrol.com/techCharts/intra": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"TITAN",
+"HEROMOTOCO"
+],
+"tried": "reliance",
+"effect": "empty or much shorter"
+},
+"resolution": {
+"examples": [
+"1"
+],
+"tried": "1D",
+"effect": "empty or much shorter"
+},
+"from": {
+"examples": [
+"1794195900",
+"1795059900"
+]
+},
+"to": {
+"examples": [
+"1794218400",
+"1795082400"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/categoryTechnicalTrend/downtrend/turningBearish/sector": {
+"collected": true,
+"params": {
+"categoryValue": {
+"examples": [
+"Finance"
+]
+},
+"sort": {
+"examples": [
+"performance"
+]
+},
+"order": {
+"examples": [
+"asc"
+],
+"tried": "desc",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/categoryTechnicalTrend/uptrend/turningBullish/sector": {
+"collected": true,
+"params": {
+"categoryValue": {
+"examples": [
+"Finance"
+]
+},
+"sort": {
+"examples": [
+"performance"
+]
+},
+"order": {
+"examples": [
+"asc"
+],
+"tried": "desc",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/commodity/abValue": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"bullion"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/commodity/getMajorCommodities": {
+"collected": false,
+"params": {
+"tabName": {
+"examples": [
+"MCX"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/commodity/getMarketStats": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"bullion"
+]
+},
+"view": {
+"examples": [
+"overview"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/etf/getListingData": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"Bullion"
+]
+},
+"subCategory": {
+"examples": [
+"Gold"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"limit": {
+"examples": [
+"500"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getCommodityListingData": {
+"collected": true,
+"params": {
+"view": {
+"examples": [
+"overview"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other values"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/globalMarket/getGlobalIndicesListingData": {
+"collected": true,
+"params": {
+"view": {
+"examples": [
+"overview"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other values"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/get-option-details": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+]
+},
+"expiryDate": {
+"examples": [
+"2026-11-23"
+]
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"deviceType": {
+"examples": [
+"A"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/getFnoOiTrends": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"Active Buying,Strong Buying,Short Coveri"
+],
+"tried": "all",
+"effect": "empty or much shorter"
+},
+"expiry": {
+"examples": [
+"ALL"
+],
+"tried": "2026-12-29",
+"effect": "other values"
+},
+"type": {
+"examples": [
+"ALL"
+],
+"tried": "eps",
+"effect": "other values"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "other values"
+},
+"limit": {
+"examples": [
+"6"
+],
+"tried": "5",
+"effect": "other rows"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/max-pain-chart": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+]
+},
+"expiry": {
+"examples": [
+"2026-11-23"
+]
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"count": {
+"examples": [
+"31"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/multi-strike-chart": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+]
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+},
+"contracts": {
+"examples": [
+"2026-11-23_25400.00_CE,2026-11-23_25400."
+]
+},
+"interval": {
+"examples": [
+"5MIN"
+]
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/oi-change-chart": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+],
+"tried": "IT",
+"effect": "no change"
+},
+"expiryDate": {
+"examples": [
+"2026-06-30"
+],
+"tried": "2026-12-29",
+"effect": "other fields"
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"type": {
+"examples": [
+"HIST",
+"INTRA"
+],
+"tried": "eps",
+"effect": "no change"
+},
+"count": {
+"examples": [
+"31",
+"13"
+],
+"tried": "5",
+"effect": "no change"
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/options-expiry-dates": {
+"collected": true,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+],
+"tried": "IT",
+"effect": "empty or much shorter"
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+],
+"tried": "A",
+"effect": "no change"
+}
+}
+},
+"priceapi.moneycontrol.com/technicalCompanyData/oiData/totaloi-pcr-chart": {
+"collected": false,
+"params": {
+"scId": {
+"examples": [
+"in;NSX"
+]
+},
+"expiry": {
+"examples": [
+"2026-11-23"
+]
+},
+"assetType": {
+"examples": [
+"I"
+]
+},
+"count": {
+"examples": [
+"10"
+]
+},
+"deviceType": {
+"examples": [
+"W"
+]
+}
+}
+},
+"quotes-api.tickertape.in/quotes": {
+"collected": false,
+"params": {
+"sids": {
+"examples": [
+"BOB,INGL,INIR,PNBK,BOI,GUJL,IDFB,FED,MAH",
+"JKIN",
+"RLXO"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+}
+}
+},
+"sas.indiatimes.com/TechnicalsClient/getRSI.htm": {
+"collected": false,
+"params": {
+"crossovertype": {
+"examples": [
+"RSI_BETWEEN_70_AND_80"
+]
+},
+"ctype": {
+"examples": [
+"RSI"
+]
+},
+"pagesize": {
+"examples": [
+"25"
+]
+},
+"exchange": {
+"examples": [
+"50"
+]
+},
+"exchangeid": {
+"examples": [
+"50"
+]
+},
+"pageno": {
+"examples": [
+"1"
+]
+},
+"sortby": {
+"examples": [
+"volume"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+]
+},
+"companyid": {
+"examples": [
+"0"
+]
+},
+"year": {
+"examples": [
+"0"
+]
+},
+"filtertype": {
+"examples": [
+"0"
+]
+},
+"marketcap": {
+"examples": []
+},
+"callback": {
+"examples": []
+}
+}
+},
+"screener-api.tapetide.com/api/screener/trending": {
+"collected": false,
+"params": {}
+},
+"screener.indiatimes.com/screener/v2/screenerByScreenerIdForWeb": {
+"collected": true,
+"params": {
+"body:deviceId": {
+"examples": []
+},
+"body:filterType": {
+"examples": [
+"index"
+]
+},
+"body:pageno": {
+"examples": [
+"1"
+]
+},
+"body:pagesize": {
+"examples": [
+"20",
+"1000"
+]
+},
+"body:queryCondition": {
+"examples": [
+" Dividend Yield (%)>3 AND  Net Profit Ma",
+" Dividend Yield (%)>3 AND  1Y Returns (%",
+" Dividend Yield (%)>3 AND  Beta 3M<0.7"
+]
+},
+"body:screenerId": {
+"examples": [
+"73",
+"79",
+"606"
+]
+},
+"body:viewId": {
+"examples": [
+"6916"
+]
+}
+}
+},
+"smartoptions.trendlyne.com/phoenix/api/dashboard/all": {
+"collected": false,
+"params": {
+"fnoType": {
+"examples": [
+"options"
+]
+},
+"expDate": {
+"examples": [
+"2026-11-23"
+]
+}
+}
+},
+"smartoptions.trendlyne.com/phoenix/api/fno/GetStockLivePrice": {
+"collected": false,
+"params": {
+"stockIdList": {
+"examples": [
+"1887",
+"1898"
+]
+}
+}
+},
+"smartoptions.trendlyne.com/phoenix/api/fno/market/filter": {
+"collected": true,
+"params": {
+"mtype": {
+"examples": [
+"options",
+"futures"
+]
+},
+"expDate": {
+"examples": [
+"2026-05-26"
+]
+},
+"screenType": {
+"examples": [
+"short-covering",
+"price-losers",
+"price-gainers"
+]
+},
+"instType": {
+"examples": [
+"stock",
+"index"
+]
+}
+}
+},
+"smartoptions.trendlyne.com/phoenix/api/options/oi/chart": {
+"collected": false,
+"params": {
+"stockCode": {
+"examples": [
+"NIFTY"
+]
+},
+"expDate": {
+"examples": [
+"2026-11-23"
+]
+}
+}
+},
+"smartoptions.trendlyne.com/phoenix/api/upcoming/events/flatdata": {
+"collected": false,
+"params": {}
+},
+"stat2.moneycontrol.com/lottie/top_search_2406.json": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/financials": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/forensics": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/intraday": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/meta": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/peers": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/price": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/revenue-mix": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/NSE/RELIANCE/shareholdings": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/ban-list": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/breadth": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/corporate/RELIANCE/actions": {
+"collected": false,
+"params": {}
+},
+"stocks.sapphirebroking.com/api/market/index/NIFTY%2050": {
+"collected": false,
+"params": {}
+},
+"tapetide.com/api/data/v1/insight/index-levels": {
+"collected": false,
+"params": {}
+},
+"tapetide.com/api/data/v1/stocks/link-index": {
+"collected": false,
+"params": {}
+},
+"tapetide.com/api/screener/sectors": {
+"collected": false,
+"params": {}
+},
+"tapetide.com/api/screener/trending": {
+"collected": false,
+"params": {}
+},
+"trending.niftytrader.in/wp-json/nifty-routes/latest-blog": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/api/next/financials/param-details": {
+"collected": false,
+"params": {
+"country": {
+"examples": [
+"IND"
+]
+}
+}
+},
+"trendlyne.com/api/next/financials/params": {
+"collected": false,
+"params": {
+"country": {
+"examples": [
+"IND"
+]
+}
+}
+},
+"trendlyne.com/api/next/financials/tab/{id}/annual-results": {
+"collected": false,
+"params": {
+"country": {
+"examples": [
+"IND"
+]
+}
+}
+},
+"trendlyne.com/equity/api/events/calendar-v2": {
+"collected": false,
+"params": {
+"corporate_actions": {
+"examples": []
+},
+"stock_group": {
+"examples": [
+"All"
+]
+},
+"range_type": {
+"examples": [
+"this-week"
+]
+},
+"perPageCount": {
+"examples": [
+"10"
+]
+},
+"groupType": {
+"examples": [
+"all"
+]
+},
+"groupName": {
+"examples": [
+"all"
+]
+}
+}
+},
+"trendlyne.com/equity/api/market-insight": {
+"collected": true,
+"params": {
+"rangeType": {
+"examples": [
+"last-week"
+]
+},
+"stockGroup": {
+"examples": [
+"All"
+]
+}
+}
+},
+"trendlyne.com/equity/api/stock/adv-technical-analysis/{id}/{id}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/equity/chart/fundamental-profile/{id}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/equity/getStockMetricParameterList/{id}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/equity/global-indices-analysis": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/equity/overview-second-part/{id}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/fundamentals/all-in-one-screener-data-get": {
+"collected": true,
+"params": {
+"perPageCount": {
+"examples": [
+"25"
+]
+},
+"pageNumber": {
+"examples": [
+"0"
+]
+},
+"query": {
+"examples": [
+"week_changeP > nifty50_dayChangeP",
+"FIIPCT1Q > 1",
+"vol_day >= 2 * vol_week"
+]
+},
+"columns": {
+"examples": [
+"week_changeP,nifty50_dayChangeP,currentP",
+"vol_day,vol_week,currentPrice,day_change",
+"FIIPCT1Q,sholding_date,currentPrice,day_"
+]
+},
+"groupType": {
+"examples": [
+"all"
+]
+},
+"groupName": {
+"examples": []
+},
+"sortBy": {
+"examples": [
+"week_changeP",
+"vol_day",
+"FIIPCT1Q"
+]
+},
+"order": {
+"examples": [
+"DESC"
+]
+}
+}
+},
+"trendlyne.com/fundamentals/json-screener/10/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/15/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17096/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17097/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17098/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17099/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17100/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17109/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/17110/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/20014/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/21/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/22/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/24/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/27/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/27/5/0/index/NIFTY500/nifty-500/--overbought": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/28/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/31/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/40/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/{id}/{id}/{id}/index/{symbol}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79790/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79791/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79792/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79793/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79794/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79795/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79796/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79800/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79801/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79802/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79803/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79806/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79808/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79810/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/79811/5/0/index/NIFTY500/nifty-500": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/{id}/{id}/{id}/index/{symbol}/nifty-500": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/fundamentals/json-screener/9844/5/0/index/NIFTY500/nifty-500/--Stocks": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/fundamentals/tl-all-in-one-screener-data-get": {
+"collected": true,
+"params": {
+"screenpk": {
+"examples": [
+"79799",
+"19814",
+"79797"
+]
+},
+"perPageCount": {
+"examples": [
+"25"
+]
+},
+"groupType": {
+"examples": [
+"all",
+"index"
+]
+},
+"groupName": {
+"examples": [
+"all",
+"NIFTY500"
+]
+},
+"columns": {
+"examples": [
+"ten_year_high,currentPrice,MCAP_Q,day_ch"
+]
+},
+"sortBy": {
+"examples": [
+"day_changeP"
+]
+},
+"order": {
+"examples": [
+"DESC"
+]
+},
+"query": {
+"examples": [
+"day_high >= ten_year_high"
+]
+},
+"groupSlug": {
+"examples": [
+"nifty-500"
+]
+}
+}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/contract_gainers": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/discount": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/most_active_contract": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/most_active_value": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/oi_gainers": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/oi_losers": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/premium": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/futures/{expiry}/price_gainers": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/options/{expiry}/oi_gainers_call/all": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api-filter/options/{expiry}/oi_gainers_put/all": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api/heatmap/{expiry}/long/price": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/futures-options/api/heatmap/30-sep-2021-near/all/price": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/mapp/v1/stock/chart-data/175/EPS_TTM": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/mapp/v1/stock/chart-data/175/PBV_A_SHARE_NOW": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/mapp/v1/stock/chart-data/{id}/{symbol}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/mapp/v1/stock/web/ohlc/{id}/{symbol}": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/mapp/v1/stock/web/ohlc/175/{chart_key}": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/mutual-fund/get-mf-analysis-data": {
+"collected": false,
+"params": {
+"pk": {
+"examples": [
+"7383"
+]
+}
+}
+},
+"trendlyne.com/mutual-fund/getMFEoD/7383": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/mutual-fund/getMFdata": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"Fund of Funds",
+"Index Funds",
+"Global - Other"
+]
+},
+"plan": {
+"examples": [
+"Regular",
+"Direct"
+]
+}
+}
+},
+"trendlyne.com/mutual-fund/getMFhome": {
+"collected": true,
+"params": {
+"category": {
+"examples": [
+"Multi & Flexi-Cap",
+"ELSS"
+]
+}
+}
+},
+"trendlyne.com/mutual-fund/getMFinfo": {
+"collected": false,
+"params": {
+"pk": {
+"examples": [
+"7383"
+]
+}
+}
+},
+"trendlyne.com/mutual-fund/mf-index-eod/7383": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/react/v1/getstockgroup": {
+"collected": false,
+"params": {}
+},
+"trendlyne.com/share-price/price-performance-analysis/{id}": {
+"collected": true,
+"params": {}
+},
+"trendlyne.com/share-price/price-performance-analysis/175": {
+"collected": false,
+"params": {}
+},
+"web.stockedge.com/assets/theme-json/light/price-chart-lite.json": {
+"collected": false,
+"params": {}
+},
+"web.stockedge.com/assets/theme-json/light/sparkline-bar-chart.json": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Alert/stock-alert-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Analysis/stock-analysis-data": {
+"collected": false,
+"params": {
+"body:symbol": {
+"examples": [
+"nifty-50"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Analysis/symbol-analysis-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"sensex"
+]
+},
+"exchange": {
+"examples": [
+"bse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/change-oi-time-range": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"hindpetro"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+},
+"start_time": {
+"examples": [
+"09:10:00"
+]
+},
+"end_time": {
+"examples": [
+"15:09:52"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/dashboard-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Option/delta-option-chain": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"btc"
+]
+},
+"expiryDate": {
+"examples": [
+"2026-11-11"
+]
+},
+"atmBelow": {
+"examples": [
+"0"
+]
+},
+"atmAbove": {
+"examples": [
+"0"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/max-pain-intraday-chart": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"sensex",
+"banknifty"
+]
+},
+"exchange": {
+"examples": [
+"bse",
+"nse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/oi-time-range": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"sensex",
+"finnifty",
+"banknifty"
+]
+},
+"start_time": {
+"examples": [
+"09:10:00"
+]
+},
+"end_time": {
+"examples": [
+"15:30:00",
+"14:00:00"
+]
+},
+"expiry": {
+"examples": []
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/opt-simulator-expiry-lot-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"exchange": {
+"examples": []
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-chain-calculator-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"expiryDate": {
+"examples": []
+},
+"createdTime": {
+"examples": [
+"13:45:00"
+]
+},
+"isloader": {
+"examples": [
+"false"
+]
+},
+"atmBelow": {
+"examples": [
+"20"
+]
+},
+"atmAbove": {
+"examples": [
+"20"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-hottest": {
+"collected": false,
+"params": {
+"filter_by": {
+"examples": [
+"mostactive"
+]
+},
+"category": {
+"examples": [
+"all"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-premium-chart-data": {
+"collected": false,
+"params": {
+"body:[].expiry_date": {
+"examples": [
+"2026-11-17"
+]
+},
+"body:[].instrument_type": {
+"examples": [
+"CE",
+"PE"
+]
+},
+"body:[].no_of_lots": {
+"examples": [
+"1"
+]
+},
+"body:[].strike_price": {
+"examples": [
+"25150"
+]
+},
+"body:[].symbol_name": {
+"examples": [
+"NIFTY"
+]
+},
+"body:[].trade_price": {
+"examples": [
+"-261.95",
+"-211.6"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-simulator-expiry-data": {
+"collected": false,
+"params": {
+"body:createdAt": {
+"examples": [
+"2026-11-04"
+]
+},
+"body:createdTime": {
+"examples": [
+"09:15:00"
+]
+},
+"body:exchange": {
+"examples": []
+},
+"body:expiryDate": {
+"examples": [
+"2026-11-09"
+]
+},
+"body:symbol": {
+"examples": [
+"NIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-simulator-future-expiry-data": {
+"collected": false,
+"params": {
+"body:createdAt": {
+"examples": [
+"2026-11-04"
+]
+},
+"body:createdTime": {
+"examples": [
+"09:15:00"
+]
+},
+"body:exchange": {
+"examples": [
+"nse"
+]
+},
+"body:symbol": {
+"examples": [
+"nifty"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-strategy-expiry-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"NIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/option-strategy-filter": {
+"collected": false,
+"params": {
+"body:data[].activeStatus": {
+"examples": [
+"True"
+]
+},
+"body:data[].conditionOrder": {
+"examples": [
+"1",
+"2"
+]
+},
+"body:data[].expiry": {
+"examples": [
+"2026-11-17"
+]
+},
+"body:data[].iv": {
+"examples": [
+"0"
+]
+},
+"body:data[].optionType": {
+"examples": [
+"Call",
+"Put"
+]
+},
+"body:data[].position": {
+"examples": [
+"Short"
+]
+},
+"body:data[].quantity": {
+"examples": [
+"1"
+]
+},
+"body:data[].strikePrice": {
+"examples": [
+"25150"
+]
+},
+"body:data[].symbol": {
+"examples": [
+"NIFTY"
+]
+},
+"body:getFrom": {
+"examples": [
+"NIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/trending-oi-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"sensex"
+]
+},
+"strike_price": {
+"examples": [
+"81500,81600,81700,81800,81900,82000"
+]
+},
+"expiry_date": {
+"examples": [
+"2026-11-12T00:00:00"
+]
+},
+"interval": {
+"examples": [
+"5"
+]
+},
+"exchange": {
+"examples": [
+"bse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/trending-oi-data-specific": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty",
+"banknifty"
+]
+},
+"expiryDate": {
+"examples": [
+"2026-06-30",
+"2026-11-17"
+]
+},
+"interval": {
+"examples": [
+"5"
+]
+},
+"limit": {
+"examples": [
+"50"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/arbitrage": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"FINNIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/charts": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"BANKNIFTY"
+]
+},
+"expiry": {
+"examples": [
+"2026-11-23"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/controls": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"BANKNIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/events": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/expected-move": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"NIFTY"
+]
+},
+"expiry": {
+"examples": [
+"2026-11-17"
+]
+},
+"isMonthly": {
+"examples": [
+"false"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/kpi": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"FINNIFTY"
+]
+},
+"expiry": {
+"examples": [
+"2026-11-23"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/regime": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"FINNIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Option/volatility/dashboard/screener": {
+"collected": false,
+"params": {
+"tab": {
+"examples": [
+"high"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Other/ai-news-pagination": {
+"collected": false,
+"params": {
+"category": {
+"examples": [
+"India"
+]
+},
+"pageNumber": {
+"examples": [
+"1"
+]
+},
+"pageSize": {
+"examples": [
+"8"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Other/date-list": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"nse_option_simulator_historical"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Other/fd-calc-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Other/get-ad-banners-list": {
+"collected": false,
+"params": {
+"banner_types": {
+"examples": [
+"optionchainbanner"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Other/global-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Other/global-search-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Other/high-low-chart-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/ban-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/bulk-deal-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/compare-broker-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/contrubutors-date-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"sensex"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Resource/derivative-summary-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/fibonacci-Default": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/fno-lot-size": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/gj-risk-calculator": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"risk_capital_per": {
+"examples": [
+"5"
+]
+},
+"capital_fund": {
+"examples": [
+"50000"
+]
+},
+"capitalrisk": {
+"examples": [
+"2500.00"
+]
+},
+"position": {
+"examples": [
+"1"
+]
+},
+"high": {
+"examples": [
+"25500"
+]
+},
+"low": {
+"examples": [
+"25400"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Resource/index-contribution": {
+"collected": false,
+"params": {
+"index_code": {
+"examples": [
+"sensex"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Resource/major-broker-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/open-analysis": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Resource/stock-broker-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Screener/industry-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Screener/screener-group-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Symbol/delta-symbol-expiry-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"eth"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/future-expiry-chart-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"zyduslife"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/future-expiry-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"niftyfpi"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/other-stock-spot-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"GIFT NIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/sector-list": {
+"collected": false,
+"params": {
+"exchange": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/sector-wise-data": {
+"collected": false,
+"params": {
+"exchange": {
+"examples": [
+"nse"
+]
+},
+"symbol": {
+"examples": [
+"NIFTY REALTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/stock-iv-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"midcpnifty",
+"NIFTY",
+"finnifty"
+]
+},
+"type": {
+"examples": [
+"intraday",
+"eod"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/stock-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Symbol/symbol-expiry-all": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"crudeoilm"
+]
+},
+"exchange": {
+"examples": [
+"mcx"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/symbol-ltp-chart": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"NIFTY FIN SERVICE"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/symbol-strike-price-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"expiryDate": {
+"examples": [
+"2026-11-17"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/today-prev-spot-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"NIFTY"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/Symbol/trading-fno-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/Symbol/trading-stock-list": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/option/oi-pcr-data": {
+"collected": false,
+"params": {
+"symbolName": {
+"examples": [
+"sensex",
+"banknifty",
+"finnifty"
+]
+},
+"reqType": {
+"examples": [
+"bse_pcr_data",
+"nse_pcr_data"
+]
+},
+"reqDate": {
+"examples": []
+}
+}
+},
+"webapi.niftytrader.in/webapi/option/option-chain-data": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"nifty",
+"kaynes"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+},
+"expiryDate": {
+"examples": []
+},
+"atmBelow": {
+"examples": [
+"0",
+"5"
+]
+},
+"atmAbove": {
+"examples": [
+"0",
+"5"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/symbol/psymbol-list": {
+"collected": false,
+"params": {
+"exchange": {
+"examples": [
+"false"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/symbol/stock-index-data": {
+"collected": false,
+"params": {}
+},
+"webapi.niftytrader.in/webapi/symbol/symbol-expiry-list": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"nifty",
+"banknifty"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/symbol/today-spot-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"yesbank",
+"sensex",
+"NIFTY BANK"
+]
+},
+"exchange": {
+"examples": [
+"bse"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/symbol/top-gainers-data": {
+"collected": false,
+"params": {
+"fno_stock": {
+"examples": [
+"false"
+]
+}
+}
+},
+"webapi.niftytrader.in/webapi/usstock/global-market": {
+"collected": false,
+"params": {}
+},
+"www.marketsmojo.com/portfolio-plus/stickeyheader": {
+"collected": false,
+"params": {
+"cid": {
+"examples": [
+"undefined"
+]
+}
+}
+},
+"www.marketsmojo.com/technical_card/getCardInfo": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"468567"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"se": {
+"examples": [
+"bse"
+]
+},
+"cardlist": {
+"examples": [
+"sectBb_bb_m"
+]
+}
+}
+},
+"www.marketsmojo.com/technical_card/getPeersData": {
+"collected": false,
+"params": {
+"sid": {
+"examples": [
+"468567"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"se": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"www.moneycontrol.com/advance-chart/1.1/charts": {
+"collected": false,
+"params": {
+"client": {
+"examples": []
+},
+"user": {
+"examples": []
+}
+}
+},
+"www.moneycontrol.com/economic-widget": {
+"collected": false,
+"params": {
+"duration": {
+"examples": [
+"T"
+]
+},
+"startDate": {
+"examples": []
+},
+"endDate": {
+"examples": []
+},
+"impact": {
+"examples": []
+},
+"country": {
+"examples": []
+},
+"deviceType": {
+"examples": [
+"web"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/markets/indian-indices/changeTableData": {
+"collected": false,
+"params": {
+"deviceType": {
+"examples": [
+"web"
+]
+},
+"exName": {
+"examples": [
+"N"
+]
+},
+"indicesID": {
+"examples": [
+"9"
+]
+},
+"selTab": {
+"examples": [
+"o"
+]
+},
+"subTabOT": {
+"examples": [
+"o"
+]
+},
+"subTabOPL": {
+"examples": [
+"cl"
+]
+},
+"selPage": {
+"examples": [
+"marketTerminal"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/historicalrating": {
+"collected": true,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"type": {
+"examples": [
+"gson",
+"json"
+],
+"tried": "eps",
+"effect": "not read"
+},
+"indice_id": {
+"examples": [
+"in;cgy",
+"in;cpr"
+]
+},
+"period": {
+"examples": [
+"D",
+"W"
+],
+"tried": "1d",
+"effect": "empty or much shorter"
+}
+}
+},
+"www.moneycontrol.com/mc/widget/historicalrating/ratingPro": {
+"collected": true,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"type": {
+"examples": [
+"gson",
+"json"
+],
+"tried": "eps",
+"effect": "not read"
+},
+"sc_did": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other values"
+},
+"period": {
+"examples": [
+"M",
+"W",
+"D"
+],
+"tried": "1d",
+"effect": "refused (http 500)"
+},
+"dur": {
+"examples": [
+"6m"
+],
+"tried": "D",
+"effect": "refused (http 500)"
+}
+}
+},
+"www.moneycontrol.com/mc/widget/marketaction/getMostActiveData": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"show": {
+"examples": [
+"widget"
+]
+},
+"token": {
+"examples": []
+}
+}
+},
+"www.moneycontrol.com/mc/widget/mcessentials": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"sc_id": {
+"examples": [
+"BE03"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/mcfinancials/getFinancialData": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"device_type": {
+"examples": [
+"desktop"
+]
+},
+"referenceId": {
+"examples": [
+"income",
+"cash-flow",
+"ratios"
+]
+},
+"requestType": {
+"examples": [
+"C",
+"S"
+],
+"tried": "S",
+"effect": "other values"
+},
+"scId": {
+"examples": [
+"BE03"
+]
+},
+"frequency": {
+"examples": [
+"12",
+"3"
+]
+},
+"cagrReq": {
+"examples": [
+"1"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/mcinsider": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"sc_did": {
+"examples": [
+"IT",
+"BE03"
+]
+},
+"sc_id": {
+"examples": [
+"IT",
+"BE03"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/mcinsightspro/insightPro": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"sc_did": {
+"examples": [
+"IT"
+]
+},
+"sc_id": {
+"examples": [
+"IT"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/pricechart_technicals/moving_average": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"page": {
+"examples": [
+"mc_technicals"
+]
+},
+"period": {
+"examples": [
+"D",
+"W",
+"M"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/pricechart_technicals/moving_average_crossovers": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"page": {
+"examples": [
+"mc_technicals"
+]
+},
+"period": {
+"examples": [
+"D",
+"W",
+"M"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/pricechart_technicals/pivot_level": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"page": {
+"examples": [
+"mc_technicals"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+},
+"period": {
+"examples": [
+"W",
+"D",
+"M"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/pricechart_technicals/technical_indicator": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"page": {
+"examples": [
+"mc_technicals"
+]
+},
+"period": {
+"examples": [
+"D",
+"W",
+"M"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/pricechart_technicals/technical_rating_summary": {
+"collected": false,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+]
+},
+"page": {
+"examples": [
+"mc_technicals"
+]
+},
+"period": {
+"examples": [
+"D",
+"W",
+"M"
+]
+},
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/prostocklist": {
+"collected": false,
+"params": {}
+},
+"www.moneycontrol.com/mc/widget/stockaction/priceShockers": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"show": {
+"examples": [
+"widget"
+]
+},
+"token": {
+"examples": []
+}
+}
+},
+"www.moneycontrol.com/mc/widget/stockaction/technicalTrends": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"ajax": {
+"examples": [
+"1"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/stockaction/topGainers": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"show": {
+"examples": [
+"widget"
+]
+},
+"token": {
+"examples": []
+}
+}
+},
+"www.moneycontrol.com/mc/widget/stockdetails/getChartInfo": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"scId": {
+"examples": [
+"IT"
+]
+},
+"type": {
+"examples": [
+"N"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/stockscans": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"sc_did": {
+"examples": [
+"IT"
+]
+},
+"sc_id": {
+"examples": [
+"IT"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/stockvitals": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"sc_did": {
+"examples": [
+"IT"
+]
+},
+"sc_id": {
+"examples": [
+"IT"
+]
+},
+"slug": {
+"examples": [
+"infosys/IT"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/swot/swotCount": {
+"collected": false,
+"params": {
+"scDid": {
+"examples": [
+"BE03"
+]
+},
+"device_type": {
+"examples": [
+"desktop"
+]
+},
+"scId": {
+"examples": [
+"BE03"
+]
+},
+"stkname": {
+"examples": [
+"bharatelectronics"
+]
+}
+}
+},
+"www.moneycontrol.com/mc/widget/upwardpotential": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.moneycontrol.com/mccode/fno/get_opt_chain.php": {
+"collected": false,
+"params": {
+"sel_symbol": {
+"examples": [
+"NIFTY"
+]
+},
+"instrument_type": {
+"examples": [
+"FUTIDX"
+]
+},
+"sel_exp_date": {
+"examples": [
+"2026-11-23"
+]
+}
+}
+},
+"www.moneycontrol.com/news/widget/footer/non-amp": {
+"collected": false,
+"params": {
+"react_script": {
+"examples": []
+}
+}
+},
+"www.moneycontrol.com/newsapi/mc_news.php": {
+"collected": true,
+"params": {
+"query": {
+"examples": [
+"tags_slug:(",
+"tags_slug:(\"results\" \"result-poll\" \"brok",
+"categories_slug:\"business\" AND sub_categ"
+]
+},
+"start": {
+"examples": [
+"0"
+]
+},
+"limit": {
+"examples": [
+"8"
+]
+},
+"sortby": {
+"examples": [
+"creation_date"
+]
+},
+"sortorder": {
+"examples": [
+"desc"
+]
+}
+}
+},
+"www.moneycontrol.com/stocks/company_info/get_vwap_chart_data.php": {
+"collected": true,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+},
+"sc_did": {
+"examples": [
+"IT",
+"BE03"
+],
+"tried": "RI",
+"effect": "other rows"
+}
+}
+},
+"www.moneycontrol.com/techmvc/mc_apis/mc_pricechart_homepage/news": {
+"collected": true,
+"params": {
+"sc_did": {
+"examples": [
+"BE03"
+],
+"tried": "IT",
+"effect": "other values"
+}
+}
+},
+"www.moneycontrol.com/techmvc/mc_widgets/radar": {
+"collected": false,
+"params": {
+"classic": {
+"examples": [
+"true"
+]
+}
+}
+},
+"www.niftytrader.in/api/niftytrader/Symbol/symbol-expiry-all": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+}
+}
+},
+"www.niftytrader.in/api/niftytrader/option/option-chain-data": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"nifty"
+]
+},
+"exchange": {
+"examples": [
+"nse"
+]
+},
+"expiryDate": {
+"examples": []
+},
+"atmBelow": {
+"examples": [
+"0"
+]
+},
+"atmAbove": {
+"examples": [
+"0"
+]
+}
+}
+},
+"www.niftytrader.in/api/niftytrader/symbol/today-spot-data": {
+"collected": true,
+"params": {
+"symbol": {
+"examples": [
+"NIFTY BANK"
+]
+}
+}
+},
+"www.niftytrader.in/api/niftytrader/symbol/top-gainers-data": {
+"collected": true,
+"params": {
+"fno_stock": {
+"examples": [
+"false"
+]
+}
+}
+},
+"www.niftytrader.in/api/resource/contributors-data": {
+"collected": false,
+"params": {
+"symbol": {
+"examples": [
+"midcapselect"
+]
+},
+"expiryDate": {
+"examples": [
+"2026-11-09"
+]
+}
+}
+},
+"www.niftytrader.in/ipo/api/niftytrader/Broker/top-brokers-by-type": {
+"collected": false,
+"params": {
+"broker_type": {
+"examples": [
+"1"
+]
+}
+}
+},
+"www.niftytrader.in/ipo/api/niftytrader/Other/global-search-list": {
+"collected": false,
+"params": {}
+},
+"www.niftytrader.in/ipo/api/niftytrader/broker/top5-broker-web": {
+"collected": false,
+"params": {}
+},
+"www.niftytrader.in/ipo/api/niftytrader/other/global-setting": {
+"collected": false,
+"params": {}
+},
+"www.nseindia.com/api/NextApi/apiClient": {
+"collected": false,
+"params": {
+"functionName": {
+"examples": [
+"getIndexData",
+"getGiftNifty"
+]
+},
+"type": {
+"examples": [
+"All"
+]
+}
+}
+},
+"www.nseindia.com/api/NextApi/apiClient/marketWatchApi": {
+"collected": false,
+"params": {
+"functionName": {
+"examples": [
+"getIndexList",
+"getIndicesData"
+]
+},
+"symbol": {
+"examples": [
+"NIFTY 50"
+]
+}
+}
+},
+"www.nseindia.com/api/NextApi/apiStatic": {
+"collected": false,
+"params": {
+"functionName": {
+"examples": [
+"getNotesData"
+]
+},
+"url": {
+"examples": [
+"/market-data/live-equity-market"
+]
+}
+}
+},
+"www.nseindia.com/api/NextApi/cmsHandler": {
+"collected": false,
+"params": {
+"functionName": {
+"examples": [
+"getNotificationList"
+]
+}
+}
+},
+"www.nseindia.com/api/chart-databyindex-preopen": {
+"collected": false,
+"params": {}
+},
+"www.nseindia.com/api/eventnotification": {
+"collected": false,
+"params": {}
+},
+"www.nseindia.com/api/market-data-pre-open": {
+"collected": false,
+"params": {
+"key": {
+"examples": [
+"NIFTY",
+"ALL"
+]
+}
+}
+},
+"www.nseindia.com/api/marketStatus": {
+"collected": false,
+"params": {}
+},
+"www.nseindia.com/json/liveMarket/live-preOpen.json": {
+"collected": false,
+"params": {}
+},
+"www.nseindia.in/api/NextApi/apiClient/marketWatchApi": {
+"collected": false,
+"params": {
+"functionName": {
+"examples": [
+"getIndicesData"
+]
+},
+"symbol": {
+"examples": [
+"NIFTY 50"
+]
+}
+}
+},
+"www.nseindia.in/api/corporates-corporateActions": {
+"collected": false,
+"params": {
+"index": {
+"examples": [
+"equities"
+]
+},
+"from_date": {
+"examples": [
+"01-01-2026"
+]
+},
+"to_date": {
+"examples": [
+"31-12-2026"
+]
+}
+}
+},
+"www.nseindia.in/api/holiday-master": {
+"collected": false,
+"params": {
+"type": {
+"examples": [
+"trading"
+]
+}
+}
+},
+"www.nseindia.in/api/integrated-filing-results": {
+"collected": false,
+"params": {
+"index": {
+"examples": [
+"equities"
+]
+},
+"from_date": {
+"examples": [
+"22-12-2026"
+]
+},
+"to_date": {
+"examples": [
+"29-12-2026"
+]
+},
+"type": {
+"examples": [
+"Integrated Filing- Financials"
+]
+},
+"page": {
+"examples": [
+"1"
+]
+},
+"size": {
+"examples": [
+"2000"
+]
+}
+}
+},
+"www.nseindia.in/api/market-data-pre-open": {
+"collected": false,
+"params": {
+"key": {
+"examples": [
+"ALL"
+]
+}
+}
+},
+"www.nseindia.in/api/marketStatus": {
+"collected": false,
+"params": {}
+},
+"www.tickertape.in/market-mood-index": {
+"collected": false,
+"params": {}
+},
+"www.trading80.com/technical_card/getCardInfo": {
+"collected": true,
+"params": {
+"sid": {
+"examples": [
+"640544"
+],
+"tried": "RELI",
+"effect": "empty or much shorter"
+},
+"se": {
+"examples": [
+"bse"
+]
+},
+"cardlist": {
+"examples": [
+"sectPrice_techScore,sectPrice_indiScale,"
+]
+}
+}
+}
+}

@@ -1,5 +1,6 @@
 import { getStockMapping, resolveMoneycontrolSymbol } from './stockMapping';
 import { getMoneycontrolInsights } from './moneycontrolService';
+import { fetchMcEarningsForecast, fetchMcHitsMisses, fetchMcValuation, type McHitsMisses } from './mcApiService';
 
 export interface StockInsight {
   swot?: {
@@ -85,17 +86,7 @@ export interface StockInsight {
     revenue: { date: string; high: string; low: string; avg: string; actual: string }[];
     displayLock: string;
   };
-  hitsMisses?: {
-    graphData: number[][];
-    high: string;
-    mean: string;
-    low: string;
-    displayLock: string;
-    beats?: { total: string; selected: string; unselected: string };
-    misses?: { total: string; selected: string; unselected: string };
-    inline?: { total: string; selected: string; unselected: string };
-    list?: { quarter: string; actual: string; estimates: string; surprise: string; type: string }[];
-  };
+  hitsMisses?: McHitsMisses;
   valuation?: {
     list: { heading: string; data: { eps: string; pe: string; bvps: string; pb: string; analyst: string } }[];
     displayLock: string;
@@ -120,6 +111,7 @@ export async function getStockInsights(query: string): Promise<StockInsight | nu
       }
     };
 
+    const forecast = fetchMcEarningsForecast(scId);
     const [
       swotRes,
       essentialsRes,
@@ -138,10 +130,10 @@ export async function getStockInsights(query: string): Promise<StockInsight | nu
       fetchJson(`https://priceapi.moneycontrol.com/pricefeed/techindicator/D/${scId}?fields=sentiments,pivotLevels,sma,ema`),
       fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/price-forecast?scId=${scId}&ex=N&deviceType=W`),
       fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/analyst-rating?deviceType=W&scId=${scId}&ex=N`),
-      fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/earning-forecast?scId=${scId}&ex=N&deviceType=W&frequency=12&financialType=C`),
+      forecast,
       fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/price-volume?scId=${scId}&ex=&appVersion=175`),
-      fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses?deviceType=W&scId=${scId}&ex=N&type=eps&financialType=C`),
-      fetchJson(`https://api.moneycontrol.com/mcapi/v1/stock/estimates/valuation?deviceType=W&scId=${scId}&ex=N&financialType=C`)
+      forecast.then((f) => fetchMcHitsMisses(scId, undefined, f?.basis)),
+      forecast.then((f) => fetchMcValuation(scId, undefined, f?.basis))
     ]);
 
     const result: StockInsight = {};
@@ -211,12 +203,12 @@ export async function getStockInsights(query: string): Promise<StockInsight | nu
         };
     }
 
-    if (earningForecastRes?.success === 1 && earningForecastRes.data) {
+    if (earningForecastRes) {
         result.earningsForecast = {
-            eps: earningForecastRes.data.eps || [],
-            netProfit: earningForecastRes.data.netProfit || [],
-            revenue: earningForecastRes.data.revenue || [],
-            displayLock: earningForecastRes.data.displayLock || ''
+            eps: earningForecastRes.eps || [],
+            netProfit: earningForecastRes.netProfit || [],
+            revenue: earningForecastRes.revenue || [],
+            displayLock: earningForecastRes.displayLock || ''
         };
     }
 
@@ -224,12 +216,12 @@ export async function getStockInsights(query: string): Promise<StockInsight | nu
         result.stockPriceVolume = priceVolumeRes.data.stock_price_volume_data;
     }
 
-    if (hitsMissesRes?.success === 1 && hitsMissesRes.data) {
-        result.hitsMisses = hitsMissesRes.data;
+    if (hitsMissesRes) {
+        result.hitsMisses = hitsMissesRes;
     }
 
-    if (valuationRes?.success === 1 && valuationRes.data) {
-        result.valuation = valuationRes.data;
+    if (valuationRes) {
+        result.valuation = valuationRes;
     }
 
     return result;

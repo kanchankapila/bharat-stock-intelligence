@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Fetch upcoming economic calendar events from MoneyControl and persist to:
+Fetch economic calendar events and persist them. MoneyControl lists only the current day, so the coming
+30 days for India and the US come from InvestSights (AF-20261204-07). Tables written:
   - eco_calendar          — raw event rows for reference/display
-  - macro_asset_prices    — 3 summary count features for ML consumption
+  - macro_asset_prices    — 3 summary count features for ML consumption (MoneyControl events only, as before)
 """
 
 from pydantic import BaseModel
 
+import re
 import sys
 from datetime import datetime, timedelta
 
@@ -91,7 +93,66 @@ def fetch_events() -> list[dict]:
     return events
 
 
+# ─── Coming weeks (InvestSights) ──────────────────────────────────────────────
+
+FUTURE_URL = "https://investsights.in/api/v2/market/economic-events?days_ahead=30&country={}"
+_COUNTRY = {"IN": ("IND", "India"), "US": ("USA", "United States")}
+_IMPACT = {"Low": 1, "Medium": 2, "High": 3}  # "None" marks a public holiday
+
+
+def fetch_future_events() -> list[dict]:
+    """Two calls. Always name the country: the worldwide answer is 600 KB and times out."""
+    events: list[dict] = []
+    for code in _COUNTRY:
+        try:
+            resp = cffi_req.get(FUTURE_URL.format(code), headers={"Accept": "application/json"}, impersonate="chrome110", timeout=20)
+            resp.raise_for_status()
+            events += resp.json().get("events") or []
+        except Exception as exc:
+            print(f"[EcoCalendar] WARN InvestSights {code}: {exc}", file=sys.stderr)
+    return events
+
+
+def future_rows(events: list[dict]) -> list[tuple]:
+    """eco_calendar rows. The vendor's times are UTC, ours are IST; US events of low importance are left out."""
+    now, rows = now_utc_iso(), []
+    for ev in events:
+        impact = _IMPACT.get(ev.get("importance"))
+        code, name = _COUNTRY.get(ev.get("country"), (None, None))
+        if not impact or not code or (code == "USA" and impact == 1):
+            continue
+        at = datetime.strptime(f"{ev['event_date'][:10]} {ev.get('event_time') or '00:00'}", "%Y-%m-%d %H:%M") + timedelta(hours=5, minutes=30)
+        text = [str(ev[k]) if ev.get(k) is not None else "" for k in ("actual_value", "previous_value", "forecast_value")]
+        rows.append((f"IS-{ev['id']}", at.date().isoformat(), at.strftime("%H:%M"), code, name,
+                     re.sub(r"\s*\([^)]*\)$", "", ev["title"]), "Calendar", impact, *text, "", "", now))
+    return rows
+
+
+def store_future(rows: list[tuple]) -> None:
+    if not rows:
+        return
+    executemany(_UPSERT, rows)
+    execute("""DELETE FROM eco_calendar f WHERE f.calendar_id LIKE 'IS-%' AND EXISTS (
+                 SELECT 1 FROM eco_calendar m WHERE m.calendar_id NOT LIKE 'IS-%' AND m.event_date = f.event_date
+                    AND m.country = f.country AND m.event_name = f.event_name)""")
+
+
 # ─── Persist ──────────────────────────────────────────────────────────────────
+
+_UPSERT = """INSERT INTO eco_calendar
+               (calendar_id, event_date, event_time, country, country_name,
+                event_name, category, impact, actual, previous, consensus,
+                reference, symbol, fetched_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(calendar_id) DO UPDATE SET
+             event_date=excluded.event_date,
+             event_time=excluded.event_time,
+             actual=excluded.actual,
+             previous=excluded.previous,
+             consensus=excluded.consensus,
+             impact=excluded.impact,
+             fetched_at=excluded.fetched_at"""
+
 
 def _upsert_eco_calendar(events: list[dict]) -> None:
     now = now_utc_iso()
@@ -119,19 +180,7 @@ def _upsert_eco_calendar(events: list[dict]) -> None:
         return
 
     executemany(
-        """INSERT INTO eco_calendar
-               (calendar_id, event_date, event_time, country, country_name,
-                event_name, category, impact, actual, previous, consensus,
-                reference, symbol, fetched_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(calendar_id) DO UPDATE SET
-             event_date=excluded.event_date,
-             event_time=excluded.event_time,
-             actual=excluded.actual,
-             previous=excluded.previous,
-             consensus=excluded.consensus,
-             impact=excluded.impact,
-             fetched_at=excluded.fetched_at""",
+        _UPSERT,
         rows,
     )
 
@@ -210,6 +259,9 @@ def main() -> None:
     ]
 
     _upsert_eco_calendar(events)
+    future = future_rows(fetch_future_events())
+    store_future(future)
+    print(f"[EcoCalendar] InvestSights: {len(future)} events for India and the US, last {max((r[1] for r in future), default='none')}")
     high3, india7, crit1 = _compute_and_upsert_macro_features(upcoming)
 
     print(

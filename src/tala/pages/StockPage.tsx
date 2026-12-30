@@ -4,6 +4,7 @@ import { ShieldAlert } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { DASH, ago, frac, n0, num, parseJson, pct, price, prob, rupees, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
+import { debtToEquityRatio } from '../../lib/format';
 import {
   buildTradePlan,
   classifyAction,
@@ -547,38 +548,30 @@ function TechnicalsTab({ q, sym, series }: { q: any; sym: string; series: { date
 }
 
 function FundamentalsTab({ sym, q }: { sym: string; q: any }) {
-  const { data: ratios } = trpc.getRatios.useQuery({ symbol: sym }, { staleTime: 10 * 60_000, retry: false });
   const { data: corp } = trpc.getCorporateActionsCalendar.useQuery(
     { daysBack: 0, daysForward: 90 },
     { staleTime: 3600_000 },
   );
   const actions: any[] = Array.isArray(corp) ? corp : [];
 
+  // Stored units: ROE, margin and growth are fractions, debt to equity and dividend yield are percents.
   const kpis: [string, unknown, string][] = [
     ['Market cap', q?.market_cap, 'rupees'],
     ['Trailing P/E', q?.trailing_pe, 'x'],
     ['Forward P/E', q?.forward_pe, 'x'],
-    ['ROE', q?.return_on_equity, 'pct'],
-    ['Operating margin', q?.operating_margins, 'pct'],
-    ['Revenue growth', q?.revenue_growth, 'pct'],
-    ['Debt / equity', q?.debt_to_equity, 'x'],
+    ['ROE', q?.return_on_equity, 'fraction'],
+    ['Operating margin', q?.operating_margins, 'fraction'],
+    ['Revenue growth', q?.revenue_growth, 'fraction'],
+    ['Debt / equity', debtToEquityRatio(q?.debt_to_equity), 'x'],
     ['Dividend yield', q?.dividend_yield, 'pct'],
     ['EPS (TTM)', q?.eps_ttm, 'x'],
     ['52W high', q?.fifty_two_week_high, 'price'],
     ['52W low', q?.fifty_two_week_low, 'price'],
   ];
 
-  const ratioEntries = useMemo(
-    () =>
-      ratios && !Array.isArray(ratios)
-        ? Object.entries(ratios as Record<string, unknown>).filter(([, v]) => num(v) !== null).slice(0, 26)
-        : [],
-    [ratios],
-  );
-
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+    <div className="grid gap-3">
+      <div>
         <Panel dense eyebrow="VALUATION" title="Key ratios">
           <DataTable
             rows={kpis}
@@ -592,7 +585,7 @@ function FundamentalsTab({ sym, q }: { sym: string; q: any }) {
                 const n = num(r[1]);
                 if (n === null) return <span className="tnum font-mono text-[11px] text-mark-4">{DASH}</span>;
                 if (r[2] === 'rupees') return <span className="tnum font-mono text-[11px] text-mark">{rupees(n)}</span>;
-                if (r[2] === 'pct') return <span className="tnum font-mono text-[11px] text-mark">{pct(n)}</span>;
+                if (r[2] === 'pct' || r[2] === 'fraction') return <span className="tnum font-mono text-[11px] text-mark">{pct(r[2] === 'pct' ? n : n * 100)}</span>;
                 if (r[2] === 'price') return <span className="tnum font-mono text-[11px] text-mark">{price(n)}</span>;
                 return <span className="tnum font-mono text-[11px] text-mark">{n0(n, 2)}</span>;
               } },
@@ -625,23 +618,6 @@ function FundamentalsTab({ sym, q }: { sym: string; q: any }) {
           />
         </Panel>
       </div>
-
-      <Panel eyebrow="PROVIDER" title="Vendor ratio set">
-        {ratioEntries.length === 0 ? (
-          <p className="py-6 text-center text-[11px] leading-relaxed text-mark-4">
-            No provider ratio set for this symbol - the vendor mapping may not cover it.
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            {ratioEntries.map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-[10px] text-mark-3">{k.replace(/_/g, ' ')}</span>
-                <span className="tnum shrink-0 font-mono text-[11px] text-mark-2">{num(v)!.toFixed(2)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Panel>
     </div>
   );
 }

@@ -35,7 +35,22 @@ def leads(sections, rows, unused, fields):
     return out
 
 
-def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses):
+def not_collected(ext, ends, verdicts, unmapped):
+    """The section on endpoints we do not store."""
+    out = []
+    for v, label in verdicts.items():
+        hits = [e for e in ends if e["verdict"] == v]
+        rows = [(e["vendor"], f"`{e['address'].split('//', 1)[1]}`" + ("" if e["access"] == "open" else f" ({e['access']})"), e["gives"], e["why"]) for e in hits]
+        out.append(f"**{label}: {len(hits)} addresses**\n\n" + table(["Vendor", "Address", "Gives", "Why"], rows))
+    review = sum(any(unmapped in str(x) for x in r.values()) for r in ext)
+    return f"""{len(ends)} addresses with {len(ext):,} keys that vendors offer and no table holds, from the URL list of 2026-12-29. In the CSV their table name starts with `external.`
+and their status is `Not collected`; {review} keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
+`login` marks NiftyTrader addresses that answer "Unauthorized" without an account. Which source can stand in for which: `docs/data-source-options.md`.
+
+""" + "\n\n".join(out)
+
+
+def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses, ext, ends, verdicts):
     T, C, URL, PROV, MEAN, UNIT, CAV, ST = (fields[i] for i in (0, 1, 4, 5, 7, 8, 10, 11))
     is_path = lambda r: "." in r[C] or "[" in r[C] or "<" in r[C]
     columns = sum(i["columns"] for i in info.values())
@@ -91,7 +106,7 @@ def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses):
 What the platform stores, where each field comes from, what it means and whether a signal uses it.
 Captured {cache['captured_at'][:10]} from the live databases. This page is generated: change the sources listed under "How it is built", then rebuild.
 
-**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, {n(len(rows))} rows and 12 fields.** This page is the overview and the audit.
+**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, {n(len(rows))} rows and 12 fields, plus {n(len(ext))} rows for keys we do not collect.** This page is the overview and the audit.
 The CSV holds sample values from vendors, so it stays on this machine and is not committed. Build it with the commands below.
 
 ## Find a field
@@ -146,6 +161,10 @@ Vendors define these differently, so use the source of truth and do not mix.
 
 {table(["Quantity", "Use", "Also found in", "Traps"], [(g["name"], g["truth"], f"{len(g['in'])} tables", g["why"]) for g in over.groups])}
 
+## Offered by vendors, not collected
+
+{not_collected(ext, ends, verdicts, unmapped)}
+
 ## Always empty
 
 Tables with no rows: {", ".join(f"`{t}`" for t in whole)}.
@@ -172,7 +191,7 @@ backend-python/venv/Scripts/python.exe scripts/build_datamap.py --check         
 ```
 
 Column meanings come from `src/server/ontology/dictionary/`. Everything else is in `src/server/ontology/datamap/`: `json_meanings.txt` (keys), `extra_columns.txt`
-(views and `bharat_alpha`), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
+(views and `bharat_alpha`), `external_*` (endpoints we do not store), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
 address is not in the file it cites, or a job does not exist.
 
 ## Tables in `bharat_intel`
@@ -187,3 +206,53 @@ address is not in the file it cites, or a job does not exist.
 
 {index("alpha.")}
 """
+
+
+IDS = """| Vendor | Id | Reliance | Where we store it | Names in addresses |
+|---|---|---|---|---|
+| NSE (our own key) | symbol | RELIANCE | `nse_stocks.symbol` | symbol |
+| MoneyControl | company code | RI | `nse_stocks.mcsymbol` | scId, sc_id, sc_did, scIdList, id |
+| MoneyControl | index number | 9 = Nifty 50, 4 = Sensex, 23 = Bank Nifty, 7 = Nifty 500 | `index_provider_map` | indexId, indId, indexIds |
+| Trendlyne | company number, and its name in the path | 1127 | `nse_stocks.tlid`, `tlname` | pk, in the path, stockIdList |
+| MarketsMojo, Trading80 | company number | 605152 | `nse_stocks.stockid` | sid, stockID |
+| Economic Times | company number | 13215 | `nse_stocks.companyid` | companyid, companyId |
+| Tickertape | short code | RELI | `nse_stocks.tickertape_sid` | sid, sids |
+| BSE | scrip code | 500325 | `nse_stocks.scripcode` | in the path |
+| CMOTS | company number | 476 | `nse_stocks.cocode` | in the path |
+| NiftyTrader | NSE symbol, or index name in lower case | reliance, nifty | none needed | symbol, symbolName, index_code |
+| Upstox | NSE_EQ and the ISIN | NSE_EQ\\|INE002A01018 | `nse_stocks.isin` | in the path |"""
+
+
+def params_page(meanings: dict, ends: dict, canon) -> str:
+    """docs/data-source-parameters.md: what every request parameter selects, and what changing it did."""
+    code = lambda x: "`" + str(x).replace("|", "\\|").replace("`", "'") + "`"  # noqa: E731
+    used = collections.defaultdict(lambda: [0, collections.Counter(), [], collections.Counter()])
+    for e in ends.values():
+        for n, q in e["params"].items():
+            u = used[canon(n)]
+            u[0] += 1
+            u[1][n.removeprefix("body:")] += 1
+            u[2] += [x for x in q["examples"] if x not in u[2]]
+            u[3][q.get("effect", "not tried")] += 1
+    out = ["# Request parameters of the vendor addresses", "", "Generated by `scripts/build_datamap.py`; edit `src/server/ontology/datamap/request_params.txt`, not this page.", "",
+           "Another value of a parameter gives another answer, so an address alone does not say what the data is. On 2026-12-29 one value at a time was changed "
+           "on the addresses that take a plain request and the two answers were compared.", "",
+           "How to read the effect: **no change** = drop it or ignore it. **empty or much shorter** = often a value from the wrong id scheme, not missing data. "
+           "**refused** = the vendor accepts only its own list of values. **not tried** = known from the captured example only.", "", "## Which id each vendor wants", "", IDS, "",
+           "An id must be proven by ISIN, never guessed from the name.", "", "## What each parameter means", "", "A question mark at the end means the meaning is inferred and unconfirmed.", "",
+           "| Parameter | Selects | Meaning | Example values | Effect when changed (addresses) |", "|---|---|---|---|---|"]
+    for k, (n, names, ex, eff) in sorted(used.items(), key=lambda x: (-x[1][0], x[0])):
+        kind, meaning = meanings[k]
+        out.append(f"| {', '.join(code(x) for x, _ in names.most_common(4))} | {kind} | {meaning.replace('|', chr(92) + '|')} | {', '.join(map(code, ex[:4])) or '-'} | {', '.join(f'{a} {b}' for a, b in eff.most_common())} |")
+    out += ["", "## Every address", "", "**ours** = we already collect or read it live.", ""]
+    by = collections.defaultdict(list)
+    for a, e in ends.items():
+        by[a.split("/")[0]].append((a, e))
+    for host in sorted(by):
+        out += [f"### {host}", "", "| Path | Parameters: example, effect of another value |", "|---|---|"]
+        for a, e in sorted(by[host]):
+            qs = [f"{n} = {', '.join(map(code, q['examples'])) or 'blank'}" + (f" ({q['tried']}: {q['effect']})" if "effect" in q else "") for n, q in sorted(e["params"].items())]
+            qs += [f"part {n} of the path = {code(q['from'])} ({q['tried']}: {q['effect']})" for n, q in e.get("in_path", {}).items()]
+            out.append(f"| {code('/' + a.partition('/')[2])}{' **ours**' if e['collected'] else ''} | {'; '.join(qs) or 'none'} |")
+        out.append("")
+    return "\n".join(out) + "\n"

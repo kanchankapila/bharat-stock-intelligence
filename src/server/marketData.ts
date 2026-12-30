@@ -83,18 +83,6 @@ export async function fetchIndexSpot(symbol: string, exchange?: string) {
 }
 
 
-export async function fetchMCRatios(symbol: string) {
-  const map = getStockMapping(symbol);
-  if (!map) throw new Error("Stock mapping not found for symbol: " + symbol);
-  
-  console.log(`[MONEYCONTROL] Fetching ratios for ${symbol} using scId: ${map.mcsymbol}`);
-  // https://www.moneycontrol.com/mc/widget/mcfinancials/getFinancialData?classic=true&referenceId=ratios&requestType=S&scId=BE03&frequency=3
-  console.log(`[MONEYCONTROL] Fetching ratios for ${symbol} using scId: ${map.mcsymbol}`);
-  // https://www.moneycontrol.com/mc/widget/mcfinancials/getFinancialData?classic=true&referenceId=ratios&requestType=S&scId=${map.mcsymbol}&frequency=3
-  const url = `https://www.moneycontrol.com/mc/widget/mcfinancials/getFinancialData?classic=true&referenceId=ratios&requestType=S&scId=${map.mcsymbol}&frequency=3`;
-  return mcFetchJson(url, 3, symbol);
-}
-
 export async function fetchETShareholding(symbol: string) {
   const map = getStockMapping(symbol);
   if (!map) return null;

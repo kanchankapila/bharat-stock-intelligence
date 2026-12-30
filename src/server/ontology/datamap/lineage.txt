@@ -50,7 +50,7 @@ stock_fundamentals | fundamentalsSyncService.ts~quoteSummary
 index_max_pain | mc_index_oi_fetcher.py~oi-change-chart ;; nt_oi_snapshot_fetcher.py~oi-time-range
 index_option_oi | mc_index_oi_fetcher.py~oi-change-chart
 index_provider_map | sync_mc_index_map.py~get-indices-list ;; sync_tl_index_map.py~global-indices-analysis ;; sync_nt_fno_symbols.py~stock-index-data
-index_valuation | nifty_pe_fetcher.py~graph/pe ;; nifty_pe_fetcher.py~graph/pb ;; nifty_pe_fetcher.py~fundamentals/overview ;; nifty_pe_fetcher.py~PE_TTM_SHARE_NOW ;; nifty_pe_fetcher.py~PBV_A_SHARE_NOW ;; nifty_pe_fetcher.py~EPS_TTM
+index_valuation | nifty_pe_fetcher.py~ind_close_all_ ;; nifty_pe_fetcher.py~graph/pe ;; nifty_pe_fetcher.py~graph/pb ;; nifty_pe_fetcher.py~fundamentals/overview ;; nifty_pe_fetcher.py~PE_TTM_SHARE_NOW ;; nifty_pe_fetcher.py~PBV_A_SHARE_NOW ;; nifty_pe_fetcher.py~EPS_TTM
 insider_trades | moneycontrol_fetcher.py~mcinsider ;; tickertape_deals_fetcher.py~stocks/deals
 institutional_deal_signals | institutional_deals_fetcher.py~deals/insight?
 intraday_breadth_snapshots | -

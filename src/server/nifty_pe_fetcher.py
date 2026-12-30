@@ -1,9 +1,12 @@
 """
 Index PE/PB/EPS Fetcher
 ========================
-Fetches index valuation data (PE, PB, EPS) from two sources:
+Fetches index valuation data (PE, PB, dividend yield, EPS) from three sources:
 
-  1. MoneyControl fundamentals API — PE/PB graph (1Y history per call)
+  0. NSE's daily index file, for every NSE index: one request a day, the official figures (AF-20261229-14)
+     https://nsearchives.nseindia.com/content/indices/ind_close_all_DDMMYYYY.csv
+
+  1. For BSE indices, and for NSE ones when the file cannot be read: MoneyControl fundamentals API — PE/PB graph (1Y history per call)
      https://api.moneycontrol.com/mcapi/v1/indices/fundamentals/graph/pe?indId=9&duration=1Y
      https://api.moneycontrol.com/mcapi/v1/indices/fundamentals/graph/pb?indId=9&duration=1Y
      Also overview: https://api.moneycontrol.com/mcapi/v1/indices/fundamentals/overview?indId=9
@@ -17,7 +20,7 @@ Trendlyne tlid for major indices:
   1887 = NIFTY 50, 1888 = NIFTY BANK, 1892 = NIFTY IT, 1893 = NIFTY PHARMA
 
 Writes to `index_valuation` table.
-Run:  python nifty_pe_fetcher.py              # last 30 days from MC
+Run:  python nifty_pe_fetcher.py              # last week from NSE, last 30 days from MC
       python nifty_pe_fetcher.py --full       # full history from Trendlyne
       python nifty_pe_fetcher.py --days 365   # last 365 days from MC
 """
@@ -25,7 +28,10 @@ Run:  python nifty_pe_fetcher.py              # last 30 days from MC
 from pydantic import BaseModel
 
 import argparse
+import csv
 import datetime
+import io
+import re
 import time
 
 import requests
@@ -48,6 +54,69 @@ TL_HEADERS = {
 
 MC_FUND_BASE = "https://api.moneycontrol.com/mcapi/v1/indices/fundamentals"
 TL_CHART_BASE = "https://trendlyne.com/mapp/v1/stock/chart-data"
+
+NSE_FILE = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{:%d%m%Y}.csv"
+# NSE's printed name, letters and digits only, where it differs from ours.
+NSE_NAMES = {
+    "NIFTY200MOMENTUM30": "NIFTY200MOM30", "NIFTY500MULTICAP502525": "NIFTY500MUL", "NIFTYTOTALMARKET": "NIFTY750",
+    "NIFTYALPHALOWVOLATILITY30": "NIFTYALPHALOW30", "NIFTYCAPITALMARKETS": "NIFTYCAPMARKET", "NIFTYCOMMODITIES": "NIFTYCOMDTY",
+    "NIFTYCONSUMERDURABLES": "NIFTYCONSDURBL", "NIFTYINDIACONSUMPTION": "NIFTYCONSUMP", "NIFTYFINANCIALSERVICES": "NIFTYFINSRV",
+    "NIFTYFINANCIALSERVICES2550": "NIFTYFINSRV2550", "NIFTYHEALTHCAREINDEX": "NIFTYHEALTHCARE", "NIFTYINDIADIGITAL": "NIFTYINDDIGITAL",
+    "NIFTYINDIAMANUFACTURING": "NIFTYINDIAMFG", "NIFTYINFRASTRUCTURE": "NIFTYINFRA", "NIFTYLARGEMIDCAP250": "NIFTYLARGEMID250",
+    "NIFTYMIDCAP150QUALITY50": "NIFTYM150QLTY50", "NIFTYMIDCAPSELECT": "NIFTYMIDSELECT", "NIFTYMIDSMALLCAP400": "NIFTYMIDSML400",
+    "NIFTYPRIVATEBANK": "NIFTYPVTBANK", "NIFTYSERVICESSECTOR": "NIFTYSRVR",
+}
+
+
+def _today() -> datetime.date:
+    return datetime.date.today()
+
+
+def nse_index_name(printed: str) -> str:
+    key = re.sub(r"[^A-Z0-9]", "", printed.upper())
+    return NSE_NAMES.get(key, key)
+
+
+def _num(v) -> float | None:
+    try:
+        return float(str(v).replace(",", ""))
+    except ValueError:
+        return None  # NSE prints "-" for an index without the ratio
+
+
+def parse_nse_file(text: str, names: set[str]) -> dict[str, dict[str, dict]]:
+    """{index_name: {date: {pe, pb, div_yield, eps}}} for the indices in `names`. EPS is close / P/E."""
+    out: dict[str, dict[str, dict]] = {}
+    for r in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        name, pe = nse_index_name(r["Index Name"]), _num(r["P/E"])
+        if name not in names or not pe:
+            continue
+        day = datetime.datetime.strptime(r["Index Date"].strip(), "%d-%m-%Y").date().isoformat()
+        close = _num(r["Closing Index Value"])
+        out[name] = {day: {"pe": pe, "pb": _num(r["P/B"]), "div_yield": _num(r["Div Yield"]),
+                           "eps": round(close / pe, 2) if close else None}}
+    return out
+
+
+def fetch_nse(names: set[str], days: int = 7) -> dict[str, dict[str, dict]]:
+    """The last `days` calendar days of NSE's index file. A 404 is a holiday or a file not out yet; a later run fills it."""
+    out: dict[str, dict[str, dict]] = {}
+    for back in range(days):
+        day = _today() - datetime.timedelta(days=back)
+        if day.weekday() > 4:
+            continue
+        try:
+            r = requests.get(NSE_FILE.format(day), headers={"User-Agent": TL_HEADERS["User-Agent"]}, timeout=20)
+            if r.status_code == 404:
+                continue
+            r.raise_for_status()
+            for name, rows in parse_nse_file(r.text, names).items():
+                out.setdefault(name, {}).update(rows)
+        except Exception as e:
+            print(f"[PE] NSE index file {day}: {e}", file=sys.stderr)
+        time.sleep(0.4)
+    return out
+
 
 def _build_index_map() -> dict[int, tuple[str, int | None]]:
     """Load MC PE index map from DB, combining mc_pe + trendlyne provider IDs.
@@ -191,13 +260,16 @@ def fetch_mc_pe_pb(ind_id: int, days: int = 365) -> dict[str, dict]:
             print(f"[PE] MC {metric} fetch error for indId={ind_id}: {e}", file=sys.stderr)
         time.sleep(0.4)
 
+    # The point dated the day of the run repeats the session before (P/B cut to one decimal), holidays included.
+    today = _today().isoformat()
+    combined = {d: v for d, v in combined.items() if d < today}
+
     # Also fetch overview for latest EPS / div yield
     try:
         r = requests.get(f"{MC_FUND_BASE}/overview?indId={ind_id}", headers=MC_HEADERS, timeout=15)
         r.raise_for_status()
         ov = r.json().get("data") or {}
-        today = datetime.date.today().isoformat()
-        entry = combined.setdefault(today, {})
+        entry = combined[max(combined)] if combined else {}  # the overview is as old as the graph's last session
         # BUG FOUND 2026-08-07 (dead-column sweep): both keys were guessed wrong against MC's
         # real overview response (live-verified for indId=9/NIFTY50: {"div_yield":"1.27",
         # "ttmEps":"1,177.32", ...} -- no "divYield" or "eps" key exists at all). div_yield was
@@ -254,11 +326,16 @@ def run(days: int = 30, full: bool = False):
     _ensure_table()
     now = datetime.datetime.now().isoformat()
     total = 0
+    index_map = _build_index_map()
+    official = {} if full else fetch_nse({name for name, _ in index_map.values()}, 7)
+    print(f"[PE] NSE index file: {len(official)} indices")
 
-    for ind_id, (index_name, tlid) in _build_index_map().items():
+    for ind_id, (index_name, tlid) in index_map.items():
         combined: dict[str, dict] = {}
 
-        if full and tlid:
+        if index_name in official:
+            combined = official[index_name]
+        elif full and tlid:
             # Full history from Trendlyne
             for tl_metric, col in [
                 ("PE_TTM_SHARE_NOW", "pe"),
@@ -319,7 +396,8 @@ def run(days: int = 30, full: bool = False):
             records,
         )
         total += len(records)
-        time.sleep(0.8)
+        if index_name not in official:
+            time.sleep(0.8)
 
     print(f"[PE] Done — {total} total rows written to index_valuation.")
 

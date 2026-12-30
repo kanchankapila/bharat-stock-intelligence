@@ -1,0 +1,36 @@
+company quarters 77673 | companies 2438 | with a bonus 1847 | looks like an unrecorded bonus, dropped 139
+price rows moved to a current symbol 35578
+sessions 4012 2010-10-01 2026-12-24 names 4166 previous closes corrected 21 one-day moves beyond the limit 376
+      eligible  g_known  issuers  buybacks
+year                                      
+2013       197       26        3         0
+2014       306      107        9         4
+2015       328      126       14         4
+2016       342      134       14         4
+2017       458      205       17         9
+2018       426      210       26        12
+2019       339      240       12        18
+2020       442      343       20        24
+2021       675      547       51        30
+2022       684      566       63        20
+2023       818      705       58        30
+2024      1038      918      116        31
+2025      1006      889      133        20
+2026      1145     1018      150        15
+no usable month 2013-06-28
+no usable month 2013-07-31
+no usable month 2013-08-30
+mean names 444 issuers 50 buybacks 16.5 | benchmark 1.6 % a month
+H1 issuers minus benchmark, gross          months 141 +0.07% (t +0.32) | to 2019 -0.23% (t -0.62) | from 2020 +0.28% (t +1.13)
+H2 buybacks minus benchmark, net           months 104 +0.22% (t +0.85) | to 2019 +0.46% (t +0.66) | from 2020 +0.16% (t +0.57)
+random group                               months 141 -0.04% (t -0.26) | to 2019 -0.33% (t -1.10) | from 2020 +0.17% (t +1.12)
+H2 FAIL (t +0.85, bar 1.96; right sign in 50% of years)
+H1 FAIL (t -0.32, bar 1.645; right sign in 38% of years)
+descriptive:
+  H1 at 10%                                months 107 -0.24% (t -0.98) | to 2019 -0.72% (t -1.37) | from 2020 -0.02% (t -0.07)
+  H1 at 20%                                months  75 -0.29% (t -1.03) | to 2019 -1.11% (t -1.19) | from 2020 -0.25% (t -0.83)
+  H1 without financials                    months 141 +0.10% (t +0.49) | to 2019 -0.19% (t -0.49) | from 2020 +0.31% (t +1.32)
+  H1 at Rs 50 crore                        months  77 +0.18% (t +0.51) | to 2019 -2.87% (t -2.39) | from 2020 +0.53% (t +1.57)
+  issuers minus non-issuers, same momentum months 156 +0.03% (t +0.13) | to 2019 -0.23% (t -0.48) | from 2020 +0.27% (t +1.03)
+  buybacks before costs                    months 104 +0.35% (t +1.32) | to 2019 +0.60% (t +0.86) | from 2020 +0.28% (t +1.00)
+{2013: nan, 2014: 0.41, 2015: -1.01, 2016: -0.3, 2017: 0.18, 2018: -1.58, 2019: 1.81, 2020: 1.12, 2021: 0.23, 2022: -0.29, 2023: 0.35, 2024: 0.26, 2025: -0.54, 2026: 0.95}

@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 /** Real SQL against the vitest throwaway schema: no new position at a price band, or for five sessions after a bonus or split. */
 if (!process.env.VITEST_PG_SCHEMA) {
@@ -7,7 +8,24 @@ if (!process.env.VITEST_PG_SCHEMA) {
 const mockLive = vi.hoisted(() => vi.fn());
 vi.mock('../liveQuotes', () => ({ loadLiveQuotes: mockLive }));
 
-const { dbExec, dbRun } = await import('../dbAsync');
+// A private copy of the tables: other test files empty nse_stocks, stock_ohlcv and unified_recommendations while this one runs.
+const shared = process.env.VITEST_PG_SCHEMA, own = `${shared}_eb`;
+const admin = new pg.Client({ connectionString: process.env.VITEST_PG_URL });
+await admin.connect();
+await admin.query(`CREATE SCHEMA "${own}";
+  DO $$ DECLARE t text; BEGIN
+    FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = '${shared}' LOOP
+      EXECUTE format('CREATE TABLE %I.%I (LIKE %I.%I INCLUDING ALL)', '${own}', t, '${shared}', t);
+    END LOOP;
+  END $$;
+  INSERT INTO "${own}".__vitest_meta SELECT * FROM "${shared}".__vitest_meta`);   // lets globalSetup reap it after a crash
+process.env.VITEST_PG_SCHEMA = own;
+afterAll(async () => {
+  await admin.query(`DROP SCHEMA "${own}" CASCADE`);
+  await admin.end();
+});
+
+const { dbRun } = await import('../dbAsync');
 const { fetchCircuitLocks } = await import('../tradeFacts');
 const { fetchEntryBlocks } = await import('../planGuard');
 const { createCallerFactory } = await import('../trpc');
