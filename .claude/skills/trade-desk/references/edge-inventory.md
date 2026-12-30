@@ -20,6 +20,7 @@ measurement. Do not trade it on the old figure.
 | Lead | Use today |
 |---|---|
 | Bonus and split announcers lag matched stocks for about 5 sessions (AF-20261220-17) | a reason to delay a new buy; not a short |
+| Stocks joining the Nifty 500, from the announcement to the effective date (AF-20261230-21) | none. +2.07% net against similar stocks, but half the events lose and the stock itself gained only 0.33% from 2019 |
 | Post-results drift on profit growth, 21 sessions (AF-20261008-42) | forward test, verdict 2027-06-30 |
 | Closed at the day's high, held overnight, Rs 25 cr and above (AF-20261217-12) | forward test, about four years. Next-day follow-through after a high is negative |
 | Momentum 12-1 and book-to-price, monthly | positive on 2021-2026, fading in 2025-2026; momentum failed on 2011-2020 |

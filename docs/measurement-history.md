@@ -4778,3 +4778,10 @@ The live rule stays; final read at 100 sessions.
 
 - **2026-12-29 — measured bid-ask spread (`research/out/spread-20261229/`).** Half-spread, one way, median stock: 2.49 bps at Rs 10-50 cr of daily value (5 stocks only), 1.76 at Rs 50-250 cr (132), 1.19 above Rs 250 cr (81),
   from 11,140 order books on 18 sessions. The cost table already assumed about this much: on 2026-12-29 the new floors raise the estimate on 115 of 948 ranked stocks, by 0.02 percentage points at most. Past backtests were not re-run. Below Rs 10 cr it still rests on one afternoon.
+
+- **2026-12-30 — stocks that join or leave an NSE index (AF-20261230-21; `docs/audits/2026-12-30-index-changes-preregistration.md`, committed first, run once).** 129 NSE Indices releases from 2010-10 to 2026-12 change a
+  broad index: 4,297 stock-events with announcement and effective dates. Buy the next open after the announcement, sell at the close before the effective date (about 22 sessions), against 20 matched stocks,
+  Rs 5 cr names, one observation a month with 3 or more events, Holm over three. Joins Nifty 500: +2.07% net of 0.50% (t 3.06, 31 months, 369 events; +2.60% to 2018, +1.70% from 2019), frozen PASS.
+  Joins Nifty 50 or 100: +0.86% net (t 1.07, -0.03% from 2019), FAIL. Leaves Nifty 50 or 100: -0.77% (t -0.79), FAIL. Leaves Nifty 500: -3.05% (t -3.58) on 19 months, LOW-DATA. Random stocks on the same
+  dates: +0.10%, -0.06% and -0.12% before costs. Judged a lead, not a buy rule: 49% of events beat their controls after costs, the mean is about zero without the best 5% of events, about +0.9% net (t about 1.4) with every
+  event counted by half-year, and the stock's own return is +0.33% net from 2019. Moves between the Nifty 200, Midcap and Smallcap tiers (1,597 events) got no verdict; none was clear.
