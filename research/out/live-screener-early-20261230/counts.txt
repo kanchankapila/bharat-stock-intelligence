@@ -1,0 +1,6 @@
+sessions 73 (2026-09-01 to 2026-12-29), judged after the first 25: 48; stocks a day (middle) 1108; stock-days 80592 of 188078; dropped {'no bars or daily history': 15053, 'under Rs 5 crore a day': 86692, 'on a surveillance list today': 4882, "15:15 price over 3% from the day's close": 631, 'no trading range in the entry bar': 160, 'split, bonus or rights within a session': 68}
+inputs: 27 without the live screen, 41 filters; pre-open prices on 72 sessions; middle cost 0.183%
+  nteod_gain5: 66 sessions, listed 1203, ours 1198, both 1198
+  ntlive_eod_gain5: 70 sessions, listed 1275, ours 1263, both 1221
+  end-of-day strong (up 5% or more): 2.78% of stock-days; weak: 2.00%
+  sessions in which a filter names nobody: {'orb5minHigh': 72}
