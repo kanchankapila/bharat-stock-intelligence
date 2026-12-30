@@ -274,12 +274,6 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
 
   // Same story for ml-weekly-retrain's (cron '0 5 * * 0') StepTracker sub-steps.
   { jobName: 'ml-ensemble-train', label: 'ML Weekly Retrain: Ensemble Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
-  // This T.run() sibling (queues.ts) was missing from this list entirely, so it fell
-  // through to getStaleJobs()'s flat 26h legacy threshold instead of this file's cron-aware
-  // getLateJobs() -- false-positiving "STALE" every week between Saturday runs (found live
-  // 2026-08-21: backtest-optimizer logged STALE at ~77-83h while job_heartbeat showed
-  // last_status='success' from the prior Saturday, no real failure).
-  { jobName: 'exit-policy-train', label: 'ML Weekly Retrain: Exit Policy Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
   // cs-ranker-train removed 2026-08-31: model deactivated (its 0.176 rank correlation was misread as
   // an AUC, retest AF-20261227-23) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
   { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: '30 8 * * 0', graceMinutes: 180, critical: false },

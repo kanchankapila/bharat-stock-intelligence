@@ -3412,8 +3412,10 @@ def train_ensemble(X: pd.DataFrame, y: pd.Series, dates: pd.Series | None = None
         print(f"[Ensemble]   Insufficient data for a held-out test (n={len(X)}); reporting CV only.")
 
     # ── Production model: refit on ALL data; CV metric is the purged-OOF AUC ──
+    # After a tuned run by hand cv_auc is flattered: tuning saw most of these rows, and the promotion gate
+    # compares cv_auc. So the weekly job does not tune (AF-20261230-33).
     fitted, meta, auc, acc, imp = _fit_stack(
-        X, y, spw, embargo, sample_weight=weights, dates=dates, horizon_days=horizon_days
+        X, y, spw, embargo, sample_weight=weights, tuned_params=tuned_params, dates=dates, horizon_days=horizon_days
     )
     print(f"[Ensemble]   Stacking purged-OOF AUC={auc:.4f}  Accuracy={acc:.4f}  (embargo={embargo})")
 

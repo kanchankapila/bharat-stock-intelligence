@@ -15,7 +15,6 @@ describe('promotion-gate training steps are tracked by StepTracker, not a bare .
   const src = readFileSync(join(__dirname, '..', 'queues.ts'), 'utf8');
 
   it.each([
-    ['exit-policy-train', "runPython('exit_policy.py', ['--train']"],
     ['breakout-classifier-train', "runPython('breakout_classifier.py', ['--train']"],
   ])('%s wraps its runPython call in T.run(...)', (stepName, callSnippet) => {
     const idx = src.indexOf(callSnippet);
@@ -32,7 +31,7 @@ describe('promotion-gate training steps are tracked by StepTracker, not a bare .
 describe('ml-ensemble-train budget covers its measured runtime', () => {
   const src = readFileSync(join(__dirname, '..', 'queues.ts'), 'utf8');
   it('allows about twice the 77.6 min standalone run', () => {
-    const m = src.match(/runPython\('ml_ensemble\.py', \['--train', '--tune', '--score'[^\]]*\], (\d+) \* 60_000\)/);
+    const m = src.match(/runPython\('ml_ensemble\.py', \['--train', '--score'[^\]]*\], (\d+) \* 60_000\)/);
     expect(m, 'ml_ensemble.py --train call not found in queues.ts').not.toBeNull();
     expect(Number(m![1])).toBeGreaterThanOrEqual(150);
   });
@@ -47,6 +46,15 @@ describe('nightly model chain does no redundant or retired work', () => {
   it('scores breakout_classifier exactly once', () => {
     expect(calls("runPython('breakout_classifier.py', ['--score']")).toBe(1);
     expect(calls("'--train', '--score']")).toBe(0);
+  });
+
+  it('does not train exit_policy.py, whose output has no reader (AF-20261230-35)', () => {
+    expect(calls("runPython('exit_policy.py'")).toBe(0);
+  });
+
+  // AF-20261230-33: the promotion gate compares cv_auc, which tuning would score on the rows it tuned on.
+  it('trains the ensemble without --tune', () => {
+    expect(calls("'--tune'")).toBe(0);
   });
 
   it('does not schedule movement_predictor.py', () => {
