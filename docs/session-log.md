@@ -13648,6 +13648,11 @@ Corrected in code and in stored rows: futures open interest (`bharat_alpha`, fea
 Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
 Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.
 
+## 2026-12-30 (Claude) - can a long-term list be tested? (AF-20261230-26)
+
+Study only, nothing fetched. Answer: not worth running; the expected gain is under half of what 2013-2026 can prove. Page: `docs/audits/2026-12-30-long-term-list-study.md`.
+Trap: the long price file (`deep.pkl`) keeps every EQ-series row, funds included. Drop `INF` ISINs, and newer funds by hand, before counting companies or survivors.
+
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
 
 The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.
