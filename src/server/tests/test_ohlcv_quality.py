@@ -224,6 +224,30 @@ def _mixed_universe(conn):
     conn.commit()
 
 
+def test_a_last_decimal_difference_between_columns_is_not_a_malformed_bar():
+    # AF-20261229-19: 345 bars equal to NSE's stood flagged because one column was saved in single and another in double
+    # precision: SETCO 2026-06-15 opened at 18.99 against a high of 18.989999771118164.
+    from ohlcv_quality import flag_malformed_bars
+    from data_integrity_repair import _find_bad_bars
+    conn = make_db()
+    conn.execute("ALTER TABLE stock_ohlcv ALTER open TYPE DOUBLE PRECISION, ALTER high TYPE DOUBLE PRECISION, "
+                 "ALTER low TYPE DOUBLE PRECISION, ALTER close TYPE DOUBLE PRECISION")
+    for sym, o, h, l, c in (('SETCO', 18.99, 18.989999771118164, 18.989999771118164, 18.989999771118164),
+                            ('UEL', 140.08, 147.27999877929688, 140.0800018310547, 144.9199981689453),
+                            ('OPENLOW', 6.13, 21.39, 20.0, 21.35),
+                            ('ONEPAISA', 100.01, 100.0, 99.0, 99.5),
+                            ('HIGHUNDERLOW', 10.0, 9.0, 11.0, 10.0),
+                            ('ZERO', 0.0, 5.0, 0.0, 4.0)):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES (?,'2026-06-15',?,?,?,?,100)",
+                     (sym, o, h, l, c))
+    conn.commit()
+
+    flag_malformed_bars(conn)
+
+    assert {s for s, _ in _suspects(conn)} == {'OPENLOW', 'ONEPAISA', 'HIGHUNDERLOW', 'ZERO'}
+    assert {s for s, _ in _find_bad_bars(conn)} == {'OPENLOW', 'ONEPAISA', 'HIGHUNDERLOW', 'ZERO'}
+
+
 def _suspects(conn):
     return sorted(tuple(r) for r in conn.execute(
         "SELECT symbol, date FROM stock_ohlcv WHERE is_suspect=1").fetchall())

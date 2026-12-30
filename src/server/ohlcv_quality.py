@@ -71,6 +71,12 @@ CORPORATE_ACTIONS_STALENESS_DAYS = 7
 EXTREME_SHIFT_THRESHOLD = 0.75  # > 75% vs prior close, un-reverted = still flagged
 
 
+# Columns of one bar can come from sources of single and double precision, so equal prices differ in the seventh digit
+# (AF-20261229-19). One part in a million is far below a paisa on any NSE price.
+OHLC_INCONSISTENT_SQL = ("GREATEST(open, close, low) > high + 0.000001 * ABS(high) "
+                         "OR LEAST(open, close) < low - 0.000001 * ABS(low)")
+
+
 # ── corporate-action parsing (allowlist source) ─────────────────────────────────
 
 def parse_split_actions(splits):
@@ -332,9 +338,9 @@ def flag_malformed_bars(conn: ConnWrapper) -> dict:
     Like flag_extreme_level_shifts, this ADDS to what is already flagged and must not reset
     -- flag_bad_prints owns the reset at the top of run().
     """
-    rows = conn.execute("""
+    rows = conn.execute(f"""
         SELECT symbol, date FROM stock_ohlcv
-        WHERE close > high OR close < low OR open > high OR open < low OR high < low
+        WHERE {OHLC_INCONSISTENT_SQL}
            OR close <= 0 OR open <= 0 OR high <= 0 OR low <= 0
     """).fetchall()
     if rows:

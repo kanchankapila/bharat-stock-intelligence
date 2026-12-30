@@ -13628,6 +13628,11 @@ Lesson: a forward test that reads another app's log needs a check that the app i
 On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
 Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
 
+## 2026-12-29 (Claude) - First evening run of the trading-pause fix; rounding differences flagged good bars
+
+- The evening price steps ran with PR 287 at 19:32 and 19:36 IST. AF-20261229-04, -06 and -07 closed on what they left in production.
+- AF-20261229-19 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
+
 ## 2026-12-29 (Claude) - data map and data dictionary
 
 `docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
