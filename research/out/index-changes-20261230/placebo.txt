@@ -1,0 +1,83 @@
+same stock and group again inside an open window, dropped: {'other': 11}
+sessions 4014 2010-10-01 2026-12-29 | releases with a broad-index change 129 | stock-events 4297
+                                                                 A1   A2   R1   R2  other
+did not trade on the entry day                                    0    0    0    0      1
+effective date after the last price                               0    1    0    1      0
+graded                                                          179  370  165  230   1597
+removal at short notice (merger, suspension)                      0    0    5   88      0
+under 2 sessions to trade                                         1   10    1    9      7
+under Rs 5 crore, under Rs 15, or under 60 sessions of history   17  480   15  545    575
+months with 3 or more events: {'A1': 32, 'A2': 31, 'R1': 27, 'R2': 19, 'other': 42} | of them to 2018: {'A1': 16, 'A2': 13, 'R1': 11, 'R2': 4, 'other': 22} | holding sessions, median {'A1': 23.0, 'A2': 22.0, 'R1': 24.0, 'R2': 22.0, 'other': 23.0}
+y      2011  2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+grp                                                                                                  
+A1        7     7     7     7    12    19    12    12    10    18     8    14    13    12    12     9
+A2       16     3     1     7    13    22    25    23    14    25    29    36    26    52    35    43
+R1        4     8     5     4     9    17    12    13    11    14     8    14    10    12    12    12
+R2        0     1     2     2     3     1     4    15     5     7    18    27    12    51    43    39
+other    25    73    45    54    85   104    94    68    66   112   121   129   132   190   158   141
+
+*** PLACEBO: random stocks, planted +0.0%, no real result below ***
+
+A1: 179 events graded of 179; middle event -0.36% before costs, 46% go the expected way
+  against matched stocks, net of 0.50%         months  32 -0.30% (t -0.36) | to 2018 -2.06% (16) | from 2019 +1.47% (16)
+  against matched stocks, net of 0.30%         months  32 -0.10% (t -0.12) | to 2018 -1.86% (16) | from 2019 +1.67% (16)
+  against the average eligible stock, same cost months  32 +0.34% (t +0.39) | to 2018 -1.37% (16) | from 2019 +2.04% (16)
+  the stock's own return, same cost            months  32 -0.10% (t -0.06) | to 2018 -0.83% (16) | from 2019 +0.64% (16)
+  returns not clipped, same cost               months  32 -0.32% (t -0.39) | to 2018 -2.08% (16) | from 2019 +1.43% (16)
+  random stocks, same dates, 100 draws           average -0.20%, 95% between -1.50% and +1.51%, |t| above 2 in 3%; 30% of draws do at least as well
+
+A2: 369 events graded of 370; middle event +0.29% before costs, 49% go the expected way
+  against matched stocks, net of 0.50%         months  31 -0.65% (t -1.05) | to 2018 -0.19% (13) | from 2019 -0.99% (18)
+  against matched stocks, net of 0.30%         months  31 -0.45% (t -0.73) | to 2018 +0.01% (13) | from 2019 -0.79% (18)
+  against the average eligible stock, same cost months  31 -0.55% (t -0.82) | to 2018 -0.34% (13) | from 2019 -0.70% (18)
+  the stock's own return, same cost            months  31 -1.48% (t -0.96) | to 2018 +0.17% (13) | from 2019 -2.68% (18)
+  returns not clipped, same cost               months  31 -0.58% (t -0.94) | to 2018 -0.18% (13) | from 2019 -0.86% (18)
+  random stocks, same dates, 100 draws           average +0.01%, 95% between -0.95% and +1.01%, |t| above 2 in 4%; 59% of draws do at least as well
+
+R1: 163 events graded of 165; middle event -1.86% before costs, 57% go the expected way
+  against matched stocks, before costs         months  27 -1.20% (t -1.15) | to 2018 -2.92% (11) | from 2019 -0.02% (16)
+  against the average eligible stock, same cost months  27 -0.94% (t -0.81) | to 2018 -2.75% (11) | from 2019 +0.29% (16)
+  the stock's own return, same cost            months  27 -2.25% (t -0.97) | to 2018 -3.92% (11) | from 2019 -1.11% (16)
+  returns not clipped, same cost               months  27 -1.15% (t -1.10) | to 2018 -2.97% (11) | from 2019 +0.10% (16)
+  random stocks, same dates, 100 draws           average -0.22%, 95% between -1.79% and +1.59%, |t| above 2 in 6%; 10% of draws do at least as well
+
+R2: 230 events graded of 230; middle event -1.93% before costs, 60% go the expected way
+  against matched stocks, before costs         months  19 -1.39% (t -1.23) | to 2018 -4.88% (4) | from 2019 -0.46% (15)
+  against the average eligible stock, same cost months  19 -1.06% (t -0.96) | to 2018 -2.29% (4) | from 2019 -0.73% (15)
+  the stock's own return, same cost            months  19 -3.09% (t -2.07) | to 2018 -10.21% (4) | from 2019 -1.19% (15)
+  returns not clipped, same cost               months  19 -1.43% (t -1.26) | to 2018 -4.88% (4) | from 2019 -0.51% (15)
+
+VERDICT (Holm over three, two-sided 5%)
+  R1 FAIL  p in the expected direction 0.2618 against 0.0167; both halves, the average stock and the random draws agree: False; smallest effect this sample could prove 2.68%
+  A1 FAIL  p in the expected direction 1.0000 against 0.0250; both halves, the average stock and the random draws agree: False; smallest effect this sample could prove 2.09%
+  A2 FAIL  p in the expected direction 1.0000 against 0.0500; both halves, the average stock and the random draws agree: False; smallest effect this sample could prove 1.59%
+
+DESCRIPTIVE, no verdict
+  A1 Rs 25 crore and over                      months  16 +1.65% (t +1.22) | to 2018 -0.94% (6) | from 2019 +3.20% (10)
+  A1 every event, by half-year, before costs   months  31 +0.01% (t +0.01) | to 2018 -2.15% (16) | from 2019 +2.31% (15)
+  A1 without Feb to Jun 2020                   months  30 +0.13% (t +0.15) | to 2018 -1.56% (16) | from 2019 +2.07% (14)
+    by year {'2011': -3.7, '2012': -0.6, '2013': -5.9, '2014': -4.8, '2015': 3.3, '2016': 1.2, '2017': -0.0, '2018': -4.7, '2019': -0.2, '2020': 2.0, '2021': 3.2, '2022': 0.1, '2023': 1.2, '2024': 4.5, '2025': 2.6, '2026': 1.6}
+  A2 Rs 25 crore and over                      months  24 +0.01% (t +0.01) | to 2018 -1.37% (8) | from 2019 +0.70% (16)
+  A2 every event, by half-year, before costs   months  31 +0.47% (t +0.83) | to 2018 +1.36% (15) | from 2019 -0.37% (16)
+  A2 without Feb to Jun 2020                   months  29 -0.22% (t -0.35) | to 2018 +0.31% (13) | from 2019 -0.65% (16)
+    by year {'2011': 0.5, '2012': -1.2, '2013': 2.3, '2014': 1.2, '2015': 3.8, '2016': 0.9, '2017': 1.1, '2018': 1.4, '2019': -0.0, '2020': -1.6, '2021': -2.6, '2022': -0.2, '2023': -1.1, '2024': 2.3, '2025': -0.8, '2026': 1.5}
+  R1 Rs 25 crore and over                      months  14 -0.51% (t -0.36) | to 2018 -2.67% (5) | from 2019 +0.69% (9)
+  R1 every event, by half-year, before costs   months  31 -0.85% (t -0.88) | to 2018 -1.73% (16) | from 2019 +0.09% (15)
+  R1 without Feb to Jun 2020                   months  25 -1.11% (t -0.99) | to 2018 -2.92% (11) | from 2019 +0.31% (14)
+    by year {'2011': -11.4, '2012': 0.1, '2013': -5.5, '2014': 4.9, '2015': -0.9, '2016': -1.1, '2017': -3.3, '2018': -5.3, '2019': 2.8, '2020': -4.9, '2021': 0.6, '2022': -2.9, '2023': 6.3, '2024': 1.2, '2025': -1.4, '2026': -0.9}
+  R2 Rs 25 crore and over                      months  14 -0.66% (t -0.65) | to 2018 -1.86% (2) | from 2019 -0.46% (12)
+  R2 every event, by half-year, before costs   months  25 -1.43% (t -0.70) | to 2018 -2.91% (9) | from 2019 -0.59% (16)
+  R2 without Feb to Jun 2020                   months  19 -1.39% (t -1.23) | to 2018 -4.88% (4) | from 2019 -0.46% (15)
+    by year {'2012': 18.2, '2013': 5.1, '2014': -2.6, '2015': -12.8, '2016': -38.1, '2017': 6.3, '2018': -4.4, '2019': -7.4, '2020': -1.1, '2021': 0.3, '2022': -1.3, '2023': 2.5, '2024': 0.7, '2025': -0.3, '2026': -1.3}
+  A1 sold at the open of the effective date    months  32 +0.21% (t +0.25) | to 2018 -1.54% (16) | from 2019 +1.96% (16)
+  A2 sold at the open of the effective date    months  31 -0.19% (t -0.30) | to 2018 +0.23% (13) | from 2019 -0.49% (18)
+  R1 sold at the open of the effective date    months  27 -1.16% (t -1.11) | to 2018 -2.78% (11) | from 2019 -0.05% (16)
+  R2 sold at the open of the effective date    months  19 -2.12% (t -1.40) | to 2018 -4.88% (4) | from 2019 -1.38% (15)
+  A1 next 20 sessions after the effective date months  29 +0.89% (t +0.96) | to 2018 +3.59% (13) | from 2019 -1.31% (16)
+  A2 next 20 sessions after the effective date months  31 -0.16% (t -0.21) | to 2018 -0.16% (13) | from 2019 -0.16% (18)
+  R1 next 20 sessions after the effective date months  25 -2.11% (t -1.90) | to 2018 -2.99% (9) | from 2019 -1.62% (16)
+  R2 next 20 sessions after the effective date months  16 -0.76% (t -1.31) | to 2018 -1.04% (3) | from 2019 -0.70% (13)
+  up into Nifty 200 (181)                      months  28 +2.65% (t +3.17) | to 2018 +3.57% (12) | from 2019 +1.96% (16)
+  out of Nifty 200 (172)                       months  24 +0.42% (t +0.46) | to 2018 +2.93% (8) | from 2019 -0.83% (16)
+  smallcap to midcap (145)                     months  23 +1.11% (t +1.20) | to 2018 +2.13% (8) | from 2019 +0.56% (15)
+  midcap to smallcap (193)                     months  27 -0.72% (t -0.90) | to 2018 +1.30% (10) | from 2019 -1.90% (17)

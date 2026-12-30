@@ -1,0 +1,42 @@
+same stock and group again inside an open window, dropped: {'other': 11}
+sessions 4014 2010-10-01 2026-12-29 | releases with a broad-index change 129 | stock-events 4297
+                                                                 A1   A2   R1   R2  other
+did not trade on the entry day                                    0    0    0    0      1
+effective date after the last price                               0    1    0    1      0
+graded                                                          179  370  165  230   1597
+removal at short notice (merger, suspension)                      0    0    5   88      0
+under 2 sessions to trade                                         1   10    1    9      7
+under Rs 5 crore, under Rs 15, or under 60 sessions of history   17  480   15  545    575
+months with 3 or more events: {'A1': 32, 'A2': 31, 'R1': 27, 'R2': 19, 'other': 42} | of them to 2018: {'A1': 16, 'A2': 13, 'R1': 11, 'R2': 4, 'other': 22} | holding sessions, median {'A1': 23.0, 'A2': 22.0, 'R1': 24.0, 'R2': 22.0, 'other': 23.0}
+y      2011  2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+grp                                                                                                  
+A1        7     7     7     7    12    19    12    12    10    18     8    14    13    12    12     9
+A2       16     3     1     7    13    22    25    23    14    25    29    36    26    52    35    43
+R1        4     8     5     4     9    17    12    13    11    14     8    14    10    12    12    12
+R2        0     1     2     2     3     1     4    15     5     7    18    27    12    51    43    39
+other    25    73    45    54    85   104    94    68    66   112   121   129   132   190   158   141
+balance, means
+grp                      A1      A2      R1      R2
+5d                    0.002  -0.003   0.006  -0.002
+126d                  0.151   0.215  -0.085  -0.045
+vol                   0.023   0.029   0.025   0.025
+log value            20.613  19.239  20.376  18.656
+5d match              0.001  -0.003   0.003  -0.002
+126d match            0.106   0.163  -0.049  -0.014
+vol match             0.022   0.028   0.023   0.024
+log value match      20.442  19.137  20.219  18.707
+5d gap in sd          0.016  -0.011   0.047   0.010
+126d gap in sd        0.160   0.141  -0.130  -0.114
+vol gap in sd         0.087   0.153   0.185   0.086
+log value gap in sd   0.136   0.076   0.124  -0.038
+       grp         ann   effective         sym       entry        exit
+0    other  2011-02-10  2011-03-25         ABB  2011-02-11  2011-03-24
+1    other  2011-02-10  2011-03-25  ASIANPAINT  2011-02-11  2011-03-24
+2       A2  2011-02-10  2011-03-25   BGRENERGY  2011-02-11  2011-03-24
+4       A2  2011-02-10  2011-03-25  COREEDUTEC  2011-02-11  2011-03-24
+7       A1  2011-02-10  2011-03-25      GRASIM  2011-02-11  2011-03-24
+8       A1  2011-02-10  2011-03-25  INDUSINDBK  2011-02-11  2011-03-24
+15      R1  2011-02-10  2011-03-25      SUZLON  2011-02-11  2011-03-24
+45      R1  2011-08-25  2011-10-10   PUNJLLOYD  2011-08-26  2011-10-07
+104     R2  2012-03-14  2012-04-27  WOCKPHARMA  2012-03-15  2012-04-26
+177     R2  2013-08-27  2013-09-27      DISHTV  2013-08-28  2013-09-26
