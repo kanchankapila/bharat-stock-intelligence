@@ -108,7 +108,7 @@ costs (t 0.85, needs 1.96). So buying more balance-sheet data for this idea is n
 | 4 | Stop distance and size from expected movement | `breakout_score`, ATR, India VIX | `breakout_score` orders the size of the next move (t 8.5) but not its direction | forward test running on sizes (AF-20261111-02); not used for stops |
 | 5 | Limit the order size to what the market can take | `orderflow_minute`, `nse_orderbook_depth` | The assumed spread was confirmed (1.2 to 2.5 bps one way). The effect of a larger order can be worked out from the five stored price levels | order books from 3 Dec, order flow from 21 Dec; look again in March 2027 |
 | 6 | Warn when a stock is close to an F&O ban | NSE `combineoi` file, or NiftyTrader `ban-list` | In a ban only closing trades are allowed in its futures and options. Little effect on cash shares | open to build; low value for cash shares |
-| 7 | F-score and asset growth | MoneyControl `balance-sheet` with NSE result dates | The two best-known quality tests we have never been able to run | about 1,000 requests once; low odds, judging by the quality and cash-flow tests that failed |
+| 7 | F-score and asset growth | MoneyControl `balance-sheet` with NSE result dates | The two best-known quality tests we have never been able to run | **Studied 2026-12-30: do not fetch.** 1,686 requests for asset growth, about 3,400 for the F-score (cash flow is missing too). The likely gain, about 2% a year before costs, is less than the history can prove (3.0-4.4%): [study](audits/2026-12-30-long-term-list-study.md) |
 | 8 | Do not enter a new issue while its 90-day lock-in ends | InvestSights `ipo` dates | -2.3% in eight sessions, about as strong as the bonus warning | no published Buy has fallen in the window yet, because a company joins our list after 60 sessions; add the warning when the first ones do. Forward test verdict 2028-07-31 |
 
 ### Extra data most likely to give an edge
@@ -119,13 +119,13 @@ More opinions about price have never helped. So, in order:
 |---|---|---|---|
 | 1 | Anchor allotment: who, how many shares, lock-in dates | Size of the coming sale against daily volume should separate the large falls from the small | Dates: InvestSights since May 2026. Sizes: the allotment filing. Neither is stored |
 | 2 | Other dated selling: 6-month lock-in of pre-IPO holders, lock-ins of institutional and preferential placements, offers for sale | Same mechanism, larger holdings | Exchange filings and offer documents. Not stored as dates |
-| 3 | Index additions and removals (Nifty, MSCI, FTSE), with announcement and effective dates | Index funds must trade on a known day | Press releases of the index companies. We store today's membership only |
+| 3 | Index additions and removals (MSCI, FTSE), with announcement and effective dates | Index funds must trade on a known day | Press releases of the index companies; whether their history is free is not checked. **NSE's indices were tested on 2026-12-30** from 498 releases on niftyindices.com: joining the Nifty 500 is a lead, the Nifty 50 and 100 fail (AF-20261230-21). We store today's membership only |
 | 4 | Position limit in use per stock (`combineoi`) | Shows where futures positions must be cut | NSE, free, at least from January 2023. We store the ban list only |
 | 5 | Entry to and exit from surveillance stages (ASM, GSM, trade-to-trade) and price-band changes | Margin and trading rules change overnight | NSE's daily `REG1_IND` file works; the one from April 2024 was gone, so history must be collected from now. Our flags start on 2026-06-30 |
 | 6 | Analyst estimates as they stood on each day | Revisions can only be tested with dated copies | Being collected; do not stop |
 | 7 | Your own orders: time, price asked, price filled | The one cost no vendor can tell us | The broker's trade report is enough |
 
-None of these is an edge until it passes a test. Items 3 and 4 can be tested soonest because their history is public.
+None of these is an edge until it passes a test. Item 4 can be tested soonest because its history is public.
 
 ### Do not spend time on
 Vendor scores and moods (InvestSights psychology and momentum, MarketsMojo calls), chart-pattern and gap lists, seasonality, grey-market premium,

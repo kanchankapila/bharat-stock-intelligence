@@ -13648,6 +13648,13 @@ Corrected in code and in stored rows: futures open interest (`bharat_alpha`, fea
 Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
 Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.
 
+## 2026-12-30 (Claude) - can a long-term list be tested? (AF-20261230-26)
+
+Study only, nothing fetched. Answer: not worth running; the expected gain (about 2% a year before costs) is less than 2013-2026 can prove (3.0-4.4%). Page: `docs/audits/2026-12-30-long-term-list-study.md`.
+Trap: the long price file (`deep.pkl`) keeps every EQ-series row, funds included. Drop `INF` ISINs, and newer funds by hand, before counting companies or survivors.
+
+Owner said yes to both: the work stops, and "Institutional Long Term" on `/top-rated` became "Positional (up to 15 sessions)". Merged as PR 302, released and seen on the live page the same day.
+
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
 
 The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.
@@ -13657,6 +13664,19 @@ Trap: a "working" address list made from HTTP 200 answers counts refusals: every
 Later the same evening (AF-20261229-17, -18): the owner explained MoneyControl's S (standalone) and C (consolidated). The earnings-surprise fetcher asked for S only, and one model input used a surprise before it was published; both fixed, with a new `basis` column. A dead ratios call was removed from three pages. Every request parameter now has a meaning and a tested effect in `docs/data-source-parameters.md`.
 Tested once, registered first: new issues around the anchor lock-in dates (the 90-day end is a sound avoid rule, -2.26% in 8 sessions; buying after the 30-day end goes to a forward test) and momentum with profit growth and low volatility (fails).
 Trap: a vendor can keep two series and stop updating one. Choose by the newest period, not by which basis is better in principle.
+
+## 2026-12-30 (Claude) - more index tests, the live screen, a replacement model, and an architecture review (AF-20261230-27..-29, -33..-35)
+
+Three questions from the owner, all answered with one run each. Other indices, moves against sector or market and all data together: no buy rule; strong stocks on weak days lose. NiftyTrader's 09:30 screen: names winners
+after they have moved, loses money from there. A replacement model on past days: orders stocks clearly better than today's score, but its top 50 earn nothing proven after costs, so nothing was replaced.
+Review: two read-only passes over models and data flow; every claim checked against code or production before acting. Fixed on `claude/eod-screen-session-date-20261230`: three date and grading faults. **Dropped after checking:**
+"split-day indicators are wrong" (RSI on the last three split days is normal) and "a partial scrape closes real memberships" (174 large drops since 1 December, in none did most members return; the proposed guard would have kept dead memberships open).
+
+## 2026-12-30 (Claude) - stocks that join or leave an NSE index, tested once (AF-20261230-21)
+
+498 press releases of NSE Indices were read into 4,297 dated stock-changes. Registered first, run once. Joining the Nifty 500 passes the frozen rule (+2.07% net against matched stocks, t 3.06) but is
+judged a lead: half the events lose and a few winners make the mean. Joining or leaving the Nifty 50 or 100 fails. Leaving the Nifty 500 is LOW-DATA. Nothing was built. The owner decides whether to keep a paper reading.
+Trap: one release can carry two effective dates, and a postponed review is announced twice. Compare each parsed date with the release's title.
 
 ## 2026-12-30 (Claude) - shorter rule files and smaller sessions
 
@@ -13672,3 +13692,9 @@ WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars,
 any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
 The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
 (AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
+frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
+Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.

@@ -1,0 +1,74 @@
+sessions 4014 2010-10-01 2026-12-29
+why           effective after the last price  graded  no trade or locked at entry  removal under 5 sessions' notice  thin or new  under 2 sessions
+grp                                                                                                                                               
+broad in                                   1     549                            0                                 0          497                11
+broad other                                1    2037                            2                                 0         1190                17
+sector in                                  2     408                            4                                 0           94                 0
+sector out                                 2     353                            0                                 2          101                 1
+strategy in                              121    1958                            1                                 0          129                16
+strategy out                             121    1724                            0                               182          144                14
+months with 3 or more events, by first year of period:
+p             2010-14  2015-18  2019-20  2021-23  2024-26
+grp                                                      
+broad in            8       11        6        7        6
+broad other         9       20        8       10        8
+sector in           5        8        7        8       10
+sector out          3        6        6        6        7
+strategy in         7       20       12       15       15
+strategy out        4       13       11       14       13
+strong stock on a weak day: days 633 events 6392 months with 3 or more 175 | sector label on 91% of these, 94% of index events
+balance N1 strategy in, 1212 events: gap in sd, 5d -0.01 126d +0.14 252d +0.17 volatility -0.00 traded value +0.29
+balance N2 sector in, 408 events: gap in sd, 5d +0.00 126d -0.02 252d +0.14 volatility +0.10 traded value +0.11
+balance N3 strategy out, 1219 events: gap in sd, 5d +0.03 126d -0.15 252d +0.03 volatility +0.05 traded value +0.19
+all-data model: 2915 additions, 61 inputs; share present by input group: {'return 252d': '99%', 'against sector 20d': '92%', 'delivery share 5d': '100%', 'profit growth on sales': '77%', 'days since results': '60%', 'SP500 20d': '61%', 'India VIX': '63%', 'fii_net 20d': '90%'}
+
+N1 strategy in, from 2021: 1212 events; middle event +0.38% before costs
+  against matched stocks, after 0.50%                        months  30 +0.59% (t +1.14) | before 2024 +0.15% (15) | from 2024 +1.02% (15)
+  against matched stocks, after 0.30%                        months  30 +0.79% (t +1.52) | before 2024 +0.35% (15) | from 2024 +1.22% (15)
+  against the average stock, same cost                       months  30 +0.86% (t +1.72) | before 2024 +0.36% (15) | from 2024 +1.36% (15)
+  against its own sector, same cost                          months  29 +0.49% (t +1.48) | before 2024 -0.42% (14) | from 2024 +1.33% (15)
+  own return, same cost                                      months  30 +0.86% (t +0.92) | before 2024 +0.68% (15) | from 2024 +1.04% (15)
+  random, same dates, 100 draws, same cost: average -0.60%, 95% between -1.45% and +0.30%; 0% do at least as well | 49% of events go the expected way after costs
+
+N2 sector in, from 2010-10: 408 events; middle event +0.11% before costs
+  against matched stocks, after 0.50%                        months  38 -0.99% (t -1.54) | before 2019 -0.60% (13) | from 2019 -1.20% (25)
+  against matched stocks, after 0.30%                        months  38 -0.79% (t -1.23) | before 2019 -0.40% (13) | from 2019 -1.00% (25)
+  against the average stock, same cost                       months  38 -0.74% (t -1.12) | before 2019 -0.40% (13) | from 2019 -0.91% (25)
+  against its own sector, same cost                          months  34 -0.48% (t -0.79) | before 2019 -0.98% (10) | from 2019 -0.27% (24)
+  own return, same cost                                      months  38 -1.56% (t -1.27) | before 2019 -1.46% (13) | from 2019 -1.61% (25)
+  random, same dates, 100 draws, same cost: average -0.67%, 95% between -1.76% and +0.63%; 68% do at least as well | 47% of events go the expected way after costs
+
+N3 strategy out, from 2021: 1219 events; middle event -1.55% before costs
+  against matched stocks, after 0.00%                        months  27 -0.72% (t -1.65) | before 2024 -1.05% (14) | from 2024 -0.37% (13)
+  against the average stock, same cost                       months  27 -0.51% (t -1.08) | before 2024 -0.91% (14) | from 2024 -0.07% (13)
+  against its own sector, same cost                          months  27 -0.35% (t -0.83) | before 2024 -0.85% (14) | from 2024 +0.20% (13)
+  own return, same cost                                      months  27 -0.71% (t -0.89) | before 2024 -1.06% (14) | from 2024 -0.33% (13)
+  random, same dates, 100 draws, same cost: average -0.12%, 95% between -1.05% and +0.78%; 10% do at least as well | 62% of events go the expected way after costs
+
+N4 up 3% or more on a day the average stock falls 1% or more, next open, 5 sessions: 6390 events; middle event -1.33% before costs
+  against the average stock, after 0.50%                     months 175 -1.19% (t -6.90) | before 2019 -0.98% (88) | from 2019 -1.40% (87)
+  against the average stock, after 0.30%                     months 175 -0.99% (t -5.74) | before 2019 -0.78% (88) | from 2019 -1.20% (87)
+  own return, after 0.50%                                    months 175 -0.47% (t -1.81) | before 2019 -0.53% (88) | from 2019 -0.41% (87)
+  random, same dates, 100 draws, same cost: average -0.49%, 95% between -0.68% and -0.32%; 100% do at least as well | 37% of events go the expected way after costs
+
+N5 best third of all additions by the all-data model, 2016 on: 839 picks of 2592
+  picks against the average stock, after 0.50%               months  63 +0.98% (t +2.25) | before 2022 +0.10% (34) | from 2022 +2.01% (29)
+  picks, after 0.30%                                         months  63 +1.18% (t +2.70) | before 2022 +0.30% (34) | from 2022 +2.21% (29)
+  all additions on the same dates, after 0.50%               months  63 +0.61% (t +2.78) | before 2022 +0.26% (34) | from 2022 +1.02% (29)
+  picks minus all additions                                  months  63 +0.37% (t +1.13) | before 2022 -0.16% (34) | from 2022 +0.99% (29)
+  own return of the picks, after 0.50%                       months  63 +0.04% (t +0.05) | before 2022 -1.53% (34) | from 2022 +1.88% (29)
+  random, same dates, 100 draws, same cost: average +0.59%, 95% between +0.12% and +1.20%; 9% do at least as well | 54% of events go the expected way after costs
+
+VERDICT (Holm, two-sided 5%, counted as eight tests: three in the first run and these five)
+  N3 FAIL  p 0.1119 against 0.0063; the other conditions hold: False; smallest effect this sample could prove 1.31%
+  N5 FAIL  p 0.2636 against 0.0071; the other conditions hold: False; smallest effect this sample could prove 1.23%
+  N1 FAIL  p 0.2648 against 0.0083; the other conditions hold: False; smallest effect this sample could prove 1.53%
+  N2 FAIL  p 1.0000 against 0.0100; the other conditions hold: False; smallest effect this sample could prove 1.88%
+  N4 FAIL  p 1.0000 against 0.0125; the other conditions hold: False; smallest effect this sample could prove 0.48%
+
+DESCRIPTIVE, no verdict, all before costs
+  N1 before funds followed these indices (2010 to 2020)      months  39 -0.01% (t -0.03) | before 2016 -0.81% (13) | from 2016 +0.38% (26)
+  N3 before funds followed these indices (2010 to 2020)      months  28 -0.48% (t -0.93) | before 2016 +0.27% (8) | from 2016 -0.78% (20)
+  leaves a sector or theme index                             months  28 -2.03% (t -1.98) | before 2019 -0.51% (9) | from 2019 -2.74% (19)
+  up 3% or more on other days (every fifth day)              months 193 -0.31% (t -5.83) | before 2019 -0.31% (97) | from 2019 -0.31% (96)
+  up 3% or more while its own sector falls 1% (4966)         months 179 -0.71% (t -4.47) | before 2019 -0.52% (88) | from 2019 -0.89% (91)
