@@ -164,3 +164,10 @@ def test_slippage_never_below_the_quoted_half_spread_for_its_turnover():
     liquid = estimate_slippage_bps(participation_rate=0.002, volatility_pct=2.0, adt=5_000_000_000)
     assert liquid == pytest.approx(estimate_slippage_bps(participation_rate=0.002, volatility_pct=2.0))
     assert estimate_slippage_bps(participation_rate=0.25, volatility_pct=0.8, adt=None) < 0.00339
+
+
+@pytest.mark.parametrize("adt, half_spread", [(3e8, 0.00025), (1e9, 0.00018), (5e9, 0.00012)])
+def test_liquid_stocks_also_pay_the_measured_half_spread(adt, half_spread):
+    # AF-20261229-10: 218 futures stocks over 18 sessions; a small order was costed below what the book quotes.
+    small = estimate_slippage_bps(participation_rate=0.0005, volatility_pct=0.8, adt=adt, market_cap_cr=50_000)
+    assert small == pytest.approx(half_spread)

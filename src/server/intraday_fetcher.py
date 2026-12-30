@@ -429,6 +429,11 @@ def _fetch_yahoo(symbol: str, from_ts: int, to_ts: int, countback: int = 500,
         return None
 
 
+def _after_close(now: Optional[datetime.datetime] = None) -> bool:
+    now = now or datetime.datetime.now(_IST)
+    return (now.hour, now.minute) >= (15, 30)
+
+
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 def run(
@@ -468,13 +473,18 @@ def run(
         else:
             failed += 1
 
+    # Yahoo's last bar is not final at 16:00: on 2026-12-29 it still changed for 62 of 467 liquid stocks, by up to
+    # 4.45%, against 0 of 415 at MoneyControl (AF-20261228-09). So after the close MoneyControl is asked first for all.
+    mc_first_for_all = _after_close()
+
     def _fetch_dual(symbol, idx, countback):
         """Alternate which source is primary per symbol so load splits ~evenly across
         both, and fall back to the other source on a miss -- MC and Yahoo don't agree on
         which illiquid names have recent data (verified live: MC had zero data for
         ABANSENT, Yahoo had 157 bars), so the fallback also recovers real coverage."""
         errors = []
-        if idx % 2 == 0:
+        mc_first = mc_first_for_all or idx % 2 == 0
+        if mc_first:
             data = _fetch_live(symbol, from_ts, to_ts, countback, errors=errors)
             if data:
                 return data, "mc"
@@ -485,7 +495,7 @@ def run(
                 return data, "yahoo"
             data = _fetch_live(symbol, from_ts, to_ts, countback, errors=errors)
         if data:
-            return data, "yahoo" if idx % 2 == 0 else "mc"
+            return data, "yahoo" if mc_first else "mc"
         detail = "; ".join(errors) if errors else "both sources returned no data"
         print(f"[Intraday] all sources failed for {symbol}: {detail}", file=sys.stderr)
         return None, None

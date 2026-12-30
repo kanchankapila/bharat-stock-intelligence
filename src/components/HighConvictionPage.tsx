@@ -46,7 +46,6 @@ interface CanonicalPick {
   stop_loss?: number | null;
   valid_until?: string | null;
   planStatus?: string | null;
-  upperCircuitLocked?: boolean;
   planEvents?: string[];
   liveCheck?: { state: string; label: string; invalidated: boolean } | null;
   eventRisk?: string[];
@@ -219,14 +218,8 @@ function CanonicalPickCard({ pick, onSelectStock }: { pick: CanonicalPick; onSel
                 pick.liveCheck.invalidated
                   ? 'border-rose-400/40 bg-rose-400/10 text-rose-300'
                   : 'border-emerald-400/30 bg-emerald-400/[0.07] text-emerald-300',
-              )} title="Today's session against this plan's entry zone, stop and target (live quote, ~5 min).">
+              )} title="This plan against the latest prices, the stock's price band and recent bonus or split announcements.">
                 {pick.liveCheck.label}
-              </span>
-            )}
-            {pick.upperCircuitLocked && (
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300 sentence"
-                title="The latest bar traded at one price at its upper circuit; the published entry was not fillable.">
-                Not fillable · locked limit-up
               </span>
             )}
             <span className={cn(

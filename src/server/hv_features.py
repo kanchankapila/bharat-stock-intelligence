@@ -21,19 +21,19 @@ Features written to technical_signals:
                   regime-level volatility (earnings cycle, sector rotation) without excessive
                   short-term noise.
 
-  iv_hv_ratio  -- iv_rank / hv_20d.  Values > 1 indicate that implied vol (options premium)
+  iv_hv_ratio  -- atm_iv / hv_20d, both annualised.  Values > 1 indicate that implied vol (options premium)
                   is elevated relative to recent realised vol — options are "overpriced"
                   vs. what the stock has actually done. Values < 1 = options are cheap
                   vs. recent moves. Useful for credit-spread vs. debit-spread decisions.
-                  Note: iv_rank is on a 0-1 scale; hv_20d is a %. The ratio is a unitless
-                  relative signal, not a percentage comparison — interpret directionally.
+                  atm_iv is stored as a fraction and hv_20d in percent, so it is scaled here.
+                  (Until 2026-12-29 this divided iv_rank by hv_20d: about 0.01 for every stock.)
 
 Algorithm:
   1. Pull stock_ohlcv for the last 420 days (enough for 60-day HV with buffer), filtering
      is_suspect = 0.
   2. For each symbol, compute daily log-returns = log(close_t / close_t-1).
   3. Rolling std at each window W, then annualise: std(W) * sqrt(252) * 100.
-  4. iv_hv_ratio = iv_rank (from the most-recent technical_signals row) / hv_20d.
+  4. iv_hv_ratio = atm_iv x 100 (from the most-recent technical_signals row) / hv_20d.
   5. UPDATE the MOST RECENT technical_signals row per symbol only — does not rewrite history.
 
 Run:  python hv_features.py
@@ -151,9 +151,9 @@ def run(only_date: str | None = None, only_symbol: str | None = None) -> int:
         print("[HVFeatures] No HV features computed.")
         return 0
 
-    # Fetch current iv_rank from technical_signals (most-recent row per symbol)
+    # Fetch current atm_iv from technical_signals (most-recent row per symbol)
     iv_sql = (
-        "SELECT symbol, iv_rank FROM technical_signals "
+        "SELECT symbol, atm_iv FROM technical_signals "
         "WHERE date = (SELECT MAX(date) FROM technical_signals ts2 WHERE ts2.symbol = technical_signals.symbol)"
     )
     if only_symbol:
@@ -165,7 +165,7 @@ def run(only_date: str | None = None, only_symbol: str | None = None) -> int:
     iv_map: dict[str, float | None] = {}
     if not iv_df.empty:
         for r in iv_df.itertuples(index=False):
-            iv_map[r.symbol] = float(r.iv_rank) if r.iv_rank is not None and not (isinstance(r.iv_rank, float) and math.isnan(r.iv_rank)) else None
+            iv_map[r.symbol] = float(r.atm_iv) * 100 if pd.notna(r.atm_iv) and r.atm_iv > 0 else None
 
     # Compute iv_hv_ratio
     feats["iv_hv_ratio"] = feats.apply(
