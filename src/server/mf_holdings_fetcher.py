@@ -47,7 +47,7 @@ import requests
 
 from core_universe import core_only
 from db_compat import connect
-from et_stats_client import HEADERS, load_companyid_map
+from et_stats_client import HEADERS, load_companyid_map, shareholding_adds_up
 from fetch_utils import fetch_ahead
 import sys
 
@@ -102,6 +102,9 @@ def fetch_mf_holding(symbol: str, company_id: str,
         if not mf or mf.get("percentage") is None:
             # A clean 200 that parsed fine and carried no MF holdings: the one cacheable case.
             return VERDICT_EMPTY, None
+        if not shareholding_adds_up(data["summary"]):
+            print(f"[MF] {symbol}: vendor holdings add up to more than 100%, skipped", file=sys.stderr)
+            return VERDICT_ERROR, None
         # quarterDates[0] is {"date": <epoch-ms>, "dateStr": "30 Jun 2026"}, most-recent-first --
         # confirmed live 2026-08-13. Use the epoch field, not dateStr (locale-dependent format).
         quarter_dates = data.get("quarterDates") or []

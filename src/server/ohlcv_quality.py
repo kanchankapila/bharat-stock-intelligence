@@ -72,7 +72,7 @@ EXTREME_SHIFT_THRESHOLD = 0.75  # > 75% vs prior close, un-reverted = still flag
 
 
 # Columns of one bar can come from sources of single and double precision, so equal prices differ in the seventh digit
-# (AF-20261229-14). One part in a million is far below a paisa on any NSE price.
+# (AF-20261229-19). One part in a million is far below a paisa on any NSE price.
 OHLC_INCONSISTENT_SQL = ("GREATEST(open, close, low) > high + 0.000001 * ABS(high) "
                          "OR LEAST(open, close) < low - 0.000001 * ABS(low)")
 

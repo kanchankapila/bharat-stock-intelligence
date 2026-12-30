@@ -66,7 +66,7 @@ function PicksTable({ picks, closes, onSelectStock }: { picks: any[]; closes: Re
         <tbody>
           {rows.map(({ p, stop, target }) => (
             <tr key={p.symbol} className="hover:bg-indigo-950/60">
-              <td><button type="button" onClick={() => onSelectStock(p.symbol)} className="text-left block"><span className="block font-bold text-ink hover:text-indigo-400 hover:underline">{p.symbol}</span><span className="block text-[13px] text-slate-400">{p.sector ?? 'Sector unknown'}</span></button>{riseCaution(p.tradeFacts?.rise) && <span className="block max-w-[22rem] text-[13px] text-amber-300">{riseCaution(p.tradeFacts.rise)}</span>}</td>
+              <td><button type="button" onClick={() => onSelectStock(p.symbol)} className="text-left block"><span className="block font-bold text-ink hover:text-indigo-400 hover:underline">{p.symbol}</span><span className="block text-[13px] text-slate-400">{p.sector ?? 'Sector unknown'}</span></button>{p.liveCheck?.invalidated && <span className="block max-w-[22rem] text-[13px] text-rose-400">{p.liveCheck.label}</span>}{riseCaution(p.tradeFacts?.rise) && <span className="block max-w-[22rem] text-[13px] text-amber-300">{riseCaution(p.tradeFacts.rise)}</span>}</td>
               <td className="hidden md:table-cell"><Sparkline values={closes?.[p.symbol]} label={`${p.symbol}: last 40 closes`} /></td>
               <td className="text-right">{num(p.livePrice) != null ? inr(num(p.livePrice)!) : '—'}</td>
               <td className="text-right"><Change v={num(p.changePercent)} /></td>

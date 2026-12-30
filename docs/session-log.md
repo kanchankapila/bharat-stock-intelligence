@@ -13631,4 +13631,18 @@ Trap: `stock-closes-match-exchange-history` compares with the stored factors, so
 ## 2026-12-29 (Claude) - First evening run of the trading-pause fix; rounding differences flagged good bars
 
 - The evening price steps ran with PR 287 at 19:32 and 19:36 IST. AF-20261229-04, -06 and -07 closed on what they left in production.
-- AF-20261229-14 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
+- AF-20261229-19 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
+
+## 2026-12-29 (Claude) - data map and data dictionary
+
+`docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
+Build: `scripts/datamap_extract.py`, then `scripts/build_datamap.py` (`--check` for completeness). Hand-written inputs are in `src/server/ontology/datamap/`; a wrong source address or job name stops the build.
+Corrected four dictionary entries (credit_rating_events, nse_bulk_block_deals, nse_participant_positions, trendlyne_dvm_scores). Opened AF-20261229-09 (futures open interest in `bharat_alpha`), owner to decide.
+
+## 2026-12-29 (Claude) - unused fields put to work, fields corrected to their meaning (AF-20261229-09 to -12)
+
+Entry rules: exchange price bands and a five-session caution after a bonus or split announcement now show "Do not enter" on pages, in Telegram picks and in plan alerts. No score or label changed. The spread assumed in `indian_market_costs.py` was checked on 11,140 order books and was about right.
+Tested once, registered first: cash behind the profit in the week after results. Buying fails; avoiding passes by a hair and is judged weak. Owner profit is registered for 2027-06-30.
+Corrected in code and in stored rows: futures open interest (`bharat_alpha`, feature set fs2), owner profit filed as 0, net bad loans, implied over realised volatility, doubled share-holding quarters, a sector mean that one bad value could move.
+Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
+Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.

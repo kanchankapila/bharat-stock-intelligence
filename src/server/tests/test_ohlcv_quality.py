@@ -225,7 +225,7 @@ def _mixed_universe(conn):
 
 
 def test_a_last_decimal_difference_between_columns_is_not_a_malformed_bar():
-    # AF-20261229-14: 345 bars equal to NSE's stood flagged because one column was saved in single and another in double
+    # AF-20261229-19: 345 bars equal to NSE's stood flagged because one column was saved in single and another in double
     # precision: SETCO 2026-06-15 opened at 18.99 against a high of 18.989999771118164.
     from ohlcv_quality import flag_malformed_bars
     from data_integrity_repair import _find_bad_bars

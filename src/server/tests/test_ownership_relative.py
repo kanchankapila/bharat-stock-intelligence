@@ -28,6 +28,16 @@ def test_ranks_and_sector_demeans(monkeypatch):
     assert out.loc["C", "mf_flow_vs_sector"] == 1.0   # 2 - mean(2,0)=1
 
 
+def test_one_huge_flow_does_not_move_the_whole_sector(monkeypatch):
+    # A fund's first purchase is a change of thousands of percent; the sector mean read -4,200 for everyone else (AF-20261229-12).
+    monkeypatch.setattr(own, "MIN_UNIVERSE", 3)
+    monkeypatch.setattr(own, "MIN_SECTOR_SIZE", 3)
+    rows = pd.DataFrame([{"symbol": s, "date": "2026-06-30", "mf_flow": f, "sector": "IT"}
+                         for s, f in (("A", 1.0), ("B", 2.0), ("C", 400000.0))])
+    out = own.build_ownership_features(rows).set_index("symbol")
+    assert out.loc["A", "mf_flow_vs_sector"] == -1.0
+
+
 def test_thin_day_and_small_sector_leave_features_na(monkeypatch):
     monkeypatch.setattr(own, "MIN_UNIVERSE", 5)     # only 4 names → rank NaN
     monkeypatch.setattr(own, "MIN_SECTOR_SIZE", 5)  # sectors of 2 → vs_sector NaN
