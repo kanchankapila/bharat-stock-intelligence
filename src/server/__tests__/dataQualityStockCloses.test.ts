@@ -21,7 +21,7 @@ const bar = (sym: string, ago: number, px: number, suspect = 0) => dbRun(
 describe('stock closes against the exchange file', () => {
   beforeEach(async () => {
     // The migrated tables, emptied: dropping or re-creating them breaks every other file in this schema.
-    for (const t of ['nse_universe_history', 'stock_ohlcv', 'ohlcv_adjustment_factors']) await dbRun(`DELETE FROM "${S}".${t}`);
+    for (const t of ['nse_universe_history', 'stock_ohlcv', 'ohlcv_adjustment_factors', 'nse_symbol_isin']) await dbRun(`DELETE FROM "${S}".${t}`);
     await file('AAA', 3, 100); await bar('AAA', 3, 100);
   });
 
@@ -73,5 +73,41 @@ describe('stock closes against the exchange file', () => {
     expect(r.status).toBe('warn');
     expect(r.detail).toContain('HHH 1');
     expect(r.detail).not.toContain('GGG');
+  });
+
+  describe('after a change of symbol (AF-20261229-08)', () => {
+    const all = () => run('stock-closes-match-exchange-history');
+    const isin = (sym: string, id: string, from: number, to: number) => dbRun(
+      `INSERT INTO "${S}".nse_symbol_isin (symbol, isin, series, first_seen, last_seen) VALUES ('${sym}', '${id}', 'EQ', ${day(from)}, ${day(to)})`);
+
+    it('compares the older bars with the row NSE filed under the earlier symbol, over two changes', async () => {
+      await isin('OLDA', 'INE1', 500, 401); await isin('OLDB', 'INE1', 400, 300);
+      await isin('OLDB', 'INE2', 299, 201); await isin('NEWC', 'INE2', 200, 1);
+      await file('OLDA', 450, 100); await file('OLDB', 350, 100); await file('NEWC', 100, 100);
+      for (const ago of [450, 350, 100]) await bar('NEWC', ago, 100);
+      expect((await all()).status).toBe('pass');
+      await dbRun(`UPDATE "${S}".stock_ohlcv SET close = 98 WHERE symbol = 'NEWC' AND date <= ${day(350)}`);
+      const r = await all();
+      expect(r.status).toBe('warn');
+      expect(r.detail).toContain('NEWC 2');
+    });
+
+    it('leaves out the rows of a new company that took over the old symbol', async () => {
+      await isin('REUSED', 'INE1', 500, 300); await isin('NEWC', 'INE1', 100, 1); await isin('REUSED', 'INE9', 250, 1);
+      await file('REUSED', 350, 100); await bar('NEWC', 350, 100);
+      await file('REUSED', 200, 7); await bar('NEWC', 200, 100);
+      await file('NEWC', 50, 100); await bar('NEWC', 50, 100);
+      expect((await all()).status).toBe('pass');
+    });
+
+    it('warns about a stock whose older bars have nothing to be compared with', async () => {
+      await file('RELISTED', 50, 100); await bar('RELISTED', 50, 100);
+      for (let ago = 100; ago < 119; ago++) await dbRun(`INSERT INTO "${S}".stock_ohlcv (symbol, date, close, volume, is_suspect) VALUES ('RELISTED', ${day(ago)}, 5, 10, 0)`);
+      expect((await all()).status).toBe('pass');
+      await dbRun(`INSERT INTO "${S}".stock_ohlcv (symbol, date, close, volume, is_suspect) VALUES ('RELISTED', ${day(119)}, 5, 10, 0)`);
+      const r = await all();
+      expect(r.status).toBe('warn');
+      expect(r.detail).toContain('RELISTED');
+    });
   });
 });

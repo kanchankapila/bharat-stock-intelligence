@@ -1171,6 +1171,18 @@ export const CANONICAL_TIMEFRAMES = ['INTRADAY', 'SWING', 'POSITIONAL'] as const
 // Sessions NSE declares on a day that is otherwise closed; market_holidays records closures only.
 export const NSE_SPECIAL_SESSIONS: string[] = ['2026-11-08']; // Diwali Muhurat
 
+// Symbol and ISIN changed together (a relisting after a restructuring), so nse_symbol_isin cannot join the two. Each pair was matched
+// on 42 or more days of equal traded value (AF-20261229-08): [symbol, earlier NSE symbol, its last day].
+const RELISTED = [
+  ['3IINFOLTD', '3IINFOTECH', '2021-08-27'], ['ACL', 'ANDHRACEMT', '2023-03-02'], ['DIACABS', 'DIAPOWER', '2022-09-12'],
+  ['DIGJAMLMTD', 'DIGJAMLTD', '2021-03-02'], ['ESSENTIA', 'INTEGRA', '2022-02-28'], ['GATEWAY', 'GDL', '2022-01-04'],
+  ['MICEL', 'MIC', '2021-06-21'], ['MOL', 'MEGH', '2021-05-17'], ['RAJRILTD', 'RAJRAYON', '2021-10-22'],
+  ['SPLPETRO', 'SUPPETRO', '2022-04-06'], ['SWANDEF', 'RNAVAL', '2023-07-13'], ['VHLTD', 'VICEROY', '2023-10-19'],
+  ['WAAREEINDO', 'INDOSOLAR', '2022-06-24'],
+];
+// Older bars nobody can judge: terms of the capital reduction not confirmed (the first five), or no NSE row in our archive.
+const NOT_COMPARABLE = ['ABMINTLLTD', 'BOHRAIND', 'SEJALLTD', 'SICALLOG', 'UEL', 'EUROTEXIND', 'GFSTEELS', 'NAGREEKCAP', 'SELMC', 'TFL'];
+
 export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   {
     id: 'nse-ticker-mapping-audit',
@@ -3366,47 +3378,71 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   {
     // The check above looks back 30 days, so 28,750 closes in 83 stocks sat on a wrong scale since 2021 and surfaced one name at a
     // time (AF-20261228-22). One percent, not a tenth: smaller old differences are part-day prints, not a scale.
+    // NSE files a day under the symbol of that day, so a renamed stock is followed back through nse_symbol_isin (AF-20261229-08).
     id: 'stock-closes-match-exchange-history',
-    label: "stock_ohlcv closes are on NSE's scale since 2021 (splits, bonuses and rights allowed for)",
+    label: "stock_ohlcv closes are on NSE's scale since 2021 (splits, bonuses, rights and changes of symbol allowed for)",
     category: 'ohlcv',
     critical: false,
     reusePassForMs: 24 * 3_600_000,          // 20 s, 2.9M rows
     reuseWarning: true,
-    sql: `WITH f AS (
+    sql: `WITH RECURSIVE f AS (
             SELECT symbol, ex_date, factor FROM ohlcv_adjustment_factors
             WHERE factor > 0 AND ex_date <= (NOW() AT TIME ZONE 'Asia/Kolkata')::date
           ), k AS (
             SELECT symbol, COALESCE(LAG(ex_date) OVER (PARTITION BY symbol ORDER BY ex_date), DATE '1900-01-01') AS lo, ex_date AS hi,
                    EXP(SUM(LN(factor)) OVER (PARTITION BY symbol ORDER BY ex_date DESC)) AS k
             FROM f
+          ), pair AS (
+            SELECT DISTINCT n.symbol, o.symbol AS old, o.last_seen AS upto
+            FROM nse_symbol_isin o JOIN nse_symbol_isin n ON n.isin = o.isin AND n.symbol <> o.symbol AND n.last_seen > o.last_seen
+            UNION SELECT symbol, old, upto::date FROM (VALUES ${RELISTED.map(([symbol, old, upto]) => `('${symbol}', '${old}', '${upto}')`).join(', ')}) v(symbol, old, upto)
+          ), chain AS (
+            SELECT symbol, old, upto, 1 AS hop FROM pair
+            UNION SELECT c.symbol, p.old, p.upto, c.hop + 1 FROM chain c JOIN pair p ON p.symbol = c.old AND p.upto < c.upto WHERE c.hop < 4
+          ), first_own AS (
+            SELECT symbol, MIN(date) AS d0 FROM nse_universe_history WHERE date >= DATE '2021-01-01' GROUP BY symbol
+          ), names AS MATERIALIZED (          -- which NSE symbol holds a stock's row, and until when
+            SELECT symbol, symbol AS nse, DATE '9999-12-31' AS upto FROM first_own
+            UNION ALL
+            SELECT c.symbol, c.old, LEAST(MAX(c.upto), MIN(w.d0) - 1) FROM chain c JOIN first_own w ON w.symbol = c.symbol
+            WHERE c.old <> c.symbol GROUP BY c.symbol, c.old
           ), x AS (
-            SELECT o.symbol, ABS(o.close / (u.close * COALESCE(k.k, 1)) - 1) > GREATEST(0.01, 0.011 / o.close)
+            SELECT o.symbol, n.nse <> o.symbol AS renamed, ABS(o.close / (u.close * COALESCE(k.k, 1)) - 1) > GREATEST(0.01, 0.011 / o.close)
                    -- a stock traded in two series on one day is right when it matches either; looked up for the few misses only
-                   AND NOT EXISTS (SELECT 1 FROM nse_universe_history v WHERE v.symbol = o.symbol AND v.date = o.date AND v.series <> u.series
+                   AND NOT EXISTS (SELECT 1 FROM nse_universe_history v WHERE v.symbol = u.symbol AND v.date = o.date AND v.series <> u.series
                                    AND v.close > 0 AND ABS(o.close / (v.close * COALESCE(k.k, 1)) - 1) <= GREATEST(0.01, 0.011 / o.close)) AS off
-            FROM stock_ohlcv o
-            JOIN nse_universe_history u ON u.symbol = o.symbol AND u.date = o.date AND u.close > 0
-              AND u.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST')
+            FROM nse_universe_history u
+            JOIN names n ON n.nse = u.symbol AND u.date <= n.upto
+            JOIN stock_ohlcv o ON o.symbol = n.symbol AND o.date = u.date
             LEFT JOIN k ON k.symbol = o.symbol AND o.date >= k.lo AND o.date < k.hi
-            WHERE o.date >= DATE '2021-01-01' AND o.date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+            WHERE u.date >= DATE '2021-01-01' AND u.close > 0 AND u.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST')
+              AND o.date >= DATE '2021-01-01' AND o.date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date
               AND o.close > 0 AND COALESCE(o.is_suspect, 0) = 0
               AND NOT EXISTS (SELECT 1 FROM f t WHERE t.symbol = o.symbol AND t.ex_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)
           ), s AS (
-            SELECT symbol, COUNT(*) AS n, COUNT(*) FILTER (WHERE off) AS wrong FROM x GROUP BY symbol
+            SELECT symbol, COUNT(*) AS n, COUNT(*) FILTER (WHERE off) AS wrong, COUNT(*) FILTER (WHERE renamed) AS renamed FROM x GROUP BY symbol
+          ), blind AS (          -- traded before NSE's first row under this symbol, and nothing says what it was called
+            SELECT w.symbol FROM first_own w
+            WHERE NOT EXISTS (SELECT 1 FROM names n WHERE n.symbol = w.symbol AND n.nse <> w.symbol)
+              AND (SELECT COUNT(*) FROM (SELECT 1 FROM stock_ohlcv o WHERE o.symbol = w.symbol AND o.date >= DATE '2021-01-01' AND o.date < w.d0
+                                         AND o.close > 0 AND o.volume > 0 LIMIT 20) t) = 20
           )
-          SELECT SUM(n) AS compared, SUM(wrong) AS wrong, COUNT(*) FILTER (WHERE wrong > 0) AS stocks,
-                 STRING_AGG(symbol || ' ' || wrong, ', ' ORDER BY wrong DESC, symbol) FILTER (WHERE wrong > 0) AS examples FROM s`,
+          SELECT SUM(n) AS compared, SUM(wrong) AS wrong, COUNT(*) FILTER (WHERE wrong > 0) AS stocks, SUM(renamed) AS renamed,
+                 STRING_AGG(symbol || ' ' || wrong, ', ' ORDER BY wrong DESC, symbol) FILTER (WHERE wrong > 0) AS examples,
+                 (SELECT STRING_AGG(symbol, ', ' ORDER BY symbol) FROM blind) AS blind FROM s`,
     evaluate: (row) => {
       const compared = Number(row?.compared) || 0;
       const wrong = Number(row?.wrong) || 0;
       if (!compared) return { status: 'warn', detail: 'no stock day is held by both tables, so nothing was compared' };
-      return {
-        status: wrong > 0 ? 'warn' : 'pass',
-        detail: wrong > 0
-          ? `${wrong} of ${compared} closes in ${Number(row?.stocks) || 0} stocks are over 1% off NSE's scale: ${String(row?.examples ?? '').slice(0, 300)}. ` +
-            `First find the action behind it: either the bars or the factor can be wrong. Bars: repair_single_bars.py --official-bars <list> --adjusted`
-          : `${compared} closes since 2021 are on NSE's scale`,
-      };
+      const blind = String(row?.blind ?? '').split(', ').filter(Boolean);
+      const unknown = blind.filter(s => !NOT_COMPARABLE.includes(s));
+      const parts = [wrong > 0
+        ? `${wrong} of ${compared} closes in ${Number(row?.stocks) || 0} stocks are over 1% off NSE's scale: ${String(row?.examples ?? '').slice(0, 300)}. ` +
+          `First find the action behind it: either the bars or the factor can be wrong. Bars: repair_single_bars.py --official-bars <list> --adjusted`
+        : `${compared} closes since 2021 are on NSE's scale (${Number(row?.renamed) || 0} from before a change of symbol)`];
+      if (unknown.length) parts.push(`older bars of ${unknown.slice(0, 10).join(', ')} have no NSE row to be compared with: find the earlier symbol and add it to RELISTED`);
+      else if (blind.length) parts.push(`${blind.length} known stocks are not compared before their relisting`);
+      return { status: wrong > 0 || unknown.length ? 'warn' : 'pass', detail: parts.join('; ') };
     },
   },
   {
