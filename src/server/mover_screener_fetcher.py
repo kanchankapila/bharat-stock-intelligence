@@ -807,7 +807,9 @@ def fetch_live(trade_date: str, wanted: set | None = None, hhmm: str = "eod") ->
             out += fn(session)
         except Exception as e:
             print(f"[{tag}] failed hard: {e}", file=sys.stderr)
-    return [r + (trade_date,) for r in out]
+    # NiftyTrader's end-of-day screens still describe the previous session when we ask at 16:50.
+    return [r + ((str(json.loads(r[5]).get("t0_date") or trade_date)[:10] if r[0].startswith("nteod_") else trade_date),)
+            for r in out]
 
 
 # ---------------------------------------------------------------------------

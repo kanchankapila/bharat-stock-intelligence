@@ -150,14 +150,16 @@ def _optimize_for_horizon(df, target_col: str, settings_key: str, fixed_horizon:
             else:  # leaf node
                 # We only care about combinations requiring filters to be ACTIVE (True)
                 active_filters = [f for f, state in path_rules if state is True]
-                if not active_filters:
+                if not active_filters or any(set(c["filters"]) == set(active_filters) for c in combinations):
                     return
 
                 # Grade this rule on the held-out (post-split) rows only — the tree's own
                 # n_node_samples/value are in-sample train statistics and must not be reported.
+                # Active filters only: the card shows and applies just those, so a "filter off" branch
+                # must not narrow what is graded.
                 mask = pd.Series(True, index=holdout_data.index)
-                for f, state in path_rules:
-                    mask &= (holdout_data[f] == (1 if state else 0))
+                for f in active_filters:
+                    mask &= (holdout_data[f] == 1)
                 leaf_rows = holdout_data[mask]
                 if len(leaf_rows) < 3:
                     return

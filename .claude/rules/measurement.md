@@ -160,6 +160,7 @@ Each has a frozen protocol and gets one look. Do not tune, extend or quote it ea
 | Falls of 3% or more on results keep lagging, avoid rule (`news_leads_shadow`, AF-20261228-10) | early stop at 30 event-weeks, verdict at 80 | ~2029-08 |
 | NIFTY week after institutions raise their index-futures long share (same script) | early stop at 100 weekly windows, verdict at 250 | ~2032-01 |
 | New IPOs around the anchor lock-in dates (AF-20261229-18) | 15 months of events, one look | 2028-07-31 |
+| Five avoid rules as one filter on published Buys (AF-20261230-24) | early stop at 100 sessions, verdict at 200 | ~2028-01 |
 
 ## Already tested
 
@@ -174,6 +175,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Avoid bonus and split announcers for 5 sessions | -2.33% (t -4.2) on 2021-2026, -1.58% (t -2.1) pre-registered on 2011-2020 against matched stocks | an avoid rule, not a short; needs a forward run (AF-20261220-19). Shown as an entry warning since 2026-12-29 on the owner's request, before that verdict; no score or label uses it |
 | Avoid stocks whose profit has the least cash behind it, 5 sessions after results | bottom fifth -0.43% before costs (t -1.99, bar 1.96), 51 weeks, 2026-12-29 | most of it is 2021-2023; -0.20% (t -0.56) on figures as first published; buying the top fifth fails (-0.18% net). Forward check to 2028-06-30 (AF-20261229-10) |
 | Avoid a new IPO for 8 sessions from day 83, when the 90-day anchor lock-in ends | -2.26% against the average stock (t -4.65, 39 months, 327 events), pre-registered 2026-12-29; listings from before the rule show +0.1% on the same days | an avoid rule, not a short; one look so far (AF-20261229-18) |
+| Skip published Buys caught by any of five avoid rules, 5 sessions | kept minus skipped +0.62% (t 1.89), 2026-08 to 2026-12, LOW-DATA | no unused dates, halves disagree; skips 6.5% of Buys, so the average Buy gains 0.03% (AF-20261230-24) |
 | Buy a new IPO about day 34, hold 20 sessions | +2.94% net (t 3.80), pre-registered 2026-12-29 | half the events lose to the average, a few winners make the mean, t 1.75 at Rs 50 cr: forward test only (AF-20261229-18) |
 | Buy a stock joining the Nifty 500 at the next open, sell at the close before the effective date | +2.07% net against matched stocks (t 3.06, 31 months, 369 events), pre-registered 2026-12-30, frozen PASS | half the events lose, a few winners make the mean, own return +0.33% net from 2019. Joining (+0.86% net, t 1.07) or leaving (-0.77%, t -0.79) the Nifty 50 or 100 fails; leaving the Nifty 500 is LOW-DATA (-3.05%, 19 months) (AF-20261230-21) |
 | Joining or leaving strategy and sector indices; all stored data used to pick among additions (AF-20261230-28) | none passes after 0.50% | rules were not registered first |
@@ -213,7 +215,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Flows and positioning | insider net buying, promoters buying, selling or pledging and a rising promoter holding (2026-12-25), ticket size (inverted), smart-money composite, FII and client futures positions, stock and index put-call ratio, option skew (wrong sign), futures basis (its early `USABLE` faded as dates were added) |
 | Analysts and vendors | target upside (negative), estimate and target revisions, broker buy calls (about 0 over 20 sessions, LOW-DATA; the earlier -1.2% counted one call several times), MarketsMojo call, Trendlyne metrics, concall tone |
 | News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-62); major NSE filings and broker buy-call headlines bought 20 minutes later, 3 sessions (order wins -0.66% gross, t -2.40, -0.98% net; 2026-12-28, AF-20261228-05); order wins bought 60 seconds after release (-0.20% net in 15 minutes, 561 events; AF-20261228-13) |
-| News combined with other data | 2026-12-28, `research/out/news-combinations-20261228/`: results news with price, volume, delivery and profit change; 1,914 pairs and triples of 28 signs; 20 kinds of NSE filing with ten conditions (2021-26); one model on every long-history input; margin funding and reported short selling. No BUY rule passes net from 2024 on (success 43-50%). AVOID passes: up 3% or more with no results in 20 sessions, -0.28% v market in 3 sessions (t -7.85) |
+| News combined with other data | 2026-12-28, `research/out/news-combinations-20261228/`: results news with price, volume, delivery and profit change; 1,914 pairs and triples of 28 signs; 20 kinds of NSE filing with ten conditions (2021-26); one model on every long-history input; margin funding and reported short selling. No BUY rule passes net from 2024 on (success 43-50%). AVOID passes: up 3 points or more on the market, -0.28% in 3 sessions before costs (t -7.85); with no results in 20 sessions -0.38% (t -7.63) |
 | Models | `win_probability` (small IC, 74-88% turnover per 5 sessions), `ml_breakout_probability`, `movement_probability`, `cs_ranker`, `online_sgd`, the BiLSTM (0.51-0.52 with purged folds; any earlier figure was leaked) |
 | Capitulation triple | long-only +0.16% a day (t 1.08), 2026 -0.47%, negative above Rs 25 cr. This was once called the platform's validated edge; it is not (AF-20261026-73, AF-20261126-13) |
 | Overlays and structure | regime-conditioned reversal, a trend filter on momentum, hysteresis, longer holds, beta hedge, liquidity weighting: none turns a weak signal into an edge. Long the best tenth and short the worst tenth with real stock futures, 3 sessions: +0.11% net a window 2013-2021 (t 1.4), -0.05% 2022-2026 (2026-12-28, AF-20261228-14). A rank buffer cuts turnover and is worth using for execution |
@@ -222,7 +224,8 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 
 - **Consensus surprise and revisions as history:** archived revisions start 2026-10-24 and stored surprise fields are empty.
 - **Mutual-fund and foreign holding changes:** about five usable quarters.
-- **Piotroski F-score point in time:** the dated filings lack 7 of the 9 inputs.
+- **Piotroski F-score and asset growth point in time:** the dated filings lack 7 of the 9 inputs, and balance sheets by year are not held. Studied 2026-12-30, not worth fetching:
+  about +2% a year expected in liquid names, before costs, against 3.0-4.4% (t 1.96) or 4.2-6.1% (t 3) provable on 2013-2026 with a monthly top-fifth book (AF-20261230-26).
 - **Continuous-session order-book imbalance:** no history. One-minute order flow is stored from 2026-12-21 (AF-20261221-07).
 - **Fundamentals from vendor snapshots:** daily rows since 2026-06-30 are only two or three independent quarters.
   `return_on_equity` collapsed from 86% to 6% coverage between 2026-07 and 2026-09-20; do not grade across it.

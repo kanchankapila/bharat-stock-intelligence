@@ -564,3 +564,14 @@ if __name__ == "__main__":
 
 
 
+
+def test_end_of_day_screens_are_stored_under_the_session_they_describe(monkeypatch):
+    """AF-20261230-30: NiftyTrader still serves the previous session at 16:50; its rows were stored as today's."""
+    import json
+    row = lambda src, **p: (src, "TCS", 1, 5.2, None, json.dumps(p))
+    monkeypatch.setattr(msf, "fetch_niftytrader", lambda *a, **k: [])
+    monkeypatch.setattr(msf, "_nt_bearer_token", lambda: None)
+    monkeypatch.setattr(msf, "fetch_nt_screens", lambda *a, **k: [
+        row("nteod_gain5", t0_date="2026-12-28T00:00:00"), row("nteod_loss5")])
+    out = msf.fetch_live("2026-12-29", wanted={"nteod"})
+    assert [(r[0], r[-1]) for r in out] == [("nteod_gain5", "2026-12-28"), ("nteod_loss5", "2026-12-29")]
