@@ -3742,12 +3742,13 @@ One row per published Buy / Strong Buy whose window has closed: next-open entry,
 - **Caveat**: Fractions, not percents (`fwd`, `excess`, `mae`, `mfe`, `stop_dist`).
 - **Caveat**: Cause shares are descriptive. A rule built on them ships only as a shadow arm through ranker_challenger_gate.py (AF-20261119-06/-08).
 - **Caveat**: Re-derived nightly from unified_recommendations_history + stock_ohlcv, so a row can change when prices are repaired.
+- **Caveat**: Always filter `horizon`: 5, 21 and 63 sessions grade the same published Buys, and 0 is the intraday ranking before its emission gate, which users do not see while the gate is closed.
 
 | column | property | type | leakage | feature? | note |
 |---|---|---|---|---|---|
 | `symbol` | `symbol` | identifier | none | NO | — |
 | `call_session` | `signal_date` | timestamp | none | NO | Session the call belongs to (published before that session's next open). |
-| `horizon` | `horizon_days` | count | none | yes | Trading sessions, not calendar days. |
+| `horizon` | `horizon_days` | count | none | yes | Trading sessions, not calendar days; 0 = intraday. |
 | `classification` | `classification` | enum | none | yes | — |
 | `unified_score` | `unified_score` | score | none | yes | — |
 | `sector` | `sector` | dimension | none | yes | — |

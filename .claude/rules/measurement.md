@@ -115,6 +115,7 @@ Only a result past step 4 may change a weight, a size or a label, and that is an
 - **Stops and targets inside a daily bar.** Random entries with the same exit made up to +30% a year. Use the close, or intraday
   bars, and always run random entries with the same exit.
 - **Excess against a falling universe.** A long can "win" by losing less. Show the long-only net return too.
+- **A miss cause with no baseline.** 88% of missed Buys lag their own sector, but so do 89% of any stock's misses (AF-20261230-20). Show the random share beside it.
 - **A market-level forecast disguised as selection.** Low beta looked predictive because the tape fell. Check beta.
 - **A field derived from the future.** `stock_option_features_history.spot_proxy` is built from the forward price;
   `market_regimes` before 2026-08-09 was fitted on the full history. Use rule-based, point-in-time regimes for history.
