@@ -13658,6 +13658,12 @@ Later the same evening (AF-20261229-17, -18): the owner explained MoneyControl's
 Tested once, registered first: new issues around the anchor lock-in dates (the 90-day end is a sound avoid rule, -2.26% in 8 sessions; buying after the 30-day end goes to a forward test) and momentum with profit growth and low volatility (fails).
 Trap: a vendor can keep two series and stop updating one. Choose by the newest period, not by which basis is better in principle.
 
+## 2026-12-30 (Claude) - stocks that join or leave an NSE index, tested once (AF-20261230-21)
+
+498 press releases of NSE Indices were read into 4,297 dated stock-changes. Registered first, run once. Joining the Nifty 500 passes the frozen rule (+2.07% net against matched stocks, t 3.06) but is
+judged a lead: half the events lose and a few winners make the mean. Joining or leaving the Nifty 50 or 100 fails. Leaving the Nifty 500 is LOW-DATA. Nothing was built. The owner decides whether to keep a paper reading.
+Trap: one release can carry two effective dates, and a postponed review is announced twice. Compare each parsed date with the release's title.
+
 ## 2026-12-30 (Claude) - shorter rule files and smaller sessions
 
 Measured over 14 days (109 sessions): 89% of re-read tokens came from calls already above 200k context, and one fetcher edit loaded about 209 KB of rule text.

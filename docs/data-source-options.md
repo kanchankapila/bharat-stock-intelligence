@@ -119,13 +119,13 @@ More opinions about price have never helped. So, in order:
 |---|---|---|---|
 | 1 | Anchor allotment: who, how many shares, lock-in dates | Size of the coming sale against daily volume should separate the large falls from the small | Dates: InvestSights since May 2026. Sizes: the allotment filing. Neither is stored |
 | 2 | Other dated selling: 6-month lock-in of pre-IPO holders, lock-ins of institutional and preferential placements, offers for sale | Same mechanism, larger holdings | Exchange filings and offer documents. Not stored as dates |
-| 3 | Index additions and removals (Nifty, MSCI, FTSE), with announcement and effective dates | Index funds must trade on a known day | Press releases of the index companies. We store today's membership only |
+| 3 | Index additions and removals (MSCI, FTSE), with announcement and effective dates | Index funds must trade on a known day | Press releases of the index companies; whether their history is free is not checked. **NSE's indices were tested on 2026-12-30** from 498 releases on niftyindices.com: joining the Nifty 500 is a lead, the Nifty 50 and 100 fail (AF-20261230-21). We store today's membership only |
 | 4 | Position limit in use per stock (`combineoi`) | Shows where futures positions must be cut | NSE, free, at least from January 2023. We store the ban list only |
 | 5 | Entry to and exit from surveillance stages (ASM, GSM, trade-to-trade) and price-band changes | Margin and trading rules change overnight | NSE's daily `REG1_IND` file works; the one from April 2024 was gone, so history must be collected from now. Our flags start on 2026-06-30 |
 | 6 | Analyst estimates as they stood on each day | Revisions can only be tested with dated copies | Being collected; do not stop |
 | 7 | Your own orders: time, price asked, price filled | The one cost no vendor can tell us | The broker's trade report is enough |
 
-None of these is an edge until it passes a test. Items 3 and 4 can be tested soonest because their history is public.
+None of these is an edge until it passes a test. Item 4 can be tested soonest because its history is public.
 
 ### Do not spend time on
 Vendor scores and moods (InvestSights psychology and momentum, MarketsMojo calls), chart-pattern and gap lists, seasonality, grey-market premium,

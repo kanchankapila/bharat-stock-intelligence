@@ -62,3 +62,37 @@ random stocks, is about 2.1% (A1), 1.6% (A2) and 2.7% (R1). A smaller real effec
 
 R2; the 1,597 tier moves; Rs 25 crore a day and over; every event by half-year; without February to June 2020; sold at the open of the effective date; the 20
 sessions after the effective date; each year.
+
+---
+
+# Results (added after the run, 2026-12-30)
+
+One run, `research/out/index-changes-20261230/output.txt`, on the committed script (`5fafb30a`). Rules above unchanged. Every run before that commit used random
+stocks (`placebo.txt`).
+
+| | Months (events) | Against matched stocks, net of 0.50% | Net of 0.30% | To 2018 / from 2019 (net of 0.50%) | Random stocks, same dates, before costs | Frozen verdict |
+|---|---|---|---|---|---|---|
+| A2, joins the Nifty 500 | 31 (369) | +2.07%, t 3.06 | +2.27% | +2.60% / +1.70% | +0.10% on average, 95% of draws -1.16% to +1.53%; 0 of 100 did as well | **PASS** |
+| A1, joins the Nifty 50 or 100 | 32 (179) | +0.86%, t 1.07 | +1.06% | +1.75% / -0.03% | -0.06%, -1.52% to +1.39%; 4 of 100 did as well | **FAIL** |
+| R1, leaves the Nifty 50 or 100 | 27 (164) | -0.77%, t -0.79 (no cost) | n/a | -1.00% / -0.61% | -0.12%, -1.91% to +1.54%; 23 of 100 did as well | **FAIL** |
+| R2, leaves the Nifty 500 | 19 (230) | -3.05%, t -3.58 (no cost) | n/a | -5.73% (4 months) / -2.33% | not run | **LOW-DATA** |
+
+In `output.txt` the lines under DESCRIPTIVE, and all of `checks.txt`, are before costs.
+
+## Judgement, from checks made after the result (`checks.txt`), not part of the verdict
+
+**A2 is a lead, not a buy rule.** After the 0.50% cost:
+
+- 49% of events beat their controls. Without the best 5% of events the average is about -0.06%. A few large winners make the mean.
+- With every event counted, by half-year: about +0.9%, t about 1.4. The monthly rule leaves out months with one or two events.
+- The stock's own return is +1.59% (t 0.91), and +0.33% from 2019. Most of the gain is relative to other stocks, which a buyer without a short side does not collect.
+- At Rs 25 crore a day and over, from 2019: about -0.3%. In 2019 to 2021, all sizes: about -0.5%.
+- From 2019 the same stocks also beat their controls by about 1.5% (before costs) in the month before the announcement and in a month well after the effective date,
+  against 2.2% inside the window. So not all of it is index funds buying.
+- For it: the last 5 sessions before the effective date give +1.26% before costs (t 3.33), as forced buying would, and stocks listed over a year show +2.68%, so
+  it is not only new listings. Both were seen after the result. "Hold only the last 5 sessions" is a new idea, not a finding.
+
+**R2 is an observation only.** 67% of removals did worse than their controls, and the fall sits near the effective date. But with every event counted, by half-year, it
+is -0.92% (t -0.58), positive to 2018. The registered answer on avoiding removals is R1, which fails.
+
+**A forward test cannot settle this soon.** A2 gives about two usable months a year, so twenty new ones take about nine years.
