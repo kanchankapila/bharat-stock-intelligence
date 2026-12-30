@@ -16,7 +16,7 @@ web
 
 ## Product Purpose
 
-Bharat Stock Intelligence consolidates fragmented Indian market data (equities, F&O, macro, screeners, news, and filings) into one analytical and decision-support platform. Success means timely, traceable data, clear horizon and evidence disclosure on every output, and honest out-of-sample, cost-aware evaluation of model and scoring changes.
+Bharat Stock Intelligence consolidates fragmented Indian market data (equities, F&O, macro, screeners, news, and filings) into one analytical and decision-support platform. It recommends stocks for three horizons (intraday, short term, long term), compares each recommendation with what happened, and learns from the misses. Success means timely, traceable data, clear horizon and evidence disclosure on every output, and honest out-of-sample, cost-aware evaluation of model and scoring changes.
 
 ## Positioning
 
