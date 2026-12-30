@@ -218,7 +218,8 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 
 - **Consensus surprise and revisions as history:** archived revisions start 2026-10-24 and stored surprise fields are empty.
 - **Mutual-fund and foreign holding changes:** about five usable quarters.
-- **Piotroski F-score point in time:** the dated filings lack 7 of the 9 inputs.
+- **Piotroski F-score and asset growth point in time:** the dated filings lack 7 of the 9 inputs, and balance sheets by year are not held. Studied 2026-12-30, not worth fetching:
+  about +2% a year expected in liquid names, before costs, against 3.0-4.4% (t 1.96) or 4.2-6.1% (t 3) provable on 2013-2026 with a monthly top-fifth book (AF-20261230-26).
 - **Continuous-session order-book imbalance:** no history. One-minute order flow is stored from 2026-12-21 (AF-20261221-07).
 - **Fundamentals from vendor snapshots:** daily rows since 2026-06-30 are only two or three independent quarters.
   `return_on_equity` collapsed from 86% to 6% coverage between 2026-07 and 2026-09-20; do not grade across it.
