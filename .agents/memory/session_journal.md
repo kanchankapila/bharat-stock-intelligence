@@ -1158,3 +1158,8 @@ MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, 
 ## 2026-12-30 - rule files became checklists
 
 `.claude/rules/*.md` holds one line per rule; the story is under the same heading in `docs/rules-history/`. Add new classes the same way. Broad searches may go to a subagent without asking (`CLAUDE.md`, "Keep sessions small").
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Before testing a filter, count what it removes: the share removed times the gap is the most it can add (6.5% of Buys, so under 0.1% a trade). The forward test is not on a job; run it by hand on the ledger's recheck date.
+In this shared tree `git diff <branch> -- <file>` reports a file absent from the shared index as deleted. Compare `git hash-object <file>` with `git rev-parse <branch>:<file>` instead.
