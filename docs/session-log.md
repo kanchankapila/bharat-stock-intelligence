@@ -13692,3 +13692,9 @@ WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars,
 any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
 The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
 (AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
+frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
+Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
