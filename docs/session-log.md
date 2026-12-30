@@ -13650,7 +13650,7 @@ Trap: the same column was scaled correctly on five pages and wrongly on three. W
 
 ## 2026-12-30 (Claude) - can a long-term list be tested? (AF-20261230-26)
 
-Study only, nothing fetched. Answer: not worth running; the expected gain is under half of what 2013-2026 can prove. Page: `docs/audits/2026-12-30-long-term-list-study.md`.
+Study only, nothing fetched. Answer: not worth running; the expected gain (about 2% a year before costs) is less than 2013-2026 can prove (3.0-4.4%). Page: `docs/audits/2026-12-30-long-term-list-study.md`.
 Trap: the long price file (`deep.pkl`) keeps every EQ-series row, funds included. Drop `INF` ISINs, and newer funds by hand, before counting companies or survivors.
 
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)

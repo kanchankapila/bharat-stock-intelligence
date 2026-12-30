@@ -75,8 +75,8 @@ def book(tag, step, seed=0, cost=.25):
         lo, hi = np.percentile(r[f], [.5, 99.5]); r = np.clip(r, lo, hi)
         held = {j for j in np.where(f)[0] if rk[j] > .8 or (j in held and rk[j] > .6)}
         w = {j: 1 / len(held) for j in held}; tr = sum(abs(w.get(j, 0) - w0.get(j, 0)) for j in set(w) | set(w0)); w0 = w
-        out.append((D[i], np.mean([r[j] for j in held]) - r[f].mean() - cost * tr, tr / 2))
-    z = pd.DataFrame(out, columns=["d", "x", "tr"]).set_index("d"); return z
+        out.append((D[i], np.mean([r[j] for j in held]) - r[f].mean() - cost * tr, tr / 2, f.sum()))
+    z = pd.DataFrame(out, columns=["d", "x", "tr", "names"]).set_index("d"); return z
 def need(sd, N, bar_p, power=.8):   # smallest true mean found with this power; bar_p one-sided
     crit = stats.t.ppf(1 - bar_p, N - 1); g = np.linspace(0, 12, 2401); pw = stats.nct.sf(crit, N - 1, g); return g[np.argmax(pw >= power)] * sd / np.sqrt(N)
 def chance(mu, sd, N, bar_p): return stats.nct.sf(stats.t.ppf(1 - bar_p, N - 1), N - 1, mu / sd * np.sqrt(N))
@@ -95,4 +95,9 @@ for step, lab in ((1, "monthly"), (3, "quarterly"), (12, "yearly")):
         y = 12 / step; print(f"  {tag:26s} periods {N:3d} noise {sd:5.2f}% a period, turnover {tr:4.0%} | provable at t 1.96: {need(sd, N, P196) * y:5.1f}% a year, at t 3: {need(sd, N, P3) * y:5.1f}%"
               f" | chance at t 1.96: {chance(2 / y, sd, N, P196):4.0%} / {chance(4 / y, sd, N, P196):4.0%}, at t 3: {chance(2 / y, sd, N, P3):4.0%} / {chance(4 / y, sd, N, P3):4.0%}")
     if step == 1:
-        for tag, sd, N, tr in rows[:2]: print(f"  a forward check of a true +2% / +4% / +6% a year with the noise of {tag}: {years(2, sd):.0f} / {years(4, sd):.0f} / {years(6, sd):.0f} years")
+        g = book("growth", 1); early, late = g[g.index < "2021"], g[g.index >= "2021"]; lo = late.x.std(ddof=1)
+        print(f"  growth noise to 2020 {early.x.std(ddof=1):.2f}% with {early.names.mean():.0f} names a month, from 2021 {lo:.2f}% with {late.names.mean():.0f}; names by year", g.names.groupby(g.index.year).mean().round().astype(int).to_dict())
+        print(f"  162 months at the 2021+ noise of growth: provable at t 1.96 {need(lo, 162, P196) * 12:.1f}% a year, at t 3 {need(lo, 162, P3) * 12:.1f}%; chance for +2% / +4% at t 1.96 {chance(2 / 12, lo, 162, P196):.0%} / {chance(4 / 12, lo, 162, P196):.0%}, at t 3 {chance(2 / 12, lo, 162, P3):.0%} / {chance(4 / 12, lo, 162, P3):.0%}")
+        for lab2, sd, N in (("full-period noise", rows[1][1], rows[1][2]), ("2021+ noise, 162 months", lo, 162)):
+            mix = [.6 * b + .3 * chance(2 / 12, sd, N, b) + .1 * chance(4 / 12, sd, N, b) for b in (P196, P3)]; print(f"  overall chance of a pass if 60% no gain, 30% +2%, 10% +4% ({lab2}): t 1.96 {mix[0]:.0%}, t 3 {mix[1]:.1%}")
+        for lab2, sd in (("a random list", rows[0][1]), ("growth, full period", rows[1][1]), ("growth, from 2021", lo)): print(f"  a forward check of a true +2% / +4% / +6% a year, noise of {lab2}: {years(2, sd):.0f} / {years(4, sd):.0f} / {years(6, sd):.0f} years")

@@ -1,17 +1,19 @@
 # Can we build a tested long-term list? (30 December 2026, AF-20261230-26)
 
-**Recommendation: no. Do not buy or fetch more company data for it, and do not run a long-term test now.** The likely gain is smaller than anything our
-history can prove, and a pass could not be confirmed for about twelve years. Nothing was fetched or built for this study.
+**Recommendation: no. Do not buy or fetch more company data for it, and do not run a long-term test now.** The likely gain is about 2% a year before
+costs. That is less than our history can prove even in the best case, and a pass would still need many years of live results to confirm. Nothing was fetched or built for this study.
 
 ## The odds
 
 | | |
 |---|---|
 | Likely gain from picking financially strong companies, in stocks large enough for us to trade | about 2% a year over the average stock, before costs |
-| Smallest gain our 2013-2026 history can prove | 4.4% a year at the ordinary bar, 6.1% at the stricter bar we ask of a new idea |
-| If a 2% gain is real, chance that the test finds it | 1 in 4 (ordinary bar), 1 in 25 (stricter bar) |
-| Overall chance of clearing the stricter bar (my judgement of the starting odds, see below) | about 1 in 20 |
-| Time for live results to confirm a real gain of 4% a year / 2% a year | about 12 years / 49 years |
+| Smallest gain our 2013-2026 history can prove | 3.0% to 4.4% a year at the ordinary bar, 4.2% to 6.1% at the stricter bar we ask of a new idea |
+| If a 2% gain after costs is real, chance that the test finds it | 1 in 4 to 1 in 2 (ordinary bar), 1 in 25 to 1 in 8 (stricter bar) |
+| Overall chance of clearing the stricter bar (my judgement of the starting odds, see below) | 1 in 20 to 1 in 9 |
+| Time for live results to confirm a real gain of 2% a year / 4% a year | 24 to 49 years / 6 to 12 years |
+
+The better end of each range assumes lists as steady as they have been since 2021, when far more companies could be used.
 
 **Where the 2% comes from.** The best-known quality check is the F-score: nine yes-or-no questions on a company's accounts. A study of India for 2013-2022
 [reports 17.6% a year above the market](https://eprints.exchange.isb.edu/id/eprint/2415/) for high scorers. But the average company in that study also beat
@@ -70,7 +72,12 @@ means found 8 times in 10. Ordinary bar: t 1.96. Stricter bar: t 3.
 | Yearly, 13 years | 3.8% / 5.9% | 5.1% / 8.0% | 12.3% / 19.1% |
 
 The noise of an F-score list is not measured; profit growth is the closest idea we have, and the kindest of the three. Trading less often does not help, because it leaves
-fewer periods to judge by. **Starting odds used (judgement):** 60% no gain, 30% a gain of 2% a year after costs, 10% a gain of 4%. That gives 16% for the ordinary bar and 4.5% for the stricter one.
+fewer periods to judge by.
+
+**Why ranges.** The profit-growth list moved 1.93% a month away from the average up to 2020, with 187 usable companies, and 1.13% from 2021, with 712. The table uses the whole period
+(1.63%). At the 2021 level, 162 months would prove 3.0% / 4.2%. Fetched accounts would fill some of the early gaps, so the truth lies between.
+
+**Starting odds used (judgement):** 60% no gain, 30% a gain of 2% a year after costs, 10% a gain of 4%. That gives 16% to 25% for the ordinary bar and 4.5% to 11% for the stricter one.
 
 **A flaw found on the way.** The two monthly tests of 29 December (share issuance, and the three-part combination) took results as public 60 days after the quarter. For March 2021 only 45% of companies had filed by then (deadlines were
 extended); since 2022 it is 86% to 98%. Knowing results early would flatter a test, and both failed anyway. A future test should use the real dates from 2021, and at least 95 days before that (longer for March 2020, when the deadline was also extended).

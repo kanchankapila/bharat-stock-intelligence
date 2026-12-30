@@ -14,8 +14,13 @@ monthly: random books, mean excess -0.010% a period, spread of their t 0.93 (sho
   momentum, from 2021 only   periods  70 noise  1.76% a period, turnover  20% | provable at t 1.96:   7.2% a year, at t 3:  10.0% | chance at t 1.96:  12% /  34%, at t 3:   1% /   7%
   lowvol                     periods 162 noise  2.77% a period, turnover  12% | provable at t 1.96:   7.4% a year, at t 3:  10.2% | chance at t 1.96:  12% /  33%, at t 3:   1% /   7%
   lowvol, from 2021 only     periods  70 noise  2.44% a period, turnover   9% | provable at t 1.96:  10.0% a year, at t 3:  13.9% | chance at t 1.96:   8% /  20%, at t 3:   1% /   3%
-  a forward check of a true +2% / +4% / +6% a year with the noise of random (the floor): 13 / 3 / 1 years
-  a forward check of a true +2% / +4% / +6% a year with the noise of growth: 49 / 12 / 5 years
+  growth noise to 2020 1.93% with 187 names a month, from 2021 1.13% with 712; names by year {2013: 72, 2014: 104, 2015: 121, 2016: 131, 2017: 197, 2018: 203, 2019: 236, 2020: 333, 2021: 516, 2022: 526, 2023: 671, 2024: 854, 2025: 817, 2026: 925}
+  162 months at the 2021+ noise of growth: provable at t 1.96 3.0% a year, at t 3 4.2%; chance for +2% / +4% at t 1.96 46% / 96%, at t 3 12% / 76%
+  overall chance of a pass if 60% no gain, 30% +2%, 10% +4% (full-period noise): t 1.96 16%, t 3 4.5%
+  overall chance of a pass if 60% no gain, 30% +2%, 10% +4% (2021+ noise, 162 months): t 1.96 25%, t 3 11.4%
+  a forward check of a true +2% / +4% / +6% a year, noise of a random list: 13 / 3 / 1 years
+  a forward check of a true +2% / +4% / +6% a year, noise of growth, full period: 49 / 12 / 5 years
+  a forward check of a true +2% / +4% / +6% a year, noise of growth, from 2021: 24 / 6 / 3 years
 
 quarterly: random books, mean excess -0.091% a period, spread of their t 1.04 (should be near 0 and 1)
   random (the floor)         periods  54 noise  1.63% a period, turnover  22% | provable at t 1.96:   2.5% a year, at t 3:   3.6% | chance at t 1.96:  60% /  99%, at t 3:  20% /  91%
