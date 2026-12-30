@@ -513,11 +513,13 @@ class PCRFetcher:
             "total_put_oi":   total_put_oi,
             "spot":           spot,
             "expiry":         expiry,
+            "session":        str(strikes[0].get("created_at") or "")[:10],
         }
 
     def save_nifty_gex(self, gex: dict) -> None:
         """Write Nifty GEX and related metrics to macro_asset_prices."""
-        today = datetime.date.today().isoformat()
+        # before the open and on holidays the chain is still the previous session's
+        today = gex.get("session") or datetime.date.today().isoformat()
         now   = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
         rows = [
