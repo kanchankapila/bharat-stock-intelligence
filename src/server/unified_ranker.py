@@ -1726,6 +1726,15 @@ def _next_generated_at() -> datetime:
     return now
 
 
+def fill_missing_sectors(rows: list, sector_map: dict) -> None:
+    """A sector known only to nse_stocks goes into both tables; the history used to keep it blank (AF-20261230-22)."""
+    blank = (None, '', 'Unknown', 'OTHER', 'NA')
+    for r in rows:
+        if r['sector'] in blank:
+            known = sector_map.get(r['symbol'])
+            r['sector'] = None if known in blank else known
+
+
 class UnifiedRanker:
     def __init__(self, conn=None, csv_path=None, corrections_path=None):
         self.conn = conn or connect()
@@ -3499,6 +3508,7 @@ class UnifiedRanker:
         for r in results:
             wp = win_probs.get(r['symbol'])
             r['win_probability'] = float(wp) if (wp is not None and math.isfinite(wp)) else None
+        fill_missing_sectors(results, sector_map)
 
         served = self._served_results(results)
         served_symbols = {r['symbol'] for r in served}
@@ -3614,23 +3624,6 @@ class UnifiedRanker:
                 self.conn.commit()
         except Exception as e:
             self._degraded(f"[UnifiedRanker] stale-row purge failed: {e}")
-            self.conn.rollback()
-
-        # Backfill sector from nse_stocks for any row still NULL/Unknown
-        try:
-            self.conn.execute("""
-                UPDATE unified_recommendations ur
-                SET sector = ns.sector
-                FROM nse_stocks ns
-                WHERE ur.symbol = ns.symbol
-                  AND ur.computed_at = ?
-                  AND (ur.sector IS NULL OR ur.sector IN ('Unknown', '', 'OTHER', 'NA'))
-                  AND ns.sector IS NOT NULL
-                  AND ns.sector NOT IN ('Unknown', '', 'OTHER', 'NA')
-            """, (today,))
-            self.conn.commit()
-        except Exception as e:
-            self._degraded(f"[UnifiedRanker] sector backfill failed: {e}")
             self.conn.rollback()
 
         # Evidence is an additive provenance ledger, not a second ranking surface.
