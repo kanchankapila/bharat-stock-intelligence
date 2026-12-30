@@ -13631,4 +13631,4 @@ Trap: `stock-closes-match-exchange-history` compares with the stored factors, so
 ## 2026-12-29 (Claude) - First evening run of the trading-pause fix; rounding differences flagged good bars
 
 - The evening price steps ran with PR 287 at 19:32 and 19:36 IST. AF-20261229-04, -06 and -07 closed on what they left in production.
-- AF-20261229-13 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
+- AF-20261229-14 opened with its fix: 345 bars equal to NSE's were flagged because two columns differed in the seventh digit. The 33 other malformed bars stay flagged.
