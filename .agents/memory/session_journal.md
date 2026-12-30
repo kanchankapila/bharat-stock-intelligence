@@ -1137,3 +1137,12 @@ A false factor must get source `reviewed_no_action`: the weekly scan rewrites an
 ## 2026-12-29 (Claude) - vendor codes for new listings (AF-20261228-24)
 
 Before saving a value to a table, find who reads it: the per-stock fetchers read vendor codes from `scripts/stocklist.json`, not `nse_stocks`. Use `stock_codes.load_stock_rows()` in any new Python fetcher.
+
+## 2026-12-29 (Claude) - data map
+
+To find any field, search `docs/data_dictionary.csv` (local) or `docs/datamap.md`. "Unused" there comes from reading SQL in signal files: check the code before removing a column. NSE's futures file counts open interest in shares, not contracts.
+
+## 2026-12-29 (Claude) - fields used against their meaning (AF-20261229-09 to -12)
+
+`stock_fundamentals`/`quant_scores`: return_on_equity, margins and growth are fractions, debt_to_equity is a percent, market_cap is rupees. `nse_filing_financials` money is Rs crore whatever `unit_scale` says. `iv_hv_ratio` is now ATM IV over 20-day volatility (about 0.75).
+`planGuard.fetchEntryBlocks` is the one place that decides "do not enter"; add a new entry rule there. The ensemble scores the new `iv_hv_ratio` with old weights until the retrain of 2027-01-03; it is out of the published blend.

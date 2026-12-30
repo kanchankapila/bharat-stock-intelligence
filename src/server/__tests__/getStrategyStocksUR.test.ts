@@ -70,3 +70,10 @@ describe('getStrategyStocks unified_recommendations involvement', () => {
     expect(rows.map(r => r.symbol)).toEqual(['B']);
   });
 });
+
+it('reads the minimum ROE in percent, as the page labels it', async () => {
+  await insertQS('HIGH', 90);
+  await insertQS('LOW', 80);
+  await dbRun(`UPDATE quant_scores SET return_on_equity = CASE symbol WHEN 'HIGH' THEN 0.2 ELSE 0.05 END`);
+  expect((await getStrategyStocks('composite', 10, { minROE: 10 })).map((r: any) => r.symbol)).toEqual(['HIGH']);
+});

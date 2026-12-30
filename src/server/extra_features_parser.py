@@ -15,6 +15,7 @@ import json
 import sys
 from as_of import logical_trading_date
 from db_compat import connect, query_all
+from et_stats_client import shareholding_adds_up
 
 # The ONLY endpoints extract_features() below actually reads. extra_endpoints_fetcher.py
 # imports this to decide what its nightly (--scope daily) pass fetches.
@@ -95,6 +96,8 @@ def extract_features(symbol: str, responses: list) -> dict:
         if endpoint == "marketservices_shareholding":
             # {"summary": {"dii": {"percentage": 20.97, "changeQoQ": 1.0}, "fii": {"percentage": 18.02, "changeQoQ": -1.49}}}
             summary = _as_dict(data.get("summary"))
+            if not shareholding_adds_up({k: _as_dict(v) for k, v in summary.items()}):
+                continue
             fii = _as_dict(summary.get("fii"))
             dii = _as_dict(summary.get("dii"))
             if fii:

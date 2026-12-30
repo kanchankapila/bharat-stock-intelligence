@@ -11,6 +11,7 @@ import sys
 from unittest.mock import MagicMock
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import hv_features as hvf
@@ -104,7 +105,7 @@ class TestWriteAnchorMatchesReadAnchor:
                 return TestWriteAnchorMatchesReadAnchor.OHLCV.copy()
             if "FROM technical_signals" in sql:
                 if "MAX(date)" in sql and "GROUP BY" not in sql:
-                    return pd.DataFrame({"symbol": ["TCS"], "iv_rank": [None]})
+                    return pd.DataFrame({"symbol": ["TCS"], "atm_iv": [None]})
                 return pd.DataFrame({"symbol": [r[0] for r in rows],
                                      "max_date": [r[1] for r in rows]})
             return pd.DataFrame(columns=["symbol", "date", "close"])
@@ -143,7 +144,7 @@ def test_a_missing_ratio_is_stored_empty_not_nan(monkeypatch):
     ohlcv = pd.DataFrame([(s, d, 100 + (i % 7)) for s in ("AAA", "BBB") for i, d in enumerate(dates)],
                          columns=["symbol", "date", "close"])
     frames = iter([ohlcv,
-                   pd.DataFrame({"symbol": ["AAA", "BBB"], "iv_rank": [0.5, None]}),
+                   pd.DataFrame({"symbol": ["AAA", "BBB"], "atm_iv": [0.5, None]}),
                    pd.DataFrame({"symbol": ["AAA", "BBB"], "max_date": [day, day]})])
     written = []
     monkeypatch.setattr(hvf, "read_df", lambda sql, params=(): next(frames))
@@ -151,5 +152,6 @@ def test_a_missing_ratio_is_stored_empty_not_nan(monkeypatch):
     monkeypatch.setattr(hvf, "executemany", lambda sql, params: written.extend(params) or len(params))
     hvf.run(only_date=day)
     ratio = {p[-1]: p[4] for p in written}
-    assert ratio["AAA"] > 0
+    hv20 = {p[-1]: p[1] for p in written}["AAA"]
+    assert ratio["AAA"] == pytest.approx(50 / hv20, abs=1e-3)   # both in percent a year (AF-20261225-05)
     assert ratio["BBB"] is None

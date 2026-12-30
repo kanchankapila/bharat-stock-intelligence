@@ -1,0 +1,913 @@
+# Meanings of keys inside stored JSON, read by scripts/build_datamap.py.
+# key[,key...] | meaning | unit | class | caveat        /regex/ matches the whole normalised key.
+# Keys are compared lower-case, letters and digits only, "%" written pct. Order: table.column:shape, table.column,
+# vendor, [common] (vendor payloads only). No match = UNMAPPED_NEEDS_REVIEW, on purpose: never guess here.
+[common]
+symbol,ticker,sym,dispsym | Exchange trading symbol | text | id | Vendors sometimes put their own code here; check it against nse_stocks before joining
+nsecode,nsescripcode,nseid,scnseid,nsescripcode | NSE symbol | text | id
+bsecode,bseid,scbseid,scriptcode,scripcode | BSE scrip code (six digits) or, on NSE rows, the exchange's own code | text | id
+isin,isinid,isincode | ISIN, the 12-character security identifier; the safest key for joining vendors | text | id | Changes on a split or face-value change
+companyname,companyname2,compname,stockname,actualcompanyname,company,scfullnm,scfullname,sccomp,canonicalname,fullname,getfullname,longname,companyfullname | Company or security name as the vendor prints it | text | id | Never join on names
+shortname,stockshortname,companyshortname,sname | Short company or security name | text | id
+/(short|company|stock|scheme)?seoname|slug|scslug|slugurl|seosym|seourl|slugname|stockseoname|seostring|industryslug|securityslug|etsymbol/ | URL-friendly name used to build the vendor's page address | text | id
+companyid,compid,scid,scdispid,scdid,dispid,stockid,sid,securityid,fincode,etcompanyid,companyidlive,tpilcode,instrumentid,listingid,smid,imscid,mfid,bridgesymbol,stkid,sppk | The vendor's own id for the company or security | text | id | Vendor id, not an NSE symbol; map through nse_stocks
+exchange,exch,exchangeid,exchangeidlive,exchangename,primaryexchange,exchangelang,segment,seg,exchcode,exchangegroup,bothexchanges | Exchange, exchange segment or the vendor's exchange code (NSE/BSE) | text | id
+series | NSE trading series (EQ normal, BE trade-to-trade, SM/ST SME) | text | id
+instrument,instrumenttype,inst,companytype,ctype,securitytypeid,securitysubtypeid,stocktype,dispyp,disptyp,displaytype,pagetype | Kind of instrument or record (equity, index, future, bank or non-bank) | text | id
+sector,sectorname,scsubsec,mainsector,stocksector,stksect,secindname,newsubsector,sublevel,sectora,sectorb,parentsector | Sector name in the vendor's own classification | text | class | Vendor sectors differ from NSE's; use stock_industry_map for one consistent scheme
+industry,industryname,industryid,industrycode,industrygroup,subindustry,indname,indcode,sectorid,industrynamelang | Industry name or the vendor's industry code | text | class
+facevalue,fv | Face value per share; dividends quoted in percent are percent of this | INR | ref | Changes on a split
+open,openprice,opn,o,dayopen,stockstartprice,openindexvalue | Opening price or index level of the session or bar | price | price
+high,highprice,h,hp,dayhigh,highindexvalue | Highest price or index level of the session or bar | price | price
+low,lowprice,l,lp,daylow,lowindexvalue | Lowest price or index level of the session or bar | price | price
+close,closeprice,c,daycloserate,todayclose,closeindexvalue,closingvalue,finalclosingvalue | Closing price or index level of the session or bar | price | price | Vendor closes may be last-traded, not the exchange's official close
+prevclose,previousclose,pricprevclose,priceprevclose,prevcloseprice | Previous session's close | price | price | On an ex-date the exchange publishes the raw previous close
+price,ltp,lastprice,lasttradedprice,cmp,currprice,currentprice,pricecurrent,cp,last,currentindexvalue,indexvalue,lastvalue,current | Last traded price or index level when the payload was captured | price | price | Snapshot; stock_ohlcv is the record for closes
+change,chg,pricechange,netchange,abschange,absolutechange,pchange,daychange,changevalue,variation,dychange | Change from the previous close, in rupees or index points | price | price | Some vendors use this key for the percentage; compare with the percent key
+pctchange,percentchange,perchange,changepercent,changeper,changeperc,chgp,chgper,perchg,percentagechange,persentchange,changepct,pricepercentchange,percchange,dayperchange,dispercentchange,perchangeindex | Percentage change from the previous close | % | price
+volume,vol,v,accvolume,tradedquantity,totaltradedvolume,tvol,cvol,volumnt,tradevolume | Shares traded in the session or bar | shares | vol | May be one exchange or NSE+BSE together, depending on the vendor
+value,val | The number or text of this record; what it measures is named by the sibling key or by the endpoint | see sibling | meta
+turnover,tradedvalue,totaltradedvalue,totalturnover,tradevalue,indicesturnover | Traded value of the session | INR | vol
+numberoftrades | Number of trades executed in the session | n | vol
+bidprice,bestbuyprice,bidp | Best buy (bid) price in the order book | INR | vol | Only true at the capture second
+bestbuyqty,bidq,buyqty,totbuyqty,totalbuyquantity | Quantity wanted at the best bid, or in total on the buy side | shares | vol
+bestsellprice,offerp | Best sell (offer) price in the order book | INR | vol
+bestsellqty,offerq,sellqty,totsellqty,totalsellquantity | Quantity offered at the best ask, or in total on the sell side | shares | vol
+buyrate | Average price of the buys | INR | vol
+sellrate | Average price of the sells | INR | vol
+avgp,ap,weightedaverage,wightedaverage,vwap | Volume-weighted average price of the session | INR | price
+high52week,52whigh,52weekhigh,fiftytwoweekhigh,fiftytwoweekhighprice,fiftytwoweekhighindexvalue,yearhigh,high52,week52high,hi52wk,high52w,52h,weekhigh52,high52wk | Highest price in the last 52 weeks | price | tech | Not adjusted in the same way by every vendor after a split
+low52week,52wlow,52weeklow,fiftytwoweeklow,fiftytwoweeklowprice,fiftytwoweeklowindexvalue,yearlow,low52,week52low,lo52wk,low52w,52l,weeklow52,low52wk | Lowest price in the last 52 weeks | price | tech
+/(fiftytwoweekhighdatetime|52hdate|hi52wkdate|high52weekdate)/ | Date of the 52-week high | date | tech
+/(fiftytwoweeklowdatetime|52ldate|lo52wkdate|low52weekdate)/ | Date of the 52-week low | date | tech
+marketcap,mcap,mktcap,currentmarketcap,totalmarketcap,mrktcapf,currentmcap,marketcapcurrent | Market capitalisation: price times shares outstanding | see caveat | val | Unit differs by vendor (rupees or crore); one crore is 10,000,000
+marketcapprevious,prevmarketcap | Previous session's market capitalisation | see caveat | val
+marketcapchange,mcapchange | Change in market capitalisation from the previous session | see caveat | val
+marketcappercentchange,mcapperchange | Percentage change in market capitalisation | % | val
+marketcaprank,mrktcaprank,currentrank | Rank by market capitalisation (or by the endpoint's metric) | rank | val
+pe,peratio,pettm,ttmpe,apef,scttm | Price to earnings: price divided by trailing twelve-month earnings per share | ratio | val | Vendors mix standalone and consolidated earnings; meaningless when earnings are negative
+pecons,scttmcons | Price to earnings on consolidated earnings | ratio | val
+indpe,sectorpe | Price to earnings of the company's industry | ratio | val
+pb,pbr,pbva,pbratio | Price to book value per share | ratio | val | Standalone or consolidated basis is not always stated
+pbcons,pbadjusted | Price to book on consolidated or adjusted book value | ratio | val
+ps | Price to sales | ratio | val
+pegratio | Price to earnings divided by earnings growth | ratio | val | Unstable when growth is near zero
+evebitda | Enterprise value divided by EBITDA | ratio | val | Not meaningful for banks and finance companies
+ev | Enterprise value: market cap plus debt less cash | cr | val
+bv,bvps,bookvalue | Book value per share, standalone unless named otherwise | INR per share | fin
+bvcons | Book value per share, consolidated | INR per share | fin
+eps,basiceps,dilutedeps,epsttm,ttmeps | Earnings per share for the period named beside it | INR per share | fin | Restated by vendors after a split or bonus
+cepsceps,ceps | Cash earnings per share: profit plus depreciation, per share | INR per share | fin
+dy,divyield,dividendyield,ttmyield,dycons | Dividend yield: trailing dividends divided by price | % | val | Special dividends inflate it
+roe,returnonequity | Return on equity: net profit divided by shareholders' funds | % | qual | Vendor definitions differ
+roce | Return on capital employed: operating profit divided by capital employed | % | qual
+roa,returnonassets | Return on assets: net profit divided by total assets | % | qual
+netprofitmargin,npm | Net profit margin: net profit divided by revenue | % | qual
+opm | Operating profit margin | % | qual | Not meaningful for banks
+nim | Net interest margin of a bank | % | qual | Zero for non-banks means not applicable
+debtequity,debttoeq,deratio,debtequityratio,debttoequity | Total debt divided by equity | ratio | qual | Not meaningful for banks and finance companies
+currentratio | Current assets divided by current liabilities | ratio | qual
+assetturnover | Revenue divided by total assets | ratio | qual | The payload does not say whether it is a ratio or a percentage
+interestcoverage | Operating profit divided by interest cost | ratio | qual
+debtcfo | Debt divided by operating cash flow | ratio | qual
+costtoincome | Operating cost divided by income (banks) | % | qual
+capitaladequacyratio,capadequacyratio,capitaladequacyratios | Capital adequacy ratio of a bank | % | qual | Zero for non-banks means not applicable
+netnpa,netnpapercentage | Net non-performing assets of a bank, percent of advances | % | qual
+grossnpapercentage | Gross non-performing assets of a bank, percent of advances | % | qual
+date,datetime,dt,dttime,day,disptime,displaydate,datestr,daystr,ondate,asondate | Date or time the record refers to, as the vendor writes it | date | meta | Check whether it is the event date or the publication date before a point-in-time join
+timestamp,time,t,ts,timeval,unixdatetime | Time of the record: epoch seconds, epoch milliseconds or a clock text, as the sample shows | timestamp | meta | Convert to IST (UTC+5:30)
+/(last|date|file)?updated(at|date|time|datetime)?(str)?|lastup(d|dt|dated)|lastupdatetime|updatedatetime|updatetime|lastupdepoch|updatedate|updatedateepoch|updatedatepoch|updatedatestr|lastfetched|lastmodified|datemodified|modified|dataupdated|updatedatimestamp/ | When the vendor last updated the record | timestamp | meta
+/created(at|date|atepoch)?|creationdate(app|epoch|str)?|creationtime|entdate(app)?|entrydate/ | When the vendor created the record | timestamp | meta
+year,yr,yrc,yearending,yearendinglong,fiscalyear,stryear,strmonth | Financial or calendar year (or month) of the record | period | fin | Indian financial year ends 31 March
+quarter,resulttype,currentperiod,currentquarter,currentyear,currentquartertext,period,periodtype,quarterstr,resultdt | Reporting period the figures belong to | period | fin
+status,success,statuscode,code,responsecode,response,result,resultmessage,message,msg,error,errors,errortype,resultstatus,errorflag,errortxt,extramessage,statusdescription,found,failoverstatus,excstatus | Outcome of the vendor's request (status, message or error text) | text | env | Transport detail, not market data
+/(api_?)?timems|apitimems|cached?|version|hostid|servname|caller|requested|fetchstats|expiresat|offset|limit/ | Request bookkeeping returned with the payload | text | env
+/(total|cur|this|next|is|no|inner|start|end|max)?(page|pg|pages)(no|number|numbers|size|count|navigation|s)?|pagesize|innerpagesize|perpage|totalrecords(bse|nse)?|totalresults|resultcount|resultdata|reccount|totalitems|maxnavigationpages|isnextpage|sortby|sort|sortorder|sortedfield|sortedorder|order|minsize|seemore|nextcall|thispagecount|thispagenumber|curtailed/ | Paging or sorting detail of the vendor's response | n | env
+count,cnt,total,totalcount,stockcnt,stockscount,industrycnt | Number of records in this group | n | meta
+url,link,href,stockurl,detailurl,linkurl,path,baseurl,surl,stkurl,scurl,shareurl,posturl,canonicalurl,source url,sourceurl,urlwithdomain,currenturl,gturl,multipublishlink | Page address on the vendor's site | URL | ui
+/(.*(clr|color|colour|bgcolor))|background|border/ | Display colour chosen by the vendor for this item | text | ui | A vendor's verdict in disguise; do not use as a number
+/(.*(image|img|imgurl|imageurl|iconurl|logourl|thumbnail|thumbimage|videourl|videotitle|videoflag|flagurl))|(mcsquare|mcmedium|large|medium|small|thumbnail|height|width|widthtext|heighttext|1200x600|youtubeid|mp3path|hyperlink)/ | Picture, media link or layout size for the vendor's page | text | ui
+/isblur(class|url)?|(f|r)blur(img|url)?|ispremium|isfakeprime|primeflag|scanproflag|scanproflg|locked|isaccessrestricted|displaylock|estrvng|pronote/ | Paywall or display flag of the vendor's page | flag | ui
+/showgl|showdashboard|show|display|visible|hideflag|iscartshown|showresultbanner|opencall|stack|tooltip.*|disclaimer|aiassistdisclaimer|aigendisclaimer|callout|graphtype|charttype|detailedgraph|updatefrequency|footer|footer2|header|heading|subhead|format|legend|label|labelfontcolor|prefix|suffix|valueprefix|valuesuffix/ | Label or display setting for the vendor's page | text | ui
+/headline(hindi)?|title|heading|shortheadline|seotitle|name/ | Title or name of the item | text | meta
+/summary|description|desc|body|text|intro|shortdescription|longdesc|seodescription|syn|details|detail|content|fulltext|comment|remarks|note|shortsummary/ | Free text written by the vendor about the item | text | news | Text can be edited after publication; keep the capture time
+/tags|tagids|tagsslug|stags|keywords|keyword|seokeywords|categoriesslug|categories|category|categoryid|categoryids|catid|catname|subcategory(id|slug)?|scategories|micrositecat[0-9]|posttype|tag|category?name|newstype|rawcategory|primarycategory/ | Topic or category the vendor files the item under | text | news
+/author(id|name|byline|orgname)?|storyby.*|byline(html)?|reportedby|writtenby|translators|displayname|designation|mcfirstpublishedby.*|postagency|publisher|agency|interview|withinputfromdetail|organization|porganization/ | Author, agency or label shown with the item | text | news
+/attachment(url|flag)?|pdflink|attachmenturl|filename|fileflag/ | Link to, or flag for, the filing or document | URL | event
+storyid,articleid,newsid,id,_id,uid,annid,refmsid,msid,autono,topicid,calendarid,cid,blogid,key,identifier | The vendor's id for this record | text | id
+exdate,xdividenddate,xdividenddatestr | Ex-date: the first session the buyer no longer gets the benefit | date | event | Price drops by about the benefit on this day; adjust before computing returns
+recorddate,recorddatestr | Record date: holders on the register this day get the benefit | date | event | With T+1 settlement it is normally the ex-date itself
+announcedate,announcementdate,dateofannouncement,dateofannouncementstr,announcementdatetime,broadcasttime,broadcastedat,publishedat,pubdate | When the company or vendor made the item public | timestamp | event | Use this, not the event date, for point-in-time tests
+dividendtype,subtype | Kind of dividend: interim, final or special | text | event
+dividendamount,dividendvalue,dividendpershare,dividendpersharers | Dividend per share | INR per share | event
+dividendper,dividendpercent | Dividend as a percent of face value | % of face value | event | Not a yield
+bonus,split,right,rights,demerger,buyback,dividend | Corporate-action block or amount of this kind | text | event
+expirydate,expirydate2,expirydatelang,fnoexp,expdate,oiexpirydates | Expiry date of the futures or options contract | date | opt | Check the exchange calendar; expiry weekdays have changed over time
+strikeprice | Strike price of the option contract | INR | opt
+lotsize,mktlot | Contract lot size (or market lot) | shares | opt
+oi,openinterest | Open interest: contracts still open | see caveat | opt | NSE reports lots on some pages and shares on others
+advances,advance,assetadvanced | Number of stocks (or bars) that rose | n | breadth
+declines,decline,assetdeclined | Number of stocks that fell | n | breadth
+unchanged,unchange,nochange | Number of stocks unchanged | n | breadth
+advancespercentage,advancespercentange,advancepercentchange | Share of stocks that rose | % | breadth
+declinespercentage,declinespercentange,declinepercentchange | Share of stocks that fell | % | breadth
+nochangepercentange,nochangepercentchange | Share of stocks unchanged | % | breadth
+indexid,indexname,indicesname,index,indices,indexsymbol,exchangesymbol,tickername | Index (or listed security) the row belongs to | text | id
+marketstatus,marketstate,currentmarketstatus,ispremarketdata,premarket,isopen,marketstatusmessage,isclosed | Whether the market was open when captured | text | env
+marketopentime,marketopen,tradingstarttime,chartstarttime,casstarttime | Start of the trading or closing-auction window | time IST | ref
+marketclose,tradingendtime,chartendtime,casendtime | End of the trading or closing-auction window | time IST | ref
+trend,direction,dir,sentiment,mood,grade | The vendor's label for direction or mood | text | vendorview | Vendor opinion; no tested edge here
+rank,priority,ordinal,sno | Position in the vendor's list | rank | meta
+beta | Beta: sensitivity of the return to the benchmark's | ratio | tech | Window and benchmark are the vendor's choice
+rsi | Relative Strength Index, 0-100 | 0-100 | tech
+macd | MACD: fast less slow moving average of price | price | tech
+pivotpoint,pivotprice | Daily pivot: average of the previous high, low and close | price | tech
+/pivot(r|s)([123])price/ | Pivot level \1\2 (r resistance, s support), from the previous session | price | tech
+/([rs])([123])/ | Pivot level \1\2 (r resistance, s support), from the previous session | price | tech
+/(dma|ma|day|sma)(\d+)/ | Moving average over \2 sessions | price | tech
+/(\d+)day_?avg/ | Average close over \1 sessions | price | tech
+# Statement lines shared by the MoneyControl and Economic Times payloads (same names, same values for BEL)
+/(total)?capitalworkinprogress/ | Capital work in progress | cr | fin
+cashandcashequivalents,cash | Cash and cash equivalents | cr | fin
+contingentliabilities | Contingent liabilities (off balance sheet) | cr | fin
+currentinvestments,currentinvestmentsquotedmarketvalue,currentinvestmentsunquotedbookvalue | Current investments, or their quoted market or unquoted book value | cr | fin
+noncurrentinvestments,noncurrentinvestmentsquotedmarketvalue,noncurrentinvestmentsunquotedbookvalue | Non-current investments, or their quoted market or unquoted book value | cr | fin
+deferredtaxassets | Deferred tax assets | cr | fin
+deferredtaxliabilities | Deferred tax liabilities | cr | fin
+equitycapital,equitysharecapital,totalsharecapital | Paid-up share capital | cr | fin
+intangibleassets,intangibleassetsunderdevelopment | Intangible assets (or those under development) | cr | fin
+inventories | Inventories | cr | fin
+longtermborrowings | Long-term borrowings | cr | fin
+longtermloansandadvances,shorttermloansandadvances | Loans and advances given (long or short term) | cr | fin
+longtermprovisions,shorttermprovisions | Provisions (long or short term) | cr | fin
+othercurrentassets,otherassets,othernoncurrentassets | Other assets not listed separately | cr | fin
+othercurrentliabilities,otherlongtermliabilities,otherliabilitiesandprovisions | Other liabilities not listed separately | cr | fin
+reservesandsurplus,totalreservesandsurplus,reservesexcludingrevaluationreserves,otherequity | Reserves and surplus | cr | fin
+revaluationreserves | Revaluation reserves | cr | fin
+shorttermborrowings,borrowings | Short-term (or, for banks, total) borrowings | cr | fin
+tangibleassets,totalfixedassets,fixedassets | Fixed assets, net of depreciation | cr | fin
+totalassets | Total assets | cr | fin
+totalcapitalandliabilities | Total equity and liabilities; equals total assets | cr | fin
+totalcurrentassets,totalnoncurrentassets | Total current or non-current assets | cr | fin
+totalcurrentliabilities,totalnoncurrentliabilities,totalliabilities | Total liabilities (current, non-current or all) | cr | fin
+totalshareholdersfunds,totalequity,totalequityattributable | Shareholders' funds (net worth) | cr | fin
+tradepayables | Trade payables | cr | fin
+tradereceivables | Trade receivables | cr | fin
+minorityinterest,liabilityminorityinterest,noncontrollinginterest,assetminorityinterest | Minority (non-controlling) interest | cr | fin
+preferencecapital,preferencesharecapital | Preference share capital | cr | fin
+goodwillonconsolidation | Goodwill created on consolidation | cr | fin
+deposits,investments,billsforcollection,balanceswithbanksmoneyatcallandshortnotice,cashandbalanceswithreservebankofindia | Bank balance-sheet line of this name | cr | fin
+revenue,netsales,sales | Revenue (net sales) of the period | cr | fin
+pat | Profit after tax of the period | cr | fin
+totaldebt | Total debt | cr | fin
+promoter,promoters | Promoter holding | % | own
+analystcount,noofanalysts | Number of analysts covering the stock | n | est
+targetprice,target,targetpriceprice | Analyst or vendor target price | INR | est | An opinion with a horizon; record who and when
+recommendflag,recotype,recommendation | Broker's call: buy, hold or sell | text | est
+recommendedprice,recoprice | Price when the call was made | INR | est
+recommenddate,targetpricedate | Date the call was made | date | est
+brokingfirm,recommendby | Broker that made the call | text | est
+navdate,latestnavdate,assetdate,assetdate2,pricedate | Date the fund value refers to | date | fund
+nav,latestnav | Net asset value per fund unit | INR | fund
+schemename,nameofscheme,schemeid,schemeshortname | Mutual fund scheme name or id | text | fund
+numberofsharesheld,shares,previousnumberofshares | Shares held by the fund (now or at the previous disclosure) | shares | own
+changeinnumberofshares | Change in shares held since the previous monthly disclosure | shares | own
+percentchangeshares | Percent change in shares held since the previous disclosure | % | own
+percentageassets | Holding as a percent of the fund's assets | % | own
+country,countryname,region,currency | Country, region or currency of the record | text | macro
+/ltp_?[pt]?|day_?high|day_?low/ | Price field of the day | price | price
+/screener(id|name|displayname|type)|scannerid|scannername|screenid|scanner(desc|description|formula|video)/ | The vendor's screener: id, name, type or rule text | text | screener
+analystname,analyst | Analyst or broker name | text | est
+/(week52|52week)?(high|low)changepercent/ | Distance of the price from this extreme | % | tech
+/(high|low)?changepercent/ | Percentage change | % | price
+market | Market segment the row covers | text | id
+prevdate,previousday,currdate | Session date of the values (current or previous) | date | meta
+type,mode,action,flag,source,datasource,datatype,valuetype,recordtype | Type, side or source label of the record | text | meta | Read with the neighbouring keys
+filtertype,filterby,filtervalue,filterlist,filterformatvalue,allowfilter,allowsort,complexqueryflag,countonly,multiselect,apitype,deviceid,collectionid,srplustype,base64decode,viewid,userid,querycondition,predefinedfiltername | Filter or query setting echoed by the vendor | text | env
+max,maxrange,maximum | Largest value allowed or seen for this item | see sibling | meta
+min,minrange,minimum | Smallest value allowed or seen for this item | see sibling | meta
+volatility,volatilitypercent | The vendor's volatility measure of the price | % | tech | Window not stated in the payload
+volumechangepercent | Traded volume compared with the vendor's average volume | % | vol
+r1day,r1week,r1month,r3month,r6month,r1year,r3year,r5year | Price return over the period in the name | % | price
+q_rank,qualityrank,qualitytext,qualitytxt | MarketsMojo quality grade of the business | grade | vendorview | Vendor opinion; frozen or restated values have been seen
+valuationrank,valuationtext | MarketsMojo valuation grade | grade | vendorview
+fintrendpoints,fintrendtext | MarketsMojo financial-trend score or label | grade | vendorview
+techscore,techtext | MarketsMojo technical score or label | grade | vendorview
+sectorpatyoyavg,sectornetsalesyoyavg | Average year-on-year growth of profit or sales across the sector's reported companies | % | growth
+resultscompanycount | Companies in the sector that have reported this quarter | n | fin
+sales3yearcagr,sales3ycagr,profit3ycagr | Three-year compound growth of sales or profit, as a fraction | fraction | growth
+/(cagr)(\d+)y/ | Compound annual price return over \2 years | % | price
+[NSE India]
+/(\$?nifty.*|permittedtotrade|securitiesinfo)/ | Entry of the index lookup list: full index name mapped to its short display name | text | id
+marketcapincrrupees,marketcapincrrupeesformatted | Total NSE market capitalisation in rupees crore | cr | macro
+marketcapinlaccrrupees,marketcapinlaccrrupeesformatted | Total NSE market capitalisation in rupees lakh crore | ₹ lakh crore | macro
+marketcapintrdollars | Total NSE market capitalisation in trillion US dollars | USD trillion | macro
+totalmarketcap,marketcap | Market capitalisation in rupees | INR | val
+ffmc | Free-float market capitalisation of the index or stock | INR | val
+contractstraded | Contracts traded in the session | contracts | opt
+instrumenttype | Contract kind: FUTIDX, FUTSTK, OPTIDX or OPTSTK | text | opt
+optiontype | CE for a call, PE for a put | text | opt
+underlying | Underlying of the contract | text | opt
+iep,finalprice | Pre-open indicative (or final) equilibrium price: the price that matches most orders, 09:00-09:08 IST | INR | price | Final price becomes the open
+finalquantity | Shares matched in the pre-open auction | shares | vol
+atobuyqty,atosellqty | At-the-open market orders waiting in the pre-open (buy or sell) | shares | vol
+indicativeclose,indicativetime,icchange,icperchange,stockindcloseprice | Indicative closing value, its time and change, during the closing session | price | price | Zero outside the closing session
+nearwkh | Distance below the 52-week high | % | tech
+nearwkl | Distance from the 52-week low; negative means above it | % | tech
+perchange30d,perchange365d | Price change over 30 or 365 days | % | price
+date30dago,date365dago | Date the 30-day or 365-day change is measured from | date | price
+marketcaprank | Rank by market capitalisation | rank | val
+tradedate,tradedateformatted,timestmp | Session date or time of the values | timestamp | meta
+eventdate,eventdatelabel,eventstarttimestamp,eventendtimestamp,categoryname,purpose | Exchange event (such as a listing ceremony): its date, time, label or purpose | text | event
+markettype | Market type code (N normal, others odd-lot or auction) | text | id
+chkhigh,chklow,chkval,chart30path,chart365path,ischarts,isconstituents,constituents,landing,slickclass,valuetyp,sort,type,format,width,legend,priority,indexlast,indexperchange,indextimeval,indexpercchange | Display setting of the NSE home page | text | ui
+[MoneyControl]
+marketcap,mktcap,currentmcap,mcapchange,marketcapchange | Market capitalisation (or its change) in rupees crore | cr | val
+/cl(\d+)([dwmy])val/ | Close \1\2 ago (d days, w weeks, m months, y years) | INR | price
+/clmaxval|clytdval/ | First available close, or the last close of the previous calendar year | INR | price
+/cl(\d+)([dwmy])dt|clmaxdt|clytddt/ | Date of the reference close for this look-back | date | price
+/cl(\d+)([dwmy])change|clmaxchange|clytdchange/ | Price change since the reference close of this look-back | INR | price
+/cl(\d+)([dwmy])perchange|clmaxperchange|clytdperchange/ | Return since the reference close of this look-back | % | price | Not total return: dividends excluded
+/(1|2|3|5|6)(week|month|months|year|years)|ytd/ | Price return over the period in the name | % | price
+/cagr(\d+)y/ | Compound annual price return over \1 years | % | price
+/avgdelvolper(\d+)day/ | Average delivery percentage over \1 sessions: delivered shares divided by traded shares | % | deliv
+/avgqtydel(\d+)day|avgvolqtydel(\d+)day/ | Average delivered quantity over the window in the name | shares | deliv
+/avgqtytraded(\d+)day|avgvolqtytraded(\d+)day/ | Average traded quantity over the window in the name | shares | vol
+qtydeliverable | Shares marked for delivery (bought and not squared off the same day) | shares | deliv
+delv | Delivery percentage of the last session | % | deliv
+/dvolavg(\d+)/ | Average daily volume over \1 sessions | shares | vol
+divpr,equitydividendratepct | Dividend declared, percent of face value | % of face value | event | Not a yield
+shrs,noofshare | Shares outstanding (or shares in the disclosed transaction) | shares | fin
+lth,lthdate | Lifetime high, or its date | price | tech
+ltl,ltldate | Lifetime low, or its date | price | tech
+pc | Price to cash earnings (price divided by CEPS) | ratio | val
+pccons | Price to cash earnings on consolidated figures | ratio | val
+bse,nse | The metric (such as price to earnings) computed on this exchange's price | ratio | val
+gn,hn | Company name in Gujarati or Hindi | text | id
+group | BSE group of the security (A, B, T, N) | text | id
+uppercircuitlimit | Upper price band: no trade above this price today | INR | micro | At a locked band a buy order does not fill
+lowercircuitlimit | Lower price band: no trade below this price today | INR | micro | At a locked band a sell order does not fill
+/(expenditureinforeigncurrency|foreignexchangefob|foreignexchangeotherearnings|cifvalueof.*|dividendremittanceinforeigncurrency)/ | Foreign-currency item of the annual report (imports at CIF value, exports at FOB value, remittances) | cr | fin
+/(assetgroupshareinjointventures|assetsheldforsale|bonusequitysharecapital|constructionstores|employeesstockoptions|equityshareapplicationmoney|foreigncurrencymonetaryitem.*|governmentothergrants|hybriddebtothersecurities|liabilitygroupshareinjointventures|miningdevelopmentexpenditure|moneyagainstsharewarrants|policyholdersfunds|prefsharesissuedbysubsidiarycos|preferenceshareapplicationmoney|servicelinecontributionfromconsumers|sharecapitalsuspense|specialapprntowardsprojectcost|statutoryconsumerreserves)/ | Balance-sheet line of this name (Schedule III layout); mostly zero | cr | fin
+/(assets|bonusdetails|cifvalueofimports|contingentliabilitiescommitments|currentassets|currentliabilities|earningsinforeignexchange|equitiesandliabilities|expenditureinforeignexchange|noncurrentassets|noncurrentliabilities|otheradditionalinformation|remittancesinforeigncurrenciesfordividends|shareholdersfunds|capitalgoods|fobvalueofgoods|otherearnings|rawmaterials|storessparesandloosetools|tradeothergoods)/ | Row of the statement layout: its style class or the field name it points to, not a figure | text | ui
+consumptionofrawmaterials,purchaseoftradedgoods,increasedecreaseinstocks,powerandfuel,powerfuel,employeescost,exciseduty,rdexpenses,otherexpenses,provisionsandcontingencies,expenditure | Expense line of the quarterly result | cr | fin
+depreciation,interest,tax | Depreciation, interest or tax charge of the quarter | cr | fin
+exceptionalitems,extraordinaryitems,prioryearadjustments | One-off items of the quarter | cr | fin | Strip before comparing growth
+netprofitlossfortheperiod,placftertaxfromordinaryactivities,plaftertaxfromordinaryactivities | Net profit for the quarter | cr | fin
+plbeforetax,plbeforeexceptionalitemstax,itemstax | Profit before tax (or before exceptional items and tax) | cr | fin
+netsalesincomefromoperations,totalincomefromoperations | Revenue from operations of the quarter | cr | fin
+otherincome,otheroperatingincome | Other income of the quarter | cr | fin
+epsafterextraordinary,epsbeforeextraordinary | EPS after or before extraordinary items (header row, empty) | INR per share | fin
+/dataepsafter.*|databasiceps|datadilutedeps/ | Earnings per share for the quarter | INR per share | fin
+/.*(numberofsharescrores|noofsharescrores)/ | Shares held by the group, in crore | crore shares | own
+/.*(perofsharesasa.*|ofthecompany|andpromotergroup|shareholdingpct)/ | Shares of the group as a percent of its holding or of total capital | % | own
+publicshareholding,promotersandpromotergroupshareholding,apledgedencumbered,bnonencumbered | Shareholding block header of the quarterly result (no value) | text | own
+capitalised | Pre-operative expenses capitalised | cr | fin
+andsellingexpenses | Administration and selling expenses of the quarter | cr | fin
+action,recommendflag | Broker's or insider's action (buy, sell, hold) | text | est
+actual | Reported figure for the item | see sibling | est
+estimates,mean,avg,consensus | Analyst consensus (mean estimate) for the item | see sibling | est
+high | Highest price of the session, or highest analyst estimate, by endpoint | see sibling | price
+low | Lowest price of the session, or lowest analyst estimate, by endpoint | see sibling | price
+surprise,possurprise,negsurprise | Actual result against the estimate: size or whether it beat or missed | text | est
+previous,revised | Previous (or revised) value of the economic release | see sibling | macro
+impact,eventname | Economic-calendar event or its expected market impact | text | macro
+ttmepstext,ttmepstextdirection,ttmpetext,ttmpetextdirection,pbtext,pbtextdirection,valuetext | Vendor's label comparing the ratio with its own average | text | vendorview
+avgmonthperformance,avgperchg,avgpositiveperchg,maxperchg,minperchg,currmonthperformance,monthtodateperf,totalmonthperchexcludingcurr | Seasonality: average, best, worst or current return of this calendar month | % | season | Few years per cell; never tested as an edge here
+maxchgyear,minchgyear,totyr,totalyr,totmonthscount,noofmonths,perchgyears,monthcurrclose,monthprevclose,lastmonth,selected,unselected | Seasonality detail: year of the extreme, number of years or months counted, month closes | see sample | season
+currtrend,prevtrend,techtrend,sentiments,indication | MoneyControl's technical rating label (now or previous) | text | vendorview
+prevtrendclose,prevtrenddate,trendchngdate,trendchngprice | Price or date at which the technical rating last changed | see sample | vendorview
+bearishcount,bullishcount,neutralcount,totalbearish,totalbullish,totalneutral | Number of indicators voting this way in the technical rating | n | vendorview
+stockscore | MoneyControl's score for the stock on this page | score | vendorview | Scale not stated in the payload
+boughtby,soldby,clientcategory,dealtype,quantity,dealprice,tradedprice,dealdate,dealtime,effectivedate,holdingper,tradedper,pertraded,mtgdate | Bulk, block or insider deal: party, category, kind, quantity, price, date or percent of capital | see sample | deals | Bulk deals are 0.5% or more of capital in a day; disclosed after the close
+dealvalue,dealsvalue | Value of the deal or of all deals by the investor | cr | deals
+dealscount | Number of deals by the investor | n | deals
+buy,sell | FII or DII gross purchases or sales, by endpoint | cr | flow
+others,ownership | Holding or deal split shown on the page (empty) | text | own
+currentcount,closedcount | Trade ideas open or closed on this page | n | vendorview
+performance | Return since the vendor's call or for the period | % | vendorview
+sectornpyoy,sectornpyoychange | Sector net profit (rupees crore) or its year-on-year change (percent) | see sample | growth
+earningcount | Companies of the sector that reported | n | fin
+quarterdata | Cell of the results table: line name, value, previous-year value or percent change | see sample | fin | Column meaning comes from the position in the row
+resultdate | Date the result was declared | date | event
+pctgainlosssinceresultdate | Return since the result date | % | event
+financialtype | Consolidated or Standalone basis of the figures | text | fin | Never mix the two bases in one series
+stockanalysis,seefinancial,analysisurl,historicalratingurl,chartapiurl,graphapi,grapheps,graphpb,graphpe | Address of a further MoneyControl page or service | URL | ui
+changep,chgpct | Percentage change from the previous close | % | price
+52wkhigh | 52-week high | INR | tech
+52wklow | 52-week low | INR | tech
+graphdata#0 | Time of the point, epoch seconds | timestamp | price
+graphdata#1 | Price of the point | INR | price
+niftydata | Nifty 50 level at the same time | index points | macro
+referenceprice,indicativeclosingprice,indicativeimbalanceqty,imbalanceside | Closing auction: reference price, indicative close, unmatched quantity or its side | see sample | micro | Closing auction session 15:15-15:35 IST; zero outside it
+aiimpacttextbulletss,aiimpacttextoptions,aiimpacttexts,aiimpacttextsummarys,aisummaryslugs,articledata,breaking,question,answer,diduknow,isapigenerate,isnonaigenerate,isminis,budgetsectors,mcrajnititopicss,postvideos | MoneyControl article text, AI summary or publishing flag | text | news
+cvoldisplaytext,cvoltooltiptext,delivery,deliverydisplaytext,deliverytooltiptext | Combined NSE and BSE volume or delivery, formatted for display | text | ui
+currtimestamp,currenttime,lasttime,markettime | Time of the quote | timestamp | meta
+delay,ldays,accod,ccid,dsid,tid,scmapindex,sessionid,relatedscid,ty,etf,ex,derived,displayvalue,mobileheight,mobilewidth,length,stkdetails,stkname,reference,yrc0,data | MoneyControl page or record detail without a stated meaning for prices | text | env
+s | Request status (ok or no_data) | text | env
+tableheader | Column heading of the results table (quarter names) | text | ui
+rate | Rate of the corporate action or of the instrument on this endpoint | see sibling | event
+cr | Market capitalisation, in rupees crore (label cut by the vendor's punctuation) | cr | val
+[NiftyTrader]
+/(calls|puts)(oi|changeoi|volume)/ | Open interest, its change today, or volume of \1 at this strike | shares | opt | Shares, not lots: divide by the lot size to compare with NSE's page
+/previouseod(calls|puts)oi/ | Previous session's closing open interest of \1 | shares | opt
+/(calls|puts)(oi|changeoi)value/ | Open interest (or its change) of \1 valued at the option price | INR | opt
+/(calls|puts)changeoiper/ | Change in open interest of \1 from the previous session | % | opt
+/(calls|puts)(ltp|open|high|low|higheod|loweod|averageprice)/ | Option price of \1 at this strike: last, open, high, low or average | INR | opt
+/(calls|puts)ltpper/ | Percentage change of the \1 price | % | opt
+/(calls|puts)netchange/ | Change of the \1 price from the previous close | INR | opt
+/(calls|puts)(bid|ask|offer)price/ | Best \2 price of \1 | INR | opt
+/(calls|puts)(bid|ask|offer)quantity/ | Quantity at the best \2 of \1 | shares | opt
+/(calls|puts)(iv|iveod)/ | Implied volatility of \1 (live or at the previous close) | % a year | opt | Zero means not computed
+/(calls|puts)intrisic/ | Intrinsic value of \1: how far in the money | INR | opt | Vendor spelling
+/(calls|puts)timevalue/ | Time value of \1: price less intrinsic value | INR | opt
+/(calls|puts)builtup/ | Vendor's label from price and open-interest direction (long build-up, short covering...) | text | opt
+/(call|put)(delta|gamma|theta|vega|rho)/ | Option greek \2 of the \1 | greek | opt | Zero means not computed
+/(itm|otm)?total(calls|puts)(oi|changeoi|volume)/ | Total \2 \3 across strikes (itm in the money, otm out of the money) | shares | opt
+/(itm|otm)?total(calls|puts)(oi|changeoi)value/ | Total \2 \3 across strikes, valued in rupees | INR | opt
+pcr | Put-call ratio: put open interest divided by call open interest | ratio | opt | Some rows hold raw totals instead of a ratio, as in the sample
+changeoipcr,volumepcr | Put-call ratio on the change in open interest, or on volume | ratio | opt | The sample holds a large raw number, not a ratio
+maxpain | Max pain: strike at which option buyers lose most at expiry | INR | opt | Zero means not computed; no tested edge
+iv | Implied volatility | % a year | opt
+oichangepercent | Change in open interest | % | opt
+optiondata,resultdata | Container (empty when captured) | text | env
+/prev(open|high|low|close)/ | Previous session's \1 | price | price
+/today(open|high|low|close|volume)/ | This session's \1 | price | price
+lasttradeprice,indexclose | Underlying's last price or close | price | price
+vixchange,vixvalue | India VIX level or change | index points | macro
+changevalue | Change from the previous close | price | price
+weightage | Expected impact of the calendar event (High, Medium, Low) | text | macro
+sentiment | Vendor's sentiment code for the item | code | vendorview | Code list not in the payload
+instrumenttype | CE for a call, PE for a put | text | opt
+averageprice | Average traded price | INR | price
+[Finology Ticker]
+$ | Row marker added by the vendor's serialiser | text | env
+mcap | Market capitalisation in rupees crore | cr | val
+cary1 | Capital adequacy ratio one year earlier | % | qual
+netsales | Net sales, scaled to rupees lakh crore or another unit the payload does not state | UNMAPPED_NEEDS_REVIEW | fin
+newstime,newsdate | Time or date of the news item | timestamp | news
+particulars,data | Shareholder group and its holding | see sample | own
+volume | Shares traded | shares | vol
+netchange | Change from the previous close | INR | price
+[Trendlyne]
+fiipct1q,mfpct1q | Change in foreign (FII) or mutual fund holding over the last quarter | percentage points | own
+shoingdate,sholdingdate,prevquarterdate,qtrenddate | Quarter-end date of the shareholding or result | date | own | Filed up to 21 days after the quarter ends
+mcapq | Market capitalisation in rupees crore | cr | val
+client3nsecode,client3bsecode | Client-specific code Trendlyne adds to the row | text | id
+query,simplifiedquery | Rule text of the screener | text | screener
+lstr,sstr,longtext,shorttext,fieldname,uniquename,displayname,chname,urlhelp,simplifiedquery,descriptorid,bookmarkid,callbackkeyname,flagdata,isbookmarkable,sortable,exportable,onlyall,level1,level2,level3,key,type,unit,url,title,color,groupname,grouptype,isbsestockgroup | Column, group or page setting of the Trendlyne table | text | ui
+[ETNow / Economic Times]
+marketcap,totalmarketcap,currentmarketcap,marketcapcurrent,marketcapprevious,marketcapchange | Market capitalisation (or its change); large values are rupees, small ones rupees crore | see sample | val | The same key carries different units on different endpoints
+/adjusted(close|high|low)price/ | \1 price adjusted for splits and bonuses | INR | price
+/(agencyid|graph|longvalue|mediatype|potime|displaydatetime|groupname|indexdetail|livetvdata|marketmobilesummary|sparkline.*|marketmobile.*|closedatestr|minfo.*|mname|msdesc|msnameseo|mssubtype|mstype|mtype|next|primeid|refsec.*|refst.*|secid1|secname.*|seolocation.*|stattype|stname.*|strau|strimgexist|strsyn|windowtype.*|start|top|artag|artau|artauid|secondaryartag|rulename|searchresult|text|etmodified|mfcompanyid|mfbuyclientinfo)/ | Article, page or configuration detail of the Economic Times site | text | env
+artdate | Publication date of the article | timestamp | news
+caption | Subject line of the company announcement | text | event
+commodityname,commodityname2,spotsymbol,pricequotationunit | Commodity contract: name, spot symbol or quotation unit | text | macro
+spotprice | Spot price of the commodity | INR | macro
+currencypairname,currencypairrank,fromcountryname,fromcurrencyname,tocountryname,tocurrencyname | Currency pair: names, countries or list rank | text | macro
+spotrate,openrate,highrate,lowrate,previouscloserate | Exchange rate: spot, open, high, low or previous close | rate | macro
+/(high|low)(week|month)/ | \1 of the last \2 | price | macro
+/asset(exchangeid|id|name|screenerid|screenerseoname|scripcode|seoname|symbol|type)/ | Security or sector in the screener result: its id, name, symbol or type | text | id
+assetvalue | Value of the fund's holding | INR | own
+/(asset)?(attribute(mapping)?(name|value))|fieldnames|field|keydbtext|keyid|keytext|displaydefaultview(app|web)|displayquery|displaynamehover|displaysortingfields|decimalvalue|dataapiurl|categoryvalueformat|parametername|parametervalue|firstoperand|secondoperand|operation|operationtype|datatype|timespan|duration|latestdate/ | Column or filter definition of the Economic Times screener | text | cfg
+btype | Consolidated or standalone basis | text | fin
+annualisedreturn,returnpersentchange | Return of the insight or IPO since its reference date (annualised if named so) | % | price
+bidfrom,bidto,ipoprice,issuesize,issuetypeshortname,issuetype,issuestatus,issueclosedate,issueclosedatestr,issuedate,issuedatestr,opendatestr,closedatestr,dateoflistingstr,listingflag,issme | IPO detail: price band, issue price, size, type, status, dates or SME flag | see sample | ipo
+listingpricepercentchange,firstdayclose,firstdayhigh | Listing gain (percent) or first-day close or high | see sample | ipo
+startpricegrowth,currentpricegrowth | Return since the start price or the issue price | % | ipo
+changeqoq | Change from the previous quarter | percentage points | own
+percentage | Holding as a percent of capital | % | own
+companyrank,companyrankyear,sectorrank | ET 500 rank of the company, its year, or rank in the sector | rank | val
+/consecutive(gain|decline)count/ | Number of sessions in a row with a \1 | n | tech
+/count(bet0toplus2|betminus2to0|eq0|greaterthanplus2|lessthanminus2)/ | Number of index members whose change today is in the named band | n | breadth
+/(percentcount|count)(bet0toplus2|betminus2to0|eq0|greaterthanplus2|lessthanminus2)(percentchange)?/ | Share of index members whose change today is in the named band | % | breadth
+currentprofit,currentrevenue | Quarterly profit or revenue; unit given by the sibling key (Lacs or Cr.) | see sibling | fin | Profit and revenue can be in different units in the same row
+currentprofitunit,currentrevenueunit | Unit of the figure beside it (Lacs or Cr.) | text | fin
+dataavailabilityinyears,daterangestring,gainlossyears,totalsession,holdingperiod,months | Span of history behind the seasonality figure | see sample | season
+/(positive|negative|neutral)session/ | Number of \1 sessions in the history | n | season
+/(positive|negative|neutral)movement(total|greaterthan5)/ | Share of sessions with a \1 move (all, or above 5 percent) | % | season
+excludecovidcrisis,excludeglobalmeltdown | Whether crisis periods are left out of the seasonality sample | flag | season | Dropping crises flatters the result
+percentgain,percentgaindate,percentgainnext,percentgainnextdate | Past gain of this size, its date, and the next session's move | see sample | season
+probabilitygain,probabilitydecline | Historical share of such cases followed by a gain or decline, as a fraction | fraction | season | A past frequency, not a forecast
+/(five|ten)daysaverage|onemonthaverage/ | Average traded volume over the window in the name (index row: thousands) | shares | vol
+/(one|three|six)(month|year)beta/ | Beta over the window in the name | ratio | tech
+/(month|year)(\d)sd/ | Standard deviation of the fund's returns over \2 \1(s) | % | fund
+/period(5|14|28)value/ | Average true range or indicator value over \1 bars | see sibling | tech | The indicator is named by the endpoint
+performanced1,intradaypchange,weekpercentchange,monthpercentchange,rytd,sincelaunch | Return over the period in the name (day, week, month, year to date or since launch) | % | price
+monthntavgvolume,monthntavgvolumepercentchange,volumeinthousand | Average monthly volume, its change, or volume in thousands | see sample | vol
+networthgainloss | Change in total market capitalisation | INR | val
+interestincomebyearningassets | Interest income divided by earning assets (banks) | % | qual
+isactive,isbank,futureoptionflag,event count,eventcount,minorityflag | Yes/no attribute of the security, or number of events | flag | meta
+indicatorname,technicalinsighttype,buysellsignallist | Technical pattern or indicator the item is about | text | tech
+lasttradeddate,resultdate | Date of the last trade or of the result | date | meta
+objectiveid,primaryobjective,secondaryobjective,rating | Mutual fund objective, or Value Research style star rating | text | fund
+purpose | Session type (normal working day or holiday) | text | ref
+revcagr | Compound growth of revenue | % | growth
+scripcode1givenbyexhange,scripcode2,scripcode2givenbyexchange | Exchange code or symbol of the security | text | id
+companysd | Container for company detail (empty) | text | env
+bse,nse | Block of values for this exchange | text | meta
+[Tickertape]
+marketcap,mrktcapf | Market capitalisation in rupees crore | cr | val
+12mepsg,estrvng,exists,upside,tradable,insider,bb,crossedhigh,crossedlow | Yes/no check shown on the page | flag | vendorview
+12mvol | Annualised price volatility over 12 months | % | tech
+3mavgvol | Average daily volume over three months | shares | vol
+4wpct,52wpct | Price return over 4 or 52 weeks | % | price
+away52wh,away52wl | Distance from the 52-week high or low | % | tech
+avgprice | Average price of the disclosed deal | INR | deals
+client,qty,tradetype,pcttransacted | Bulk, block or insider deal: party, quantity, side or percent of capital | see sample | deals
+bps | Book value per share | INR per share | fin
+breco,percbuyreco | Share of analysts with a buy recommendation | % | est
+totalreco | Number of analyst recommendations | n | est
+forecastdate | Fiscal year-end the forecast is for | date | est
+value,price | Value of this record (price or estimate) as named by its parent | see sibling | est
+currentvalue,indicator | Market Mood Index now: 0 extreme fear, 100 extreme greed | 0-100 | sent
+raw | Market Mood Index before smoothing | 0-100 | sent
+fii | Foreign investors' net index-futures position used by the Market Mood Index | contracts | sent | Unit inferred from size; the payload does not state it
+vix,skew,trin,momentum,extrema | Component of the Market Mood Index: volatility, option skew, breadth (TRIN), momentum or price-strength extremes | score | sent | Vendor scaling, sign can be inverted
+sma,fma | Slow or fast moving average of the Nifty used in the momentum component | index points | sent
+gold,goldonnifty | Gold price per 10 g, or gold's return relative to the Nifty | see sample | sent
+nifty | Nifty 50 level on the day | index points | sent
+change3m,wkchange,mnchange | Change over three months, a week or a month | see sample | price
+wkrange,mnrange | High-low range over the week or month | % | tech
+dipctt | Domestic institutions' holding | % | own
+fipctt | Foreign institutions' holding | % | own
+mfpctt | Mutual funds' holding | % | own
+ispctt | Insurance companies' holding | % | own | Reading of the vendor abbreviation; zero in the sample
+pmpctt | Promoters' holding | % | own
+pmpctp | Share of the promoters' holding that is pledged | % | own
+plpctt | Pledged promoter shares as a percent of total capital | % | own
+uplpctt | Unpledged promoter shares as a percent of total capital | % | own
+rhpctt | Retail holders' holding | % | own
+othpctt,rothpctt | Other holders' holding (or retail and others together) | % | own
+othdipctt,othexinsdipctt | Other domestic institutions' holding (or that excluding insurers) | % | own
+nshareholders | Number of shareholders | n | own
+divdps | Dividend yield or dividend per share, by context | see sample | event
+displayperiod,enddate,reporting,duration | Reporting period, its end date, or consolidated/standalone basis | period | fin
+inctrev | Total revenue | cr | fin
+increv,inccrev | Cost of revenue | cr | fin | Reading of the vendor abbreviation; empty in the sample
+incraw | Raw material cost | cr | fin
+incpfc | Power and fuel cost | cr | fin
+incepc | Employee cost | cr | fin
+incsga | Selling and administrative cost | cr | fin
+incope,incopc | Operating and other expenses | cr | fin
+incebi | EBITDA | cr | fin
+incdep | Depreciation and amortisation | cr | fin
+incpbi | Profit before interest and tax | cr | fin
+incioi | Interest and other financing cost | cr | fin
+incpbt | Profit before tax | cr | fin
+inctoi | Taxes and other items | cr | fin
+incninc | Net income | cr | fin
+inceps | Earnings per share | INR per share | fin
+incdps | Dividend per share | INR per share | event
+incpyr | Dividend payout as a fraction of net income | fraction | fin
+incgpro | Gross profit | cr | fin
+inddy,indpb,indpe | Industry dividend yield, price to book or price to earnings | see sample | val
+marketcaplabel,etfliqlabel,option | Vendor label (cap size, liquidity, fund option) | text | class
+marketcappct,weight | Weight in the index or sector by market cap | % | class
+etfliq | ETF liquidity measure | score | vol
+risk | Volatility of the stock relative to the Nifty | ratio | tech
+volbreakout | Today's volume compared with its average | % | vol
+prevrank | Previous rank by market capitalisation | rank | val
+securities | Number of securities in the group | n | class
+marketdate | Session date | date | meta
+subject | Subject of the exchange filing | text | event
+revenue,profit | Revenue or profit of the period | cr | fin
+score,smallcases,peers,elements,extra,edutexts,data,topstockforecasts,toprecoforecaststocks,upcoming,balancesheet | Container for further records (empty when captured) | text | env
+backl,brandid,feedtype,percentage,short | Page or record setting of Tickertape | text | env
+[MarketsMojo + trading80]
+marketcap,mcap | Market-cap class or value shown by the vendor | see sample | val
+/(d|w|m|y)(1|3|5|10)|ytd|(1|3|5|10)y/ | Price return over the period in the name | % | price
+/((d|w|m|y)(1|3|5|10)|ytd)dir/ | Direction of that return: 1 up, -1 down | code | price
+/(52whigh|52wlow|weekpointer52)/ | 52-week high, low or position between them | see sample | tech
+stockpricemessage,stockpriceupdation,live,alert,alerts,alertsmsg,changesmsg,newmsg,header msg,headermsg,follow,followers,recentvisited,listerror,vmsg,resmsg,resflag,resdt,orgresdt,closepeer,data,callextended,hideflag,fieldname,field,linkurl,extramessage,returns,text1,isopen,markettime,targetshow,sparkline,y | Page message or setting of the MarketsMojo site | text | env
+sl | Stop-loss price of the vendor's call | INR | vendorview
+callduration,calltype,calltime,reason,probsuccess,targethittxt,newcallmsg,newcallcnt,targethitcnt,targethitperf,perfdays,performance,potential,recoprice,targetprice,tprice,return | The vendor's trade call: side, time, target, return or hit count | see sample | vendorview | Success is counted by the vendor itself
+currentfinalscore41,finalscore41or,score,curfscore,prevscore | MarketsMojo overall score now or before, 0-100 | 0-100 | vendorview | Vendor opinion; stored copies were once frozen, check the score date
+currentfinalscoregrade41,finalscoregrade41,scoretext,prevscoretext | Grade that goes with the overall score (Strong Buy to Strong Sell) | text | vendorview
+prevscoretextdate,scorecftdate,scoredate,scoretxtchngdate,scoretextchange | Date the score or grade was set or changed (or change flag) | date | vendorview
+/(q|v|f|t)(calcdate|period|periodtype)/ | Date or period the grade was calculated for (q quality, v valuation, f financial trend, t technical) | see sample | vendorview
+/(q|v|f|t)(dir|pts|rank|txt)/ | Grade of the pillar (q quality, v valuation, f financial trend, t technical): direction, points, rank or label | grade | vendorview
+/(fin|quality|tech|valuation)gradechngdate|prev(fin|quality|tech|valuation)grade/ | Previous pillar grade, or the date it changed | see sample | vendorview | prev_fin_grade and prev_tech_grade hold a date in the sample, not a grade
+mfinscore | Financial-trend score of the latest quarter | score | vendorview
+techgradechngdate,techtxt | Technical grade label, or the date it changed | see sample | vendorview
+gradem,gradew,msgm,msgw,flagm,floaw,flagw,msg | Monthly (m) or weekly (w) technical grade, its message or direction | text | vendorview
+/sect(bb|dow|kst|ma|macd|obv|rsi)(bb|dow|kst|ma|macd|obv|rsi)(m|w)/ | Technical grade of the \1 indicator on the weekly (w) or monthly (m) chart (empty) | text | vendorview
+kst | Know Sure Thing momentum oscillator | index | tech
+obv | On-balance volume reading (vendor scaling) | see sample | tech
+signal | Signal line of the MACD | price | tech
+lband,uband | Lower or upper threshold line drawn on the indicator | index | tech
+positive,negative,flat,positivecnt,negativecnt,flatcnt | Companies with a positive, negative or flat quarterly trend | n | growth
+per | Share of companies with a positive trend | % | growth
+contri | Contribution of the stock to the index move | index points | breadth
+sectchgp | Percentage change of the sector today | % | price
+patterndate | Date and time of the technical event | timestamp | tech
+topgainer,toploser | Best or worst stock of the group (empty) | text | breadth
+disprice,dispprice | Price as displayed | price | price
+sentence1,sentence2,sentence3 | Sentence built by the vendor on volume, returns or drivers | text | vendorview
+value | Traded value or figure shown on the card | see sample | meta
+chgpval | Percentage change as a number | % | price
+currenttime | Time of the capture | time IST | meta
+stk sect,stksect | Sector block | text | class
+resultdt | Quarter of the latest result | period | fin
+[equisense_results + equisense_concalls + equisense_events + equisense_filings + equisense_deals + equisense_big_bulls + equisense_patterns + equisense_top_gainers]
+companysector | Sector in Equisense's classification | text | class
+/(consolidated|standalone)(yoy|seq)(ebitda|pat|revenue)/ | \3 of the comparison quarter on the \1 basis (yoy year ago, seq previous quarter) | cr | fin
+/(consolidated|standalone)(yoy|seq)opm/ | Operating margin of the comparison quarter on the \1 basis (yoy year ago, seq previous quarter) | % | qual
+/lfl(yoy|seq)(ebitda|pat|revenue)/ | \2 of the comparison quarter on a like-for-like basis (yoy year ago, seq previous quarter) | cr | fin
+/lfl(yoy|seq)eps/ | EPS of the comparison quarter on a like-for-like basis | INR per share | fin
+/lfl(yoy|seq)opm/ | Operating margin of the comparison quarter on a like-for-like basis | % | qual
+/lfl(ebitda|pat|revenue)/ | \1 of the quarter on a like-for-like basis (same consolidation as the comparison) | cr | fin
+lfleps | EPS on a like-for-like basis | INR per share | fin
+lflopm,opm | Operating margin | % | qual
+/(lfl|listed)?(ebitda|eps|pat|revenue)(yoy|seq)growth(continuing)?/ | Growth of \2 (yoy year on year, seq quarter on quarter; lfl like-for-like, listed listed entity) | % | growth | Large and meaningless when the base is near zero or negative
+/(lfl|listed)?opm(yoy|seq)bps/ | Change in operating margin (yoy year on year, seq quarter on quarter) | bps | growth
+/eps(yoy|seq)base(note)?/ | Comparison EPS used, or the note on how it was adjusted for splits and bonuses | see sample | fin
+ebitda,pat,revenue,profitaftertax,profitaftertaxcontinuing | \g<0> of the quarter | cr | fin
+hohgrowth | Whether growth is half-year on half-year (companies that report twice a year) | flag | fin
+basesapart,cause,flagonly,reads,references,firstread,dataverified,notapplicablelegs,kind,figuresview,growthbasis,growthbasislabel,firstconsolidatedperiod,patbasis,verdictbasedonconcall,insightsjson | Equisense's audit trail for the figures: basis, period, source check or reason | text | fin
+balancesheethealth,impact,resultverdict,resultverdictreason,insight,resultsummarytext | Equisense's reading of the result: label or text | text | vendorview | Written by a language model at the vendor
+peadindex,peadlabel,peadreason,driftconfidence,peadfromlatest,peadfy,peadperiodlabel,peadquarter | Equisense's post-earnings-drift score, label, confidence or period | see sample | vendorview | The drift effect did not survive testing here; see measurement.md
+resultannouncementepoch,filedat,eventannouncementtime,concalleventepoch,eventdateepoch,filedasonepoch,disclosuredate | When the item was announced, filed or held (epoch milliseconds or date) | timestamp | event | Epochs are milliseconds, UTC
+eventdate,eventdatetime,eventtime,dealdate,tradedate | Date of the event or trade | timestamp | event | Epochs are milliseconds, UTC
+unit,unitassaid,statedscale,spokenscale | Unit or scale of the figure (CRORE, percent...) as stored or as spoken | text | meta
+fy,resolvedfiscalyear,resolvedquarter,periodlabel,periodbasis,quarterlabel | Fiscal year, quarter or period the figure belongs to | period | fin
+/(analystsentiment|convictionlevel|earningsquality|guidancedelivery|guidancerevision|managementcandor|managementtone|storytype|turnaround)(reason)?/ | Equisense's language-model label for \1, or its reason | text | vendorview | Machine reading of the call transcript
+/(credibilitylevel|credibilityread|criticality|guidancehardness|guidanceidentityread|quoteverification|growthdirection|promisekind|scope|scopeentity|callOccasion|calloccasion|calltype|attribution|figurebasis|basisnote|guidancesource|valuebound|valuewithheld|partofkey|restatescommitmentid|commitmentof|filedtwin|counterparty|context|noteformatversion|sourceline|executionwindow)/ | Detail of a management commitment or guidance item taken from the call | text | guid
+/(managementguidance|shortsummarytext|sourcequote|referencequote|disclaimerquote|forwardmetrics|guidehits|metrickey|metricname|summarypoints)/ | Guidance, metric name, quote or summary taken from the call or filing | text | guid
+priorvalue,valuehigh,valuelow | Guided value: previous, high end or low end | see unit key | guid
+yoygrowthpercent,qoqgrowthpercent | Growth stated for the metric (year on year or quarter on quarter) | % | guid
+forwardcount,congratscount,questionsdodgedcount | Count taken from the transcript: forward statements, congratulations or dodged questions | n | guid
+recordinglink,pdfurl,detailsurl,links,reasonsourceurl | Link to the recording, filing or notice | URL | event
+eventid,eventstatus,eventtype,purpose,address,phonenumbers,firstearningscall,stocksymbol | Corporate event: id, status, type, purpose or contact | text | event
+infotype,infotypes,impactdirection,impactscore,negative,deskjudged,readingpending,reason,summarypoints | Equisense's classification of the filing: type, direction, score or reason | see sample | vendorview
+bullid,bullname,bullslug | Named large investor | text | own
+belowone,kind | Holding below 1% (no longer disclosed) or kind of change | text | own
+filedpercent,prevpercent,percent,percentofequity,dealstake | Stake as a percent of share capital (filed, previous, now or in the deal) | % | own
+sharesnow,netquantity | Shares held now, or net shares bought in the deal | shares | own
+valuerupees,grossvaluerupees,netvaluerupees | Value of the holding or deal in rupees | INR | deals
+counterparties,topcounterparty,numcounterparties,numlegs,dealtype,personcategory,securityname | Deal detail: counterparty, number of legs, type or person category | see sample | deals | HFT deals net to nearly nothing; exclude them
+/(boundary|lower|upper|shape|price|neckline|candledown|candleup|volumedown|volumeup)path/ | Drawing instructions for the chart picture | text | ui
+anchors,at,role | Turning points that define the pattern: time or role | see sample | tech
+asofat,baseendat,basestartat,boundaryendat,boundarystartat,detectedat,asof | Start, end or detection time of the pattern | timestamp | tech | Epochs are milliseconds, UTC; use detectedAt for point-in-time tests
+averageturnover | Average daily traded value | INR | vol
+basehigh,baselow,basetop,lowerend,lowerstart,upperend,upperstart,neckline,pivot,invalidation,latestclose,triggerclose | Price level of the pattern: base, boundary, breakout pivot, stop level or close | INR | tech
+basetoppercent,clearancepercent,depthpercent,distancepercent,proximitypercent | Distance or depth of the pattern relative to price | % | tech
+durationdays,durationsessions,family,pricebasis,stage,timeframe | Pattern length, family, stage, timeframe or price basis | see sample | tech | UNADJUSTED_PRICE breaks across splits
+volumemultiple,volmultiple | Volume divided by its average | multiple | vol
+/avgtradedvalue(asof|basis|cr|sessions|windowsessions)/ | Average traded value and how it was measured (empty) | see sample | vol
+/volmultiple(asof|baselinesessions|basis|sessions)/ | How the volume multiple was measured (empty) | see sample | vol
+deliverybasis,deliverycurrentsession,deliverytradedate | Exchange, date or freshness of the delivery figure | see sample | deliv
+deliverymultiple | Delivery compared with its average | multiple | deliv
+deliverypct | Delivered shares divided by traded shares | % | deliv
+pctfromweekhigh52 | Distance from the 52-week high | % | tech
+/reason(drivers|headlines|kind|locked)?/ | Vendor's stated reason for the move | text | vendorview
+/technical(chart|label|now|pattern|verdict)/ | Vendor's technical reading (empty: login needed) | text | vendorview
+[cmots_quarterly_results]
+/.*ofshares/ | Number of shares held by the public, or pledged or free shares of promoters | shares | own | The key text ends in "(No. Of Shares)"
+/(gross|net)nonperformingassets|pct(gross|net)nonperformingassets/ | \1 non-performing assets (banks): rupees crore, or percent where the key says % | cr or % | qual
+/.*pctintotalequity/ | Promoter shares (pledged or free) as a percent of total equity | % | own
+/.*pctintotalpromotersholding/ | Promoter shares (pledged or free) as a percent of the promoters' holding | % | own
+/publicshareholdingpct.*/ | Public shareholding | % | own
+/(patm|pbdtm|pbidtm)pct/ | Margin on sales: after tax, before depreciation and tax, or before depreciation, interest and tax | % | qual
+adjustedprofitafterextraordinaryitem,reportedprofitaftertax,netprofitafterminorityinterestplassoco,netprofitafterminorityinterestplassocco | Net profit of the quarter on the stated basis | cr | fin
+pbdt,pbidt,operatingprofitbeforeprovcont | Profit before depreciation and tax; before depreciation, interest and tax; or before provisions | cr | fin
+grosssales,operatingincome,otherincome,otheroperatingincome,totalincome,netinterestincome | Income line of the quarter | cr | fin
+deferredtax,fringebenefittax,tax,depreciation,interest | Tax, depreciation or interest charge of the quarter | cr | fin
+employeeexpenses,exciseduty,operatingexpenses,otherexpenses,sellingadministrativeexpenses,totalexpenditure,totaloperatingexpenditure,impairmentofassets,lossonforextransaction,loanlossesprovision,provisionswriteoffs,extraordinaryitems | Cost or provision line of the quarter | cr | fin
+equity,reservesurplus,tiericapital,tieriicapital,minorityinterestafternp,minorityinterestbeforenp,profitlossofassociatecompany | Capital or minority line of the quarter | cr | fin
+assetsundermanagement,loanbookamtrscr,loansdisbursedamtrscr,loanssanctionedapprovedamtrscr | Lender's assets under management, loan book, disbursals or sanctions | cr | fin | Zero for non-lenders means not applicable
+costtoincomeratio,loanlossprovisionratio,loansspreadspct,netinterestmarginpct,operatingexpensestonetinterestincomepct,provisioncoverageratiopct | Lender ratio | % | qual | Zero for non-lenders means not applicable
+returnonassetsannualised,returnonequitypct | Return on assets (annualised) or on equity for the quarter | % | qual
+dividendpct | Dividend declared, percent of face value | % of face value | event
+[mover_snapshots]
+/(1d|1w|1m|3m)returnspct/ | Price return over the period in the name | % | price
+chgpct,pctgainlosssinceresultdate | Percentage change today, or since the result date | % | price
+currentpricers,lasttradeprice | Last traded price | INR | price
+ltderatio | Long-term debt to equity | ratio | qual
+marketcaprscr | Market capitalisation in rupees crore | cr | val
+pitroskiscore | Piotroski F-score, 0-9 (vendor spelling) | 0-9 | qual
+potentialupsidepct | Upside to the analyst target | % | est
+qtrnetprofitpct | Net profit growth of the quarter | % | growth
+rocepct | Return on capital employed | % | qual
+relretvsnifty506m | Six-month return less the Nifty 50's | % | tech
+resultdate | Date of the result | date | event
+stockscore | Vendor's score (empty) | score | vendorview
+/asset(id|name|symbol)/ | Security in the vendor's list: id, name or symbol | text | id
+gappct | Gap between today's open and the previous close | % | price
+gapupdown,nr7 | Gap direction, or whether today's range is the narrowest of seven sessions | text | tech
+/prev(open|high|low|close)/ | Previous session's \1 | INR | price
+/today(open|high|low|close|volume)/ | This session's \1 | see sample | price
+stockpe | Price to earnings | ratio | val
+symbolname | NSE symbol | text | id
+t020avgvolume | Average volume over 20 sessions | shares | vol
+t0deliverypercentage | Delivery percentage of the latest session | % | deliv
+t0rsi | RSI of the latest session | 0-100 | tech
+t0date | Date of the latest session | date | meta
+/t0(open|high|low|close|volume)/ | Latest session's \1 | see sample | price
+volratio | Volume divided by its average | multiple | vol
+marketcap | Market capitalisation (Economic Times rows) | see sample | val
+[mc_chart_patterns]
+actiontype,entrycondition,indid,instrumenttypecode,pricekey,scname,scscripcode,scsymbol | MoneyControl's record detail of the pattern call | text | vendorview
+patterntype | Side of the call (buy or sell) | text | vendorview
+entryprice,stoplossprice | Entry or stop price of the call | INR | vendorview
+stoplossprcnt,targetreturnprcnt | Distance to the stop or the target | % | vendorview
+rationale | Written reason for the call | text | vendorview
+[MoneyControl]
+actiontype,entrycondition,indid,instrumenttypecode,pricekey,scname,scscripcode,scsymbol,isdeleted,pstatus,patternid | MoneyControl's record detail of the pattern call | text | vendorview
+patternname,patterntype | Chart pattern or side of the call | text | vendorview
+entryprice,stoplossprice | Entry or stop price of the call | INR | vendorview
+stoplossprcnt,targetreturnprcnt | Distance to the stop or the target | % | vendorview
+rationale,timeframe | Written reason or time frame of the call | text | vendorview
+elementname,section,subheader,isdelete | Block of the MoneyControl page | text | ui
+[trendlyne_technical_snapshots]
+/(10m|15m|30m|5m|1d|1h|2h|1mon|1w)/ | Time-frame code of the page's selector | text | ui
+/(sma|ema)?(bearish|bullish|total)/ | Moving averages (or indicators) that are bearish, bullish or counted in all | n | vendorview
+/(bearish|bullish)candlestick/ | Candlestick patterns active today (empty) | text | tech
+betabenchmarkindex | Index that beta is measured against | text | tech
+changepercentsafe,changesafe,daychangep,startprice,startpricesafe | Day change (percent or rupees) or start price | see sample | price
+/(sma|ema|price)?insight|volumeanalysis/ | Sentence written by Trendlyne on the reading | text | vendorview
+pivotlabel | Name of the pivot level | text | tech
+pivotdata | Price of the pivot level | INR | tech
+param | Which reference the row describes (such as year low) | text | tech
+data | Percentage or value of the reference in the row | see sample | tech
+deliveryavg,deliveryvol | Average delivery percentage, or delivered shares | see sample | deliv
+longtext,shorttext | Sentence written by Trendlyne on the reading | text | vendorview
+colorsafe,icon,priceicon,contractdata,minutestechnicals,spotdata,uniquename,urlhelp | Page setting or empty block | text | ui
+[nse_filing_financial_observations]
+broadcastts | When the exchange broadcast the filing | timestamp IST | event | The point-in-time date for this data
+cfoytd | Operating cash flow, year to date | per unit_scale | fin
+patytd,revenueytd | Profit or revenue, year to date | per unit_scale | fin
+consolidated | True for consolidated figures | flag | fin
+epsbasic | Basic earnings per share | INR per share | fin
+filingperiod,isoriginal,relatingto,xbrlkind | Filing attribute: period type, original or revised, or XBRL taxonomy (bank or other) | text | fin
+parseerror | Why the XBRL could not be read | text | meta
+financecosts,pat,patowners,pbt,taxexpense,totalincome,revenue | Statement line of the quarter: finance cost, profit, tax or income | per unit_scale | fin
+periodend,periodstart | First or last day of the reporting period | date | fin
+unitscale | Unit the company reported in (Lakhs, Crores, Millions...) | text | meta | Convert before comparing companies
+[investsights_announcement_intel]
+clientname,personname,personcategory,securityname | Party or security named in the disclosure | text | deals
+dealtype,side,transactiontype,quantity,regulation,doctype,outlook | Deal or disclosure detail: kind, side, quantity or SEBI regulation | see sample | deals
+[stock_corporate_action_history]
+bonusratio,rightsratio,existingratio,offeredratio | Bonus or rights ratio (new shares for held shares) | ratio | event
+chkdeb | Whether the bonus is in debentures (NCD) rather than shares | text | event | A debenture bonus does not split the price
+effectivedate,exbonusdate,exrightsdate,exsplitdate | Ex-date or effective date of the action | date | event
+newfv,oldfv | Face value after or before the split | INR | event | Zero means not a split row
+[marketservices + mfapps]
+/(dii|fii|mf|others|pledge|promoters)quarterly/ | Quarterly holding series of this holder group | text | own
+quarterdates | Quarter-ends of the series | date | own
+changeqoq | Change from the previous quarter | percentage points | own
+percentage | Holding as a percent of capital | % | own
+assetvalue | Value of the fund's holding | INR | own
+mfbuyclientinfo,mfcompanyid,nodata | Response detail | text | env
+rating | Star rating of the fund, 1 to 5 | stars | fund
+[et_marketstats_screener_stocks]
+decimalvalue,displaynamehover,keyid,keytext | Column definition: decimals, label or field name | text | cfg
+value | Value of the field named by keyId | see keyId | meta
+filterformatvalue | Same value, formatted for display | text | ui
+[trendlyne_checklist]
+question | Checklist question | text | vendorview
+answer | Trendlyne's yes or no to the question | flag | vendorview
+[NSE India]
+thumbnailurl | Picture of the exchange event | URL | ui
+[MoneyControl]
+enddate | Last date the trade idea is open to | date | vendorview
+formattedvalue | Value formatted for display | text | ui
+[NiftyTrader]
+symbolname | NSE symbol | text | id
+[ETNow / Economic Times]
+mainsummary | Summary text of the article | text | news
+[Trendlyne]
+comparecoluniquename,mappcoltype,maxwidth,orderbyfield,screenredirecturl,completeurl,pagedescription,pagetitle | Column or page setting of the Trendlyne table | text | ui
+curtailmessage,notification | Sentence shown on the page | text | ui
+stockcode | NSE symbol | text | id
+tabledata | Table rows (empty when captured) | text | env
+[StockEdge]
+c | Last closing price | INR | price
+c1 | Previous closing price | INR | price
+czg,c1zg | Percentage change of the close (today, or the session before) | % | price | Reading of the vendor abbreviation
+dq1 | Delivered quantity of the last session | shares | deliv
+avg5dq | Average delivered quantity over five sessions | shares | deliv
+timesdq,sortvalue | Delivered quantity divided by its five-session average | multiple | deliv
+symb | Exchange symbol | text | id
+alertname,alerttype,alerttypeenum,featurecode,indicatorgroupname,statementtypeq,statementtypey,ishighlighted,frstastatementtypey,alt,direction,desc | StockEdge scan or page setting: name, group or code | text | screener
+cepricetobooknavpershare | Price to book value per share | ratio | val
+cettmpe | Price to earnings, trailing twelve months | ratio | val
+cettmdateend,crttmdateend,evdateend,frstayearendy1,fryearendy1 | Period end the ratio is based on | period | fin
+frstacasa1,frstanim1,frstanpanet1,frstayieldadv1 | Bank ratio: CASA share, net interest margin, net bad loans or yield on advances (empty for non-banks) | % | qual
+frrocey1 | Return on capital employed, last year | % | qual
+frroey1 | Return on equity, last year | % | qual
+frtotaldebtequityy1 | Total debt to equity, last year | ratio | qual
+plinterestearned1,plinterestearned2 | Interest earned by a bank, last two years (empty for non-banks) | cr | fin
+mcap,sales,pat | Market capitalisation, sales or net profit in rupees crore | cr | fin
+[TapeTide]
+alertname,rule,redflags | Alert or surveillance flag on the stock (such as GSM or ESM stage) | text | risk
+pperchange | Percentage change from the previous close | % | price
+/(ebitda|netincome|revenue)(actual|estimate|estimatehigh|estimatelow)/ | \1: last reported (actual) or analyst estimate (mean, high, low) | cr | est
+/eps(actual|estimate|estimatehigh|estimatelow)/ | EPS: last reported (actual) or analyst estimate (mean, high, low) | INR per share | est
+/price(actual|estimate|estimatehigh|estimatelow)/ | Price now (actual) or analyst target price (mean, high, low) | INR | est
+/(roa|roe)(actual|estimate|estimatehigh|estimatelow)/ | \1: last reported (actual) or analyst estimate (mean, high, low) | % | est
+/(ebitda|eps|netincome|price|revenue|roa|roe)estimateperiod/ | Period the estimate is for, as YYYYMM | period | est
+ebitda,netincome | Block of estimates for this line (empty) | text | est
+estimate | Analyst mean estimate | see sibling | est
+buy,hold,sell,totalratings | Number of analysts with this rating, or in total | n | est
+percentbuy,percenthold,percentsell | Share of analysts with this rating | % | est
+fiinet,diinet | Net purchases of foreign (FII) or domestic (DII) institutions on the day | cr | flow | Provisional exchange figures; revised by the depository later
+fiicum,diicum | Net purchases added up over the period shown | cr | flow
+overall | FII plus DII net purchases | cr | flow
+/score|growth|ownership|financialhealth|valuation|quality|momentum|profile|means|confidence|coveragepct|percentile|percentileuniverse|cap|capsapplied|multiplier|archetypeversion|formulaversion|bandmetricslots|bandmetrics|bandsemantics|metricrowswithbands|scoredate|reason/ | TapeTide's composite score: total, pillar, label, coverage or method version | see sample | vendorview | Vendor opinion; not tested here
+mean,bucket,interval,actuals,meta,data,date,fetchedat | Statistic, bar size or bookkeeping of the response | see sample | env
+{date} | Value for this quarter or date | see sibling | meta
+[NDTV Profit / Bloomberg]
+1mfuture,2mfuture,expiry,rolloverpercentage,rollspread,basis | Index futures: price of the near or next contract, basis to spot, rollover percent or spread | see sample | opt
+putcallratio | Put-call ratio on open interest | ratio | opt
+openinterestchange,openinterestchangepercentage | Change in open interest | see sample | opt
+spotprice | Spot index level | index points | price
+active,boldnamecms,graphicname,domain,ingredients,hindidescription,hindidesignation,authoredby,primarysiteid,categorycount,stockentityid,subject,shareoutstanding | Page or article detail | text | env
+/avg30volume|volume30avg/ | Average volume over 30 sessions | shares | vol
+day10avgvolume | Average volume over 10 sessions | shares | vol
+/biggestintra(gain|loss)(date)?/ | Largest intraday \1 in the index's history, or its date | see sample | tech
+calculatedmarketcap,marketcap,prevmarketcap | Market capitalisation in rupees | INR | val
+/(city|district|state)(hi|id)?/ | Place the fuel price is for | text | macro
+diesel,dieselold,petrol,patrolold | Retail diesel or petrol price per litre, now or before | INR per litre | macro
+g1,g8,g10,g100 | Gold price for 1, 8, 10 or 100 grams | INR | macro
+/close(\d+)?(day|days|month|months|year|thismonth|thisweek|thisyear|month|1month|3months|6months|9months|1year|7days)/ | Reference close for the look-back in the name | INR | price
+compareprice | Price the day's change is measured from | INR | price
+gainer,loser,mostactivebyvolume,volumeshocker | Whether the stock is in this list today (1 yes) | flag | breadth
+gainerscount,loserscount,mostactivecount,totalstocks,volumeshockerscount | Number of stocks in the group | n | breadth
+highall,highalldate,lowall,lowalldate | All-time high or low, or its date | see sample | tech
+indicativeclose | Indicative closing value | index points | price
+linedata#0 | Time of the point, epoch milliseconds | timestamp | price
+linedata#1 | Price or index level of the point | price | price
+weeklow | Week's low (empty) | price | price
+[InvestSights]
+marketcap | Market capitalisation; about rupees crore by size | cr | val
+/(1|3|6)m|(1|3|5|7|10)y/ | Price return over the period in the name | % | price
+improving,lagging,leading,weakening | Number of sectors in this quadrant of the relative rotation graph | n | rotation
+currentquadrant,quadrant,momentumdirection | Quadrant of the relative rotation graph, or direction of its momentum | text | rotation | Label from price history, no tested edge
+currentrsmomentum,rsmomentum,currentrsratio,rsratio,rschange1m,rschange1w | Relative strength against the index (RS ratio) or its rate of change (RS momentum), centred on 100 | index | rotation
+cyclicalleaders,defensiveleaders,riskonpct,sectors,takeaway,weekdate,weeks | Weekly sector-rotation summary: leading sectors, risk-on share or sentence | see sample | rotation
+sectorreturn,vsindex,vssector,totalreturn,avgdailyreturn | Return, or return less that of the index or sector | % | price
+/(acquisition|capex|fundraise)amountcr/ | Amount announced for \1 | cr | event
+actionrequired,actionrequiredbyinvestor,insidertradingrelated,sebiaction,promoterpledgeincrease,pledgetotalpctafter,forward,upcoming | Attribute of the announcement (yes/no or percent) | see sample | event
+immediatepriceimplication,impactmagnitude,impacttype,priceimplication,sentimentexplanation,sentimentscore,tone,toneassessment,keytakeaway,headlinesummary,detailedsummary,outlook,pros,cons,redflags | InvestSights' language-model reading of the announcement or company | text | vendorview | Machine-written; not tested here
+/priceimpact(\d)d/ | Return \1 sessions after the announcement (empty) | % | vendorview
+actiondate,boardmeetingdate,eventdate,eventtime,filingdate,adjamount,amount,announcementcategory,doctype,symbols,successorsymbol,previousname,listingstatus | Corporate event or announcement detail | see sample | event
+actualvalue,forecastvalue,previousvalue,importance,availableindicators | Economic release: actual, forecast, previous, importance or name | see sample | macro
+alltimehigh,alltimelow | All-time high or low (empty) | INR | tech
+/(ebit|ebitda|eps|netincome|revenue|sgaexpense)(avg|high|low)/ | Analyst estimate of \1: mean, high or low, in rupees (EPS in rupees per share) | INR | est | One analyst in the sample; negative EBITDA beside positive profit suggests an unreliable feed
+numanalystseps,numanalystsrevenue | Number of analysts behind the estimate | n | est
+/(eps|revenue)(actual|beat|estimated)/ | \1: reported, estimated, or whether it beat | see sample | est
+/(ebitda|eps|freecashflow|netincome|operatingincome|revenue)growth/ | Year-on-year growth of \1, as a fraction | fraction | growth
+altmanz,beneish,piotroski,forensicnote,substituteframework,entitytype,isfinancial | Forensic score: Altman Z (distress), Beneish M (manipulation risk), Piotroski F, or a note on fit | see sample | qual | Not valid for banks and finance companies
+/band(high|low|median|midhigh|midlow)|midhigh|midlow|median|currentpe|percentile|percentilerank/ | Valuation band: where today's multiple sits in its own history | see sample | val
+dcfvalue,upsidepct,stockprice,model,caveat,explanation,reliable | InvestSights' cash-flow valuation: value, implied upside, price used, or warning | see sample | vendorview | The payload itself says when it is not reliable
+overallgrade,overallscore,score,peerrank,qualitycategory,classificationavailable,reason | InvestSights' composite grade or rank | see sample | vendorview
+avgholdingpct,maxholdingpct,decreasedcount,increasedcount,exitscount,newentriescount,issuperstar,totalstocksheld,lastactivitydate | Large investor's portfolio: average or top stake, stocks added, cut, new or exited | see sample | own
+avgpairwisecorrelation,correlation,matrix,pctpairsabove07,totalpairs | Correlation of sector returns | -1 to 1 | rotation
+transcriptsource,transcripturl,hasaianalysis,hasairesearch,insightsenabled,isactive,isannounced,isfeatured,ismanual,ispublished,sourcedomain,sourcename,datapoints,datafreshness,datadate,latestdate,calculatedat,fetchedat,generatedat,from,to,periodenddate,perioddays,years,data | Coverage, freshness or publishing detail of the response | see sample | env
+totalevents,totalrecent,totalupcoming,upcomingcount | Number of events | n | event
+[MarketsMojo]
+normalizedvalue,returnsbetacategory,returntype,risk,risktype,periods,periodreturn,periodreturnpercent,chartdata,datapoints,table,sentence,sentense1,sentense2,subheader,indicesdata | Return, dividend and beta card: series, period return or sentence | see sample | vendorview
+table#0,table#1,table#2,table#3 | Row of the return table: period, price return, dividend return and total return | % | price
+addeddate,addedprice,entryprice,exitdate,exitprice,exited,bse500return,preformancetoday | MarketsMojo model-portfolio entry: price and date added or removed, or the index return | see sample | vendorview | Vendor's own record
+marketcapclass | Size class (large, mid, small, micro) | text | class
+changedir,changedirection,cmpdir | Direction of today's change: 1 up, -1 down | code | price
+countryid,currtime,productclass,producticonlist,producticonshow,stockurlname,utsource,short,txt | Page setting of the MarketsMojo site | text | env
+# Our own tables. [internal] is tried last for every table we write ourselves.
+[internal]
+symbol,symbols,name,industry,sector,entrysession | NSE symbol, company, industry or session the entry is for | text | id
+asof,asofdate,date,d,dates,computedat,generatedat,finishedat,startedat,completedat,lastcomputed,asofsession,latestsession,callsession,session,snapshotasof,timestamp,recordedat,scorecardasof,pricesthrough,calendarlatest,tradedate,week,weeks,cohort,since,until,formed,intradeformed,startdate,forwardfrom,frozenon,verdictdate,entryfirst,exitlast,firstreaction,lastreaction,firstseason,season,seasonstart,expecteddate,expectedclose,periodend,period,reported,trainedat,datewindow,start,end,closedate | Date, session, week or time the result refers to or was computed | date | meta
+status,state,verdict,forwardstate,evidence,edgestatus,entrystatus,overall,sourcestatus,completenessstatus,reportedstatus,validation,decision,reading,gatepassed,passed,ok,ispass,passes,validated,reliable,lowdata,superseded,retrain,recalibrated,learned,learnedpromoted,isedge,liveedgeproven,owncostlowdata,isrunning,open,windowover,futileat52,excessvspublishedok,reactiontradeablepass,forecasticpass,worseatsecondary,years positive,medianbeater,optimizersuccess,weightslearned,checks | Outcome or gate result of the check or test | text | stat
+note,caveat,reason,rule,definition,description,context,winrule,sizerule,statistic,test,basis,base,benchmark,calendar,control,correction,costbasis,dispersiondefinition,dtrend,earlystop,entry,exit,trade,tradereturn,event,family,pass,population,position,plans,quintile,randompick,rel5,retire,return,returnbasis,samebar,signal,source,tiebreak,uncertainty,universe,winsorise,negativecontrol,preregistration,brierbaselabel,barlabel,epv1,epv2,a,b,c,delivery,alerts,message,mode,scope,ledger,action,detail,explanation,objective,recommendationbasis,factortiming,firstread,series,step,role,current,version,side,metric,regime,timeframe,horizonlabel,scale,confidencekind | Text that states the rule, population, basis or label of the test | text | cfg
+hash,protocolhash,forwardtestprotocolhash,tradeprofitabilityprotocolhash,nullseed,configuhash,confighash,joblib,numpy,python,sklearn,graderversion,modelid,incumbentmodelid,modelname,modeltype,modelversion,fold,activationhistoryverified,sourceversion,partitionkey,checkid,checkedat,inputwatermark,outputwatermark,window,mostrecent,lasterror,error,failures,errorsegments,coveragedrops,models | Version, hash, watermark or error record of the run | text | meta
+/(long|short)_precision.*|universe_(up|down)_rate.*|(not_flagged|opposite)_pct/ | Share of calls that were right, or the universe's base rate for the same day (o2c is open to close) | fraction | stat | Compare precision with the base rate, not with 0.5
+/(max_drawdown(_pct)?|max_dd)/ | Largest fall from a peak in the test's equity curve | % or fraction, see key | stat
+/illiquid|not_eq_series|outside_plan_at_open|repeat_of_open_position|sector_drag|stop_too_tight|too_slow|unfillable|wrong_pick|corporate_action|missing_value|one_price_exits?|surveillance|below_adt.*|no_(adt|gap_up|preopen_row|price_in_window|signal_cohorts|year_ago)|half_year_in_quarter_slot|missing_preannouncement_estimate|price_mismatch|scale_error|stale_period|unmapped_symbol|year_ago_.*|locked_up|other|stop|target|time|cost/ | Count of cases that fell in this bucket (a reason a call lost, or a row was left out) | n | stat
+/(min|max|promote|verdict|futility|early_stop|adt_floor|adt_min|every|hold|lookback|horizons|primary|secondary|purge|gap_threshold|save_clip|vol_window|session_min|target_horizon|preopen_window|enter_top|keep_top|t_crit|t_bar|bar_t|trade_t|alpha_two|graded_days_required|locked_gap|per_feature_min)(_.*)?|floor|threshold|tiers|winsor|required|top_n|top_share|adt_sessions|validatedtopkmin|horizon|intraday|positional|swing|window/ | Threshold or setting of the test, fixed before results | see sample | cfg
+/(.*_)?(t_stat|t_eff|t_nw|p_value|p_one_sided|t_one_sided|sharpe|sortino_ratio|brier|auc|ic|hit_rate|hit_lift|hit_ci95|win_rate|win_rate_lift|base_hit|base_win|base_rate|precision|acc|lift|coverage|coverage_pct|profit_factor|turnover|rank_error)(_.*)?|ci95|halves|null_(median|p95|pctile)|pos_share|pct_positive|pct_days_positive|score_pct|sd|ann_vol|corr_score_same_day_return|paired_t|mean_diff|buffer_hold_share|top_decile_distinct_share|years_positive|winners_whose_mae_crossed_stop/ | Statistic of the test (t-value, information coefficient, hit rate, error score or share) | see key | stat | Quote only with its date count and base rate; see measurement.md
+/(.*_)?(net|gross|excess|return|ret|pnl|spread|abn|alpha|gap1|oo|diff|stop_dist|mae|save|payoff|reaction|surprise|revision|dispersion|cagr|calmar|loss|win|bench|vs_nifty|exc)(_.*)?/ | Return measure of the test (net after costs, gross before; excess over the benchmark) | % or fraction, see key | stat | In-sample and thin samples are common; read the verdict and date count beside it
+/n|n_.*|(.*_)?(count|counts|cohorts|samples|sessions|calls|trades|wins|winners|misses|hits|miss|rows|tables|bytes|pending|scored|resolved|opened|closed|eligible|filers|windows|seasons|support|missing|processed|ungraded|rising|articles|errors|flyers|divers|movers|matched|excluded|requested|trained|written|changed|n)(_o2c|_total|_liquid|_per_date|_called_.*|_flat|_no_row|_rated_hold|_seen|_with_calls|_covered|_excluded)?|events(_.*)?|entries_seen|graded(_days)?|dates|days|days_history|eff_dates|resolved_dates|direction_dates|own_cost_(dates|eff_dates|calls|missing)|event_days|symbols|totalsymbols|avg_names|book_size|null_books|change_files|flat_outcome|closed_window_running|both_touched|filing_xbrl|inline|beat|not_flagged|no_coverage|opposite|rated_hold|live_(momentum_merged|no_volume|raw_ml|red_flag_label_only)|dalalos_restated|adjustments_written|suspect_flags_changed|holdout_samples|del|ins|upd|wrong_.*_miss|weeks|horizon_weeks/ | Count: rows, sessions, calls, events or stocks counted by the test | n | stat
+costpct,costpctused,costperside,costroundtrip,costroundtrippct,commissionbps,slippagebps,costdragannual | Trading cost charged by the test (per side, round trip or per year) | see sample | cfg | Costs come from indian_market_costs.py in newer tests
+t,p,lo,hi,mean,meand,medianvalue,median,mean pct,meanpct,r121,vol21,volexp,bkcoef,bkvolexp,wbreakout,wscreener,newstiltweight,directiont,tnetvsnifty,abst,meandirectiondiffpp,last,actual,predicted,meanpredicted,realised,estimate,netexcesst,excesstier,movementlift,flyerlift,decile,quantile,up,down,score,scoreeq,scorelearned,tier,value | Test statistic, estimate or weight named by the key | see key | stat
+adt,adt20,adtcr,avgtradedvalue,mediancapacityinr | Average daily traded value of the stock, or capacity of the book | INR or ₹ crore, see key | vol
+fundamental,growth,momentum,news,technical,valuation,quality,volatility,alpha,beta,etnow,moneycontrol,trendlyne,investment | Weight learned for this screener category or source, or result for this group | weight | model | Weights are fitted on past data; no proven edge
+lgbmrank,lgbmreg,ridge | Weight or score of this model in the alpha ensemble | weight or score | model
+{date},{feature},{symbol},{n},{screenerid},{checkorjob},{table} | One entry per date, feature, stock, screener, job or table (the key itself is data) | see parent | meta
+close,closepre,open,high,low,volume,vwap,lastclose | Price or volume of the bar the record is about | INR or shares | price
+beatscore4q | Share of the last four quarters that beat, less those that missed | -1 to 1 | est
+buyshare | Share of analysts with a buy rating | fraction | est
+epsrev30d,targetrev30d | Change in the EPS estimate or target price over 30 days | fraction | est
+newssent30d | Average news sentiment over 30 days | -1 to 1 | sent
+peerpatyoy,priorpatyoy,priorrevyoy,patyoymedian,histpatyoymedian | Year-on-year growth of profit (pat) or revenue (rev), of the company or its peers | fraction | growth
+runup20d,peerreaction1d | Return over the 20 sessions before results, or peers' one-day reaction to theirs | fraction | price
+/(hist)?p(beat|miss|inline|growth.*)/ | Estimated (or historical) probability of this result outcome | fraction | model | Shown as context; calibration is thin
+/(composite|context|forecast)features|features|feature|factor|filter|filters|outcome|outcomes|classes|arms?|baseline|strategy|horizon|horizondays|fold|classification|call|rankercall|type|strength|severity|issue|label|pattern|sentiment|category|categories|bullscreeners|bearscreeners|confidence|cause|column|table|col|cola|colb|retcol|exchange|segment|purpose|desc|index|kind|interval|datetime|trainingstopreason|descriptiveonly|edges|holdings|intrade|exitdate|entrydate|headline/ | Name, class or label that says what the entry is about | text | meta
+importance | Share of the model's splits or gain credited to the feature | fraction | model | Importance is not evidence of edge
+concalltakeaway,concalltone | Vendor's language-model summary or tone of the earnings call | text | vendorview
+bullish,bearish | Bullish or bearish part of the component | see scale | model
+enginesconfigured,enginespresent | Scoring engines that exist, or had a score for the stock | n | model
+recorddate,expectedfactor | Record date of the action, or the price factor expected from it | see sample | event
+exchangeid,instrumentid,issuerid,listingid,isin | Identifier of the instrument, issuer or listing | text | id
+/(above|below)sma(\d+)/ | Price is \1 its \2-day average (or count of such stocks) | flag or n | tech
+/ema(\d+)/ | Exponential moving average over \1 sessions | INR | tech
+/(atrcontraction|bbcompression|bullishengulfing|emabullstack|goldencross|hiddendivergence|near52whigh|oversoldrecovery|pcrextreme|resistancebreakout|rsibearishdivergence|rsidivergence|volumeaccumulation|week52breakout)/ | Win or return attribution of this technical signal type | % | stat
+/(adxtrending|calibwinprob55|epsbeatlastq|highdelivery|insiderbuying|near52whigh|rsrank21dtop|rsrank63dtop|screenerbull3plus|tightrange10d|up21d|volbuildup5v20|any|earlyhours|signals|unified|divern|recommendationgeneratedat)/ | High-flyer study: how many movers showed this sign the day before, or share caught by this list | n or fraction | stat
+/kg.*/ | Row count of this knowledge-graph table at the last build | n | meta
+/(accept.*|connection|contenttype|origin|referer|useragent|xrequestedwith|isprime|ssoid|ticketid)/ | HTTP request header sent to the vendor | text | env | May carry tokens: samples withheld where they look like one
+/(apitype|deviceid|duration|filtertype|filtervalue|firstoperand|operationtype|secondoperand|operand|pageno|pagesize|querycondition|screenerid|sort|timespan|viewid)/ | Request body field sent to the vendor's screener service | text | env
+/caveats|expectedlaghours|forbiddencolumns|freshnesscolumn|primarykey|retentionnote|uri|writers/ | Data-contract field of the table: writers, freshness, key or traps | text | meta
+/(advancedeclineratio|dxyret5d|fii5dnetnorm|niftyret21d|niftyvix|niftyvol21d|sp500ret5d|us10ychg5d)/ | Input of the market-regime model: breadth, dollar index, foreign flows, Nifty return, India VIX, volatility, S&P 500 or US 10-year yield | see sample | macro
+/(bearishnews|crowding|freshresult|highvol|prepenaltyclass|prepenaltyscore|quality|redflag)/ | Ranker penalty: whether applied, its multiplier, or the label and score before it | see sample | model | Many Sell labels come from penalties alone
+/(maxdrawdownpct|avgholdingdays|avgreturnpct|alphapct|niftyreturnpct|holdingdays|pnl|shares|entryprice|exitprice|signalscore|initialcapital|maxpositions|minscore|isstart|isend|oosstart|oosend|oosstats|isdays|oosdays|stepdays|nfolds|optimize|stoplosspct)/ | Backtest setting or trade detail named by the key | see sample | stat
+/(ok|non200|errors)/ | Requests that answered with this outcome | n | meta
+issue | Problem found by the review agent | text | meta
+investment | Result for the investment horizon | % | stat
+gapup,rsi,adx | Technical reading named by the key | see key | tech
+bull,bear,risk | Case for, case against, or risk text written by a language model | text | model | Machine-written prose, not a measurement
+pe,roepct,tone | Price to earnings, return on equity or news tone used in the morning report | see key | val
+marketcapcr | Market capitalisation in rupees crore | cr | val
+sectorsatcap | Sectors at the portfolio limit | text | model
+[daily_research_reports]
+/target[12]pct|stoplosspct/ | Distance to the target or stop | % | model
+newsboost,screenernet,screenerstockscore,layersconfirmed,avgenginetrackrecord,convictionscore,convictionlevel,confluencescore,dlscore,mlscore,fundamentalscore,technicalscore,unifiedscore,quantrank,xgboostscore,signalscore | Score or rank from one of our engines at report time | score | model | Not a probability; no proven edge
+/return[13]m/ | Return over the months in the name | % | price
+entryzonehigh,entryzonelow,stoploss,target1,target2,riskreward,entrynote,validuntil | Trade-plan level or note in the report | see sample | model
+debttoequity,trailingpe,roe,piotroski | Fundamental ratio used in the report | see sample | qual | ROE here is a fraction; debt to equity is in percent
+avoidlist,hotthemes,flags,executivesummary,globalcue,marketregime,reporttype,tradereasoning,reportdate,sentimentscore,bullishscreeners,fiinet5d | Section of the daily report: list, theme, text, regime, date or flow | see sample | model
+abovesma200,adx,rsi | Technical reading of the pick | see key | tech
+[fundamental_observations]
+metrictype,quarter,type,estimates,date,asofdate,fetchedat | Which estimate the row holds, its period or date | text | est
+actual | Reported figure (or price now) for the item | see metric_type | est
+avg,mean,high,low | Analyst estimate: average, high or low | see metric_type | est
+surprise | Actual result against the estimate (empty) | text | est
+marketcap | Market capitalisation in rupees | INR | val
+/(cff|cfi|cfo)(cagr[35]y|growth)/ | Growth of cash flow (cfo operating, cfi investing, cff financing) | % | growth
+cfottm,cfittm,fcfttmapprox | Cash flow over the last twelve months | cr | fin
+fcfbasis,fcfttmasof,fcfyieldapprox | Basis, date or yield of the approximate free cash flow | see sample | fin
+/(businessperemployee|intincomeperbranch|intincomeperemployee|npperbranch|npperemployee)/ | Bank productivity figure per branch or employee | cr | qual
+numbranches | Number of bank branches | n | qual
+/(intexpearningassets|intincomeearningassets|nonintincomeearningassets|opexpenseearningassets|opprofitearningassets|costtoincome|capitaladequacy|tier[12]capital|grossnpapct|netnpapct|netnpatoadvances|nim)/ | Bank ratio named by the key | % | qual | Empty for non-banks
+assetturnover,interestcoverage,interestcoverageposttax,ltderatio,quickratio,evebitda | Ratio named by the key | ratio | qual
+roce,rocetrend | Return on capital employed, or its change | % | qual
+capexttm,ebitttm,fcfttm,fcfyield,interestexpensettm | Field with no source value yet (always empty) | cr | fin
+[screener_membership_runs]
+[marketsmojo_technical_history]
+score | MarketsMojo technical score on the date | score | vendorview
+
+[app_settings]
+durationsec | How long the step took | seconds | meta
+target,time,stop | Losing calls by how they ended (target, time, stop) | n | stat
+other,delivery,sector | Weight learned for this screener category | weight | model
+[job_run + system_status]
+capitulationrule | Stocks that met the capitulation rule (a deep fall with a volume spike) | n | screener
+/s1.*|h\d+.*/ | Rows written for this model id | n | meta
+[mover_study_results]
+call | Label the ranker gave the mover (Buy, Hold, Sell) | text | model
+[screener_weight_history]
+other,sector,delivery | Weight learned for this screener category | weight | model
+[agent_optimizer_reports]
+swing,positional,investment | Win rate of this horizon in the optimiser's review | % | stat
+[market_decision_evidence + market_claim]
+value | Score of the component named by the metric | 0-100 | model | Not a probability
+[market_decision_event]
+datasets | Input tables with their watermark (container) | text | meta
+[url_endpoints]
+n,ok,errors,non200 | Probe calls: made, answered, failed or with another status | n | meta
+[internal]
+primarykey | Primary key column of the table | text | meta
+pmiss | Estimated probability that the result misses | fraction | model | Shown as context; calibration is thin
+actualfirstobservedat,estimateobservedat,latestobservedat,priorobservedat,oofdates,eventdate | When the figure was first seen, or the date the row covers | timestamp | meta
+candidates,cohortweeks,coveredsymbolperiodmetrics,gradedsymbols,gradedsymbolso2c,snapshotsymbols,universesymbols,universesymbolso2c,losscount,wincount | Count of stocks, weeks or trades | n | stat
+targetupside | Distance from the price to the mean analyst target | % | est
+retcol | Name of the return column tested | text | meta
+[app_settings]
+causecounts.event,causeshare.event | Count (or share) of wrong calls explained by a company event | n or fraction | stat
+[cmots_quarterly_results]
+/(calculated)?eps.*unitcurr/ | Earnings per share of the quarter (Adj adjusted for bonus and split, Ann. annualised) | INR per share | fin
+bookvalueunitcurr | Book value per share | INR per share | fin
+[MoneyControl]
+marketcaprscr | Market capitalisation in rupees crore | cr | val
+{n} | Minute of the day mapped to its clock time (axis labels) | text | ui
+[Trendlyne]
+premium | Whether the screen needs a paid plan | flag | ui
+[screener_membership_runs]
+0 | NSE symbol in the screener | text | id
+1 | Screener source | text | screener
+2 | Screener id | text | screener
+[MoneyControl]
+excptitemstax | Profit before exceptional items and tax | cr | fin
+adminandsellingexpenses,expcapitalised | Administration and selling expenses, or expenses capitalised, for the period | cr | fin
+/perofsharesasapctofthetotal.*/ | Shares as a percent of the company's total share capital, or of the promoter group's holding, as the key says | % | own
+/.*quarterdata0/ | Name of the result line in this row | text | fin
+/.*quarterdata1/ | Value of the line in the reported quarter | cr | fin
+/.*quarterdata2/ | Value of the line in the comparison quarter | cr | fin
+/.*quarterdata3/ | Change against the comparison quarter | % | growth | Very large when the base quarter is near zero
+[stock_corporate_action_history]
+premium | Rights issue: price of each new share above its face value | INR | event | Old issues only have what MoneyControl kept
+[market_claim]
+conviction | Conviction tier the ranker gave the call (D_MARGINAL is the lowest) | text | model | Strength of the score, whichever its direction; not a probability
+[url_fetches.params_json]
+$ | Request parameters the probe sent; empty for most calls | JSON object | env
+firstOperand | Screener filter sent to Economic Times: code of the metric being compared | text | env
+operationType | Screener filter sent to Economic Times: how the metric is compared (Below, Above) | text | env
+secondOperand | Screener filter sent to Economic Times: the value compared with | number as text | env

@@ -41,11 +41,11 @@ SLIPPAGE_BASE_BPS = {
 # AF-20261203-12. Flat depository fee per stock per sell day of a delivery sale (CDSL plus broker plus GST;
 # Zerodha Rs 15.34). Brokers charge roughly Rs 13-20.
 DP_CHARGE_PER_SALE_RS = 15.34
-# One-way slippage never below the median quoted half-spread for the stock's 20-day turnover band (decimal),
-# from live NSE books on 2026-12-03 (research/out/cost-review-20261203/model_vs_live.txt). Bands above Rs 10 cr
-# have no floor: the square-root model was at or above the spread there.
-# ponytail: one afternoon snapshot, 30 names per band; re-derive from a wider depth capture when one exists.
-HALF_SPREAD_FLOOR_BY_ADT = ((1e7, 0.00339), (1e8, 0.00047))  # (turnover below Rs, floor)
+# One-way slippage never below the median quoted half-spread for the stock's 20-day turnover band (decimal).
+# Above Rs 10 cr: 218 futures stocks, 11,140 stored books over 18 sessions (research/out/spread-20261229, 2026-12-29).
+# ponytail: below Rs 10 cr it is still one afternoon, 30 names a band (research/out/cost-review-20261203); no store covers them.
+HALF_SPREAD_FLOOR_BY_ADT = (  # (turnover below Rs, floor)
+    (1e7, 0.00339), (1e8, 0.00047), (5e8, 0.00025), (2.5e9, 0.00018), (math.inf, 0.00012))
 MARKET_CAP_TIERS = [
     (20000, "largecap"),
     (5000, "midcap"),

@@ -186,7 +186,7 @@ export async function loadCanonicalStockResearch(): Promise<{
       rsi: finiteNumber(row.rsi),
       adx: finiteNumber(row.adx),
       trailing_pe: finiteNumber(row.trailing_pe),
-      roe: finiteNumber(row.return_on_equity),
+      roe: row.return_on_equity == null ? null : finiteNumber(row.return_on_equity * 100), // stored as a fraction, shown as a percent
       debt_to_equity: finiteNumber(row.debt_to_equity),
       piotroski: finiteNumber(row.piotroski_f_score),
       bullish_screeners: Number(row.bullish_screener_count ?? 0),

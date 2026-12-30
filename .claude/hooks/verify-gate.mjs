@@ -46,14 +46,16 @@ const unquoted = cmd => cmd.replace(/"[^"]*"|'[^']*'/g, '""');
 const LAUNCHER = /^(if|then|do|else|while|until|time|exec|env|nohup|cross-env|npx|pnpm|yarn|uv|run|timeout|!|\{|\d+[smh]?|-\S+|[\w:$]+=\S*|\$\{?\w+\}?|(\S*[\\/])?(node|python[\d.]*)(\.exe)?)$/;
 const RUNNER = /^(?:\S*[\\/])?(?:(vitest)(?:\.mjs|\.cmd)?|(pytest)(?:\.exe)?|(pytest_memory_guard\.py))$/;
 
+/** The command as the shell splits it: heredoc bodies dropped, each quoted string one word. */
+const flatten = cmd => cmd
+  .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?(?:\n\s*\2\b|$)/g, '$3\n')
+  .replace(/[\\`]\r?\n/g, ' ')
+  .replace(/(\b(?:ba|z)?sh|\b(?:powershell|pwsh)(?:\.exe)?)((?:\s+-\w+)*)\s+(["'])([\s\S]*?)\3/g, '$1$2;$4;')
+  .replace(/"(?:\\"|[^"])*"|'[^']*'/g, q => q.slice(1, -1).replace(/[\s|;&()<>]/g, '_') || '_');
+
 /** Test runners a command really launches: [{ kind, args }]. */
 function launches(cmd) {
-  const flat = cmd
-    .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?(?:\n\s*\2\b|$)/g, '$3\n')
-    .replace(/[\\`]\r?\n/g, ' ')
-    .replace(/(\b(?:ba|z)?sh|\b(?:powershell|pwsh)(?:\.exe)?)((?:\s+-\w+)*)\s+(["'])([\s\S]*?)\3/g, '$1$2;$4;')
-    .replace(/"(?:\\"|[^"])*"|'[^']*'/g, q => q.slice(1, -1).replace(/[\s|;&()<>]/g, '_') || '_')
-    .replace(/[\d*&]?>>?\s*&?[^\s;|&)]+/g, ' ');
+  const flat = flatten(cmd).replace(/[\d*&]?>>?\s*&?[^\s;|&)]+/g, ' ');
   return flat.split(/[|;&\n()]/).flatMap(part => {
     const words = part.trim().split(/\s+/);
     const i = words.findIndex(w => !LAUNCHER.test(w));
@@ -240,15 +242,73 @@ export function sessionEditedFiles(transcript) {
 
 const posix = p => String(p).replace(/\\/g, '/').replace(/^\.\//, '');
 
-/** Of `gitFiles`, the ones a shell command writes to by name. Reading a file is not writing it. */
+/** A list or call left open at the end of its line: the rest of its values are on the next ones. */
+const spansLines = s => {
+  const bare = s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '');
+  return (bare.match(/[[({]/g) ?? []).length > (bare.match(/[\])}]/g) ?? []).length;
+};
+
+/** Strings an expression can hold, following variables set in the same command. Null when any part cannot be traced. */
+function literals(expr, cmd, seen = []) {
+  const out = [];
+  const rest = expr.replace(/\b[rb](?=["'])/g, '')
+    .replace(/(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g, (_, q, s) => { out.push(s); return ' '; });
+  if (/["'`]/.test(rest)) return null;
+  for (const [id] of rest.matchAll(/[A-Za-z_]\w*/g)) {
+    if (/^(Path|pathlib|str)$/.test(id)) continue;
+    // A function's parameter, or one name in a tuple assignment: its value is set somewhere this does not follow.
+    if (new RegExp(`\\b(?:def|function|lambda)\\b[^\\n:{]*\\b${id}\\b|\\b${id}\\s*(?:,[\\w\\s,]*)?=>|\\b${id}\\b\\s*,[\\w\\s,]*=(?!=)|,\\s*${id}\\s*=\\s*[^\\n=]*,`).test(cmd)) return null;
+    const values = [
+      ...cmd.matchAll(new RegExp(`(?<![\\w.])${id}\\s*=(?!=)\\s*([^\\n;]*)`, 'g')),
+      ...cmd.matchAll(new RegExp(`\\bfor\\s*\\(?[^\\n:;=]*?\\b${id}\\b[^\\n:;=]*?\\s(?:in|of)\\s+([^\\n]*)`, 'g')),
+    ].map(m => seen.includes(id) || spansLines(m[1]) ? null : literals(m[1], cmd, [...seen, id]));
+    if (!values.length || values.includes(null)) return null;
+    out.push(...values.flat());
+  }
+  return out.length ? out : null;
+}
+
+/** Paths a command writes in place (sed -i, a script's open/write_text/writeFileSync, Set-Content). Null: cannot tell which. */
+function inPlaceTargets(cmd) {
+  const found = [];
+  const shellDocs = [...cmd.matchAll(/\b(?:ba|z)?sh\b[^\n]*<<-?\s*(['"]?)(\w+)\1[^\n]*\n([\s\S]*?)\n\s*\2\b/g)].map(m => m[3]);
+  for (const part of [cmd, ...shellDocs].flatMap(c => flatten(c).split(/[|;&\n()]/))) {
+    const words = part.trim().split(/\s+/);
+    const i = words.findIndex(w => /^(?:\S*[\\/])?(?:sed|perl)$|^(?:Set-Content|Out-File)$/i.test(w));
+    const args = words.slice(i + 1);
+    if (i < 0 || (/(sed|perl)$/.test(words[i]) && !args.some(w => /^(-[a-zA-Z]*i|--in-place)/.test(w)))) continue;
+    if (words.slice(0, i).some(w => /^(xargs|-exec)$/.test(w)) || args.some(w => /\$[\w{(]/.test(w))) return null;
+    found.push(...args);
+  }
+  const exprs = [
+    ...[...cmd.matchAll(/\bwriteFileSync\(\s*([^,]*)/g)].map(m => m[1]),
+    ...[...cmd.matchAll(/\.write_text\(/g)].map(m => /((?:[\w.]+)?\([^()]*\)|[\w.]+)$/.exec(cmd.slice(0, m.index))?.[1]),
+    ...[...cmd.matchAll(/\bopen\(/g)].flatMap(m => {
+      const call = cmd.slice(m.index);
+      const target = /^open\(((?:[^()]|\([^()]*\))*?),\s*(?:mode\s*=\s*)?["'][wa]/.exec(call);
+      return target ? [target[1]] : /^open\([^)]*,\s*["'][wa]/.test(call) ? [undefined] : [];
+    }),
+  ];
+  // Written under one name, then moved to another.
+  if (exprs.length && /\bos\.(?:replace|rename)\(|\bshutil\.|\b(?:rename|copyFile)Sync\(/.test(cmd)) return null;
+  for (const e of exprs) {
+    const paths = e === undefined ? null : literals(e, cmd);
+    if (!paths) return null;
+    found.push(...paths);
+  }
+  return found;
+}
+
+/**
+ * Of `gitFiles`, the ones a shell command writes to by name. Reading or naming a file is not writing it.
+ * When a write's target cannot be traced (an argument, a file list), every file the command names counts.
+ */
 export function shellWrites(cmd, gitFiles) {
-  const inPlace = /\b(?:sed|perl)\b[^|;\n]*\s-[a-zA-Z]*i|\.write_text\(|writeFileSync|\bopen\([^)]*,\s*["'][wa]|\bSet-Content\b|\bOut-File\b/.test(cmd);
-  const targets = inPlace
-    ? cmd.split(/[\s"'`(),;|&<>=]+/)
-    : [
-      ...[...cmd.matchAll(/(?:>>?|\btee\b(?:\s+-a)?)\s*["']?([^\s"'|;&<>]+)/g)].map(m => m[1]),
-      ...[...cmd.matchAll(/(?:^|[;&|\n])\s*(?:cp|mv)\s+[^;&|\n]*?([^\s"';&|]+)["']?\s*(?=$|[;&|\n])/g)].map(m => m[1]),
-    ];
+  const targets = [
+    ...inPlaceTargets(cmd) ?? cmd.split(/[\s"'`(),;|&<>=]+/),
+    ...[...cmd.matchAll(/(?:>>?|\btee\b(?:\s+-a)?)\s*["']?([^\s"'|;&<>]+)/g)].map(m => m[1]),
+    ...[...cmd.matchAll(/(?:^|[;&|\n])\s*(?:cp|mv)\s+[^;&|\n]*?([^\s"';&|]+)["']?\s*(?=$|[;&|\n])/g)].map(m => m[1]),
+  ];
   const named = targets.map(posix).filter(t => /\.\w+$/.test(t));
   return gitFiles.filter(f => named.some(t => t === f || t.endsWith(`/${f}`) || f.endsWith(`/${t}`)));
 }

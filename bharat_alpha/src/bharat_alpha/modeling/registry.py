@@ -5,6 +5,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from bharat_alpha.db import jsonable, read_df
+from bharat_alpha.features import FEATURE_SET_VERSION
 from bharat_alpha.modeling.gate import GateVerdict, evaluate_gate
 
 
@@ -64,15 +65,16 @@ def _evaluate_registry_gate(candidate: dict, incumbent: dict | None, loader=None
     return verdict
 
 
-def serving_model(conn: psycopg.Connection, horizon: int) -> tuple[dict | None, str]:
+def serving_model(conn: psycopg.Connection, horizon: int, feature_set: str = FEATURE_SET_VERSION) -> tuple[dict | None, str]:
     """The model predictions are made with, and the edge status they are published under.
     With no champion the newest candidate still predicts (so a live track record accrues),
-    but everything it publishes is marked 'unvalidated'."""
+    but everything it publishes is marked 'unvalidated'. A model built on other feature definitions
+    never serves: its inputs no longer mean what it learned."""
     ch = champion(conn, horizon)
-    if ch:
+    if ch and ch["feature_set"] == feature_set:
         return ch, "validated"
     df = read_df(conn, "SELECT * FROM alpha.model WHERE horizon=%s AND status IN ('candidate','rejected') "
-                       "ORDER BY trained_at DESC LIMIT 1", (horizon,))
+                       "AND feature_set=%s ORDER BY trained_at DESC LIMIT 1", (horizon, feature_set))
     return (df.iloc[0].to_dict(), "unvalidated") if len(df) else (None, "unvalidated")
 
 

@@ -21,10 +21,13 @@ _PENDING_SQL = """
 
 def refresh_factors(conn) -> list:
     """Store the factor of a split or bonus that has just gone ex. The weekly ohlcv_adjust run left one up to six
-    days without a factor, and the repair below cannot see an action that has none (AF-20261220-10)."""
+    days without a factor, and the repair below cannot see an action that has none (AF-20261220-10).
+    MoneyControl's list is compared every evening: an action during a trading pause shows only when trading resumes,
+    which can be weeks after its date (MITTAL, AF-20261229-06). It takes under a second."""
+    import ohlcv_adjust
     pending = [r[0] for r in conn.execute(_PENDING_SQL).fetchall()]
+    ohlcv_adjust.cross_validate_with_mc_actions(conn, persist=True)
     if pending:
-        import ohlcv_adjust
         ohlcv_adjust.scan(conn, persist=True)
         print(f"[auto-split] factor scan run for {', '.join(pending)}")
     return pending

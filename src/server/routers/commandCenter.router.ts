@@ -4,14 +4,14 @@ import { router, publicProcedure, adminProcedure } from '../trpc';
 import { runPython } from '../pythonRunner';
 import { fetchWithCache } from '../cacheService';
 import { loadLiveQuotes } from '../liveQuotes';
-import { fetchEventRisk, fetchPlanClosures, livePlanCheck, planLevels, readEventRisk, sessionAfterPublish } from '../planGuard';
+import { fetchEntryBlocks, fetchEventRisk, fetchPlanClosures, livePlanCheck, planLevels, readEventRisk, sessionAfterPublish } from '../planGuard';
 import { fetchBookRisk } from '../buyBookRisk';
 import { latestComputedAt, invalidateLatestComputedAt } from '../latestComputedAt';
 import { planStatus } from '../planLifecycle';
 import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
-import { fetchCircuitLocks, fetchRiseFacts, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
+import { fetchRiseFacts, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
 import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
 
@@ -104,8 +104,13 @@ export const commandCenterRouter = router({
       const closures = await fetchPlanClosures(eodRows.filter((r) => LONG.has(r.classification)).map((r) => (
         { symbol: r.symbol, publishedAt: r.generated_at, stop: r.stop_loss, target: r.target_1 })), rescaled);
 
+      const blocks = await fetchEntryBlocks(eodRows.filter((r) => LONG.has(r.classification)).map((r) => r.symbol), liveSnap);
+
       const eodPicks = eodRows.map((row) => {
         const live = quotes.get(row.symbol);
+        // Published levels are long-only (Sell/Hold rows carry none), and livePlanCheck reads a stop below entry.
+        const check = LONG.has(row.classification) && sessionAfterPublish(row.computed_at, liveSnap)
+          ? livePlanCheck(planLevels(row), live, rescaled.has(row.symbol)) : closures.get(row.symbol) ?? null;
         const livePrice = live?.price ?? null;
         const realizedReturnPct = (livePrice && row.entry_zone_low)
           ? parseFloat(((livePrice - row.entry_zone_low) / row.entry_zone_low * 100).toFixed(2))
@@ -115,9 +120,7 @@ export const commandCenterRouter = router({
                  tradeFacts: (facts.get(row.symbol) ?? null) as TradeFacts | null,
                  planEvents: planEvents ? planEvents.get(row.symbol) ?? [] : undefined,
                  eventRisk: risk ? risk.get(row.symbol) ?? [] : undefined,
-                 // Published levels are long-only (Sell/Hold rows carry none), and livePlanCheck reads a stop below entry.
-                 liveCheck: LONG.has(row.classification) && sessionAfterPublish(row.computed_at, liveSnap)
-                   ? livePlanCheck(planLevels(row), live, rescaled.has(row.symbol)) : closures.get(row.symbol) ?? null };
+                 liveCheck: check?.invalidated ? check : blocks.get(row.symbol) ?? check };
       });
 
       let intradaySignals: any[] = [];
@@ -268,10 +271,8 @@ export const commandCenterRouter = router({
         LIMIT ?
       `, params);
 
-      // AF-20261117-08 (owner decision: badge, not veto): a latest bar that traded at one price
-      // above the prior close is locked at its upper circuit, so the published entry cannot be
-      // filled. Display-only; the ranking is unchanged.
-      const locks = await fetchCircuitLocks(rows.map((r) => r.symbol));
+      // AF-20261117-08: a stock locked at its upper circuit cannot be bought at the published entry. The row stays
+      // listed with its score and label; fetchEntryBlocks marks it "do not enter" (owner, 2026-12-29).
       const rise = await fetchRiseFacts(rows.map((r) => r.symbol));
 
       // AF-20261117-14 (owner decision: tag only): ex-dates and F&O expiry before valid_until.
@@ -290,20 +291,22 @@ export const commandCenterRouter = router({
       const closures = await fetchPlanClosures(rows.map((r) => (
         { symbol: r.symbol, publishedAt: r.generated_at, stop: r.stop_loss, target: r.target_1 })), rescaled);
 
+      const blocks = await fetchEntryBlocks(rows.map((r) => r.symbol), live);
+
       const picks = rows.map((r) => {
         const quote = live.quotes.get(r.symbol);
+        // AF-20261119-21: the plan judged against the session it was published for (null before it opens). Outside
+        // market hours the stored bars say whether it already closed.
+        const check = sessionAfterPublish(r.computed_at, live)
+          ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : closures.get(r.symbol) ?? null;
         return {
           ...r,
           livePrice:    quote?.price ?? r.cmp ?? null,
           changePercent: quote?.changePct ?? r.change_pct ?? null,
           planStatus: planStatus(r.valid_until),
-          upperCircuitLocked: locks.get(r.symbol)?.lock === 'UPPER',
           planEvents: planEvents.get(r.symbol) ?? [],
           rise: rise.get(r.symbol) ?? null,
-          // AF-20261119-21: the plan judged against the session it was published for (null before it opens). Outside
-          // market hours the stored bars say whether it already closed.
-          liveCheck: sessionAfterPublish(r.computed_at, live)
-            ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : closures.get(r.symbol) ?? null,
+          liveCheck: check?.invalidated ? check : blocks.get(r.symbol) ?? check,
           eventRisk: risk.get(r.symbol) ?? [],
         };
       });

@@ -350,7 +350,24 @@ def _price_contradicts(conn: ConnWrapper, sym: str, ex_date, factor: float) -> b
     ).fetchall()
     if not rows:
         return False
-    return not any(abs((r[0] / r[1]) / factor - 1) <= PRICE_SUPPORT_TOL for r in rows)
+    if any(abs((r[0] / r[1]) / factor - 1) <= PRICE_SUPPORT_TOL for r in rows):
+        return False
+    # NSE moves prev_close itself when trading stops around the action (MITTAL 2026-12: 0.89, then 8.87 against a
+    # prev_close of 8.90), so no single day shows it. Compare the trades on either side; none since = not judged yet.
+    before = conn.execute("SELECT close FROM nse_universe_history WHERE symbol = ? AND date < ? AND close > 0 "
+                          "ORDER BY date DESC LIMIT 1", (sym, ex.isoformat())).fetchone()
+    after = conn.execute("SELECT close FROM nse_universe_history WHERE symbol = ? AND date >= ? AND close > 0 "
+                         "ORDER BY date LIMIT 1", (sym, ex.isoformat())).fetchone()
+    return not (before and after and abs((after[0] / before[0]) / factor - 1) <= PRICE_SUPPORT_TOL)
+
+
+def _first_trade(conn: ConnWrapper, sym: str, ex_date) -> str | None:
+    """The first NSE session with a trade on or after ex_date."""
+    if conn.execute("SELECT to_regclass('nse_universe_history')").fetchone()[0] is None:
+        return None
+    row = conn.execute("SELECT MIN(date) FROM nse_universe_history WHERE symbol = ? AND date >= ? AND close > 0",
+                       (sym, _iso(ex_date))).fetchone()
+    return _iso(row[0]) if row and row[0] else None
 
 
 def mc_ratio_events(mc_events) -> list[tuple]:
@@ -431,6 +448,10 @@ def cross_validate_with_mc_actions(conn: ConnWrapper, persist: bool = False) -> 
                 continue
             if abs((ex_date - rdate).days) <= DATE_WINDOW_DAYS:
                 nearby.append((ex_date_s, ex_factor))
+
+        if not nearby and by_symbol.get(sym):     # after a pause the factor may sit on the day trading resumed (VERTOZ)
+            resumed = _first_trade(conn, sym, rdate_s)
+            nearby = [(d, f) for d, f in by_symbol[sym] if resumed and _iso(rdate_s) <= _iso(d) <= resumed]
 
         close = [ (d, f) for d, f in nearby
                   if f is not None and f > 0 and abs(float(f) - factor) / factor <= RATIO_TOL ]

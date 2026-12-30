@@ -13612,3 +13612,33 @@ The wrong codes had also left another company's figures under PREMIER and SIL: 5
 20 bars flagged for their price now hold NSE's price; 496 flat copies in MBECL, UEL, SUMEETINDS and BURNPUR are flagged as not traded. Both on the owner's yes, both read back.
 Traps: `ohlcv_quality.py` re-judges its own three reasons every run, so repairing a neighbour can clear a flag while the wrong price stays (IRISDOREME). It also judged real bars against bars other tools had flagged.
 `stock-closes-match-exchange-history` cannot see a bar on a day NSE has no trade of the stock; `flag_ghost_bars.py --symbols` does.
+
+## 2026-12-29 (Claude) - Open findings reviewed for closing; three services restarted
+
+All 136 open rows listed; the due, deploy-pending and answered ones checked against production. Closed: AF-20261228-05, AF-20261221-27, AF-20261030-13. Seven rows still said deploy-pending although their fix was running; they now say what they wait for.
+`engine-worker`, `ml-api` and `alphaquant-api` restarted 08:52 to 08:53 IST with no job active: they held the old `unified_ranker.py`. No list was affected, because the ranking starts that script fresh. `bqa-scheduler` was left alone: its changed files are used only by `bqa-daily`, which starts fresh.
+Found: AF-20261217-08 was filed as waiting for dates, but the app it records has been off since 17 December, so no date will come. Owner to decide.
+Traps: `redis-cli` without the password prints NOAUTH and lists no active jobs, which reads as idle; count all `bull:*` keys as a control first. The daily `error-*.log` files hold no ranking lines; `pm2-out` does. `getLiveVersion` answers "what is merged but not running" for all services except `bqa-scheduler`.
+
+## 2026-12-29 (Claude) - Market Lab agreement test withdrawn (AF-20261217-08)
+
+Owner's decision. The nightly step and its freshness check are gone; the table and its 177 rows stay. No result either way: the app stopped logging the day before the verdict window opened.
+Lesson: a forward test that reads another app's log needs a check that the app is running, not only a check on our own copy.
+## 2026-12-29 (Claude) - MITTAL's 1-for-10 consolidation applied (AF-20261229-06)
+
+On the owner's yes: factor 10 on 2026-12-15 and 1,478 older bars multiplied by 10, read back. No scheduled path could add it, because MITTAL did not trade from the record date until 2026-12-28.
+Trap: `stock-closes-match-exchange-history` compares with the stored factors, so it passes when a factor is missing.
+
+## 2026-12-29 (Claude) - data map and data dictionary
+
+`docs/datamap.md` is the overview; `docs/data_dictionary.csv` has one row per column and JSON key and stays local, because it holds vendor sample values and the repo is public.
+Build: `scripts/datamap_extract.py`, then `scripts/build_datamap.py` (`--check` for completeness). Hand-written inputs are in `src/server/ontology/datamap/`; a wrong source address or job name stops the build.
+Corrected four dictionary entries (credit_rating_events, nse_bulk_block_deals, nse_participant_positions, trendlyne_dvm_scores). Opened AF-20261229-09 (futures open interest in `bharat_alpha`), owner to decide.
+
+## 2026-12-29 (Claude) - unused fields put to work, fields corrected to their meaning (AF-20261229-09 to -12)
+
+Entry rules: exchange price bands and a five-session caution after a bonus or split announcement now show "Do not enter" on pages, in Telegram picks and in plan alerts. No score or label changed. The spread assumed in `indian_market_costs.py` was checked on 11,140 order books and was about right.
+Tested once, registered first: cash behind the profit in the week after results. Buying fails; avoiding passes by a hair and is judged weak. Owner profit is registered for 2027-06-30.
+Corrected in code and in stored rows: futures open interest (`bharat_alpha`, feature set fs2), owner profit filed as 0, net bad loans, implied over realised volatility, doubled share-holding quarters, a sector mean that one bad value could move.
+Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
+Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.

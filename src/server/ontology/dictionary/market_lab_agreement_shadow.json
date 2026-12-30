@@ -3,15 +3,15 @@
  "purpose": "Research shadow log: every signal the separate Market Lab project logs, beside the canonical call unified_recommendations_history held for that symbol at the time, labelled agree/disagree/neutral/unmatched, to test whether agreement carries information.",
  "grain": "(uid): one row per Market Lab signal",
  "category": "research",
- "status": "live",
+ "status": "retired",
  "producers": [
   "src/server/market_lab_agreement_shadow.py"
  ],
  "source": "Market Lab's own SQLite ledger (D:/Github/market-lab-main/data/rec_ledger.sqlite) plus unified_recommendations_history.",
  "training_use": "labels",
  "scoring": {
-  "verdict": "candidate",
-  "reason": "Pre-registered in docs/audits/2026-12-17-market-lab-agreement-shadow-preregistration.md; signals before 2026-12-18 are outside the verdict. Changes no score."
+  "verdict": "not_applicable",
+  "reason": "Pre-registered in docs/audits/2026-12-17-market-lab-agreement-shadow-preregistration.md; withdrawn by the owner 2026-12-29 (AF-20261217-08) with no signal inside the verdict window, so no result either way. Changes no score."
  },
  "caveats": [
   "The ml_ prefix means Market Lab, NOT machine learning.",
