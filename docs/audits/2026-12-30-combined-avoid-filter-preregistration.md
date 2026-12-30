@@ -76,3 +76,35 @@ test of the published ranking (AF-20261006-03) has counted calls since 2026-10-0
 not opened, and the primary number here is a difference inside the Buys.
 
 No label, weight, size or entry block changes, whatever the result.
+
+---
+
+# Result (added after the run, 2026-12-30; the text above is unchanged since commit 11cbd53d)
+
+One run, `research/out/avoid-filter-20261230/output.txt`. 12,403 of 12,413 Buys graded; 6 opened locked at the band.
+
+| Primary number: kept minus skipped, 5 sessions | |
+|---|---|
+| Average gap | **+0.62%** (t 1.89, one-sided p 0.077); unclipped +0.56% |
+| First half / second half | -0.09% / +1.33% |
+| Against random removal of as many Buys | larger than 99.8% of 2,000 draws |
+| Sessions / independent periods | 72 / 14.4 |
+| Smallest gap this sample could prove | about 1.2% |
+| **Frozen verdict** | **LOW-DATA** |
+
+| Average per trade, those 72 sessions | Trades | Before costs | After 0.30% | After 0.50% | Against the average ranked name, after 0.30% / 0.50% |
+|---|---|---|---|---|---|
+| All Buys | 11,464 | -0.04% | -0.34% | -0.54% | +0.17% / -0.03% |
+| Kept Buys | 10,669 | -0.01% | -0.31% | -0.51% | +0.21% / +0.01% |
+| Skipped Buys | 795 | -0.63% | -0.93% | -1.13% | -0.41% / -0.61% |
+
+Each rule alone, kept minus skipped, descriptive: R1 +0.36% (57 Buys, 10 sessions), R2 +0.64% (687, 69), R3 +0.88% (17, 16), R4 none, R5 +2.07% (85, 19).
+
+## Judgement, separate from the frozen verdict
+- The direction agrees with the earlier findings, but this is not a second confirmation: the same months were used to find the rules.
+- The gap comes entirely from the second half. It would also have failed the p and both-halves conditions of the forward test.
+- Beating random removal is weaker than it looks, because the draws ignore that stocks move together within a period. The p of 0.077 allows for overlap.
+- **Even if the gap is real, skipping lifts the average Buy by about 0.03% a trade.** Kept Buys still lose 0.51% after costs. The filter protects the holder of one bad Buy in fifteen; it does not make the list pay.
+- R5 has the largest gap, from 85 Buys in one results season. That is one event, not evidence.
+
+The forward test starts with calls of 2026-12-31. No label, weight or entry block was changed.

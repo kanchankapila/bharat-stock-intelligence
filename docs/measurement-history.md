@@ -4778,3 +4778,7 @@ The live rule stays; final read at 100 sessions.
 
 - **2026-12-29 — measured bid-ask spread (`research/out/spread-20261229/`).** Half-spread, one way, median stock: 2.49 bps at Rs 10-50 cr of daily value (5 stocks only), 1.76 at Rs 50-250 cr (132), 1.19 above Rs 250 cr (81),
   from 11,140 order books on 18 sessions. The cost table already assumed about this much: on 2026-12-29 the new floors raise the estimate on 115 of 948 ranked stocks, by 0.02 percentage points at most. Past backtests were not re-run. Below Rs 10 cr it still rests on one afternoon.
+
+- **2026-12-30 — five avoid rules as one filter on published Buys (AF-20261230-24; `docs/audits/2026-12-30-combined-avoid-filter-preregistration.md`, committed first, run once).** 12,413 Buys of 2026-08-10 to
+  2026-12-18, Rs 5 cr names, next open, 5 sessions; 812 (6.5%) skipped, 656 of them only by "up 3 points or more, no results in 20 sessions". Kept minus skipped +0.62% (t 1.89, one-sided p 0.077; halves -0.09% and +1.33%;
+  larger than 99.8% of random removals). Verdict LOW-DATA, fixed in advance: 14.4 independent periods and no date the rules had not already used. All Buys -0.54% after 0.50%, kept Buys -0.51%. Forward test from 2026-12-31.

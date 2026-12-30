@@ -13665,3 +13665,9 @@ The six largest rule files are now checklists; the full text moved word for word
 `claude-config.test.mjs` fails when a rule file passes 27 KB. The query-the-graph-first reminder hook was removed: over 16 headless Sonnet sessions (4 questions, 2 runs
 each way) it used 11% more tokens. Sessions told to start with `graphify query` used about 25% fewer tokens on a cross-file question and more on the three simple ones, so
 `CLAUDE.md` now says Grep for a name and graphify for how one part reaches another. Two runs a cell is a small sample. RepoMapper's MCP server was removed.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
+frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
+Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
