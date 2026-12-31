@@ -1,3 +1,4 @@
+import { NOT_SAME_DAY_SQL } from '../../lib/shortlist';
 import { z } from 'zod';
 import { ROUND_TRIP_COST_PCT } from '../costs';
 import { dbAll, dbGet } from '../dbAsync';
@@ -126,7 +127,7 @@ export const edgeRouter = router({
     if (!latest || !previous) return empty;
     const rows = await dbAll<SnapRow & { d: string }>(
       `SELECT symbol, classification, unified_score, valid_until, CAST(computed_at AS TEXT) AS d
-       FROM unified_recommendations WHERE computed_at IN (?, ?)`, [latest, previous]);
+       FROM unified_recommendations WHERE computed_at IN (?, ?) AND ${NOT_SAME_DAY_SQL}`, [latest, previous]);
     const prev = rows.filter(r => r.d === previous);
     const cur = rows.filter(r => r.d === latest);
     return {

@@ -545,7 +545,9 @@ export async function refreshSymbolFundamentals(symbol: string): Promise<void> {
 // ─── Query helpers ────────────────────────────────────────────────────────────
 
 export async function getStoredFundamentals(symbol: string) {
-  return await dbGet('SELECT * FROM stock_fundamentals WHERE symbol = ?', [symbol]) as any | null;
+  // dividend_yield is replaced for display: the stored column is Yahoo's and leaves some special dividends out (AF-20261230-41).
+  return await dbGet(`SELECT f.*, d.regular_pct AS dividend_yield, d.special_pct AS dividend_special
+    FROM stock_fundamentals f LEFT JOIN v_dividend_yield d ON d.symbol = f.symbol WHERE f.symbol = ?`, [symbol]) as any | null;
 }
 
 export async function getFundamentalsCount(): Promise<{ phase1: number; phase2: number; total: number }> {

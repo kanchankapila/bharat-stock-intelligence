@@ -425,7 +425,7 @@ def vocabularies() -> Tuple[Vocabulary, ...]:
         Vocabulary("attribution_cause", "Primary cause given to a published Buy call by "
                    "call_attribution.py, checked in this order (AF-20261119-06).",
                    "call_attribution.cause",
-                   (_t("HIT", "Hit", "Net return beat the same-session liquid-universe mean."),
+                   (_t("HIT", "Beat the average stock", "Return after costs beat the average liquid stock bought the same session. It can still have lost money."),
                     _t("UNFILLABLE", "Unfillable", "Entry session traded at one price above the prior close (locked limit-up)."),
                     _t("EVENT", "Event", "A corporate-action ex-date fell inside the hold."),
                     _t("STOP_TOO_TIGHT", "Stop too tight", "Stop touched, yet the hold beat the universe gross or the target came later."),

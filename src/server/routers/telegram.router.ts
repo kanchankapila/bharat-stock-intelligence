@@ -85,7 +85,7 @@ export const telegramRouter = router({
     .query(async () => {
       const { buildRecommendationsDigest, renderDigest } = await import('../telegramRecommendations');
       const data = await buildRecommendationsDigest();
-      return { text: renderDigest(data), picks: data.longTerm.length + data.intraday.length };
+      return { text: renderDigest(data), picks: data.longTerm.length };
     }),
 
   getNiftyTraderToken: publicProcedure

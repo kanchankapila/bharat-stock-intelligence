@@ -88,7 +88,7 @@ export function formatForwardTestLine(raw: string | null | undefined): string {
   const head = `Forward test (frozen, since ${since}, ${num(row.eff_dates, 1)} independent windows): ` +
     `*${verdict}*`;
   const netExcess = num(row.mean_excess_pct, 2);
-  const body = `beat the universe ${pct(row.hit_rate)} of the time vs ${pct(row.base_hit)} by chance, ` +
+  const body = `beat the average stock ${pct(row.hit_rate)} of the time, a random stock did ${pct(row.base_hit)}, ` +
     `net excess ${netExcess === 'n/a' ? netExcess : `${netExcess}%`}/${REPORT_HORIZON}d after costs`;
   return verdict === 'LOW-DATA'
     ? `⚠ ${head} — ${body}. Not yet evidence either way.`
@@ -129,11 +129,7 @@ export async function buildMorningBrief(
   state?: BriefState,
   stateReason: string | null = null,
 ): Promise<{ text: string; picks: number; state: BriefState }> {
-  // The dedicated intraday engine contributes only the pre-open run the 07:50 IST intraday-preopen
-  // job wrote TODAY ('today' mode); its prior-session rows expired at that session's close. The
-  // unified ranker's INTRADAY rows from last night's 22:30 run are FOR today (valid_until =
-  // today's 15:30; the query requires valid_until > now) and are topped up behind the engine's.
-  const preOpenDigest = await buildRecommendationsDigest({ engineIntraday: 'today' });
+  const preOpenDigest = await buildRecommendationsDigest();
   const picks = preOpenDigest.longTerm.length;
 
   // Neither honesty block may fail the send: a brief without the scorecard is worse than no

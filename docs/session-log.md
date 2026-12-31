@@ -13810,3 +13810,16 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).
 - Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). Owner approved running anyway (2027-01-01), before any return was read.
 - Result: corrected minus current -0.003% at 5 sessions (t -0.19), +0.020% at 10 (t 0.71). Bar not met; live score unchanged.
+
+## 2027-01-01 (Claude) - what we stop showing and how a Buy is judged (AF-20270101-01, AF-20261230-41)
+
+The owner answered seven questions on the report "What happened to our Buys", yes to each.
+
+- **Same-day calls** leave the pages and Telegram; the engine keeps recording and grading them. Rejected: showing them with a warning. They lost slightly more than random stocks over 60 days.
+- **A Buy is graded over its own plan**: 5 sessions for days, 15 for weeks. 21 and 63 sessions are background. `call_attribution.timeframe` holds the plan.
+- **Money first**: average result after costs beside random stocks, then the share that made money. "Hit" is now "beat the average stock".
+- **No long-term picks**, said plainly on the pages. Rejected: building such a list; the 30 December study found the smallest edge we could prove is larger than the one to expect.
+- **Dividend yield** comes from declared dividends (`v_dividend_yield`), regular and special apart. Correction: `div_yield_ttm` is Trendlyne's figure, not dividends paid.
+
+Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
+(3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).

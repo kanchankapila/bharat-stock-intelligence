@@ -11,8 +11,8 @@ import { planStatus } from '../planLifecycle';
 import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
+import { NOT_SAME_DAY_SQL } from '../../lib/shortlist';
 import { fetchShortlist } from '../shortlist';
-import { fetchUnifiedIntradayPicks } from '../telegramRecommendations';
 import { fetchRiseFacts, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
 import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
@@ -28,16 +28,13 @@ export function invalidateUrLatestAt() { invalidateLatestComputedAt('unified_rec
 
 export const commandCenterRouter = router({
 
-  // The one list of stocks to look into, and the same-day calls beside it (AF-20261231-03).
-  getShortlist: publicProcedure.query(async () => {
-    const [list, sameDay] = await Promise.all([fetchShortlist(), fetchUnifiedIntradayPicks()]);
-    return { ...list, sameDay };
-  }),
+  // The one list of stocks to look into (AF-20261231-03).
+  getShortlist: publicProcedure.query(() => fetchShortlist()),
 
   getCommandCenter: publicProcedure
     .input(z.object({
       conviction: z.enum(['ALL', 'S_ELITE', 'A_HIGH', 'B_MEDIUM', 'C_LOW', 'D_MARGINAL']).default('ALL'),
-      horizon:    z.enum(['ALL', 'intraday', 'swing', 'long_term']).default('ALL'),
+      horizon:    z.enum(['ALL', 'swing', 'long_term']).default('ALL'),
       limit:      z.number().min(1).max(100).default(30),
     }))
     .query(async ({ input }) => {
@@ -59,7 +56,7 @@ export const commandCenterRouter = router({
                ml_score, confluence_score, technical_score, dl_score, trade_reasoning,
                engine_coverage_count, computed_at, generated_at, valid_until
         FROM unified_recommendations
-        WHERE CAST(computed_at AS TEXT) = ?
+        WHERE CAST(computed_at AS TEXT) = ? AND ${NOT_SAME_DAY_SQL}
       `;
       const params: (string | number)[] = [latest ?? ''];
       if (input.conviction !== 'ALL') {
@@ -68,7 +65,7 @@ export const commandCenterRouter = router({
       }
       if (input.horizon !== 'ALL') {
         // Canonical-ise the filter to match the column (AF-20261001-06). This router's UI enum
-        // is the screener catalog's vocabulary ('intraday'/'swing'/'long_term') while
+        // is the screener catalog's vocabulary ('swing'/'long_term') while
         // unified_recommendations.timeframe is written as the ranker's canonical
         // INTRADAY/SWING/POSITIONAL, so an exact match on 'LONG_TERM' matched only the rows
         // whose geometry happened to come from recommendation_log, and silently missed every
@@ -171,7 +168,7 @@ export const commandCenterRouter = router({
     .input(z.object({
       // 'TOP' = S_ELITE + A_HIGH combined -- the "most accurate only" tier, and the default.
       conviction: z.enum(['TOP', 'ALL', 'S_ELITE', 'A_HIGH', 'B_MEDIUM']).default('TOP'),
-      horizon:    z.enum(['ALL', 'intraday', 'swing', 'long_term']).default('ALL'),
+      horizon:    z.enum(['ALL', 'swing', 'long_term']).default('ALL'),
       sector:     z.string().optional(),
       limit:      z.number().min(1).max(200).default(60),
     }))
@@ -273,7 +270,7 @@ export const commandCenterRouter = router({
           WHERE date = ${LATEST_COMPLETE_TS_DATE_SQL}
         ) ts ON ts.symbol = ur.symbol
         LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = ur.symbol
-        WHERE ur.computed_at = ?
+        WHERE ur.computed_at = ? AND ${NOT_SAME_DAY_SQL}
         ${convFilter}${horizonFilter}${sectorFilter}
         ORDER BY NULLIF(ur.unified_score, 'NaN'::float8) DESC
         LIMIT ?

@@ -16,6 +16,26 @@ liquid stock did that on the same days. **Windows** are independent periods: und
 | 21 sessions | 10,252 | 50.8% | 42.9% | +1.10% | -0.44% | 2.7, LOW-DATA |
 | 63 sessions | 2,702 | 51.3% | 42.1% | +3.51% | -1.53% | 0.3, LOW-DATA |
 
+## Update, 1 January 2027: each Buy judged over its own plan
+
+The table above holds every Buy for every period. A Buy has one plan, so from now on it is graded over that plan only: 5 sessions for a plan of days, 15 for a plan
+of weeks. The money made or lost comes first, beside random stocks bought on the same days. "Beat the average stock" is the new name for "hit",
+because a stock can beat the average and still lose money.
+
+| Plan | Buys graded | Average result after costs | Random stocks | Made money | Random stocks | Beat the average stock | Random stocks | Windows |
+|---|---|---|---|---|---|---|---|---|
+| Days, 5 sessions | 11,705 | -0.47% | -1.00% | 42.6% | 37.7% | 47.0% | 41.1% | 14.6, LOW-DATA |
+| Weeks, 15 sessions | 1,305 | -0.51% | -1.68% | 43.1% | 37.2% | 48.2% | 42.2% | 4.2, LOW-DATA |
+| Same day, no longer shown | 9,504 | -0.60% | -0.54% | 30.8% | 29.3% | 31.3% | 29.0% | 60 |
+
+- **The average Buy lost money on both plans, a little less than a random stock did.** There are too few windows to call that lead real.
+- Each day counts once here. Counting every Buy once gives -0.80% against -1.33% for days and -1.68% against -2.56% for weeks: the days with the most Buys did worst.
+- Same-day picks lost slightly more than random stocks over 60 separate days, the only plan with enough days to judge.
+
+**Decided by the owner on 1 January 2027 (AF-20270101-01).** Same-day calls leave the pages and Telegram and are still recorded and graded. Pages say plainly that we
+have no long-term picks; no such list will be built. The 21 and 63-session figures stay as background. This report decides what to stop showing and how
+success is measured; it does not start another search for why picks fail. The Shortlist and every frozen test are unchanged.
+
 ## Same day
 - **Users never saw these Buys.** The intraday safety gate is closed: none of these days' final lists showed a Buy. We grade what it held back.
 - The gate is right to stay closed. Before costs these picks were 0.05% worse than the average stock, so cheaper trading would not save them.

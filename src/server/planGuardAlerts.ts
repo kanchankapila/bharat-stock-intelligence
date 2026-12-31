@@ -7,6 +7,7 @@
  * (WATCHED_PLANS_SQL) report only stop and target touches, labelled with their plan date. Each (symbol, state) is
  * sent at most once per IST day, and each headline once in 30 days (AF-20261224-63). Report only: nothing here changes a score.
  */
+import { NOT_SAME_DAY_SQL } from '../lib/shortlist';
 import { dbAll, dbGet, dbRun } from './dbAsync';
 import { loadLiveQuotes } from './liveQuotes';
 import { fetchRescaledSincePlan } from './planEvents';
@@ -35,7 +36,7 @@ export const WATCHED_PLANS_SQL = `
            ROW_NUMBER() OVER (PARTITION BY computed_at ORDER BY unified_score DESC) AS rn
       FROM unified_recommendations
      WHERE computed_at::date >= (SELECT MAX(computed_at) FROM unified_recommendations)::date - 30
-       AND classification IN ('Buy', 'Strong Buy') AND conviction_level IN ('S_ELITE', 'A_HIGH')),
+       AND classification IN ('Buy', 'Strong Buy') AND ${NOT_SAME_DAY_SQL} AND conviction_level IN ('S_ELITE', 'A_HIGH')),
   latest AS (SELECT DISTINCT ON (symbol) * FROM tiers WHERE rn <= 60 ORDER BY symbol, computed_at DESC)
   SELECT l.symbol, l.computed_at, l.generated_at, l.entry_zone_low, l.entry_zone_high, l.stop_loss, l.target_1, l.unified_score,
          l.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations) AS current

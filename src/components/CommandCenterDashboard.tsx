@@ -13,13 +13,13 @@ import { TradeFacts } from './v1/TradeFacts';
 import { plainRating } from '../lib/shortlist';
 
 type ConvictionFilter = 'ALL' | 'S_ELITE' | 'A_HIGH' | 'B_MEDIUM' | 'C_LOW' | 'D_MARGINAL';
-type HorizonFilter    = 'ALL' | 'intraday' | 'swing' | 'long_term';
+type HorizonFilter    = 'ALL' | 'swing' | 'long_term';
 
 const TIER_LABEL: Record<string, string> = { S_ELITE: 'S', A_HIGH: 'A', B_MEDIUM: 'B', C_LOW: 'C', D_MARGINAL: 'D' };
 const CONVICTIONS: { val: ConvictionFilter; label: string }[] =
   [{ val: 'ALL', label: 'All' }, ...(['S_ELITE', 'A_HIGH', 'B_MEDIUM', 'C_LOW', 'D_MARGINAL'] as const).map(c => ({ val: c, label: TIER_LABEL[c] }))];
 const HORIZONS: { val: HorizonFilter; label: string }[] = [
-  { val: 'ALL', label: 'All' }, { val: 'intraday', label: 'Intraday' }, { val: 'swing', label: 'Swing' }, { val: 'long_term', label: 'Long term' },
+  { val: 'ALL', label: 'All' }, { val: 'swing', label: 'Days' }, { val: 'long_term', label: 'Weeks' },
 ];
 
 const dirClass = (d: string) => d === 'up' ? 'v1-text-bullish font-semibold' : d === 'down' ? 'v1-text-bearish font-semibold' : 'text-slate-400';

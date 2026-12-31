@@ -29,6 +29,7 @@ REST = (
     "GOODLUCK GREAVESCOT GREENLAM GRWRHITECH IDEAFORGE IKIO JSLL JSWDULUX LLOYDSENT NPST OILCOUNTUB PACEDIGITK "
     "PASUPTAC RAYMOND RVNL S&SPOWER SAATVIKGL SBCL SHRJAGP STLNETWORK STOVEKRAFT TATAINVEST THEJO TRACXN TREL "
     "VENTIVE VIDYAWIRES VIMTALABS "
+    "GUJTHEM "  # 2026-12-31: three times the vendor's corrected 9.63; it has no row in stock_mf_holdings, so plan() names that figure
 ).split()
 
 
@@ -37,7 +38,7 @@ def plan(conn, rest: bool = False):
     # 1.5: a tripled figure is about three times the June quarter; a later correct reading of the same stock is not.
     where = (f"symbol IN ({','.join('?' * len(symbols))}) AND date >= '2026-10-30' AND mf_holding_pct > 1.5 * COALESCE("
              "(SELECT p.mf_holding_pct FROM stock_mf_holdings p WHERE p.symbol = technical_signals.symbol AND p.date < '2026-10-30' "
-             "ORDER BY p.date DESC LIMIT 1), 0)")
+             "ORDER BY p.date DESC LIMIT 1), CASE symbol WHEN 'GUJTHEM' THEN 9.63 ELSE 0 END)")
     return [Op("mutual fund holding", "blank", f"SELECT count(*) FROM technical_signals WHERE {where}",
                f"UPDATE technical_signals SET mf_holding_pct = NULL, mf_chg_vs_prev = NULL WHERE {where}", tuple(symbols))], []
 

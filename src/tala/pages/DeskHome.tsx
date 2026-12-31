@@ -627,7 +627,7 @@ function NewsPanel() {
    not helping anybody make a decision. */
 function PicksSection() {
   const [conviction, setConviction] = useState<'TOP' | 'ALL' | 'B_MEDIUM'>('TOP');
-  const [horizon, setHorizon] = useState<'ALL' | 'SWING' | 'LONG_TERM' | 'INTRADAY'>('ALL');
+  const [horizon, setHorizon] = useState<'ALL' | 'SWING' | 'LONG_TERM'>('ALL');
 
   const { data, isLoading, error, refetch } = trpc.getBuyRecommendations.useQuery(
     { conviction, horizon: horizon === 'ALL' ? 'ALL' : (horizon.toLowerCase() as any), limit: 24 },
@@ -659,7 +659,7 @@ function PicksSection() {
           </div>
           <div className="h-3 w-px bg-line" />
           <div className="flex gap-0.5">
-            {(['ALL', 'INTRADAY', 'SWING', 'LONG_TERM'] as const).map((h) => (
+            {(['ALL', 'SWING', 'LONG_TERM'] as const).map((h) => (
               <button
                 key={h}
                 onClick={() => setHorizon(h)}
@@ -668,7 +668,7 @@ function PicksSection() {
                   horizon === h ? 'bg-white/[0.08] text-mark' : 'text-mark-4 hover:text-mark-2',
                 )}
               >
-                {h === 'LONG_TERM' ? 'LT' : h}
+                {h === 'LONG_TERM' ? 'WEEKS' : h === 'SWING' ? 'DAYS' : h}
               </button>
             ))}
           </div>

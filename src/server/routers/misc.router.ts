@@ -61,7 +61,9 @@ export const miscRouter = router({
       const fund = await dbGet<any>(`
         SELECT trailing_pe, forward_pe, price_to_book, eps_ttm,
                debt_to_equity, return_on_equity, revenue_growth, earnings_growth,
-               operating_margins, piotroski_f_score, dividend_yield, analyst_rating,
+               operating_margins, piotroski_f_score, analyst_rating,
+               (SELECT regular_pct FROM v_dividend_yield d WHERE d.symbol = stock_fundamentals.symbol) AS dividend_yield,
+               (SELECT special_pct FROM v_dividend_yield d WHERE d.symbol = stock_fundamentals.symbol) AS dividend_special,
                fifty_two_week_high, fifty_two_week_low
         FROM stock_fundamentals WHERE symbol = ?
       `, [symbol]);
@@ -77,6 +79,7 @@ export const miscRouter = router({
         enriched.operating_margin_pct = fund.operating_margins != null ? +(fund.operating_margins * 100).toFixed(1) : null;
         enriched.piotroski_f_score    = fund.piotroski_f_score;
         enriched.dividend_yield       = fund.dividend_yield;
+        enriched.dividend_special     = fund.dividend_special;
         enriched.analyst_rating       = fund.analyst_rating;
         enriched.week52_high          = fund.fifty_two_week_high;
         enriched.week52_low           = fund.fifty_two_week_low;
