@@ -33,7 +33,7 @@ describe('no routed component shows the ML win probability as a percent chance',
   it('finds the route modules it is meant to scan', () => {
     expect(routed.length).toBeGreaterThan(30);
     expect(routed.every(Boolean)).toBe(true);
-    expect(routed.some(f => f.endsWith('TradeDecisionCockpit.tsx'))).toBe(true);
+    expect(routed.some(f => f.endsWith('IntradayPage.tsx'))).toBe(true);
   });
 
   it('the patterns catch the old renderings (self-test)', () => {

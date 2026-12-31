@@ -248,7 +248,7 @@ export class WebSocketSignalService {
     // source: 'AI' -- re-checking an absolute value here a second time, on a scale this
     // function doesn't own, is exactly what broke last time the scale changed underneath it.
     // Scoped to source === 'AI' specifically so the canonical unified_ranker broadcast wired
-    // in via broadcastCanonicalPicks() (unifiedSignalBroadcast.ts, source: 'UNIFIED') does NOT
+    // in via broadcastShortlistJoins() (unifiedSignalBroadcast.ts, source: 'UNIFIED') does NOT
     // also trigger this -- telegramRecommendations.ts's once-daily digest is already the
     // canonical Telegram delivery path for those picks; firing both would double-notify.
     //

@@ -227,8 +227,8 @@ Remove these patterns from EVERY page:
 7. SmartMoneyPage.tsx
 
 ### Stage 3: Agent/Monitor Pages
-8. AgentAuditorPage.tsx
-9. AgentStrategistPage.tsx
+8. (removed 2026-12-31)
+9. (removed 2026-12-31)
 10. SystemMonitorPage.tsx
 
 ### Stage 4: All others
