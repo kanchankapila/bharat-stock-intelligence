@@ -13770,3 +13770,10 @@ The multi-day lists look better than random but have 1.7 to 10.6 separate period
 
 **Trap.** The browser pop-up was a list too: it named the ranking's top 30 on every page. When you change what "the list" is, search for its senders (pop-up, Telegram, agents) as well as its pages.
 Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messages (`agents.jobs.ts`), the technical scan's own pop-ups, `/tala/*` and the Market Command widget. The owner has been told.
+
+## 2026-12-31 (Claude) - futures, options and popular combinations, tested once (AF-20261231-11)
+
+- Asked by the owner: how F&O changes link with stock and index prices, and whether web strategies on our data give an edge. Nine tests registered first; results in `docs/audits/2026-12-31-fno-and-combinations.md`.
+- F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
+- The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
+- Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
