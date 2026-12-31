@@ -431,6 +431,25 @@ class TestSkipNotSuccess:
         )
         assert crb.check_skip_not_success(_ts(), text) == []
 
+    def test_fires_when_the_shared_rule_records_a_bare_return_skip(self):
+        """recordCompletedRun() records a success for an empty result, so a bare return is still the bug."""
+        text = (
+            "quxWorker = new Worker(\n"
+            "  QUEUE_QUX,\n"
+            "  async (_job) => {\n"
+            "    if (!(await isMarketOpen())) {\n"
+            "      return;\n"
+            "    }\n"
+            "    await doWork();\n"
+            "  },\n"
+            "  { connection },\n"
+            ");\n"
+            "quxWorker.on('completed', (job, result) => {\n"
+            "  recordCompletedRun('qux', result, bullJobDurationMs(job));\n"
+            "});\n"
+        )
+        assert len(crb.check_skip_not_success(_ts(), text)) == 1
+
     def test_does_not_fire_when_completed_handler_stamps_nothing(self):
         """ml-daily-ops style: per-step monitor state is written elsewhere (StepTracker), so
         the completed handler intentionally has no blanket success stamp to guard."""

@@ -342,6 +342,8 @@ describe('getStaleJobs', () => {
       'live-screener-ml-scores-freshness',
       // AF-20261222-80: both optimisers left the weekly schedule 2026-12-22.
       'strategy-optimizer', 'backtest-optimizer',
+      // AF-20261230-35: exit-policy training left the weekly schedule, its output had no reader.
+      'exit-policy-train', 'model-registry-active-exit_policy',
     ]) {
       mockRows.push({ job_name, last_success_at: old, last_error: null, last_alert_sent_at: null });
     }

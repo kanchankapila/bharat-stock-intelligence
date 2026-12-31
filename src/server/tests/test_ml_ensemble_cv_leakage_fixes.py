@@ -78,3 +78,28 @@ class TestComputeHoldoutSplitFinding18:
 
         assert "make_purged_group_time_series_split(" in fit_src
         assert "make_purged_group_time_series_split(" in tune_src
+
+
+def test_reported_and_saved_models_use_the_same_tuned_settings(monkeypatch):
+    """AF-20261230-33: the held-out fit got the tuned settings and the saved refit did not, so test_auc described
+    another model."""
+    import src.server.ml_ensemble as me
+
+    seen = []
+
+    class Flat:
+        def predict_proba(self, X):
+            return np.full((len(X), 2), 0.5)
+
+    def spy(X, y, spw, embargo, **kw):
+        seen.append(kw.get("tuned_params"))
+        return [("m", Flat())], Flat(), 0.5, 0.5, None
+
+    monkeypatch.setattr(me, "_fit_stack", spy)
+    days, names = 60, 10
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame({"a": rng.normal(size=days * names), "b": rng.normal(size=days * names), "horizon_days": 2})
+    dates = pd.Series(np.repeat(pd.bdate_range("2026-01-01", periods=days).strftime("%Y-%m-%d"), names))
+    tuned = {"lgbm": {"max_depth": 5}}
+    me.train_ensemble(X, pd.Series(rng.integers(0, 2, days * names)), dates=dates, horizon_days=2, tuned_params=tuned)
+    assert seen == [tuned, tuned]

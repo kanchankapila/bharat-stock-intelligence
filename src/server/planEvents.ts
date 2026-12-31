@@ -97,6 +97,18 @@ export async function fetchRescaleDays(symbol: string, publishedAt: string[], no
   return times.map((t) => actions.filter((a) => rescalesPlan(a, t, today)).map((a) => a.event_date).sort()[0] ?? null);
 }
 
+/** Per plan: did a split or bonus take effect after it was published? Throws when the read fails. */
+export async function rescaledSincePublish(
+  plans: Array<{ symbol: string; publishedAt: unknown }>, now: Date = new Date(),
+): Promise<boolean[]> {
+  const times = plans.map((p) => new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime());
+  const known = times.filter(Number.isFinite);
+  if (!known.length) return plans.map(() => false);
+  const actions = await fetchCorporateActions([...new Set(plans.map((p) => p.symbol))], istDay(new Date(Math.min(...known)))!);
+  const today = istDay(now)!;
+  return plans.map((p, i) => actions.some((a) => a.symbol === p.symbol && rescalesPlan(a, times[i], today)));
+}
+
 /**
  * Symbols whose plan was published before a split or bonus that has since taken effect: the plan's levels are on the
  * old price scale, so comparing them with today's price is meaningless (AF-20261223-10). A failed read is an empty set.
@@ -104,18 +116,9 @@ export async function fetchRescaleDays(symbol: string, publishedAt: string[], no
 export async function fetchRescaledSincePlan(
   plans: Array<{ symbol: string; publishedAt: unknown }>, now: Date = new Date(),
 ): Promise<Set<string>> {
-  const published = new Map<string, number>();
-  for (const p of plans) {
-    const t = new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime();
-    if (Number.isFinite(t)) published.set(p.symbol, t);
-  }
-  if (!published.size) return new Set();
-  const today = istDay(now)!;
   try {
-    const actions = await fetchCorporateActions([...published.keys()], istDay(new Date(Math.min(...published.values())))!);
-    return new Set(actions
-      .filter((a) => rescalesPlan(a, published.get(a.symbol)!, today))
-      .map((a) => a.symbol));
+    const rescaled = await rescaledSincePublish(plans, now);
+    return new Set(plans.filter((_, i) => rescaled[i]).map((p) => p.symbol));
   } catch (e) {
     console.warn('[planEvents] split and bonus check unavailable:', (e as Error).message);
     return new Set();

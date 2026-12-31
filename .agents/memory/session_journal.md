@@ -1179,3 +1179,6 @@ Before adding a breakdown to a nightly report, check that it does not show a run
 
 Before testing a filter, count what it removes: the share removed times the gap is the most it can add (6.5% of Buys, so under 0.1% a trade). The forward test is not on a job; run it by hand on the ledger's recheck date.
 In this shared tree `git diff <branch> -- <file>` reports a file absent from the shared index as deleted. Compare `git hash-object <file>` with `git rev-parse <branch>:<file>` instead.
+
+## 2026-12-31 (Claude) - review decisions AF-20261230-27, -33, -35
+Weekly ensemble training without `--tune`; exit-policy training unscheduled; replacement model frozen for one look at 150 sessions. Details: `docs/session-log.md`.

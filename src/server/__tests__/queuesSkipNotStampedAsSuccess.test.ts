@@ -65,6 +65,6 @@ describe('queues.ts: a skipped run is not stamped as a success', () => {
     const workerAt = src.indexOf('moverWorker = new Worker');
     const workerEnd = src.indexOf('Mover INTRADAY slot capture', workerAt);
     const workerBlock = src.slice(workerAt, workerEnd);
-    expect(workerBlock.match(/recordHeartbeat\('mover-screener-capture', 'success'/g)).toHaveLength(1);
+    expect(workerBlock.match(/recordCompletedRun\('mover-screener-capture'/g)).toHaveLength(1);
   });
 });
