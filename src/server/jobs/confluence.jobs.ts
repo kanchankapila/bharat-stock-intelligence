@@ -31,6 +31,7 @@ import { registerRepeatableJob } from './registerJob';
 import { StepTracker } from '../jobSteps';
 import { dbGet } from '../dbAsync';
 import { makeConnection } from '../queues';
+import { CRON, EVERY } from '../jobSchedules';
 
 export const QUEUE_CONFLUENCE_COMPUTE = 'confluence-compute';
 export const QUEUE_CONFLUENCE_OUTCOMES = 'confluence-outcomes';
@@ -218,7 +219,7 @@ export async function registerConfluenceJobs() {
     connection: makeConnection(),
     queueName: QUEUE_CONFLUENCE_COMPUTE,
     jobName: 'confluence-compute',
-    repeat: { every: 30 * 60 * 1000 },
+    repeat: EVERY['confluence-compute'],
     // No jobId in the original registration -- do not invent one; the repeatable-cleanup loop
     // still matches by jobName.
     removeOnComplete: 3,
@@ -237,7 +238,7 @@ export async function registerConfluenceJobs() {
     queueName: QUEUE_CONFLUENCE_OUTCOMES,
     jobName: 'confluence-outcomes-daily',
     // 9:10 PM IST (15:40 UTC), Mon-Fri after quant scoring
-    repeat: { pattern: '40 15 * * 1-5' },
+    repeat: { pattern: CRON['confluence-outcomes'] },
     // No jobId in the original registration -- see the note on confluence-compute above.
     removeOnComplete: 3,
     removeOnFail: 3,

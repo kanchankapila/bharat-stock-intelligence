@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JOB_REGISTRY } from '../jobRegistry';
+import { CRON } from '../jobSchedules';
 import { isClosingBarPass } from '../marketStatusService';
 
 /**
@@ -10,14 +11,11 @@ import { isClosingBarPass } from '../marketStatusService';
  */
 const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
 const queues = read('queues.ts');
-const all = [queues, ...['operations', 'dl', 'confluence', 'sync', 'agents'].map(f => read('jobs', `${f}.jobs.ts`))].join('\n');
 const FILE_OUT = 16 * 60 + 33;
 
-/** Minutes after midnight IST of a job's daily schedule, read from the registration itself. */
-function startsAt(jobId: string): number {
-  const at = all.indexOf(`jobId: '${jobId}'`);
-  expect(at, `${jobId} is registered`).toBeGreaterThan(0);
-  const m = [...all.slice(0, at).matchAll(/pattern: '(\d+) (\d+) \* \* 1-5'/g)].pop()!;
+/** Minutes after midnight IST of a weekday job's start. */
+function startsAt(job: keyof typeof CRON): number {
+  const m = /^(\d+) (\d+) \* \* 1-5$/.exec(CRON[job])!;
   return (Number(m[2]) * 60 + Number(m[1]) + 330) % 1440;
 }
 
@@ -30,12 +28,12 @@ describe('closing price timings', () => {
     expect(queues).toContain("['--closing-file']");
   });
 
-  it.each(['stuck-signal-resolver', 'mover-capture-daily', 'dl-feature-daily'])('%s starts after the official closes', (id) => {
+  it.each(['stuck-signal-resolver', 'mover-screener-capture', 'dl-feature-refresh'] as const)('%s starts after the official closes', (id) => {
     expect(startsAt(id)).toBeGreaterThanOrEqual(official + 10);
   });
 
   it('reports under its own name, so its success cannot hide a failed gap-fill', () => {
-    for (const s of ['success', 'failed']) expect(queues).toContain(`recordHeartbeat('ohlcv-official-close', '${s}'`);
+    for (const s of ["recordCompletedRun('ohlcv-official-close'", "recordHeartbeat('ohlcv-official-close', 'failed'"]) expect(queues).toContain(s);
     expect(JOB_REGISTRY.find(j => j.jobName === 'ohlcv-official-close')?.cronPattern).toBe('10 11 * * 1-5');
   });
 
@@ -50,8 +48,8 @@ describe('closing price timings', () => {
 
   // AF-20261228-11: NSE stamped the futures file as late as 19:52, after the evening pipeline had read it at 19:26.
   it('reads the futures and options files again after their latest publication, and grades the news leads', () => {
-    expect(startsAt('q2-drift-shadow-arm-daily')).toBeGreaterThan(20 * 60 + 30);
-    const body = queues.slice(queues.indexOf("new StepTracker('q2-drift-shadow-arm')"), queues.indexOf("recordHeartbeat('q2-drift-shadow-arm', 'success'"));
+    expect(startsAt('q2-drift-shadow-arm')).toBeGreaterThan(20 * 60 + 30);
+    const body = queues.slice(queues.indexOf("new StepTracker('q2-drift-shadow-arm')"), queues.indexOf("recordCompletedRun('q2-drift-shadow-arm'"));
     const order = ['nse_fo_bhav_history_fetcher.py', 'nse_fo_market_positioning_fetcher.py', 'news_leads_shadow.py'].map(f => body.indexOf(f));
     expect(order[0]).toBeGreaterThan(0);
     expect(order).toEqual([...order].sort((a, b) => a - b));

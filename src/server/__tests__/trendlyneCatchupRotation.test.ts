@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { CRON } from '../jobSchedules';
 import { catchupFetcherFor, CATCHUP_SLOT_MS } from '../jobs/trendlyneWeekly.jobs';
 
 /**
@@ -42,10 +43,7 @@ describe('trendlyne-catchup fetcher rotation', () => {
   // 2026-11-17: the slot was 20 min under a 15-min cron, so the same fetcher ran twice in a row
   // once an hour and one route took two slices' worth of requests back to back.
   it('never gives two consecutive cron firings to the same fetcher', () => {
-    const src = readFileSync(resolve(__dirname, '..', 'jobs', 'trendlyneWeekly.jobs.ts'), 'utf-8');
-    const cron = /repeat: \{ pattern: '\*\/(\d+) [^']*' \},\s*jobId: 'trendlyne-catchup-slice'/.exec(src);
-    expect(cron, 'catch-up cron pattern not found').not.toBeNull();
-    const everyMs = Number(cron![1]) * 60_000;
+    const everyMs = Number(/^\*\/(\d+) /.exec(CRON['trendlyne-catchup'])![1]) * 60_000;
     expect(everyMs).toBe(CATCHUP_SLOT_MS);
     const base = Date.UTC(2026, 10, 17, 0, 0);
     const picks = Array.from({ length: 96 }, (_, i) => catchupFetcherFor(new Date(base + i * everyMs + 2_000)));

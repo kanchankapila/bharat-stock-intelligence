@@ -19,66 +19,7 @@ import { dbExec, dbRun } from '../dbAsync';
  * cover the split-file shape it structurally cannot.
  */
 describe('registerRepeatableJob: a skip must not be stamped as a success', () => {
-  const registerJobSrc = readFileSync(
-    resolve(__dirname, '../jobs/registerJob.ts'), 'utf-8',
-  );
-
-  // The guard itself. Asserted on source because the handler is an inline closure passed to a
-  // real BullMQ Worker, and the unit project has no Redis to construct one against — but this
-  // is the one thing that must be true for every job on the helper, so it is worth pinning.
-  // Negative control: deleting the `result?.skipped` early-return fails this.
-  it('the shared completed handler returns early on a { skipped: true } result', () => {
-    const handler = registerJobSrc.slice(
-      registerJobSrc.indexOf("worker.on('completed'"),
-      registerJobSrc.indexOf("worker.on('failed'"),
-    );
-    expect(handler).not.toBe('');
-    const guardIdx = handler.search(/\bskipped\b[\s\S]*?\breturn\b/);
-    const stampIdx = handler.indexOf('monitor(');
-    expect(guardIdx).toBeGreaterThanOrEqual(0);           // guard exists
-    expect(guardIdx).toBeLessThan(stampIdx);              // and precedes the heartbeat stamp
-  });
-
-  // Sibling fix (ml-promotion-gate-review, 2026-08-19), same shape: a processor that tracks its
-  // own steps via StepTracker and returns { success: false, failedSteps } must not have that
-  // overwritten by a blanket 'success' either -- the ACTION_ITEMS #16 bug this repo already fixed
-  // for ml-daily-ops/ml-weekly-retrain by hand-rolling their own worker outside this helper,
-  // generalized so a future job wired through registerRepeatableJob gets it for free.
-  // Negative control: deleting the `r?.success === false` branch fails this.
-  it('the shared completed handler stamps failed (not success) when the processor reports success:false', () => {
-    const handler = registerJobSrc.slice(
-      registerJobSrc.indexOf("worker.on('completed'"),
-      registerJobSrc.indexOf("worker.on('failed'"),
-    );
-    const successFalseIdx = handler.search(/success\s*===\s*false/);
-    // Match the monitor() call by SHAPE, not by the name of the variable holding the monitor
-    // name. Two prior breakages of this test were both renames, not behaviour changes: the
-    // 2026-09-04 durationMs param, and the 2026-09-06 switch from cfg.monitorName to a
-    // per-JOB resolved name (two schedules can share one queue, so the heartbeat name has to
-    // come from the job rather than the worker). recurring-bugs.md's marker-distance class in
-    // its literal-string form -- the assertion below is about ORDER of branches, so the
-    // identifier is incidental and must not be part of the match.
-    const failedStampIdx = handler.search(/monitor\([A-Za-z_$][\w$.]*, 'failed'/);
-    const blanketSuccess = /monitor\([A-Za-z_$][\w$.]*, 'success'/g;
-    const successHits = [...handler.matchAll(blanketSuccess)].map(m => m.index ?? -1);
-    const blanketSuccessIdx = successHits.length ? successHits[successHits.length - 1] : -1;
-    expect(successFalseIdx).toBeGreaterThanOrEqual(0);
-    expect(failedStampIdx).toBeGreaterThan(successFalseIdx);
-    // The success:false branch must itself return, so it never falls through to the blanket stamp.
-    const branchBody = handler.slice(successFalseIdx, handler.indexOf('return;', failedStampIdx));
-    expect(branchBody).not.toMatch(/monitor\([A-Za-z_$][\w$.]*, 'success'/);
-    expect(blanketSuccessIdx).toBeGreaterThan(failedStampIdx);
-  });
-
-  it('does not double-write a parent verdict already recorded by StepTracker', () => {
-    const handler = registerJobSrc.slice(
-      registerJobSrc.indexOf("worker.on('completed'"),
-      registerJobSrc.indexOf("worker.on('failed'"),
-    );
-    expect(handler).toMatch(/monitorAlreadyRecorded/);
-    expect(handler).toMatch(/if\s*\(r\?\.monitorAlreadyRecorded\)\s*\{[\s\S]*?return;[\s\S]*?\}/);
-  });
-
+  // What the shared rule does with each result, for every worker: jobSchedules.test.ts, "what a finished run records".
   it('every StepTracker parent routed through the shared handler propagates the marker', () => {
     const trackedParents = [
       ['confluence.jobs.ts', 'processConfluenceOutcomes'],

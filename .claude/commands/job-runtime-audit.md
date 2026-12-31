@@ -22,9 +22,7 @@ got the step killed at 12% of universe coverage — same failure shape, differen
 grep -n "runPython\|cronPattern\|addJob\|scheduleJob" src/server/queues.ts src/server/jobs/*.jobs.ts
 ```
 
-Cross-reference against `jobRegistry.ts`/`monitorScripts.ts` per the existing
-"mirror-consistency" concern in `.claude/rules/bugs-data-layer.md` — a `cronPattern` that drifted between the two
-has caused phantom stale alerts before; confirm this audit isn't chasing a monitor bug instead of
+Job times are in `src/server/jobSchedules.ts`, which the queues and the late alerts both read; confirm this audit isn't chasing a monitor bug instead of
 a job bug.
 
 ## 2. Check for budget-kill truncation

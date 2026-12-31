@@ -1,3 +1,5 @@
+import { CRON, EVERY, LATE_DEADLINES } from './jobSchedules';
+
 /**
  * Schedule metadata for the pure-BullMQ queues NOT already covered by
  * MONITOR_SCRIPTS (monitor.router.ts) — that registry's queueName field
@@ -12,13 +14,10 @@
  * threshold, which doesn't know some are Mon-Fri-only and others are weekly —
  * false-alarming every weekend (or every day of the week, for weekly jobs).
  * Listed here instead so lateness is judged against their real cron schedule
- * (see queues.ts's `repeat: { pattern }` for each).
+ * (jobSchedules.ts).
  *
- * cronPattern values are copied verbatim from queues.ts `repeat: { pattern }`
- * configs and MUST be evaluated with `{ tz: 'Etc/UTC' }` (see Global Constraints
- * in the implementation plan) — addJobWithCatchup already forces that tz when
- * registering the repeatable job, so this must match to compute the same
- * "expected fire time".
+ * Times come from jobSchedules.ts, the list the queues register from. A step inside a job takes that job's time.
+ * They are UTC: evaluate them with `{ tz: 'Etc/UTC' }`, as addJobWithCatchup does when it registers the job.
  */
 export interface JobScheduleEntry {
   jobName: string;
@@ -28,9 +27,8 @@ export interface JobScheduleEntry {
   graceMinutes: number;
   critical: boolean;
   /**
-   * Overrides cronPattern for getLateJobs()'s deadline math ONLY -- cronPattern itself is left
-   * untouched so it keeps mirroring the real `repeat: { pattern }` registration byte-for-byte
-   * (jobRegistryCronMirror.test.ts pins that). For a market-hours job whose cron includes a
+   * Overrides cronPattern for getLateJobs()'s deadline math ONLY -- cronPattern itself stays
+   * the time the queue registers. For a market-hours job whose cron includes a
    * generous post-close tail (every 15 minutes across hours 3 through 10 UTC, which fires
    * through 10:45 UTC as a safety margin even though the runtime isMarketOpen() gate correctly
    * closes it at 10:00 UTC and no-ops the rest), the literal LAST cron slot is not when the job
@@ -65,20 +63,19 @@ export const HOLIDAY_ACTIVE_JOB_NAMES: ReadonlySet<string> = new Set(['closed-da
 // doesn't compete with intraday work. news-sentiment stays 24/7 on purpose: breaking news is
 // intraday-relevant, so pausing it would degrade intraday awareness.
 export const JOB_REGISTRY: JobScheduleEntry[] = [
-  { jobName: 'stock-refresh', label: 'Stock Price Refresh', cronPattern: '30 10 * * 1-5', graceMinutes: 30, critical: true },
+  { jobName: 'stock-refresh', label: 'Stock Price Refresh', cronPattern: CRON['stock-refresh'], graceMinutes: 30, critical: true },
   { jobName: 'ai-signals', label: 'AI Signal Analyzer', graceMinutes: 0, critical: false },
-  { jobName: 'stock-scoring', label: 'Stock Scoring Sync', cronPattern: '0 15 * * 1-5', graceMinutes: 60, critical: true },
+  { jobName: 'stock-scoring', label: 'Stock Scoring Sync', cronPattern: CRON['stock-scoring'], graceMinutes: 60, critical: true },
   // Screener syncs moved 2026-07-31 from the 11:00-11:35 PM IST block to 6:00-6:40 PM IST so
   // they run AHEAD of every consumer (ml-daily-ops 7:30 PM, stock-scoring 10:30 PM) instead of
-  // hours behind them. Keep these three in lockstep with queues.ts — a stale cronPattern here
-  // produces phantom "late" alerts against a deadline the job never had.
+  // hours behind them.
   // graceMinutes 60 -> 105: the queue's own Worker lockDuration is 90min (screeners.jobs.ts's
   // 'mc-sync' registration) -- 60min grace flagged 'late' (critical: true, real Telegram
   // alert) on any run that took longer than an hour, which its own declared 90min budget
   // says is normal. Found 2026-08-03 while building the graceMinutes mirror-consistency test.
-  { jobName: 'mc-screener-sync', label: 'MoneyControl Screener Sync', cronPattern: '50 12 * * 1-5', graceMinutes: 105, critical: true },
-  { jobName: 'etnow-screener-sync', label: 'ETNow Screener Sync', cronPattern: '10 13 * * 1-5', graceMinutes: 90, critical: true },
-  { jobName: 'et-marketstats-sync', label: 'ET Marketstats Screener Sync', cronPattern: '30 12 * * 1-5', graceMinutes: 90, critical: false },
+  { jobName: 'mc-screener-sync', label: 'MoneyControl Screener Sync', cronPattern: CRON['mc-screener-sync'], graceMinutes: 105, critical: true },
+  { jobName: 'etnow-screener-sync', label: 'ETNow Screener Sync', cronPattern: CRON['etnow-screener-sync'], graceMinutes: 90, critical: true },
+  { jobName: 'et-marketstats-sync', label: 'ET Marketstats Screener Sync', cronPattern: CRON['et-marketstats-sync'], graceMinutes: 90, critical: false },
   // New 2026-08-04 (job-timing audit): Trendlyne screener-stock membership previously had NO
   // dedicated schedule of its own — it only synced as a side effect of quant-eod-sync (10:00 PM
   // IST) and stock-scoring's syncAndScore() (10:30 PM IST), both of which ALSO redundantly
@@ -86,53 +83,53 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // mc/etnow/et-marketstats siblings instead; graceMinutes matches mc-screener-sync's corrected
   // value (90min lockDuration + headroom), critical:true since it feeds
   // screener_features_fetcher.py's screener_momentum_score same as MC/ETnow.
-  { jobName: 'trendlyne-screener-sync', label: 'Trendlyne Screener Sync', cronPattern: '40 12 * * 1-5', graceMinutes: 105, critical: true },
-  { jobName: 'nse-sync', label: 'NSE Master List Sync', cronPattern: '0 2 * * 6', graceMinutes: 120, critical: false },
+  { jobName: 'trendlyne-screener-sync', label: 'Trendlyne Screener Sync', cronPattern: CRON['trendlyne-screener-sync'], graceMinutes: 105, critical: true },
+  { jobName: 'nse-sync', label: 'NSE Master List Sync', cronPattern: CRON['nse-sync'], graceMinutes: 120, critical: false },
   // AF-20260828-21: closes the Mon-Thu is_nifty50/.../nifty_tier coverage gap left by
   // nse-sync's own weekly (Saturday-only) run of the same fetcher -- see sync.jobs.ts's
   // processIndexMembership() comment for the full root-cause. critical:false, same as
   // nse-sync: a supplementary ML feature, not a live-blended score input.
-  { jobName: 'index-membership', label: 'Index Membership Daily', cronPattern: '35 15 * * 1-5', graceMinutes: 45, critical: false },
-  { jobName: 'analyst-estimates-sync', label: 'Analyst Estimates Sync', cronPattern: '15 14 * * 1-5', graceMinutes: 45, critical: false },
+  { jobName: 'index-membership', label: 'Index Membership Daily', cronPattern: CRON['index-membership'], graceMinutes: 45, critical: false },
+  { jobName: 'analyst-estimates-sync', label: 'Analyst Estimates Sync', cronPattern: CRON['analyst-estimates-sync'], graceMinutes: 45, critical: false },
 
-  { jobName: 'fundamentals-sync', label: 'Fundamentals Sync', cronPattern: '0 3 * * 6', graceMinutes: 120, critical: false },
-  { jobName: 'quant-scoring', label: 'Quant Score Engine', cronPattern: '20 15 * * 1-5', graceMinutes: 45, critical: true },
-  { jobName: 'news-sentiment', label: 'News Sentiment Refresh', everyMs: 15 * 60 * 1000, graceMinutes: 45, critical: true },
+  { jobName: 'fundamentals-sync', label: 'Fundamentals Sync', cronPattern: CRON['fundamentals-sync'], graceMinutes: 120, critical: false },
+  { jobName: 'quant-scoring', label: 'Quant Score Engine', cronPattern: CRON['quant-scoring'], graceMinutes: 45, critical: true },
+  { jobName: 'news-sentiment', label: 'News Sentiment Refresh', everyMs: EVERY['news-sentiment'].every, graceMinutes: 45, critical: true },
   // Registered with `every: 15min` (24/7) but gated to market hours at runtime, where it returns
   // { skipped: true } — same shape as its intraday-fetcher / market-regime-refresh /
   // live-screener-collect siblings below, so it takes the identical deadline patterns. Needed as
   // of the everyMs fix in jobHeartbeat.ts: until then this entry could never report late at all,
   // so the absence of deadlines here was invisible rather than correct.
-  { jobName: 'trendlyne-intraday', label: 'Trendlyne Intraday Scan', everyMs: 15 * 60 * 1000, graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
-  { jobName: 'intraday-fetcher', label: 'Intraday Bar Fetcher', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 45, critical: false,
+  { jobName: 'trendlyne-intraday', label: 'Trendlyne Intraday Scan', everyMs: EVERY['trendlyne-intraday'].every, graceMinutes: 45, critical: false,
+    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
+  { jobName: 'intraday-fetcher', label: 'Intraday Bar Fetcher', cronPattern: CRON['intraday-fetcher'], graceMinutes: 45, critical: false,
     // 10:30 UTC = 16:00 IST: the settled closing bars (isClosingBarPass).
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5', '30 10 * * 1-5'] },
-  { jobName: 'ohlcv-official-close', label: 'Official closing prices (NSE 16:33 file)', cronPattern: '10 11 * * 1-5', graceMinutes: 180, critical: false },
-  { jobName: 'research-premarket', label: 'Premarket Research', cronPattern: '0 3 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'research-postclose', label: 'Postclose Research', cronPattern: '45 10 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'dl-macro-fetch', label: 'DL Macro Fetcher', cronPattern: '30 2 * * 1-5', graceMinutes: 60, critical: false },
+    lateDeadlineCronPatterns: LATE_DEADLINES['intraday-fetcher'] },
+  { jobName: 'ohlcv-official-close', label: 'Official closing prices (NSE 16:33 file)', cronPattern: CRON['ohlcv-official-close'], graceMinutes: 180, critical: false },
+  { jobName: 'research-premarket', label: 'Premarket Research', cronPattern: CRON['research-premarket'], graceMinutes: 60, critical: false },
+  { jobName: 'research-postclose', label: 'Postclose Research', cronPattern: CRON['research-postclose'], graceMinutes: 60, critical: false },
+  { jobName: 'dl-macro-fetch', label: 'DL Macro Fetcher', cronPattern: CRON['dl-macro-fetch'], graceMinutes: 60, critical: false },
   // 07:50 IST, ahead of the 08:20 morning-brief that carries its ranking; no-ops on holidays and
   // after the open (queues.ts, 'intraday-preopen-daily').
-  { jobName: 'intraday-preopen', label: 'Pre-Open Intraday Ranking', cronPattern: '20 2 * * 1-5', graceMinutes: 45, critical: false },
-  { jobName: 'preopen-snapshot', label: 'Preopen Snapshot', cronPattern: '40 3 * * 1-5', graceMinutes: 45, critical: false },
-  { jobName: 'nse-bulk-block', label: 'NSE Bulk/Block Deal Archive', cronPattern: '40 14 * * 1-5', graceMinutes: 45, critical: false },
-  { jobName: 'nse-orderbook-depth', label: 'NSE F&O Order-Book Depth', cronPattern: '50 3,5,7 * * 1-5', graceMinutes: 45, critical: false },
-  { jobName: 'q2-drift-shadow-arm', label: 'Results Filings + XBRL + Q2 Drift Shadow Arm', cronPattern: '5 16 * * 1-5', graceMinutes: 90, critical: false },
-  { jobName: 'market-regime-refresh', label: 'Market Regime Refresh (intraday)', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
-  { jobName: 'intraday-ranker', label: 'Intraday Ranker (regime + ranking)', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
-  { jobName: 'closed-day-early-batch', label: 'Closed-Day Early Batch (holiday pipeline)', cronPattern: '40 1 * * 1-5', graceMinutes: 60, critical: false },
-  // everyMs is its real cadence (30 min, 24/7) and stays the mirror of the registration, but the
+  { jobName: 'intraday-preopen', label: 'Pre-Open Intraday Ranking', cronPattern: CRON['intraday-preopen'], graceMinutes: 45, critical: false },
+  { jobName: 'preopen-snapshot', label: 'Preopen Snapshot', cronPattern: CRON['preopen-snapshot'], graceMinutes: 45, critical: false },
+  { jobName: 'nse-bulk-block', label: 'NSE Bulk/Block Deal Archive', cronPattern: CRON['nse-bulk-block'], graceMinutes: 45, critical: false },
+  { jobName: 'nse-orderbook-depth', label: 'NSE F&O Order-Book Depth', cronPattern: CRON['nse-orderbook-depth'], graceMinutes: 45, critical: false },
+  { jobName: 'q2-drift-shadow-arm', label: 'Results Filings + XBRL + Q2 Drift Shadow Arm', cronPattern: CRON['q2-drift-shadow-arm'], graceMinutes: 90, critical: false },
+  { jobName: 'market-regime-refresh', label: 'Market Regime Refresh (intraday)', cronPattern: CRON['market-regime-refresh'], graceMinutes: 45, critical: false,
+    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
+  { jobName: 'intraday-ranker', label: 'Intraday Ranker (regime + ranking)', cronPattern: CRON['market-regime-refresh'], graceMinutes: 45, critical: false,
+    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
+  { jobName: 'closed-day-early-batch', label: 'Closed-Day Early Batch (holiday pipeline)', cronPattern: CRON['closed-day-early-batch'], graceMinutes: 60, critical: false },
+  // everyMs is its real cadence (30 min, 24/7), but the
   // job only does WORK inside isConfluenceComputeWindow() -- IST hours 6-7 and 17-23 -- and now
   // returns { skipped: true } outside it rather than faking a success. Without these deadlines the
   // raw 30-min cadence would flag this critical job 'late' through every skip window (~9h a day),
   // which is the phantom-alert failure mode the mc-screener-sync/quant-eod-sync grace bumps above
   // were written for. Patterns are the window's real 30-min slots in UTC (IST minus 5:30):
   // IST 06:00-07:30 -> UTC 00:30-02:00, IST 17:00-23:30 -> UTC 11:30-18:00.
-  { jobName: 'confluence-compute', label: 'Confluence Engine', everyMs: 30 * 60 * 1000, graceMinutes: 45, critical: true,
-    lateDeadlineCronPatterns: ['30 0 * * *', '0,30 1 * * *', '0 2 * * *', '30 11 * * *', '*/30 12-17 * * *', '0 18 * * *'] },
+  { jobName: 'confluence-compute', label: 'Confluence Engine', everyMs: EVERY['confluence-compute'].every, graceMinutes: 45, critical: true,
+    lateDeadlineCronPatterns: LATE_DEADLINES['confluence-compute'] },
   // graceMinutes 60 -> 90 (2026-10-02): the two steps now sum to 55 min (tracker 40, measured at
   // 19.1 min and previously killed at its own 20-min cap; trainer 15) and the Worker lockDuration
   // moved 25 -> 70 to match. The grace MUST stay above the lock or the watchdog calls a healthy
@@ -140,16 +137,16 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // grace against a 70-min lock would guarantee on every contended evening. Enforced by
   // jobRegistryGraceMinutesConsistency.test.ts, which is what caught this (it failed on the
   // intermediate state: "expected 60 to be greater").
-  { jobName: 'confluence-outcomes', label: 'Confluence Outcomes', cronPattern: '40 15 * * 1-5', graceMinutes: 90, critical: false },
+  { jobName: 'confluence-outcomes', label: 'Confluence Outcomes', cronPattern: CRON['confluence-outcomes'], graceMinutes: 90, critical: false },
   // Takes one bounded slice of one trendlyne.com fetcher per run (see trendlyneWeekly.jobs.ts).
   // critical:false — a single missed slice is made up by the next one; only a sustained outage
   // matters, which the 60min grace against a 20min cadence is what catches.
-  { jobName: 'trendlyne-catchup', label: 'Trendlyne Catch-up Slice', cronPattern: '*/15 0-15,20-23 * * *', graceMinutes: 60, critical: false }, // 21:30-01:29 IST excluded: post-close peak (AF-20260917-24)
-  { jobName: 'agent-data-scientist', label: 'Agent: Data Scientist', cronPattern: '15 19 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-strategist', label: 'Agent: Strategist', cronPattern: '35 19 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-auditor', label: 'Agent: Auditor', cronPattern: '55 19 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-optimizer', label: 'Agent: Optimizer', cronPattern: '40 20 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-morning-alpha', label: 'Agent: Morning Alpha', cronPattern: '35 2 * * 1-5', graceMinutes: 45, critical: false },
+  { jobName: 'trendlyne-catchup', label: 'Trendlyne Catch-up Slice', cronPattern: CRON['trendlyne-catchup'], graceMinutes: 60, critical: false }, // 21:30-01:29 IST excluded: post-close peak (AF-20260917-24)
+  { jobName: 'agent-data-scientist', label: 'Agent: Data Scientist', cronPattern: CRON['agent-data-scientist'], graceMinutes: 60, critical: false },
+  { jobName: 'agent-strategist', label: 'Agent: Strategist', cronPattern: CRON['agent-strategist'], graceMinutes: 60, critical: false },
+  { jobName: 'agent-auditor', label: 'Agent: Auditor', cronPattern: CRON['agent-auditor'], graceMinutes: 60, critical: false },
+  { jobName: 'agent-optimizer', label: 'Agent: Optimizer', cronPattern: CRON['agent-optimizer'], graceMinutes: 60, critical: false },
+  { jobName: 'agent-morning-alpha', label: 'Agent: Morning Alpha', cronPattern: CRON['agent-morning-alpha'], graceMinutes: 45, critical: false },
   // graceMinutes 45 -> 75 (AF-20260917-20): the Worker's lockDuration is now 55 min
   // (covering the raised 45-min runPython budget), and jobRegistryGraceMinutesConsistency
   // asserts grace >= lock — 45 vs 55 would fail it. Real runs measure 7-12 min; the grace
@@ -157,37 +154,36 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // graceMinutes 75 -> 95 (2026-09-29, AF-20260929-04): runPython 45 -> 75 and
   // lockDuration 55 -> 85 (both queues.ts, same finding — post-close-cluster runs were
   // being cut at exactly the 45-min cap); the grace >= lock assertion needs 95.
-  { jobName: 'unified-ranker', label: 'Unified Daily Ranker', cronPattern: '0 17 * * 1-5', graceMinutes: 95, critical: true },
-  { jobName: 'live-screener-collect', label: 'Live Screener Poller', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 30, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
+  { jobName: 'unified-ranker', label: 'Unified Daily Ranker', cronPattern: CRON['unified-ranker'], graceMinutes: 95, critical: true },
+  { jobName: 'live-screener-collect', label: 'Live Screener Poller', cronPattern: CRON['live-screener-collect'], graceMinutes: 30, critical: false,
+    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
   // graceMinutes 45 -> 360: the processor's own comment says "5.5h backstop... the last
   // three runs took 153/157/239 min" (queues.ts's withJobTimeout('quant-eod-sync', 5.5h,...)),
   // and the Worker's own lockDuration is 120min -- 45min grace flagged 'late' on every run
   // that took over 45 minutes, which per the job's own documented real runs is EVERY run.
   // Found 2026-08-03 while building the graceMinutes mirror-consistency test.
-  { jobName: 'quant-eod-sync', label: 'Quant EOD Sync', cronPattern: '30 16 * * 1-5', graceMinutes: 360, critical: false },
-  { jobName: 'outcome-resolver', label: 'Outcome Resolver', cronPattern: '0 2 * * 1-5', graceMinutes: 45, critical: true },
+  { jobName: 'quant-eod-sync', label: 'Quant EOD Sync', cronPattern: CRON['quant-eod-sync'], graceMinutes: 360, critical: false },
+  { jobName: 'outcome-resolver', label: 'Outcome Resolver', cronPattern: CRON['outcome-resolver'], graceMinutes: 45, critical: true },
   // Listed here from the day the job was created (2026-08-16), deliberately: the ChromaDB index
   // this refreshes sat frozen at its 2026-06-20 initial ingest for ~8 weeks precisely because
   // nothing watched it. graceMinutes 90 covers a slow CPU embedding pass (lockDuration is 30min
-  // per run, x2 attempts, plus catch-up stagger). Keep cronPattern identical to
-  // operations.jobs.ts's `repeat: { pattern }` — a drifted mirror is its own recurring bug.
-  { jobName: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', cronPattern: '0 20 * * *', graceMinutes: 90, critical: false },
+  // per run, x2 attempts, plus catch-up stagger).
+  { jobName: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', cronPattern: CRON['chatbot-reingest'], graceMinutes: 90, critical: false },
   // Mirror of operations.jobs.ts's ontology-refresh-daily (added 2026-09-30).
-  { jobName: 'ontology-refresh', label: 'Semantic Ontology/Identity Refresh', cronPattern: '50 21 * * *', graceMinutes: 60, critical: false },
+  { jobName: 'ontology-refresh', label: 'Semantic Ontology/Identity Refresh', cronPattern: CRON['ontology-refresh'], graceMinutes: 60, critical: false },
   // AF-20261001-03: the path-based resolver for unified_signals rows that can never leave ACTIVE
   // (106,980 measured). 11:25 UTC = 16:55 IST on the same session: after the official closes (16:40) and
   // before ml-daily-ops/confluence-outcomes, so intraday status is honest without competing with
   // grading for the same tables.
   // critical:true — without it signals accumulate in ACTIVE forever, which is exactly the
   // failure that left 106,980 of them, and nothing noticed because no monitor tracked this job.
-  { jobName: 'stuck-signal-resolver', label: 'Stuck Signal Resolver (path-based)', cronPattern: '25 11 * * 1-5', graceMinutes: 90, critical: true },
-  { jobName: 'equisense-sync', label: 'Equisense results/filings/concalls', cronPattern: '45 12 * * *', graceMinutes: 60, critical: false },
-  { jobName: 'cmots-quarterly', label: 'CMOTS quarterly results (44 quarters)', cronPattern: '0 12 * * 3', graceMinutes: 120, critical: false },
-  { jobName: 'tl-sector-map', label: 'Trendlyne sector/industry/index map', cronPattern: '45 11 * * 1-5', graceMinutes: 90, critical: false },
+  { jobName: 'stuck-signal-resolver', label: 'Stuck Signal Resolver (path-based)', cronPattern: CRON['stuck-signal-resolver'], graceMinutes: 90, critical: true },
+  { jobName: 'equisense-sync', label: 'Equisense results/filings/concalls', cronPattern: CRON['equisense-sync'], graceMinutes: 60, critical: false },
+  { jobName: 'cmots-quarterly', label: 'CMOTS quarterly results (44 quarters)', cronPattern: CRON['cmots-quarterly'], graceMinutes: 120, critical: false },
+  { jobName: 'tl-sector-map', label: 'Trendlyne sector/industry/index map', cronPattern: CRON['tl-sector-map'], graceMinutes: 90, critical: false },
   // Quarterly (AF-20261211-06): 01:00 IST on the 22nd..28th of Jan/Apr/Jul/Oct, after the SEBI 21-day filing
   // deadline. Day 1 is the ~33 min full crawl, later nights resume or no-op. graceMinutes 120 > the 75 min budget.
-  { jobName: 'nse-shareholding-master', label: 'NSE shareholding master (quarterly)', cronPattern: '30 19 21-27 1,4,7,10 *', graceMinutes: 120, critical: false },
+  { jobName: 'nse-shareholding-master', label: 'NSE shareholding master (quarterly)', cronPattern: CRON['nse-shareholding-master'], graceMinutes: 120, critical: false },
   // graceMinutes 60 -> 270: the Worker's own lockDuration is 4h (240min, "covers the full
   // daily ops run" per queues.ts's own comment) and processMlDailyOps is wrapped in
   // withJobTimeout(..., 3.5h then, 3.9h since 2026-11-13) -- 60min grace flagged 'late' (critical: true, real Telegram
@@ -199,11 +195,11 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // addressed; 270min is the source-DECLARED ceiling (240min) plus a modest margin, not a
   // number stretched to match those anecdotal figures. Found 2026-08-03 while building the
   // graceMinutes mirror-consistency test.
-  { jobName: 'ml-daily-ops', label: 'ML Daily Ops', cronPattern: '20 13 * * 1-5', graceMinutes: 270, critical: true },
+  { jobName: 'ml-daily-ops', label: 'ML Daily Ops', cronPattern: CRON['ml-daily-ops'], graceMinutes: 270, critical: true },
   // Queued by ml-daily-ops when it ends, so its slot is the parent's: 234 min parent budget + 180 min own budget.
-  { jobName: 'ml-nightly-extras', label: 'ML Nightly Extras (reports, page data, archives)', cronPattern: '20 13 * * 1-5', graceMinutes: 420, critical: false },
+  { jobName: 'ml-nightly-extras', label: 'ML Nightly Extras (reports, page data, archives)', cronPattern: CRON['ml-daily-ops'], graceMinutes: 420, critical: false },
   // One bulk sweep since 2026-11-19 (AF-20261119-03), a few minutes; grace covers the 30-min lock.
-  { jobName: 'trendlyne-daily-fetch', label: 'Trendlyne Daily Metrics Fetch', cronPattern: '45 13 * * 1-5', graceMinutes: 60, critical: false },
+  { jobName: 'trendlyne-daily-fetch', label: 'Trendlyne Daily Metrics Fetch', cronPattern: CRON['trendlyne-daily-fetch'], graceMinutes: 60, critical: false },
   // graceMinutes 180 -> 390: the Worker's own lockDuration is 6h (360min) -- 180min grace
   // flagged 'late' on any run past 3 hours, well inside what the job's own declared budget
   // (which includes a 90min ml_ensemble.py --train --tune --score step alone) allows.
@@ -212,12 +208,12 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // 2026-09-12 (AF-20260912-13). Friday 18:00 UTC. graceMinutes 600 covers the ~513 min of
   // runPython budget it inherited plus margin -- deliberately generous: this job is allowed
   // to be slow on a Friday night, it just must not still be running on Saturday.
-  { jobName: 'ml-weekly-data', label: 'ML Weekly Data Prep', cronPattern: '0 18 * * 5', graceMinutes: 600, critical: false },
+  { jobName: 'ml-weekly-data', label: 'ML Weekly Data Prep', cronPattern: CRON['ml-weekly-data'], graceMinutes: 600, critical: false },
   // graceMinutes still 390 after the 2026-09-12 split. It is now TRAIN-ONLY and should finish
   // well inside that, but the value was not tightened: the train-only runtime has not been
   // measured yet, and guessing a tighter bound risks a phantom 'late' alert. Re-measure from
   // job_run_history after a few weekends, then tighten. Sunday since 2026-11-06: Saturday is the full DL retrain's.
-  { jobName: 'ml-weekly-retrain', label: 'ML Weekly Retrain', cronPattern: '0 5 * * 0', graceMinutes: 390, critical: false },
+  { jobName: 'ml-weekly-retrain', label: 'ML Weekly Retrain', cronPattern: CRON['ml-weekly-retrain'], graceMinutes: 390, critical: false },
   // Queue id kept as '-monthly' deliberately: renaming a BullMQ queue would orphan its
   // repeatable-job key and monitor state. As of 2026-07-31 the ratios step is WEEKLY (every
   // Saturday); only working_capital + mf_stock_holdings remain first-Saturday-only.
@@ -235,8 +231,8 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // graceMinutes 270 -> 290: 2026-12-12 added mc_quarterly_estimates_fetcher.py (10min budget, measured 2m26s)
   // and the 10min moneycontrol_fetcher --seasonality step was never counted: +20min worst case.
   // cronPattern 30 12 * * 0 -> 30 0 * * 6 (2026-08-09): moved to 06:00 IST Saturday (early morning, ahead of the 07:30-11:30+ IST Saturday cluster)
-  { jobName: 'trendlyne-ratios-monthly', label: 'ET Ratios (weekly) + Corporate Actions/OHLCV Adjust (weekly) + Working Capital/MF Holdings/MC StockVitals History (monthly)', cronPattern: '30 0 * * 6', graceMinutes: 290, critical: false },
-  { jobName: 'dl-feature-refresh', label: 'DL Feature Refresh', cronPattern: '30 11 * * 1-5', graceMinutes: 90, critical: false },
+  { jobName: 'trendlyne-ratios-monthly', label: 'ET Ratios (weekly) + Corporate Actions/OHLCV Adjust (weekly) + Working Capital/MF Holdings/MC StockVitals History (monthly)', cronPattern: CRON['trendlyne-ratios-monthly'], graceMinutes: 290, critical: false },
+  { jobName: 'dl-feature-refresh', label: 'DL Feature Refresh', cronPattern: CRON['dl-feature-refresh'], graceMinutes: 90, critical: false },
 
   // ml-daily-ops (cron '20 13 * * 1-5', see queues.ts processMlDailyOps) writes each of its
   // StepTracker sub-steps as its OWN job_heartbeat row (see jobSteps.ts), so without entries
@@ -245,47 +241,47 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // drift-detector, ml-ensemble-incremental were spamming STALE every Sat/Sun despite running
   // fine on their last scheduled weekday). Grace is wider than the parent's 60min since these
   // run partway through an ~11-step chain that can itself run late via addJobWithCatchup.
-  { jobName: 'fii-dii-fetcher', label: 'ML Daily Ops: FII/DII Fetcher', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'fii-dii-history', label: 'ML Daily Ops: FII/DII Deep History', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'tickertape-deals', label: 'ML Daily Ops: Bulk/Block Deals (% of float)', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'finbert-scorer', label: 'ML Daily Ops: FinBERT Scorer', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'outcome-resolver-5d', label: 'ML Daily Ops: Outcome Resolver 5d', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'outcome-resolver-15d', label: 'ML Daily Ops: Outcome Resolver 15d', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'performance-tracker', label: 'ML Nightly Extras: Performance Tracker', cronPattern: '20 13 * * 1-5', graceMinutes: 420, critical: false },
+  { jobName: 'fii-dii-fetcher', label: 'ML Daily Ops: FII/DII Fetcher', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'fii-dii-history', label: 'ML Daily Ops: FII/DII Deep History', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'tickertape-deals', label: 'ML Daily Ops: Bulk/Block Deals (% of float)', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'finbert-scorer', label: 'ML Daily Ops: FinBERT Scorer', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'outcome-resolver-5d', label: 'ML Daily Ops: Outcome Resolver 5d', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'outcome-resolver-15d', label: 'ML Daily Ops: Outcome Resolver 15d', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'performance-tracker', label: 'ML Nightly Extras: Performance Tracker', cronPattern: CRON['ml-daily-ops'], graceMinutes: 420, critical: false },
   // critical: if this silently stops running, the enrichment half of the feature matrix goes
   // sparse again and every model trains on technicals alone without anything erroring.
-  { jobName: 'densify-feature-matrix', label: 'ML Daily Ops: Densify Feature Matrix', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: true },
+  { jobName: 'densify-feature-matrix', label: 'ML Daily Ops: Densify Feature Matrix', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: true },
   // critical: this is the only survivorship-free record of the traded universe. Every day it
   // misses is a day whose delisted names are gone for good from nse_universe_history.
-  { jobName: 'nse-bhavcopy-fetcher', label: 'ML Daily Ops: NSE Bhavcopy (PIT universe)', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: true },
+  { jobName: 'nse-bhavcopy-fetcher', label: 'ML Daily Ops: NSE Bhavcopy (PIT universe)', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: true },
   // critical: false -- dual-write validation phase (AF-20260903-01): Yahoo's own stock-refresh
   // write is still the authoritative EOD source, this only reconciles gaps/drift against it.
   // Not yet load-bearing enough to redden ml-daily-ops on its own if it fails.
-  { jobName: 'reconcile-stock-ohlcv', label: 'ML Daily Ops: Reconcile stock_ohlcv vs bhavcopy', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'ml-ensemble-incremental', label: 'ML Daily Ops: Ensemble Incremental', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'ml-ensemble-score', label: 'ML Daily Ops: Ensemble Score', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'drift-detector', label: 'ML Daily Ops: Drift Detector', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'reward-engine', label: 'ML Daily Ops: Reward Engine', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
+  { jobName: 'reconcile-stock-ohlcv', label: 'ML Daily Ops: Reconcile stock_ohlcv vs bhavcopy', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'ml-ensemble-incremental', label: 'ML Daily Ops: Ensemble Incremental', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'ml-ensemble-score', label: 'ML Daily Ops: Ensemble Score', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'drift-detector', label: 'ML Daily Ops: Drift Detector', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'reward-engine', label: 'ML Daily Ops: Reward Engine', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
   // rl-agent-update removed 2026-08-31 with rl_agent.py (no demonstrated edge; tables dropped).
-  { jobName: 'signal-type-stats', label: 'ML Daily Ops: Signal Type Stats', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'news-symbol-link', label: 'ML Daily Ops: News Symbol Link', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'event-triggers', label: 'ML Daily Ops: Event Triggers', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'breakout-classifier-train', label: 'ML Daily Ops: Breakout Classifier Train', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
+  { jobName: 'signal-type-stats', label: 'ML Daily Ops: Signal Type Stats', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'news-symbol-link', label: 'ML Daily Ops: News Symbol Link', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'event-triggers', label: 'ML Daily Ops: Event Triggers', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
+  { jobName: 'breakout-classifier-train', label: 'ML Daily Ops: Breakout Classifier Train', cronPattern: CRON['ml-daily-ops'], graceMinutes: 280, critical: false },
 
   // Same story for ml-weekly-retrain's (cron '0 5 * * 0') StepTracker sub-steps.
-  { jobName: 'ml-ensemble-train', label: 'ML Weekly Retrain: Ensemble Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
+  { jobName: 'ml-ensemble-train', label: 'ML Weekly Retrain: Ensemble Train', cronPattern: CRON['ml-weekly-retrain'], graceMinutes: 400, critical: false },
   // cs-ranker-train removed 2026-08-31: model deactivated (its 0.176 rank correlation was misread as
   // an AUC, retest AF-20261227-23) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
-  { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: '30 8 * * 0', graceMinutes: 180, critical: false },
+  { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: CRON['mover-study-weekly'], graceMinutes: 180, critical: false },
   // nt-live-filter-capture removed 2026-12-17 (AF-20261023-01): its table was never read.
 
   // job-digest (queues.ts '20 17 * * *', runs all 7 days)
-  { jobName: 'job-digest', label: 'Daily Job Digest (Telegram)', cronPattern: '20 17 * * *', graceMinutes: 60, critical: false },
+  { jobName: 'job-digest', label: 'Daily Job Digest (Telegram)', cronPattern: CRON['job-digest'], graceMinutes: 60, critical: false },
 
 
   // Second daily job-digest send (digests.jobs.ts '45 2 * * *' = 08:15 IST, added 2026-09-02):
   // pre-open morning digest under its own heartbeat so lateness is judged per schedule.
-  { jobName: 'job-digest-morning', label: 'Morning Job Digest (Telegram)', cronPattern: '45 2 * * *', graceMinutes: 60, critical: false },
+  { jobName: 'job-digest-morning', label: 'Morning Job Digest (Telegram)', cronPattern: CRON['job-digest-morning'], graceMinutes: 60, critical: false },
 
   // Stock-recommendation digest. Runs after unified-ranker ('0 17 * * 1-5' = 22:30 IST) so it
   // reads the freshly-built ranking. Critical: this is the user-facing output of the whole
@@ -296,7 +292,7 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // plus a 15-min make-up leg after a failed attempt -> ~18:18 worst case, all inside 17:10
   // + 90 = 18:40). The cron itself is deliberately unchanged -- a later fixed slot would just
   // re-create the race whenever the ranker runs long or the host wakes late.
-  { jobName: 'recommendations-digest', label: 'Daily Stock Recommendations (Telegram)', cronPattern: '10 17 * * 1-5', graceMinutes: 90, critical: true },
+  { jobName: 'recommendations-digest', label: 'Daily Stock Recommendations (Telegram)', cronPattern: CRON['recommendations-digest'], graceMinutes: 90, critical: true },
 
   // Pre-open brief (digests.jobs.ts '50 2 * * 1-5' = 08:20 IST): last night's ranking plus the
   // end-of-day accuracy scorecard and the frozen forward test's verdict. Critical for the same
@@ -304,8 +300,8 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // went silent for two weeks unnoticed. Own heartbeat so lateness is judged per schedule.
   // grace 45: the processor does no poll-waiting (its input is last night's ranking, already
   // committed), so a send that has not happened 45 min after the slot is a real failure.
-  { jobName: 'morning-brief', label: 'Pre-Open Stock Brief (Telegram)', cronPattern: '50 2 * * 1-5', graceMinutes: 45, critical: true },
+  { jobName: 'morning-brief', label: 'Pre-Open Stock Brief (Telegram)', cronPattern: CRON['morning-brief'], graceMinutes: 45, critical: true },
 
   // Formal daily wrapper around dataQualityChecks.ts's 25-check suite (2026-08-01).
-  { jobName: 'data-quality-daily', label: 'Daily Data-Integrity Report (Telegram)', cronPattern: '30 21 * * *', graceMinutes: 90, critical: true }, // 03:00 IST — moved out of the post-close peak (AF-20260917-24)
+  { jobName: 'data-quality-daily', label: 'Daily Data-Integrity Report (Telegram)', cronPattern: CRON['data-quality-daily'], graceMinutes: 90, critical: true }, // 03:00 IST — moved out of the post-close peak (AF-20260917-24)
 ];

@@ -40,7 +40,7 @@ External data providers
   -> Express/tRPC APIs and WebSocket -> the React application, Telegram, and chatbot surfaces
 ```
 
-Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21, 16:40 and 16:55 on 2026-12-28; crons in `jobRegistry.ts` are UTC and win
+Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21, 16:40 and 16:55 on 2026-12-28; crons in `jobSchedules.ts` are UTC and win
 over this summary):
 
 - **08:30-16:00 `technical-scan`, every 30 min.** It reads stored daily bars only, so an in-session scan
@@ -185,7 +185,7 @@ against its own session's universe, every miss gets one cause (`call_attribution
   (`as_of.logical_trading_date()`, never `date.today()` — post-close jobs routinely finish after IST
   midnight), respect exchange calendars and source availability, and prevent future information from
   leaking into historical features or evaluations. A missing or stale value is not automatically zero.
-  Cron expressions in `queues.ts` / `jobRegistry.ts` are **UTC** (IST = UTC+5:30).
+  Cron expressions in `jobSchedules.ts` are **UTC** (IST = UTC+5:30).
 - **Do not re-merge deliberately separated jobs, or revive retired ones without evidence:** the DL
   retrain (`dl-retrain-weekly`) ran on a different day from `ml-weekly-retrain` because together they
   exhausted host memory. DL inference and retraining were retired on 2026-11-11 (AF-20261111-01):
@@ -217,7 +217,7 @@ against its own session's universe, every miss gets one cause (`call_attribution
 | Repository rules and definition of done | `CLAUDE.md`, `AGENTS.md` |
 | Current UI routes and pages | `src/v1/V1Routes.tsx`, `src/App.tsx` |
 | Current API surface | `src/server/router.ts`, `src/server/routers/` |
-| Job schedules and runtime behavior | `src/server/queues.ts`, `src/server/jobs/`, `src/server/jobRegistry.ts` |
+| Job schedules and runtime behavior | `src/server/jobSchedules.ts` (every job's time), `src/server/queues.ts`, `src/server/jobs/`, `src/server/jobRegistry.ts` |
 | Database schema and drift | `db/schema.postgres.sql`, `npm run schema:drift` |
 | Stock identity and provider mapping | `nse_stocks` and `stock_master` production readbacks alongside `src/data/stocklist.ts` and `src/server/stockMapping.ts`; verify the specific mapping |
 | Canonical scoring and signal contracts | `.claude/rules/scoring-authority.md`, `src/server/unified_ranker.py` |

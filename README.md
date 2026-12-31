@@ -165,7 +165,7 @@ Visual dashboard for all Python pipeline scripts. Per-script status (Never / Run
 
 Scripts tracked:
 
-> The main jobs only, times in IST. `src/server/jobRegistry.ts` holds every job (its cron patterns are UTC) and wins over this table.
+> The main jobs only, times in IST. `src/server/jobSchedules.ts` holds every job's time (in UTC) and wins over this table.
 
 | Job | Schedule | Populates |
 |---|---|---|
