@@ -1,4 +1,4 @@
-# Do futures and options changes, or popular combinations of our data, predict price moves? Pre-registration (AF-20261231-10)
+# Do futures and options changes, or popular combinations of our data, predict price moves? Pre-registration (AF-20261231-11)
 
 Written 2026-12-31 16:30 IST, committed with the script before any real return was joined to any signal below. Owner's requests, 2026-12-31: link the change in F&O data with
 the price of the stock and of the index; and take the strategies published on the web for combining data, and see whether our data gives a few with an edge.
