@@ -103,7 +103,7 @@ src/
 src/server/
   router.ts          pure mergeRouters of routers/*.ts — procedures live in routers/
   dbAsync.ts         → pgClient.ts   the Postgres facade
-  queues.ts          BullMQ definitions + cron schedules (jobs/*.jobs.ts, jobRegistry.ts)
+  queues.ts          BullMQ definitions (jobs/*.jobs.ts); every job's time is in jobSchedules.ts
   cacheService.ts    Redis → in-memory fallback
   dataQualityChecks.ts   freshness/coverage checks, daily cron + Telegram
   *.py               fetchers + ML engines/backfills — canonical ranker is unified_ranker.py

@@ -184,15 +184,18 @@ class Lineage:
         self.columns = {f"{r[0].split('.')[0]}.{c}": sources(r[1], r[0]) for r in s["columns"]["rows"] for c in r[0].split(".", 1)[1].split(",")}
         self.used = [(*r[0].split(".", 1), r[1]) for r in s["used"]["rows"]]
         self.retired = {r[0]: f"{r[1]}, removed in commit {r[2]}" for r in s["retired_keys"]["rows"]}
+        times = text_of("jobSchedules.ts")
+        crons = dict(re.findall(r"^  '([\w-]+)': '([^']+)',", times.split("const MINUTE")[0], re.M))
+        every = {k: int(n or 1) * (60 if u == "HOUR" else 1) for k, n, u in re.findall(r"^  '([\w-]+)': \{ every: (?:(\d+) \* )?(MINUTE|HOUR)", times, re.M)}
         reg = text_of("jobRegistry.ts")
         self.jobs = {}
         for m in re.finditer(r"jobName: '([^']+)'([^\n]*(?:\n(?!\s*\{ ?jobName)[^\n]*){0,3})", reg):
-            c, e = re.search(r"cronPattern: '([^']+)'", m[2]), re.search(r"everyMs: (\d+) \*", m[2])
-            self.jobs[m[1]] = cron_text(c[1]) if c else ("Intraday/Live", f"every {e[1]} min") if e else ("Event-driven", "on demand")
-        for name, cron, f in s["crons"]["rows"]:
-            if f"'{cron}'" not in text_of(f):
-                raise SystemExit(f"lineage: cron {cron!r} is not in {f}")
-            self.jobs[name] = cron_text(cron)
+            c, e = re.search(r"cronPattern: CRON\['([^']+)'\]", m[2]), re.search(r"everyMs: EVERY\['([^']+)'\]", m[2])
+            self.jobs[m[1]] = cron_text(crons[c[1]]) if c else ("Intraday/Live", f"every {every[e[1]]} min") if e else ("Event-driven", "on demand")
+        for name, job in s["crons"]["rows"]:
+            if job not in crons:
+                raise SystemExit(f"lineage: {job!r} is not in jobSchedules.ts")
+            self.jobs[name] = cron_text(crons[job])
         self.runs = collections.defaultdict(list)
         for f, js in s["jobs"]["rows"]:
             for j in js.split(", "):

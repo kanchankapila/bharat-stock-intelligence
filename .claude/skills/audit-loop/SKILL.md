@@ -71,7 +71,7 @@ stopped at N instances when a static check immediately found N+4 more.
 
   Both entries are in `bugs-monitoring.md`. Confirm both checks are PASSing and read their
   `detail` — a rate that has drifted off its recorded baseline is a finding even while passing.
-- **Jobs** — every BullMQ registration in `queues.ts`/`jobs/*.jobs.ts` and every cron mirror has a
+- **Jobs** — every BullMQ registration in `queues.ts`/`jobs/*.jobs.ts` (times: `jobSchedules.ts`) has a
   `job_heartbeat` row with `last_success_at` recent relative to its own cadence, and its skip path
   (if any) does not fall through to the same "completed" handler a real run uses
   (`bugs-data-layer.md`'s skip-as-success class — recurred 6 times, once on the *shared*
