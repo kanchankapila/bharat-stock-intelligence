@@ -3,13 +3,14 @@ import { trpc } from '../lib/trpc';
 import { breakEvenWinRate, stockFindings, type Finding } from '../lib/findings';
 import type { PlanLedger } from '../lib/callState';
 import { debtToEquityRatio } from '../lib/format';
+import { dividendText } from '../lib/keyMetrics';
 import { C, ChartPanel, Legend, PanelState, istDate, signedPct } from './charts/kit';
 import { inr } from './charts/market';
 import { LabelledLines, OddsBar, PartsBar, PlanCandles, RangeBar, ScoreHistory, type Bar } from './charts/stock';
 import { plainRating } from '../lib/shortlist';
 
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
-const LENGTH: Record<string, string> = { INTRADAY: 'one day', SWING: 'about a week', POSITIONAL: 'up to three weeks' };
+const LENGTH: Record<string, string> = { SWING: 'about a week', POSITIONAL: 'up to three weeks' };
 const n = (v: unknown): number | null => { const x = typeof v === 'string' && v.trim() ? Number(v) : typeof v === 'number' ? v : NaN; return Number.isFinite(x) ? x : null; };
 const day = (d: unknown) => new Date(String(d)).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long' });
 
@@ -54,7 +55,8 @@ export function StockSummary({ symbol, name }: { symbol: string; name: string })
   const isBuy = /Buy/.test(unified?.classification ?? '');
   const [stop, target, target2, low, high] = ['stop_loss', 'target_1', 'target_2', 'entry_zone_low', 'entry_zone_high'].map(k => n(unified?.[k]));
   // Cash shares cannot be sold short overnight, so only a Buy has a plan to follow.
-  const plan = isBuy && stop != null && target != null ? { stop, target, entryLow: low, entryHigh: high } : null;
+  const sameDay = isBuy && unified?.timeframe === 'INTRADAY';
+  const plan = isBuy && !sameDay && stop != null && target != null ? { stop, target, entryLow: low, entryHigh: high } : null;
   const current = timelineQ.data?.plans?.[0] as any;
   const ended = plan && current?.firstTouch?.result === 'SL' ? `The price reached the stop on ${day(current.firstTouch.date)}, so this plan is over.`
     : plan && current?.firstTouch?.result === 'T1' ? `The price reached the first target on ${day(current.firstTouch.date)}, so this plan is over.`
@@ -93,7 +95,7 @@ export function StockSummary({ symbol, name }: { symbol: string; name: string })
   const keys: Array<[string, string]> = [
     ['P/E, trailing', f1(fund?.trailing_pe)], ['P/E, next year', f1(fund?.forward_pe)], ['Price to book', f1(fund?.price_to_book, 2)],
     ['Return on equity', n(fund?.return_on_equity) != null ? `${(n(fund.return_on_equity)! * 100).toFixed(1)}%` : '—'],
-    ['Earnings growth', n(fund?.earnings_growth) != null ? signedPct(n(fund.earnings_growth)! * 100, 1) : '—'], ['Dividend yield', f1(fund?.dividend_yield, 2, '%')],
+    ['Earnings growth', n(fund?.earnings_growth) != null ? signedPct(n(fund.earnings_growth)! * 100, 1) : '—'], ['Dividend yield', dividendText(fund) ?? '—'],
     ['Market value', n(fund?.market_cap) != null ? `₹${Math.round(n(fund.market_cap)! / 1e7).toLocaleString('en-IN')} cr` : '—'], ['Delivered volume', f1(tech?.delivery_pct, 1, '%')],
   ];
   const levels: Array<[string, string, string]> = plan ? [
@@ -115,7 +117,7 @@ export function StockSummary({ symbol, name }: { symbol: string; name: string })
         </ChartPanel>
         <ChartPanel title="The plan" note={!plan ? undefined : current?.valid_until ? `Hold for ${LENGTH[unified?.timeframe] ?? 'a limited time'}, until ${day(current.valid_until)}.` : undefined}>
           {rankLoading ? <PanelState loading empty="" height={240} /> : !plan ? (
-            <p className="text-[15px] text-slate-400">{unified?.classification ? `There is no plan, because the stock is rated ${plainRating(unified.classification)}. Only a Buy comes with an entry, a stop and a target.` : 'There is no plan, because the stock is not in our latest ranking.'}</p>
+            <p className="text-[15px] text-slate-400">{sameDay ? 'There is no plan to follow. This is a same-day call, and we stopped showing those because they lost more than random stocks.' : unified?.classification ? `There is no plan, because the stock is rated ${plainRating(unified.classification)}. Only a Buy comes with an entry, a stop and a target.` : 'There is no plan, because the stock is not in our latest ranking.'}</p>
           ) : <>
             {ended && <p role="status" className="mb-4 rounded-lg bg-amber-950 text-amber-300 px-3.5 py-2.5 text-sm font-medium">{ended}</p>}
             <table className="w-full text-[15px]"><tbody>

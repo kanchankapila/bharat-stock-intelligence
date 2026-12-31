@@ -1,3 +1,4 @@
+import { NOT_SAME_DAY_SQL } from '../../lib/shortlist';
 import { z } from "zod";
 import { dbGet, dbAll, dbRun } from "../dbAsync";
 import { fetchMCScreener } from "../moneycontrol";
@@ -364,7 +365,7 @@ export const screenersRouter = router({
         [latest]
       );
 
-      const conditions = ['CAST(computed_at AS TEXT) = ?', 'bullish_screener_count >= ?', 'unified_score >= ?'];
+      const conditions = ['CAST(computed_at AS TEXT) = ?', NOT_SAME_DAY_SQL, 'bullish_screener_count >= ?', 'unified_score >= ?'];
       const params: (string | number)[] = [latest, input.minBullishScreeners, input.minUnifiedScore];
       if (input.excludeBearishSignals) {
         conditions.push('bearish_screener_count = 0');

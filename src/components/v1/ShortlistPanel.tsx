@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { trpc } from '../../lib/trpc';
 import { cn } from '../../lib/utils';
-import { SHORTLIST_NAME, rankLabel, recordLine } from '../../lib/shortlist';
+import { NO_OTHER_PICKS, SHORTLIST_NAME, rankLabel, recordLine } from '../../lib/shortlist';
 import { marketHoursRefetchInterval } from '../../lib/timeFormat';
 import type { Shortlist, ShortlistPlace } from '../../server/shortlist';
 import { ChartPanel, PanelState, signedPct } from '../charts/kit';
@@ -85,14 +85,14 @@ function PlacesTable({ groups, closes, detailed, onSelectStock }: {
 /** The Shortlist as every page shows it (AF-20261231-03). `detailed` adds the entry range and the reason each stock ranked. */
 export function ShortlistPanel({ onSelectStock, detailed, action }: { onSelectStock?: (symbol: string) => void; detailed?: boolean; action?: React.ReactNode }) {
   const { data, isLoading, isError } = useShortlist();
-  const list = data as (Shortlist & { sameDay: any[] }) | undefined;
-  const places = list?.places ?? [], sameDay = list?.sameDay ?? [];
+  const list = data as Shortlist | undefined;
+  const places = list?.places ?? [];
   const symbols = places.map(p => p.symbol);
   const { data: closes } = trpc.getRecentCloseSeries.useQuery({ symbols, days: 40 }, { staleTime: 30 * 60_000, refetchOnWindowFocus: false, enabled: symbols.length > 0 });
   return (
     <ChartPanel
       title={list?.session ? `${SHORTLIST_NAME}, for ${longDate(list.session)}` : SHORTLIST_NAME}
-      note={<>At most 10 stocks, the same here, on the home page, Alpha, Best Picks and Telegram. Each stays until its stop, its target or its last session. It is a place to start looking, not a forecast. {list && recordLine(list.record)}</>}
+      note={<>At most 10 stocks, the same here, on the home page, Alpha, Best Picks and Telegram. Each stays until its stop, its target or its last session. It is a place to start looking, not a forecast. {NO_OTHER_PICKS} {list && recordLine(list.record)}</>}
       action={action}
     >
       {list && !list.upToDate && (
@@ -105,21 +105,6 @@ export function ShortlistPanel({ onSelectStock, detailed, action }: { onSelectSt
           groups={[{ title: 'New today', places: places.filter(p => p.isNew) }, { title: 'Still running', places: places.filter(p => !p.isNew) }]} />
       ) : !list || list.session ? <PanelState loading={isLoading} error={isError} empty="No stock is on the list." height={160} /> : null}
 
-      {sameDay.length > 0 && (
-        <section className="mt-6" aria-label="Same-day calls">
-          <h3 className="text-[15px] font-bold text-ink">Today only: same-day calls</h3>
-          <p className="text-[13px] text-slate-400">Not part of the list. They end at the close, and their prices are from the previous close.</p>
-          <ul className="mt-2">
-            {sameDay.map((p: any) => (
-              <li key={p.symbol} className="py-2 border-t border-slate-800 text-[15px]">
-                <button type="button" onClick={() => onSelectStock?.(p.symbol)} className="font-bold text-ink hover:text-indigo-400 hover:underline">{p.symbol}</button>
-                <span className="text-slate-400"> · {rankLabel(p.rank, p.of)}{p.entry != null && ` · entry ₹${inr(p.entry)}`}{p.stopLoss != null && ` · stop ₹${inr(p.stopLoss)}`}{p.target != null && ` · target ₹${inr(p.target)}`}</span>
-                {p.executionWarning && <span className="block text-[13px] text-rose-400">{p.executionWarning}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <Link to="/signal-report-card" className="mt-4 inline-block text-sm font-semibold text-indigo-400 hover:underline">How our lists have done</Link>
     </ChartPanel>
   );

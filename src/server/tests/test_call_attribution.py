@@ -78,7 +78,7 @@ def test_exdate_inside_the_hold_is_an_event_but_the_signal_day_is_not():
 def test_stop_study_reports_the_dip_most_winners_survived():
     att = pd.DataFrame({"cause": ["HIT"] * 10 + ["WRONG_PICK"], "date": pd.Timestamp("2026-11-02"),
                         "excess": [0.01] * 10 + [-0.02], "regime": "SIDEWAYS", "adt_band": "50cr+", "sector": "IT",
-                        "mae": [-0.01 * k for k in range(1, 11)] + [-0.2], "stop_dist": -0.03, "fwd": 0.0, "base_hit": 0.5,
+                        "mae": [-0.01 * k for k in range(1, 11)] + [-0.2], "stop_dist": -0.03, "fwd": 0.0, "base_hit": 0.5, "u": 0.0, "base_won": 0.5,
                         "excess_2h": np.nan, "idio": 0.0, "base_miss_lag": 0.8})
     st = CA.summarise(att, 5, COST)["stops"]
     # Winner dips are -1%..-10%: 80% of them dipped no deeper than ~-8.2% (the 20th percentile of MAE; the 80th,
@@ -150,16 +150,31 @@ def test_every_row_carries_the_random_pick_rate_of_its_own_session():
 
 def test_the_random_rate_is_averaged_per_date_not_pooled():
     att = pd.DataFrame({"date": pd.to_datetime(["2026-11-02"] * 9 + ["2026-11-03"]), "cause": ["HIT"] * 9 + ["WRONG_PICK"],
-                        "excess": 0.0, "fwd": 0.0, "base_hit": [0.6] * 9 + [0.2]})
+                        "excess": 0.0, "fwd": [0.02] * 9 + [-0.02], "u": [0.01] * 9 + [0.0], "base_hit": [0.6] * 9 + [0.2],
+                        "base_won": [0.7] * 9 + [0.1]})
     o = CA._bucket_stats(att, 5, COST)
     assert o["hit_rate"] == 0.9                       # pooled, unchanged for existing readers
     assert o["hit_rate_per_date"] == 0.5 and round(o["random_hit_rate"], 9) == 0.4 and round(o["lift"], 9) == 0.1
+    # Money and win rate the same way: the day with nine calls weighs no more than the day with one.
+    assert round(o["mean_net_return_pct"], 9) == -0.5 and round(o["random_net_return_pct"], 9) == 0.0
+    assert o["win_rate"] == 0.5 and round(o["random_win_rate"], 9) == 0.4
+
+
+def test_the_random_win_rate_is_the_share_of_the_universe_that_made_money():
+    p = pd.DataFrame({"date": 1, "sector": "IT", "fwd_5": [0.03, 0.006, 0.004, -0.02, np.nan]})
+    CA._add_benchmarks(p, "fwd_5", "date", COST)
+    assert p["base_won"].iat[0] == 0.5                # 3.0% and 0.6% clear the 0.50% cost; 0.4% does not
+
+
+def test_each_buy_is_graded_over_its_own_plan():
+    att = pd.DataFrame({"timeframe": ["SWING", "POSITIONAL", "LONG_TERM", "INTRADAY", None], "symbol": list("ABCDE")})
+    assert {h: "".join(CA.on_plan(att, h)["symbol"]) for h in (5, 15, 21, 63)} == {5: "A", 15: "BC", 21: "ABC", 63: "ABC"}
 
 
 def test_misses_whose_longer_window_is_open_are_counted_not_blamed():
     """At 63 sessions no 126-session window has closed, so TOO_SLOW cannot be told from WRONG_PICK."""
     att = pd.DataFrame({"date": pd.Timestamp("2026-11-02"), "cause": ["HIT", "WRONG_PICK", "WRONG_PICK", "TOO_SLOW"],
-                        "excess": [0.1, -0.1, -0.1, -0.1], "excess_2h": [np.nan, np.nan, -0.1, 0.1], "fwd": 0.0, "base_hit": 0.5,
+                        "excess": [0.1, -0.1, -0.1, -0.1], "excess_2h": [np.nan, np.nan, -0.1, 0.1], "fwd": 0.0, "base_hit": 0.5, "u": 0.0, "base_won": 0.5,
                         "idio": [0.1, -0.1, 0.1, -0.1], "base_miss_lag": 0.8, "regime": "BULL", "adt_band": "50cr+", "sector": "IT",
                         "mae": np.nan, "stop_dist": np.nan})
     s = CA.summarise(att, 21, COST)
@@ -275,7 +290,7 @@ def test_traded_value_is_hidden_for_calls_the_frozen_liquid_hold_test_will_judge
     att = _separable()
     att["adt_band"], att["date"] = ">=50cr", pd.bdate_range("2026-11-02", periods=30).repeat(40)
     att = att.assign(adt=att["unified_score"], excess=0.0, fwd=0.0, base_hit=0.5, excess_2h=0.0, idio=0.0, base_miss_lag=0.5,
-                     mae=np.nan, stop_dist=np.nan)
+                     mae=np.nan, stop_dist=np.nan, u=0.0, base_won=0.5, timeframe="SWING")
     old = att[att["date"] < "2026-12-01"]
     late = att.assign(date=att["date"] + pd.Timedelta(days=56))
     both = pd.concat([old, late])

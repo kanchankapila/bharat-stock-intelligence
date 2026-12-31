@@ -153,7 +153,7 @@ export async function processRecommendationsDigest(job?: { data?: { force?: bool
     }
   }
   const { sendRecommendationsDigest } = await import('../telegramRecommendations');
-  const res = await sendRecommendationsDigest({ engineIntraday: 'none' });
+  const res = await sendRecommendationsDigest();
   if (!res.sent && res.picks > 0) {
     // Picks existed but Telegram rejected the send -- fail loudly so the heartbeat marks
     // it failed rather than reporting success on a digest nobody received.

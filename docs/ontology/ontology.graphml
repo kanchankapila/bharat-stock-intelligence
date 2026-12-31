@@ -1073,7 +1073,7 @@
     </node>
     <node id="table:call_attribution">
       <data key="kind">table</data>
-      <data key="label">Why each published Buy hit or missed</data>
+      <data key="label">How each published Buy did, and why the misses missed</data>
       <data key="entity">SignalOutcome</data>
       <data key="grain">(symbol, call_session, horizon)</data>
       <data key="cadence">daily</data>

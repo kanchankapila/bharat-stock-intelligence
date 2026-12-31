@@ -33,6 +33,7 @@ def test_db(pg_conn, monkeypatch):
             revenue_growth REAL, earnings_growth REAL, debt_to_equity REAL,
             market_cap REAL, piotroski_f_score INTEGER, dividend_yield REAL
         );
+        CREATE TABLE v_dividend_yield(symbol TEXT PRIMARY KEY, regular_pct REAL, special_pct REAL);
         CREATE TABLE stock_scores (
             symbol TEXT, timeframe TEXT, score REAL, confidence REAL,
             classification TEXT, top_domain TEXT,
@@ -76,6 +77,7 @@ def test_db(pg_conn, monkeypatch):
         ("INFY", "Infosys Ltd", "IT", "Software"),
         ("HDFCBANK", "HDFC Bank", "Banking", "Private Bank"),
     ])
+    conn.execute("INSERT INTO v_dividend_yield VALUES ('INFY', 3.1, 0.8)")
     conn.executemany("INSERT INTO stock_fundamentals VALUES (?,?,?,?,?,?,?,?,?,?)", [
         ("INFY", 22.5, 4.2, 0.35, 0.12, 0.15, 10.0, 750000000000, 8, 2.5),
         ("HDFCBANK", 18.0, 3.1, 0.165, 0.08, 0.10, 50.0, 1200000000000, 7, 1.2),
@@ -129,6 +131,12 @@ def test_debt_to_equity_is_served_as_a_ratio_not_the_stored_percent(test_db):
     assert get_stock_fundamentals("INFY", db_path=test_db)["debt_to_equity"] == pytest.approx(0.1)
     rows = filter_stocks_by_fundamentals(pe_lt=20.0, db_path=test_db)
     assert [r["debt_to_equity"] for r in rows if r["symbol"] == "HDFCBANK"] == [pytest.approx(0.5)]
+
+
+def test_dividend_yield_comes_from_declared_dividends_not_yahoo(test_db):
+    """AF-20261230-41: the regular and the special part are separate, and Yahoo's stored figure is not used."""
+    result = get_stock_fundamentals("INFY", db_path=test_db)
+    assert (result["dividend_yield"], result["special_dividend_yield"]) == (pytest.approx(3.1), pytest.approx(0.8))
 
 
 def test_get_stock_fundamentals_unknown_symbol_returns_none(test_db):

@@ -5,6 +5,7 @@ import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { DASH, ago, frac, n0, num, parseJson, pct, price, prob, rupees, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { debtToEquityRatio } from '../../lib/format';
+import { dividendText } from '../../lib/keyMetrics';
 import { headlinePrice } from '../lib/headlinePrice';
 import {
   buildTradePlan,
@@ -564,7 +565,7 @@ function FundamentalsTab({ sym, q }: { sym: string; q: any }) {
     ['Operating margin', q?.operating_margins, 'fraction'],
     ['Revenue growth', q?.revenue_growth, 'fraction'],
     ['Debt / equity', debtToEquityRatio(q?.debt_to_equity), 'x'],
-    ['Dividend yield', q?.dividend_yield, 'pct'],
+    ['Dividend yield', dividendText(q), 'text'],
     ['EPS (TTM)', q?.eps_ttm, 'x'],
     ['52W high', q?.fifty_two_week_high, 'price'],
     ['52W low', q?.fifty_two_week_low, 'price'],
@@ -583,6 +584,7 @@ function FundamentalsTab({ sym, q }: { sym: string; q: any }) {
                 <span className="text-[12px] text-mark-2">{r[0]}</span>
               ) },
               { key: 'v', header: 'Value', align: 'right', cell: (r: [string, unknown, string]) => {
+                if (r[2] === 'text' && r[1]) return <span className="tnum font-mono text-[11px] text-mark">{String(r[1])}</span>;
                 const n = num(r[1]);
                 if (n === null) return <span className="tnum font-mono text-[11px] text-mark-4">{DASH}</span>;
                 if (r[2] === 'rupees') return <span className="tnum font-mono text-[11px] text-mark">{rupees(n)}</span>;

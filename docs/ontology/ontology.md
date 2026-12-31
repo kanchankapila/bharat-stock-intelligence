@@ -2243,7 +2243,7 @@ Source: `call_attribution.cause`
 
 | notation | label | definition | broader |
 |---|---|---|---|
-| `HIT` | Hit | Net return beat the same-session liquid-universe mean. | — |
+| `HIT` | Beat the average stock | Return after costs beat the average liquid stock bought the same session. It can still have lost money. | — |
 | `UNFILLABLE` | Unfillable | Entry session traded at one price above the prior close (locked limit-up). | — |
 | `EVENT` | Event | A corporate-action ex-date fell inside the hold. | — |
 | `STOP_TOO_TIGHT` | Stop too tight | Stop touched, yet the hold beat the universe gross or the target came later. | — |
@@ -3727,7 +3727,7 @@ One row per published BUY / STRONG_BUY plan: entry, published stop, targets T1-T
 | `outcome` | `outcome` | label | target | NO | — |
 | `actual_return_pct` | `return_pct` | label | target | NO | — |
 
-### `call_attribution` — Why each published Buy hit or missed
+### `call_attribution` — How each published Buy did, and why the misses missed
 
 One row per published Buy / Strong Buy whose window has closed: next-open entry, forward and excess return vs the same-session liquid universe, path statistics (MAE/MFE, stop and target touches) and ONE primary miss cause.
 
