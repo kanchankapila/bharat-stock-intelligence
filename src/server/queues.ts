@@ -901,17 +901,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('avwap_features.py', [], 5 * 60_000)
     .catch(e => T.fail('avwap_features', e));
 
-  // OI net-change delta (day-over-day total OI % change from stock_options_oi) → oi_net_change_pct.
-  // Depends on pcr_fetcher.py having run earlier in this same daily ops cycle.
-  // 60s → 5min (AF-20260917-24): failed 2026-09-17; same batch-headroom floor as its siblings.
-  await runPython('oi_delta_features.py', [], 5 * 60_000)
-    .catch(e => T.fail('oi_delta_features', e));
-
-  // Sector-level F&O sentiment: aggregate stock_options_oi by sector → sector_fo_sentiment.
-  // Depends on pcr_fetcher.py (stock_options_oi) and iv_features (per-stock IV) having run.
-  await runPython('sector_fo_proxy.py', [], 60_000)
-    .catch(e => T.fail('sector_fo_proxy', e));
-
   // F&O rollover % and cost of carry from NSE bhavcopies → fno_rollover → technical_signals.
   // 3min → 6min (AF-20260917-24): the highest-consequence failure of the 2026-09-17 pool
   // collapse — this step dying left fno_rollover max(date) at 09-16 while every sibling table
@@ -1133,6 +1122,18 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // (next-month expiry chain), roughly doubling this script's request count.
   await runPython('stock_option_chain_fetcher.py', [], 6 * 60_000)
     .catch(e => T.fail('stock_option_chain_fetcher', e));
+
+  // OI net-change delta (day-over-day total OI % change from stock_options_oi) → oi_net_change_pct.
+  // Reads the option rows of both pcr_fetcher.py (20 stocks) and the step above (about 200) (AF-20261231-12).
+  // 60s → 5min (AF-20260917-24): failed 2026-09-17; same batch-headroom floor as its siblings.
+  await runPython('oi_delta_features.py', [], 5 * 60_000)
+    .catch(e => T.fail('oi_delta_features', e));
+
+  // Sector-level F&O sentiment: aggregate stock_options_oi by sector → sector_fo_sentiment.
+  // Reads the same rows, so it follows the same two steps.
+  await runPython('sector_fo_proxy.py', [], 60_000)
+    .catch(e => T.fail('sector_fo_proxy', e));
+
   // Re-run iv_features after stock chains so per-stock iv_rank reflects BS-computed ATM IV (not just index IV from pcr_fetcher).
   // 90s -> 5min (AF-20260919-01): measured 28.4s clean, but that left only ~3x headroom --
   // thin enough to clip under the same ml-daily-ops-window DB contention AF-20260917-24
@@ -1254,6 +1255,17 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // (strictly forward, capped by age, never backward, so it introduces no look-ahead).
   await T.run('densify-feature-matrix',
     () => runPython('densify_feature_matrix.py', [], 15 * 60_000));
+
+  // news_symbol_link (news_sentiment_items -> symbol index) was built as a ONE-TIME manual
+  // backfill on 2026-07-31 and never touched again -- 3,754+ articles published since (found
+  // 2026-08-06 while tracing why a real, correctly-tagged, 24h-old bullish CELLO catalyst
+  // never influenced its score) had zero linkage rows. The writer is idempotent
+  // (ON CONFLICT(news_id, symbol) DO NOTHING, no destructive rebuild in the normal case) and
+  // measured 29s uncontended against the live DB -- cheap enough to run nightly. It runs just before
+  // event_triggers.py, which counts news from this table (AF-20261231-13).
+  // No dataQualityChecks.ts entry needed: this is a derived index built entirely from two
+  // already-monitored tables (news_sentiment_items, nse_stocks), not a new external datasource.
+  await T.run('news-symbol-link', () => runPython('data_integrity_repair.py', ['--news-link'], 5 * 60_000));
 
   // Per-symbol EVENT triggers (screener exit-ratio, screener tenure, news attention). Runs
   // AFTER the screener syncs and the news cycles so exited_date and published_at are current
@@ -1377,17 +1389,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
 
   const { computeSignalTypeStats } = await import('./technicalSignalsService');
   await T.run('signal-type-stats', () => computeSignalTypeStats());
-
-  // news_symbol_link (news_sentiment_items -> symbol index) was built as a ONE-TIME manual
-  // backfill on 2026-07-31 and never touched again -- 3,754+ articles published since (found
-  // 2026-08-06 while tracing why a real, correctly-tagged, 24h-old bullish CELLO catalyst
-  // never influenced its score) had zero linkage rows. The writer is idempotent
-  // (ON CONFLICT(news_id, symbol) DO NOTHING, no destructive rebuild in the normal case) and
-  // measured 29s uncontended against the live DB -- cheap enough to run nightly, last in this
-  // chain so it picks up the day's full news-collection cycles (GNews runs up to every 6h).
-  // No dataQualityChecks.ts entry needed: this is a derived index built entirely from two
-  // already-monitored tables (news_sentiment_items, nse_stocks), not a new external datasource.
-  await T.run('news-symbol-link', () => runPython('data_integrity_repair.py', ['--news-link'], 5 * 60_000));
 
   // Everything the ranking does not read runs next, in its own job, so it cannot delay the ranking
   // or fail the run the ranking waits for.

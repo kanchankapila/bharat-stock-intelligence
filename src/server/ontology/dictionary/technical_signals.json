@@ -404,11 +404,11 @@
    "caveat": null
   },
   "oi_net_change_pct": {
-   "meaning": "Futures OI change.",
+   "meaning": "Change since the previous session in total open interest (calls plus puts) of the stock's nearest option expiry, same contract on both days.",
    "unit": "percent",
-   "terminology": "OI change",
+   "terminology": "option OI change",
    "reference": null,
-   "caveat": null
+   "caveat": "Blank on the day the chain moves to the next expiry, after a session whose chain was not collected, and for stocks without options. A blank is not a zero. Never forward-filled (AF-20261231-12)."
   },
   "eps_beat_last_q": {
    "meaning": "+1 beat, 0 inline, -1 miss last quarter.",

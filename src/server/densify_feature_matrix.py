@@ -90,6 +90,8 @@ NEVER_FILL = {
     'news_sentiment_score',
     # A deal happens on one day (AF-20261230-23): carried, one deal read as a new one every session for months.
     'block_deal_net_qty', 'block_deal_value_cr',
+    # A one-day change (AF-20261231-12): carried, about 197 of 218 stocks repeated the session before.
+    'oi_net_change_pct',
     'close', 'cmp', 'open', 'high', 'low', 'volume', 'change_pct',
     'entry_zone', 'stop_loss', 'targets', 'setup_quality', 'time_horizon',
     'enrichment_ffill_age_days',   # this script's own bookkeeping column
@@ -131,7 +133,7 @@ CARRY = {
     'mf_sector_flow_pct', 'mfi_tl', 'net_npa_pct', 'net_npa_to_advances', 'next_expiry_iv',
     'nim', 'non_int_income_earning_assets', 'np_growth_yoy_q', 'np_margin', 'np_per_branch',
     'np_per_employee', 'nt_max_pain_dist_pct', 'nt_oi_direction', 'nt_option_volume_log',
-    'nt_pcr', 'num_branches', 'oi_net_change_pct', 'op_expense_earning_assets',
+    'nt_pcr', 'num_branches', 'op_expense_earning_assets',
     'op_profit_earning_assets', 'osc_bull_frac', 'pb_pct_rank_252d', 'pe_pct_rank_252d',
     'pe_ttm', 'pe_vs_median_1yr', 'pivot_dist_pct_tl', 'pledge_chg_90d', 'pledge_chg_qoq',
     'pledge_pct', 'promoter_buy_90d_cr', 'promoter_chg_qoq', 'promoter_net_90d', 'promoter_pct',

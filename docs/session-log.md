@@ -13811,6 +13811,15 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). Owner approved running anyway (2027-01-01), before any return was read.
 - Result: corrected minus current -0.003% at 5 sessions (t -0.19), +0.020% at 10 (t 0.71). Bar not met; live score unchanged.
 
+## 2027-01-01 (Claude) - options and news steps run after their data (AF-20261231-12, AF-20261231-13)
+
+- In `ml-daily-ops` the option change, the sector ratio and the news count were each worked out minutes before their data was stored. The steps are moved, and `jobStepOrder.test.ts` has no known faults left.
+- Late September to December, the 20 stocks fetched early had right option changes; about 200 others held an old value copied forward. The order alone would not have fixed that: a filled-forward one-day change is wrong by definition, so the column is no longer filled.
+- The formula was wrong too: it compared two contracts on roll days and spanned missed sessions. Both are blank now.
+- Order of release matters: restart first, then the repair. The old fill step would refill the blanks the same night.
+- The live model barely uses either input: the largest move in a probability is 0.004 and the 50 highest stay the same. This repairs data; it is not an accuracy gain.
+- Trap: a stored "0% change" can be the vendor serving the previous session again. Both totals identical is a repeat, not a quiet day.
+
 ## 2027-01-01 (Claude) - what we stop showing and how a Buy is judged (AF-20270101-01, AF-20261230-41)
 
 The owner answered seven questions on the report "What happened to our Buys", yes to each.
