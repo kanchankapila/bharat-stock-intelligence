@@ -89,6 +89,11 @@ owner's decision.
 - Control gate, stated before the controls are run: the planted effect counts as found if `FIXED - CURRENT` has t 2 or more at both 5
   and 10 sessions; shuffled returns must give t within 2 of zero for both differences. Otherwise the real run is not made.
 
+**Correction (2027-01-01, after the run):** the previous-close match above could not have failed, because the panel builds that
+figure from the prior bar. Checked against NSE's raw previous close instead, on 1,826,409 liquid share-days with no recorded
+factor: it equals the prior raw close within 0.1% in 99.8% of cases (lowest year 2012, 98.6%), is never missing, and gives the
+same up/not-up answer in 99.96% (lowest 99.8%). The cause of the mismatches was not checked.
+
 ## Result (2027-01-01, one run, under the amendment): the fixes do NOT meet the bar. Live score unchanged.
 
 Controls first: planted 1% found (`FIXED - CURRENT` t 10.39 and 3.28); shuffled returns within 2 (t -0.02, +0.68, -1.74, +1.42).

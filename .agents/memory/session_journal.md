@@ -1187,3 +1187,6 @@ In this shared tree `git diff <branch> -- <file>` reports a file absent from the
 
 ## 2026-12-31 (Claude) - review decisions AF-20261230-27, -33, -35
 Weekly ensemble training without `--tune`; exit-policy training unscheduled; replacement model frozen for one look at 150 sessions. Details: `docs/session-log.md`.
+
+## 2027-01-01 (Claude) - score logic test (AF-20261231-16, PR 329)
+Three confluence logic fixes: no measurable difference, not adopted. A check that compares a value with one the harness derived from it cannot fail; check against the raw source. Details: `docs/session-log.md`.
