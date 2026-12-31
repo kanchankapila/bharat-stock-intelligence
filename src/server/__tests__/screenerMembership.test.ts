@@ -134,6 +134,24 @@ describe.each(PROVIDERS)('$source records who joined and left a list', (p) => {
     expect((await dbAll<{ n: number }>(p.stored, [LIST]))[0].n).toBe(12);
   });
 
+  // AF-20261231-14: the kept rows used to raise the bar for the next download, so a list with daily turnover only grew.
+  it('removes the kept rows once a second download confirms the shorter list', async () => {
+    const all = Array.from({ length: 24 }, (_, i) => `TST${String.fromCharCode(65 + i)}`);
+    await syncOn('12-01', all.slice(0, 12));
+    await syncOn('12-02', all.slice(12, 14));
+    await syncOn('12-03', all.slice(13, 16));
+    expect((await dbAll<{ n: number }>(p.stored, [LIST]))[0].n).toBe(3);
+  });
+
+  it('keeps the stored rows through repeated empty downloads, and clears them when the list has members again', async () => {
+    await syncOn('12-01', ['TSTA', 'TSTB']);
+    await syncOn('12-02', []);
+    await syncOn('12-03', []);
+    expect((await dbAll<{ n: number }>(p.stored, [LIST]))[0].n).toBe(2);
+    await syncOn('12-04', ['TSTB', 'TSTC']);
+    expect((await dbAll<{ n: number }>(p.stored, [LIST]))[0].n).toBe(2);
+  });
+
   it(p.emptyDownloadClosesAll ? 'closes every episode on an empty download' : 'records nothing on an empty download', async () => {
     await syncOn('12-01', ['TSTA', 'TSTB']);
     await syncOn('12-02', []);

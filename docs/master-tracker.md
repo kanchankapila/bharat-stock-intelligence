@@ -8,8 +8,8 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 17 |
+| Needs a user decision | 7 |
+| Deploy-pending (restart / migration needed) | 18 |
 | Calendar-blocked (waiting on elapsed time) | 61 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -38,7 +38,7 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (8)
+### Needs a user decision (7)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -48,10 +48,9 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`. Needs a user decision (two free checks to create). Recheck: 2027-01-11. Earlier: Needs a user decision: the owner creates two free checks and p… | 2027-01-11 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 | AF-20261230-27 | 2026-12-30 | EVIDENCE | measurement / replacement-model-against-todays-score | Open, calendar-blocked; no decision is waiting (2027-01-01, Claude: the owner agreed on 2026-12-31 to follow the model on paper). One look when 150 sessions from 2026-12-31 can be graded. Recheck: 2027-08-20. Earlier: O… | 2027-08-20 |
-| AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Open, needs a user decision: it changes list counts and the confluence score. Proposed: compare a download with the members open at the previous sync instead of the stored total, delete the leftovers after a backup, and… | 2027-01-09 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, needs a user decision (it edits production rows). Proposed: after a backup, close the 300 at 2026-11-05, delete the 157 stored rows, and lock the three labels as neutral in `screener_bias_overrides`. Recheck: 2027… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (17)
+### Deploy-pending (restart / migration needed) (18)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -72,6 +71,7 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-12 | 2026-12-31 | FIX | data-correctness / option-features-run-before-their-da… | Open, DEPLOY-PENDING (needs a restart of `bharat-server`, then the repair below). 2027-01-01 (Claude), owner said yes to building it: both steps now run just after `stock_option_chain_fetcher.py` and use `logical_write_… | 2027-01-09 |
 | AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). 2027-01-01 (Claude), owner said yes to building it: the link step now runs just before `event_triggers.py`. Stored counts of past days stay as they are. Recheck… | 2027-01-09 |
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
+| AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Open, DEPLOY-PENDING (needs the owner's yes: merge, then restart `bharat-server`, then the repair after a backup; the old rule rebuilds the leftovers if the repair runs first). 2027-01-01 (Claude): `keepsStoredMembers`… | 2027-01-09 |
 
 ### Calendar-blocked (waiting on elapsed time) (61)
 

@@ -1,9 +1,31 @@
 import { dbAll, dbTransaction } from './dbAsync';
 import { rowGroups, bulkUpsert } from './dbBulk';
+import { looksLikeFailedScrape } from './screenerSyncGuard';
 
 export type ScreenerSource = 'et_marketstats' | 'etnow' | 'moneycontrol' | 'trendlyne';
 
 const KEEPS_HISTORY_LOG: ReadonlySet<ScreenerSource> = new Set(['moneycontrol', 'trendlyne']);
+
+/**
+ * Whether a download is too short to trust, so the stored member rows of the list must stay. Call it before
+ * recordScreenerMembership.
+ *
+ * It is compared with the members of the last download, never with the stored rows: rows kept after one short
+ * download raised that count, so a list whose members change daily stayed blocked and only grew (AF-20261231-14).
+ * recordScreenerMembership closes the leavers of a short download too, so a second one like it is believed.
+ */
+export async function keepsStoredMembers(source: ScreenerSource, screenerId: string, storedCount: number, incomingCount: number): Promise<boolean> {
+  if (storedCount === 0) return false;
+  let keep = incomingCount === 0;
+  if (!keep) {
+    const open = await dbAll(
+      `SELECT DISTINCT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = ?`,
+      [screenerId, source]);
+    keep = looksLikeFailedScrape(open.length, incomingCount);
+  }
+  if (keep) console.warn(`[${source}] ${screenerId}: ${incomingCount} incoming, ${storedCount} stored: looks like a failed scrape; keeping stored rows`);
+  return keep;
+}
 
 /**
  * Record which stocks joined and left one vendor list, given everyone the vendor returned this time. The only

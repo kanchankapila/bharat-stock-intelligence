@@ -3,8 +3,8 @@ import { fetchETnowScreener } from './etnow';
 import { getSymbolFromMcsymbol } from './stockMapping';
 import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
-import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
-import { recordScreenerMembership } from './screenerMembership';
+import { observedSession } from './screenerSyncGuard';
+import { keepsStoredMembers, recordScreenerMembership } from './screenerMembership';
 
 export async function getETnowStockCount(): Promise<number> {
   try {
@@ -108,12 +108,9 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
         // Remove exits — one statement; the diff is bounded by a single screener's membership
         const existing = await tx.all<{ symbol: string }>(`SELECT symbol FROM etnow_screener_stocks WHERE screener_id = ?`,
           [screener.screener_id]);
-        const toRemove = looksLikeFailedScrape(existing.length, incomingSymbols.size)
+        const toRemove = await keepsStoredMembers('etnow', screener.screener_id, existing.length, incomingSymbols.size)
           ? []
           : existing.filter(r => !incomingSymbols.has(r.symbol));
-        if (existing.length && looksLikeFailedScrape(existing.length, incomingSymbols.size)) {
-          console.warn(`[ETNow] ${screener.screener_id}: ${incomingSymbols.size} incoming vs ${existing.length} stored looks like a failed scrape; keeping stored rows`);
-        }
         if (toRemove.length) {
           await tx.run(
             `DELETE FROM etnow_screener_stocks WHERE screener_id = ? AND symbol IN (${toRemove.map(() => '?').join(',')})`,

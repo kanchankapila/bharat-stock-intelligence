@@ -4,8 +4,8 @@ import { mcFetchJson } from './mcApiService';
 import { parseMcScannerDetailResponse } from './contracts/marketFeeds';
 import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
-import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
-import { recordScreenerMembership } from './screenerMembership';
+import { observedSession } from './screenerSyncGuard';
+import { keepsStoredMembers, recordScreenerMembership } from './screenerMembership';
 import fs from 'fs';
 import path from 'path';
 import { isIntradayScreener } from './trendlyneScreener';
@@ -311,12 +311,9 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       // Remove stocks no longer in screener — one statement; the diff is bounded by one screener's membership
       const existingRows = await dbAll<{ mcsymbol: string }>(`SELECT mcsymbol FROM moneycontrol_screener_stocks WHERE scan_id = ?`,
         [config.scanId]);
-      const toDelete = looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)
+      const toDelete = await keepsStoredMembers('moneycontrol', config.scanId, existingRows.length, incomingMcSymbols.size)
         ? []
         : existingRows.filter(r => !incomingMcSymbols.has(r.mcsymbol));
-      if (existingRows.length && looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)) {
-        console.warn(`[MC screener] ${config.scanId}: ${incomingMcSymbols.size} incoming vs ${existingRows.length} stored looks like a failed scrape; keeping stored rows`);
-      }
       if (toDelete.length) {
         await dbRun(
           `DELETE FROM moneycontrol_screener_stocks WHERE scan_id = ? AND mcsymbol IN (${toDelete.map(() => '?').join(',')})`,
