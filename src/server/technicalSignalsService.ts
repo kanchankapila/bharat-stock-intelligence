@@ -22,6 +22,7 @@ import { fetchDeliveryMap } from './deliveryFetcher';
 import { getAtrBarriers } from './atrBarriers';
 import { telegramService } from './telegramService';
 import { latestBarDate, isListedEquitySql } from './technicalSignalsDate';
+import { sendAlerts } from './unifiedSignalBroadcast';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1638,6 +1639,7 @@ export async function runTechnicalSignalScan(options: {
       enriched.push({ r, pcr_oi, pcr_vol, sector_ret_5d, sector_ret_21d });
     }
 
+    const alerts: SignalAlert[] = [];
     await dbTransaction(async (tx) => {
       for (const { r, pcr_oi, pcr_vol, sector_ret_5d, sector_ret_21d } of enriched) {
         // Skip if stock already has an ACTIVE signal in recommendation_log
@@ -1709,11 +1711,7 @@ export async function runTechnicalSignalScan(options: {
             r.signalScore,
             signalTs,
           ]);
-          try {
-            wsSignalService.broadcastNewSignal(scanAlert(r, w, signalTs));
-          } catch {
-            // broadcast is best-effort; never fail the scan
-          }
+          alerts.push(scanAlert(r, w, signalTs));
         }
 
         // recommendation_log is long-only (rec_type BUY/STRONG_BUY): w.recLog is null for a short setup.
@@ -1737,6 +1735,7 @@ export async function runTechnicalSignalScan(options: {
       }
     });
 
+    await sendAlerts(wsSignalService, alerts);
     console.log(`[SIGNALS] Upserted ${results.length} records for ${scanDate}`);
 
     if (results.length > 0) await sendTelegramSignals(results, scanDate);

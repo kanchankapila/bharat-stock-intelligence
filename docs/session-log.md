@@ -13734,3 +13734,11 @@ Over the 23 sessions from 2026-11-30, a fresh top 10 without same-day calls chan
 **Build notes.** Rebuild the list and its record each night from published plans, as `plan_ledger.py` does (`build_positions`, `random_picks`); no new table. Its protocol is frozen, so reuse its functions and do not edit it.
 `unified_recommendations_history` has no `timeframe` column; `unified_recommendations` has it (95 sessions on 2026-12-31). The browser's "New BUY signal" pop-up was not discussed; it is AF-20261231-02.
 Rejected: a fresh top 10 every day (too many changes to follow), no list at all, and filling empty places with weaker names.
+
+## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
+
+Five candidates, settled with the owner. Rebuilt: the job schedule list and the screener membership step. **Rejected, do not propose again without new evidence:**
+(1) A step list for the nightly job. Without its comments the job is already a plain ordered list, step times are already logged, and all seven runs of 22 to 30 December succeeded. A test of the order rules gives the safety without the risk.
+(2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
+(3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
+Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.

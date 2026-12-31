@@ -1,9 +1,14 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
+
+vi.mock('../liveQuotes', () => ({ loadLiveQuotes: async () => ({ quotes: new Map(), asOf: null, marketOpen: false }) }));
 
 const { dbRun } = await import('../dbAsync');
 const {
   fetchBroadcastablePicks,
   broadcastCanonicalPicks,
+  sendAlerts,
   getLatestUnifiedRecommendationsDay,
   resetBroadcastDedupForTests,
 } = await import('../unifiedSignalBroadcast');
@@ -18,6 +23,7 @@ const FAR_DAY = '2099-01-01';
 async function cleanup() {
   for (const s of TEST_SYMBOLS) {
     await dbRun('DELETE FROM unified_recommendations WHERE symbol = ?', [s]);
+    await dbRun('DELETE FROM nse_corporate_announcements WHERE symbol = ?', [s]);
   }
 }
 
@@ -27,12 +33,13 @@ async function seed(row: {
   conviction_level: string;
   unified_score: number;
   computed_at?: string;
+  valid_until?: string;
 }) {
   await dbRun(
     `INSERT INTO unified_recommendations
        (symbol, computed_at, regime, unified_score, conviction_level, classification,
-        entry_zone_low, target_1, stop_loss, trade_reasoning)
-     VALUES (?, ?, 'BULL', ?, ?, ?, ?, ?, ?, ?)`,
+        entry_zone_low, target_1, stop_loss, trade_reasoning, valid_until)
+     VALUES (?, ?, 'BULL', ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       row.symbol,
       row.computed_at ?? TODAY,
@@ -41,8 +48,16 @@ async function seed(row: {
       row.classification,
       100, 110, 95,
       'test reasoning',
+      row.valid_until ?? '2099-01-05T10:00:00Z',
     ],
   );
+}
+
+/** Makes a stock "do not enter": it announced a bonus today. */
+async function announceBonus(symbol: string) {
+  await dbRun(
+    `INSERT INTO nse_corporate_announcements (seq_id, symbol, category, summary, announced_at, disseminated_at)
+     VALUES (?, ?, 'Bonus', 'x', now(), now())`, [`bonus-${symbol}`, symbol]);
 }
 
 beforeEach(async () => {
@@ -74,6 +89,41 @@ describe('fetchBroadcastablePicks', () => {
     const idx1 = rows.findIndex((r) => r.symbol === 'ZZWSBROADCAST1');
     const idx2 = rows.findIndex((r) => r.symbol === 'ZZWSBROADCAST2');
     expect(idx2).toBeLessThan(idx1);
+  });
+
+  it('leaves out "do not enter" stocks and expired plans, and fills the list with the next pick (AF-20261231-02)', async () => {
+    const buy = { classification: 'Buy', conviction_level: 'A_HIGH', computed_at: FAR_DAY };
+    await seed({ ...buy, symbol: 'ZZWSBROADCAST1', unified_score: 90 });
+    await seed({ ...buy, symbol: 'ZZWSBROADCAST2', unified_score: 80, valid_until: '2026-01-02T10:00:00Z' });
+    await seed({ ...buy, symbol: 'ZZWSBROADCAST3', unified_score: 75 });
+    await announceBonus('ZZWSBROADCAST1');
+    expect((await fetchBroadcastablePicks(1)).map((r) => r.symbol)).toEqual(['ZZWSBROADCAST3']);
+  });
+});
+
+describe('sendAlerts', () => {
+  const alert = (symbol: string, signalType: string) => ({
+    type: 'new_signal' as const, symbol, timestamp: 't', source: 'technical_scan',
+    signal: { signalType, entryPrice: 100, targetPrice: 110, stopLoss: 95, confidence: 70, reasoning: '' },
+  });
+
+  it('drops a Buy in a "do not enter" stock and still sends a Sell in it (AF-20261231-02)', async () => {
+    await announceBonus('ZZWSBROADCAST1');
+    const got: string[] = [];
+    const sent = await sendAlerts(
+      { broadcastNewSignal: (a) => got.push(`${a.symbol} ${a.signal.signalType}`) },
+      [alert('ZZWSBROADCAST1', 'BUY'), alert('ZZWSBROADCAST1', 'SELL'), alert('ZZWSBROADCAST2', 'BUY')],
+    );
+    expect(got).toEqual(['ZZWSBROADCAST1 SELL', 'ZZWSBROADCAST2 BUY']);
+    expect(sent).toBe(2);
+  });
+
+  it('is the only way the AI and technical-scan senders reach the pop-up', () => {
+    for (const f of ['queues.ts', 'technicalSignalsService.ts']) {
+      const src = readFileSync(join(__dirname, '..', f), 'utf8');
+      expect(src.includes('broadcastNewSignal('), f).toBe(false);
+      expect(src.includes('await sendAlerts(wsSignalService'), f).toBe(true);
+    }
   });
 });
 

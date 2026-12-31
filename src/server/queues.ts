@@ -386,7 +386,8 @@ async function processAISignal(job: Job): Promise<void> {
   // Broadcast via WebSocket so the frontend gets a real-time alert
   try {
     const { wsSignalService } = await import('./websocketService');
-    wsSignalService.broadcastNewSignal({
+    const { sendAlerts } = await import('./unifiedSignalBroadcast');
+    await sendAlerts(wsSignalService, [{
       type: 'new_signal',
       symbol,
       timestamp: now,
@@ -400,7 +401,7 @@ async function processAISignal(job: Job): Promise<void> {
         confidence: quantConfidence,
         reasoning: analysis.reasoning ?? null,
       },
-    });
+    }]);
   } catch {
     // WebSocket is best-effort
   }
