@@ -12,6 +12,7 @@ import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
 import { getStockMapping, getStockMappingByTLId, getStockMappingByName } from './stockMapping';
 import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
+import { recordScreenerMembership } from './screenerMembership';
 import { getAtrBarriers, type Barriers } from './atrBarriers';
 import { cacheGet, cacheSet } from './cacheService';
 import { loadLiveQuotes } from './liveQuotes';
@@ -193,13 +194,6 @@ export async function saveScreenerStocksToDB(
     // Write errors propagate (AF-20261209-21): the sync loop counts them as failed screeners
     // instead of reporting the screener saved.
 
-    // Snapshot previous active symbols BEFORE delete
-    const prevSymbols = new Set<string>(
-      (await dbAll(`SELECT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = 'trendlyne'`, [screenerId]) as Array<{ symbol: string }>)
-        .map(r => r.symbol)
-        .filter(Boolean)
-    );
-
     const now = new Date().toISOString().slice(0, 10);
 
     // Trendlyne's own API declares stock_id as {"type":"number"} (live-verified 2026-08-09:
@@ -244,43 +238,8 @@ export async function saveScreenerStocksToDB(
     // number, not just Trendlyne's (see the 2026-08-04 screener_master memory).
     await dbRun(`UPDATE screener_master SET last_updated = ?, stocks_synced_at = ? WHERE scan_id = ? AND source = 'Trendlyne'`, [now, now, screenerId]);
 
-    // Diff patch: record entries/exits in screener_appearances
-    const today = new Date().toISOString().slice(0, 10);
-    const currentSymbols = new Set<string>(
-      stocks.map(rowSymbol).filter((s): s is string => !!s)
-    );
-
-    const entered = Array.from(currentSymbols).filter(s => !prevSymbols.has(s));
-    const exited  = Array.from(prevSymbols).filter(s => !currentSymbols.has(s));
-
-    // One instant for the whole batch: these rows are all observations from a single sync pass,
-    // so stamping each with its own `new Date()` would imply a precision the capture does not
-    // have. appeared_date stays date-only because it is part of the primary key -- see the
-    // 079_screener_appearances_appeared_at migration.
-    const appearedAt = new Date().toISOString();
-
-    if (entered.length > 0) {
-      await dbTransaction(async (tx) => {
-        for (const sym of entered) {
-          await tx.run(`INSERT OR IGNORE INTO screener_appearances (screener_id, source, symbol, appeared_date, appeared_at) VALUES (?, 'trendlyne', ?, ?, ?)`, [screenerId, sym, today, appearedAt]);
-          await tx.run(`INSERT OR IGNORE INTO screener_history_log (symbol, screener_id, entry_date, source) VALUES (?, ?, ?, 'trendlyne')`, [sym, screenerId, today]);
-        }
-      });
-    }
-
-    if (exited.length > 0) {
-      // One transaction: the next sync finds members through screener_appearances, so a stop between
-      // the two tables would leave the history row open for good (AF-20261224-62).
-      await dbTransaction(async (tx) => {
-        await tx.run(
-          `UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'trendlyne'`,
-          [today, screenerId, ...exited]
-        );
-        for (const sym of exited) {
-          await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE symbol = ? AND screener_id = ? AND exit_date IS NULL AND source = 'trendlyne'`, [today, sym, screenerId]);
-        }
-      });
-    }
+    // Built from every row, including the non-numeric ids the stock table skips: the symbol is still a member.
+    await recordScreenerMembership('trendlyne', screenerId, new Set(stocks.map(rowSymbol).filter((s): s is string => !!s)));
   } catch (error) {
     console.error(`❌ Error saving screener stocks to DB for ${screenerId}:`, error);
     throw error;

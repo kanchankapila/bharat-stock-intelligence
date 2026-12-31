@@ -1,9 +1,10 @@
 import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
 import { fetchETnowScreener } from './etnow';
 import { getSymbolFromMcsymbol } from './stockMapping';
-import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
+import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
+import { recordScreenerMembership } from './screenerMembership';
 
 export async function getETnowStockCount(): Promise<number> {
   try {
@@ -89,13 +90,6 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
 
       console.log(`    ✅ Fetched ${records.length} records`);
 
-      // Snapshot previous active symbols BEFORE delete
-      const prevSymbols = new Set<string>(
-        (await dbAll<{ symbol: string }>(`SELECT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = 'etnow'`,
-          [screener.screener_id]))
-          .map(r => r.symbol).filter(Boolean)
-      );
-
       // Upsert stocks, remove exits
       const today = new Date().toISOString().slice(0, 10);
       const currentSymbols = new Set<string>();
@@ -149,26 +143,7 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
       await dbRun(`UPDATE screener_master SET last_updated = ?, stocks_synced_at = ? WHERE scan_id = ? AND source = 'ETnow'`,
         [today, today, screener.screener_id]);
 
-      // Diff patch: record new appearances / exits
-      const entered = Array.from(currentSymbols).filter(s => !prevSymbols.has(s));
-      const exited  = Array.from(prevSymbols).filter(s => !currentSymbols.has(s));
-
-      if (entered.length > 0) {
-        // appeared_at records WHEN the sync saw it -- appeared_date is date-only and is the
-        // dedup key, so it cannot carry a time. Without this the intraday question ("enter at
-        // the moment of flagging, exit at the close") is unmeasurable; see the migration.
-        const appearedAt = new Date().toISOString();
-        // 4 bind params per row; the 'etnow' literal stays in the SQL (screenerAppearedAt.test.ts
-        // pins the source literal on the INSERT line).
-        const buildAppSql = (n: number) =>
-          `INSERT OR IGNORE INTO screener_appearances (screener_id, source, symbol, appeared_date, appeared_at) VALUES ${rowGroupsWith(n, "(?, 'etnow', ?, ?, ?)")}`;
-        await dbTransaction((tx) =>
-          bulkUpsert(tx, entered.map(s => [screener.screener_id, s, today, appearedAt]), 4, buildAppSql));
-      }
-      if (exited.length > 0) {
-        await dbRun(`UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'etnow'`,
-          [today, screener.screener_id, ...exited]);
-      }
+      await recordScreenerMembership('etnow', screener.screener_id, currentSymbols);
 
       // Small delay to avoid rate limiting
       await delay(800);
