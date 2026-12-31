@@ -3,6 +3,7 @@ Vendors are stubbed; the write tests use a throwaway schema (pg_db_conn), never 
 import csv
 import datetime as dt
 import gzip
+import sys
 
 import pytest
 
@@ -175,3 +176,17 @@ def test_a_history_dry_run_writes_nothing_and_the_write_leaves_the_old_rows(db, 
     with gzip.open(tmp_path / "before" / "X.csv.gz", "rt", newline="") as f:
         old = list(csv.DictReader(f))
     assert len(old) == 50 and {r["volume"] for r in old} == {"7"}
+
+
+def test_the_evening_run_settles_the_same_day_exits(db, monkeypatch):
+    """AF-20261228-09: replacing the bars alone left the exit price that 16:55 took from the old ones."""
+    monkeypatch.setattr(C, "fetch_upstox", lambda k, d: candles(D) + candles(D2))
+    monkeypatch.setattr(C, "connect", lambda: db)
+    monkeypatch.setattr(db, "close", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["intraday_day_check.py"])
+    db.execute("INSERT INTO unified_signals (symbol, signal_date, signal_generated_at, signal_source, signal_type, entry_price, "
+               "status, horizon_sessions, closed_at, exit_price, exit_reason) VALUES "
+               f"('X', '{D}T00:00:00+00:00', '{D}T14:40:00+05:30', 'screener', 'BUY', 100, 'EXPIRED', 0, '{D}', 118, 'TIME_EXIT')")
+    db.commit()
+    assert C.main() == 0
+    assert db.execute("SELECT exit_price FROM unified_signals").fetchone()[0] == 125

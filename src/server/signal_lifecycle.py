@@ -188,6 +188,40 @@ def run(conn, dry_run: bool = False, now=None) -> dict:
     return counts
 
 
+def settle_same_day_exits(conn, lo, hi, dry_run: bool = False) -> int:
+    """Close same-day signals again on their settled bars (AF-20261228-09); returns how many rows change.
+
+    At 16:55 the last bar of a stock without a closing auction still holds the vendor's copy of the official close, an
+    average of the last half hour. The exit is the last trade, or the auction price where there is an auction.
+    Rows closed on a later day than their own (one-off repairs up to 2026-10-01) follow another rule and stay."""
+    by_day = defaultdict(list)
+    for r in conn.execute("""
+            SELECT s.id, s.symbol, CAST(s.closed_at AS text), s.signal_generated_at, s.entry_price, s.target_price,
+                   s.stop_loss, s.status, s.exit_price, s.exit_reason
+            FROM unified_signals s
+            JOIN intraday_day_check k ON k.symbol = s.symbol AND k.trade_date = s.closed_at AND k.status = 'verified'
+            WHERE s.horizon_sessions = 0 AND s.closed_at BETWEEN ? AND ?
+              AND s.closed_at = (s.signal_date AT TIME ZONE 'Asia/Kolkata')::date
+              AND s.exit_reason IN ('STOP', 'TARGET', 'TIME_EXIT', 'TIME_EXIT_DAILY')
+              AND s.signal_generated_at IS NOT NULL""", (lo, hi)).fetchall():
+        by_day[r[2]].append(tuple(r))
+    updates = []
+    for day, rows in by_day.items():
+        bars = _load_bars(conn, day, sorted({r[1] for r in rows}))
+        for rid, sym, _, gen_at, entry, target, stop, *was in rows:
+            if sym not in bars:
+                continue
+            ts = gen_at if isinstance(gen_at, datetime) else datetime.fromisoformat(str(gen_at))
+            # A call made during the last bar has no later bar: it is still sold at that bar's close.
+            new = _close_intraday([b for b in bars[sym] if b[0] > ts] or bars[sym][-1:], target, stop, None, entry)
+            if (new[0], new[2]) != (was[0], was[2]) or was[1] is None or abs(new[1] - was[1]) >= 0.005:
+                updates.append((*new, rid))
+    if updates and not dry_run:
+        conn.executemany("UPDATE unified_signals SET status = ?, exit_price = ?, exit_reason = ? WHERE id = ?", updates)
+        conn.commit()
+    return len(updates)
+
+
 MEMBERSHIP_TABLES = ('trendlyne_screener_stocks', 'moneycontrol_screener_stocks',
                      'etnow_screener_stocks', 'et_marketstats_screener_stocks')
 

@@ -13742,3 +13742,9 @@ Five candidates, settled with the owner. Rebuilt: the job schedule list and the 
 (2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
 (3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
 Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
+
+## 2026-12-31 (Claude) - same-day exits are settled in the evening; no second source for the 16:00 bars (AF-20261228-09)
+
+Decided with the owner. "Sold at the end of the day" means the last trade, or the auction price where the stock has a closing auction. It is a price that could be had, and past grades already use it, so they stay comparable. Rejected: the last normal trade before 15:30 for every stock, which would mean grading the past again.
+**Rejected, do not propose again without a reader that needs it:** taking the 16:00 bars from Upstox. The bars are wrong for 451 of 780 stocks without an auction, but the evening check replaces them at about 19:30, before every grader, and nothing shown or scored reads them earlier.
+Trap: judge a last 15-minute bar against the last trade, never against the official close. For a stock without an auction the official close averages the last half hour, and MoneyControl and Yahoo both hand out that average as if it were a trade.

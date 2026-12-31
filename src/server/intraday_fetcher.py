@@ -473,8 +473,9 @@ def run(
         else:
             failed += 1
 
-    # Yahoo's last bar is not final at 16:00: on 2026-12-29 it still changed for 62 of 467 liquid stocks, by up to
-    # 4.45%, against 0 of 415 at MoneyControl (AF-20261228-09). So after the close MoneyControl is asked first for all.
+    # After the close MoneyControl is asked first for all: Yahoo overwrites its last bar with the official average close,
+    # MoneyControl adds that price as a bar of its own. Neither is the last trade; intraday_day_check.py settles the bars
+    # the same evening (AF-20261228-09).
     mc_first_for_all = _after_close()
 
     def _fetch_dual(symbol, idx, countback):

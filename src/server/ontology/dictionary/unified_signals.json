@@ -173,11 +173,11 @@
    "caveat": null
   },
   "exit_price": {
-   "meaning": "Exit price.",
+   "meaning": "Price the signal was closed at: the stop, the target, or at the end of the day the last trade (the auction price where the stock has a closing auction).",
    "unit": "INR",
    "terminology": "exit",
    "reference": null,
-   "caveat": null
+   "caveat": "Same-day signals (horizon_sessions = 0) are provisional from 16:55 until intraday_day_check.py settles them at about 19:30 the same evening."
   },
   "exit_reason": {
    "meaning": "STOP, TARGET, TIME_EXIT, NO_BARS...",

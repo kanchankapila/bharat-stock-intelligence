@@ -241,3 +241,54 @@ def test_withdraw_is_skipped_when_a_membership_table_is_empty():
     conn.execute("INSERT INTO unified_signals (id, symbol, signal_source, status, screener_tier1_count) "
                  "VALUES (1, 'GONE', 'technical', 'ACTIVE', 2)")
     assert sl.withdraw_lapsed_signals(conn, today=today) == 0
+
+
+def _settle_db():
+    conn = _db()
+    conn.executescript("CREATE TABLE intraday_day_check (symbol TEXT, trade_date DATE, status TEXT);")
+    # One 15:00 and one 15:15 bar per stock: the settled session ends at 98, the unsettled one had ended at 104.
+    for sym in ('AAA', 'UNCHECKED', 'LATER', 'SWING', 'LATE', 'STOPPED'):
+        for t, lo, c in (('15:00', 100, 101), ('15:15', 90 if sym == 'STOPPED' else 97, 98)):
+            conn.execute("INSERT INTO intraday_ohlcv VALUES (?,?,'15m',?,?,?,?)",
+                         (sym, f'2026-12-29T{t}:00+05:30', 101, 102, lo, c))
+        conn.execute("INSERT INTO intraday_day_check VALUES (?,'2026-12-29',?)",
+                     (sym, 'bad' if sym == 'UNCHECKED' else 'verified'))
+    for i, (sym, day, gen, h, why) in enumerate((
+            ('AAA', '2026-12-29', '14:40', 0, 'TIME_EXIT'), ('UNCHECKED', '2026-12-29', '14:40', 0, 'TIME_EXIT'),
+            ('LATER', '2026-12-28', '14:40', 0, 'STOP'), ('SWING', '2026-12-29', '14:40', 5, 'TIME_EXIT'),
+            ('LATE', '2026-12-29', '15:20', 0, 'TIME_EXIT'), ('STOPPED', '2026-12-29', '14:40', 0, 'TIME_EXIT'))):
+        conn.execute("INSERT INTO unified_signals (id,symbol,signal_date,signal_generated_at,signal_source,entry_price,"
+                     "target_price,stop_loss,status,horizon_sessions,closed_at,exit_price,exit_reason) "
+                     "VALUES (?,?,?,?,'screener',100,110,95,'EXPIRED',?,'2026-12-29',104,?)",
+                     (i, sym, f'{day}T00:00:00+00:00', f'{day}T{gen}:00+05:30', h, why))
+    conn.commit()
+    return conn
+
+
+def _exits(conn):
+    return {r[0]: (r[1], r[2], r[3]) for r in conn.execute(
+        "SELECT symbol, status, exit_price, exit_reason FROM unified_signals").fetchall()}
+
+
+def test_same_day_exits_take_the_settled_last_trade():
+    """AF-20261228-09: 16:55 closes on bars whose last price is a vendor's official average, not a trade."""
+    conn = _settle_db()
+    assert sl.settle_same_day_exits(conn, '2026-12-28', '2026-12-29') == 3
+    got = _exits(conn)
+    assert got['AAA'] == ('EXPIRED', 98, 'TIME_EXIT')
+    assert got['LATE'] == ('EXPIRED', 98, 'TIME_EXIT')            # called during the last bar: still sold at its close
+    assert got['STOPPED'] == ('FAILED', 95, 'STOP')               # the settled bars show a touch the first ones missed
+    assert sl.settle_same_day_exits(conn, '2026-12-28', '2026-12-29') == 0
+
+
+def test_settling_leaves_unchecked_later_day_and_multi_day_closes_alone():
+    conn = _settle_db()
+    sl.settle_same_day_exits(conn, '2026-12-28', '2026-12-29')
+    got = _exits(conn)
+    assert [got[s][1] for s in ('UNCHECKED', 'LATER', 'SWING')] == [104, 104, 104]
+
+
+def test_a_dry_run_counts_and_writes_nothing():
+    conn = _settle_db()
+    assert sl.settle_same_day_exits(conn, '2026-12-28', '2026-12-29', dry_run=True) == 3
+    assert {v[1] for v in _exits(conn).values()} == {104}
