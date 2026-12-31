@@ -108,8 +108,8 @@ const RULES: Record<string, Pair[]> = {
   processMlNightlyExtras: [
     rule(SCORECARD, GATE, 'the gate reads the scorecard snapshot'),
     rule([py('call_attribution', "'--persist'"), GATE], 'sendLearningReview(', "Friday's message reports both"),
-    rule(['forward_test_report', 'plan_ledger', 'gap_up_delay_shadow', 'combo_reversal_shadow', 'accuracy_scorecard', 'call_attribution',
-      'ranker_challenger_gate', 'paper_book', 'sizing_shadow_arm', 'liquid_hold_shadow'].map((s) => py(s, "'--persist'")),
+    rule([py('shortlist', "'--grade', '--persist'"), ...['forward_test_report', 'plan_ledger', 'gap_up_delay_shadow', 'combo_reversal_shadow', 'accuracy_scorecard', 'call_attribution',
+      'ranker_challenger_gate', 'paper_book', 'sizing_shadow_arm', 'liquid_hold_shadow'].map((s) => py(s, "'--persist'"))],
     py('performance_tracker', "'--horizon', '5'"), "timing, not data: graders judge last night's ranking, so they go ahead of the long steps and finish before the 22:30 ranking"),
   ].flat(),
 
