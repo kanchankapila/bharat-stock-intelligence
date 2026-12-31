@@ -13810,4 +13810,5 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Late September to December, the 20 stocks fetched early had right option changes; about 200 others held an old value copied forward. The order alone would not have fixed that: a filled-forward one-day change is wrong by definition, so the column is no longer filled.
 - The formula was wrong too: it compared two contracts on roll days and spanned missed sessions. Both are blank now.
 - Order of release matters: restart first, then the repair. The old fill step would refill the blanks the same night.
-- The live model gives the option change no weight, so ranks do not move. This repairs data; it is not an accuracy gain.
+- The live model barely uses either input: the largest move in a probability is 0.004 and the 50 highest stay the same. This repairs data; it is not an accuracy gain.
+- Trap: a stored "0% change" can be the vendor serving the previous session again. Both totals identical is a repeat, not a quiet day.

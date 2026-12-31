@@ -19,16 +19,19 @@ def _seed(c):
             ("ROLL", FRI, DEC, 900, 100, FRI + EVENING), ("ROLL", MON, JAN, 100, 100, MON + EVENING),
             ("GAP", THU, DEC, 100, 100, THU + EVENING), ("GAP", MON, DEC, 300, 100, MON + EVENING),
             ("LATE", FRI, DEC, 100, 100, MON + " 05:30:00+00"), ("LATE", MON, DEC, 100, 300, MON + EVENING),
-            ("SAME", TUE, DEC, 100, 100, TUE + " 05:30:00+00")):   # 11:00 IST, during the session
+            ("SAME", TUE, DEC, 100, 100, TUE + " 05:30:00+00"),   # 11:00 IST, during the session
+            ("COPY", FRI, DEC, 100, 300, FRI + EVENING), ("COPY", MON, DEC, 100, 300, MON + EVENING)):   # the vendor served Friday again
         c.execute("INSERT INTO stock_options_oi (symbol, date, expiry, total_call_oi, total_put_oi, fetched_at) "
                   "VALUES (?, ?, ?, ?, ?, ?)", (sym, d, expiry, calls, puts, at))
-    for sym in ("SAME", "ROLL", "GAP", "LATE"):
-        c.execute("INSERT INTO nse_stocks (symbol, name, sector) VALUES (?, ?, 'S')", (sym, sym))
+    for sym in ("SAME", "ROLL", "GAP", "LATE", "COPY"):
+        c.execute("INSERT INTO nse_stocks (symbol, name, sector) VALUES (?, ?, ?)", (sym, sym, "C" if sym == "COPY" else "S"))
         c.execute("INSERT INTO technical_signals (symbol, date, signal_score, oi_net_change_pct) VALUES (?, ?, 1, -80)", (sym, MON))
     c.execute("INSERT INTO technical_signals (symbol, date, signal_score, oi_net_change_pct) VALUES ('SAME', ?, 1, -80)", (TUE,))
     for d, pcr in ((MON, 9), (TUE, 9), (SAT, 7)):
         c.execute("INSERT INTO sector_fo_sentiment (sector, date, sector_pcr, total_call_oi, total_put_oi, symbol_count) "
                   "VALUES ('S', ?, ?, 1, 9, 1)", (d, pcr))
+    c.execute("INSERT INTO sector_fo_sentiment (sector, date, sector_pcr, total_call_oi, total_put_oi, symbol_count) "
+              "VALUES ('C', ?, 3, 100, 300, 1)", (MON,))
     c.commit()
 
 
@@ -38,16 +41,17 @@ def test_only_comparable_and_in_time_rows_count(pg_db_conn):
     c = pg_db_conn
     _seed(c)
     counted = [c.execute(o.count_sql, o.params).fetchone()[0] for o in m.plan(c)[0]]
-    assert counted == [1, 4, 3, 1]
+    assert counted == [1, 5, 4, 2]
     assert [c.execute(o.apply_sql, o.params).rowcount for o in m.plan(c)[0]] == counted
 
     change = {(r[0], str(r[1])[:10]): r[2] for r in c.execute("SELECT symbol, date, oi_net_change_pct FROM technical_signals").fetchall()}
-    assert change == {("SAME", MON): 25, ("ROLL", MON): None, ("GAP", MON): None, ("LATE", MON): None, ("SAME", TUE): None}
+    assert change == {("SAME", MON): 25, ("ROLL", MON): None, ("GAP", MON): None, ("LATE", MON): None, ("COPY", MON): None, ("SAME", TUE): None}
     live = compute_oi_delta(c, MON).set_index("symbol")["oi_net_change_pct"]
-    assert live["SAME"] == 25
+    assert live["SAME"] == 25 and "COPY" not in live
 
     sector = {str(r[0])[:10]: tuple(r)[1:] for r in c.execute(
-        "SELECT date, total_call_oi, total_put_oi, symbol_count, sector_pcr FROM sector_fo_sentiment").fetchall()}
+        "SELECT date, total_call_oi, total_put_oi, symbol_count, sector_pcr FROM sector_fo_sentiment WHERE sector = 'S'").fetchall()}
+    assert [str(r[0])[:10] for r in c.execute("SELECT date FROM sector_fo_sentiment WHERE sector = 'C'").fetchall()] == [FRI]
     assert {d: v[:3] for d, v in sector.items()} == {THU: (100, 100, 1), FRI: (1000, 200, 2), SAT: (1, 9, 1), MON: (650, 600, 4)}
     assert round(float(sector[MON][3]), 4) == 0.9231
     assert [c.execute(o.count_sql, o.params).fetchone()[0] for o in m.plan(c)[0]] == [0, 0, 0, 0]

@@ -5,8 +5,9 @@ copied forward by densify_feature_matrix.py. sector_fo_sentiment was summed befo
 
 oi_net_change_pct becomes the rule of oi_delta_features.compute_oi_delta (same expiry, one session apart) and is blank
 everywhere else. sector_fo_sentiment is summed again for each session. An option row counts only when it was stored between
-15:30 IST on its session and 09:00 IST on the next one; a session with no such row loses its sector rows, because they hold
-prices of another time. Rows on closed days are left alone.
+15:30 IST on its session and 09:00 IST on the next one, and is not a repeat of the session before. A sector with no such row
+on a session loses its stored ratio. Rows on closed days are left alone. The option step has always stamped true UTC time;
+only pcr_fetcher.py stamped 5h30m late (before 2026-12-10), and that step overwrote its times.
 
 Run it only after the densify_feature_matrix.py that no longer carries oi_net_change_pct is live: the old one refills
 every blank each night.
@@ -33,6 +34,9 @@ PREPARE = [
        FROM stock_options_oi o JOIN oi_sessions s ON s.d = o.date
        WHERE o.fetched_at AT TIME ZONE 'Asia/Kolkata' >= s.d + interval '15 hours 30 minutes'
          AND (s.next IS NULL OR o.fetched_at AT TIME ZONE 'Asia/Kolkata' < s.next + interval '9 hours')""",
+    # Both totals equal to the session before: the vendor served the old snapshot again (210 of 212 stocks on 2026-07-17).
+    """DELETE FROM oi_in_time t USING oi_in_time p
+       WHERE p.symbol = t.symbol AND p.expiry = t.expiry AND p.d = t.prev AND p.calls = t.calls AND p.puts = t.puts""",
     """CREATE TEMP TABLE oi_change AS
        SELECT DISTINCT ON (t.symbol, t.d) t.symbol, t.d,
               ROUND((t.calls + t.puts - p.calls - p.puts)::numeric / (p.calls + p.puts) * 100, 4)::real AS v
@@ -52,8 +56,8 @@ UNSUPPORTED = ("ts.oi_net_change_pct IS NOT NULL AND NOT EXISTS "
                "(SELECT 1 FROM oi_change c WHERE c.symbol = ts.symbol AND c.d = ts.date)")
 SECTOR_DIFF = ("(f.sector_pcr::real, f.total_call_oi, f.total_put_oi, f.symbol_count) "
                "IS DISTINCT FROM (s.pcr, s.calls, s.puts, s.n)")
-OUT_OF_TIME = ("f.date IN (SELECT d FROM oi_sessions) AND f.date NOT IN (SELECT d FROM oi_in_time) "
-               "AND f.date IN (SELECT date FROM stock_options_oi)")
+OUT_OF_TIME = ("f.date IN (SELECT o.date FROM stock_options_oi o JOIN oi_sessions s ON s.d = o.date) "
+               "AND NOT EXISTS (SELECT 1 FROM oi_sector s WHERE s.sector = f.sector AND s.d = f.date)")
 
 
 def plan(conn):
@@ -74,7 +78,7 @@ def plan(conn):
            "total_put_oi = EXCLUDED.total_put_oi, symbol_count = EXCLUDED.symbol_count "
            "WHERE (f.sector_pcr::real, f.total_call_oi, f.total_put_oi, f.symbol_count) "
            "IS DISTINCT FROM (EXCLUDED.sector_pcr::real, EXCLUDED.total_call_oi, EXCLUDED.total_put_oi, EXCLUDED.symbol_count)"),
-        Op("sector ratio, options stored at another time", "delete",
+        Op("sector ratio, no usable option row", "delete",
            f"SELECT count(*) FROM sector_fo_sentiment f WHERE {OUT_OF_TIME}",
            f"DELETE FROM sector_fo_sentiment f WHERE {OUT_OF_TIME}"),
     ], []

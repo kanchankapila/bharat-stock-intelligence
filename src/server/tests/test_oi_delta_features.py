@@ -128,6 +128,7 @@ def test_change_is_for_one_contract_and_one_session(pg_db_conn):
     _oi(con, "NORMAL", THU, DEC, 1000); _oi(con, "NORMAL", MON, DEC, 1100)
     _oi(con, "ROLLED", THU, DEC, 1000); _oi(con, "ROLLED", MON, JAN, 300)
     _oi(con, "MISSED", WED, DEC, 1000); _oi(con, "MISSED", MON, DEC, 1400)
+    _oi(con, "REPEAT", THU, DEC, 1000); _oi(con, "REPEAT", MON, DEC, 1000)
     # Fetched again after its contract expired: both contracts are stored for the day.
     _oi(con, "TWO", THU, DEC, 1000); _oi(con, "TWO", THU, JAN, 200)
     _oi(con, "TWO", MON, DEC, 900); _oi(con, "TWO", MON, JAN, 400)

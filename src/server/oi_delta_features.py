@@ -49,6 +49,8 @@ def compute_oi_delta(conn, date_str: str) -> pd.DataFrame:
         WHERE t.date = ?
           AND (t.total_call_oi + t.total_put_oi) > 0
           AND (p.total_call_oi + p.total_put_oi) > 0
+          -- both totals unchanged: the vendor served the previous session again
+          AND NOT (t.total_call_oi = p.total_call_oi AND t.total_put_oi = p.total_put_oi)
         ORDER BY t.symbol, t.expiry
     """, (date_str, date_str)).fetchall()
 
