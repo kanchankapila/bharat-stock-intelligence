@@ -40,14 +40,14 @@
   },
   "total_call_oi": {
    "meaning": "Summed call OI.",
-   "unit": "contracts",
+   "unit": "shares",
    "terminology": "call OI",
    "reference": null,
    "caveat": null
   },
   "total_put_oi": {
    "meaning": "Summed put OI.",
-   "unit": "contracts",
+   "unit": "shares",
    "terminology": "put OI",
    "reference": null,
    "caveat": null

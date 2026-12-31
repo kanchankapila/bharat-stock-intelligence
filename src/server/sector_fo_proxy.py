@@ -14,9 +14,9 @@ Run: python sector_fo_proxy.py
 import sys
 import os
 import argparse
-import datetime
 
 sys.path.insert(0, os.path.dirname(__file__))
+from as_of import logical_write_floor
 from db_compat import connect
 
 _CREATE_TABLE = """
@@ -78,10 +78,10 @@ def _aggregate_date(conn, date_str: str) -> int:
 
 
 def run(date_str: str | None = None):
-    if date_str is None:
-        date_str = datetime.date.today().isoformat()
     conn = connect()
     _ensure_table(conn)
+    # The date the chain steps store their rows under; the job can run past midnight (AF-20261231-12).
+    date_str = date_str or logical_write_floor(conn)
     n = _aggregate_date(conn, date_str)
     conn.close()
     print(f"[Sector FO Proxy] {date_str}: upserted {n} sector rows")
@@ -113,7 +113,7 @@ def backfill():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('--date', default=None, help='YYYY-MM-DD (default: today)')
+    parser.add_argument('--date', default=None, help='YYYY-MM-DD (default: last session)')
     parser.add_argument('--backfill', action='store_true', help='Aggregate all stock_options_oi dates')
     args = parser.parse_args()
 

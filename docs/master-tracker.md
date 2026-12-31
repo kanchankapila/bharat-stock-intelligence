@@ -8,8 +8,8 @@ Ledger: 624 rows, **132 open**, 492 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 11 |
-| Deploy-pending (restart / migration needed) | 15 |
+| Needs a user decision | 9 |
+| Deploy-pending (restart / migration needed) | 17 |
 | Calendar-blocked (waiting on elapsed time) | 61 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -38,7 +38,7 @@ Ledger: 624 rows, **132 open**, 492 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (11)
+### Needs a user decision (9)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -49,12 +49,10 @@ Ledger: 624 rows, **132 open**, 492 closed. Source: `docs/audit-findings.md`.
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 | AF-20261230-27 | 2026-12-30 | EVIDENCE | measurement / replacement-model-against-todays-score | Open, calendar-blocked; no decision is waiting (2027-01-01, Claude: the owner agreed on 2026-12-31 to follow the model on paper). One look when 150 sessions from 2026-12-31 can be graded. Recheck: 2027-08-20. Earlier: O… | 2027-08-20 |
 | AF-20261230-41 | 2026-12-30 | EVIDENCE | data-correctness / dividend-yield-disagrees-with-divid… | Open, needs a user decision: show the yield from dividends actually paid (`div_yield_ttm`) in place of the Yahoo figure; recommended. Not yet checked: the 61 stocks against NSE's dividend list, and special dividends, wh… | 2027-01-06 |
-| AF-20261231-12 | 2026-12-31 | FIX | data-correctness / option-features-run-before-their-da… | Open, needs a user decision: the repair changes inputs of the live model and needs a `bharat-server` restart. Proposed: run both steps after `stock_option_chain_fetcher.py`, take `oi_net_change_pct` out of `CARRY` (on 2… | 2027-01-09 |
-| AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, needs a user decision: a `queues.ts` change with a restart, best done together with AF-20261231-12. Proposed: move the link step to just before `event_triggers.py`. Stored counts of past days stay as they are unle… | 2027-01-09 |
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Open, needs a user decision: it changes list counts and the confluence score. Proposed: compare a download with the members open at the previous sync instead of the stored total, delete the leftovers after a backup, and… | 2027-01-09 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, needs a user decision (it edits production rows). Proposed: after a backup, close the 300 at 2026-11-05, delete the 157 stored rows, and lock the three labels as neutral in `screener_bias_overrides`. Recheck: 2027… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (15)
+### Deploy-pending (restart / migration needed) (17)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -72,6 +70,8 @@ Ledger: 624 rows, **132 open**, 492 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-33 | 2026-12-30 | FIX | ml / tuned-settings-not-in-the-saved-model | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). The owner left the choice to Claude on 2026-12-31. The weekly job no longer tunes, so `test_auc` describes the saved model. Passing the tuned settings on was re… | 2027-01-04 |
 | AF-20261230-35 | 2026-12-30 | FIX | jobs / exit-policy-trained-unread | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). Step, registry entry and model-age check removed with the owner's yes (2026-12-31); its old heartbeat is ignored, so it does not read as stale. The file stays f… | 2027-01-04 |
 | AF-20261230-40 | 2026-12-30 | FIX | page-correctness / stored-close-shown-as-live-price | 2026-12-30 (Claude): fixed in code, DEPLOY-PENDING: merge, update the production folder, web release. The page asks `getLiveStockQuote` every 30 seconds and shows its own change; without a quote the stored price is labe… | 2027-01-05 |
+| AF-20261231-12 | 2026-12-31 | FIX | data-correctness / option-features-run-before-their-da… | Open, DEPLOY-PENDING (needs a restart of `bharat-server`, then the repair below). 2027-01-01 (Claude), owner said yes to building it: both steps now run just after `stock_option_chain_fetcher.py` and use `logical_write_… | 2027-01-09 |
+| AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). 2027-01-01 (Claude), owner said yes to building it: the link step now runs just before `event_triggers.py`. Stored counts of past days stay as they are. Recheck… | 2027-01-09 |
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
 
 ### Calendar-blocked (waiting on elapsed time) (61)

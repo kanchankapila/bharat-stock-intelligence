@@ -124,11 +124,7 @@ const RULES: Record<string, Pair[]> = {
 };
 
 /** Orders that are wrong today. Take an entry out in the change that fixes it. */
-const KNOWN_BROKEN = [
-  `AF-20261231-12: ${STOCK_CHAIN} -> ${py('oi_delta_features')}`,
-  `AF-20261231-12: ${STOCK_CHAIN} -> ${py('sector_fo_proxy')}`,
-  `AF-20261231-13: ${NEWS_LINK} -> ${py('event_triggers')}`,
-];
+const KNOWN_BROKEN: string[] = [];
 const name = (r: Pair) => `${r.before} -> ${r.after}`;
 const known = new Set(KNOWN_BROKEN.map((k) => k.slice(k.indexOf(': ') + 2)));
 
