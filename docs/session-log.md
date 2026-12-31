@@ -13653,7 +13653,7 @@ Trap: the same column was scaled correctly on five pages and wrongly on three. W
 Study only, nothing fetched. Answer: not worth running; the expected gain (about 2% a year before costs) is less than 2013-2026 can prove (3.0-4.4%). Page: `docs/audits/2026-12-30-long-term-list-study.md`.
 Trap: the long price file (`deep.pkl`) keeps every EQ-series row, funds included. Drop `INF` ISINs, and newer funds by hand, before counting companies or survivors.
 
-Owner said yes to both: the work stops, and "Institutional Long Term" on `/top-rated` became "Positional (up to 15 sessions)". Not live until merge and `npm run web:release`.
+Owner said yes to both: the work stops, and "Institutional Long Term" on `/top-rated` became "Positional (up to 15 sessions)". Merged as PR 302, released and seen on the live page the same day.
 
 ## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
 
@@ -13664,6 +13664,13 @@ Trap: a "working" address list made from HTTP 200 answers counts refusals: every
 Later the same evening (AF-20261229-17, -18): the owner explained MoneyControl's S (standalone) and C (consolidated). The earnings-surprise fetcher asked for S only, and one model input used a surprise before it was published; both fixed, with a new `basis` column. A dead ratios call was removed from three pages. Every request parameter now has a meaning and a tested effect in `docs/data-source-parameters.md`.
 Tested once, registered first: new issues around the anchor lock-in dates (the 90-day end is a sound avoid rule, -2.26% in 8 sessions; buying after the 30-day end goes to a forward test) and momentum with profit growth and low volatility (fails).
 Trap: a vendor can keep two series and stop updating one. Choose by the newest period, not by which basis is better in principle.
+
+## 2026-12-30 (Claude) - more index tests, the live screen, a replacement model, and an architecture review (AF-20261230-27..-29, -33..-35)
+
+Three questions from the owner, all answered with one run each. Other indices, moves against sector or market and all data together: no buy rule; strong stocks on weak days lose. NiftyTrader's 09:30 screen: names winners
+after they have moved, loses money from there. A replacement model on past days: orders stocks clearly better than today's score, but its top 50 earn nothing proven after costs, so nothing was replaced.
+Review: two read-only passes over models and data flow; every claim checked against code or production before acting. Fixed on `claude/eod-screen-session-date-20261230`: three date and grading faults. **Dropped after checking:**
+"split-day indicators are wrong" (RSI on the last three split days is normal) and "a partial scrape closes real memberships" (174 large drops since 1 December, in none did most members return; the proposed guard would have kept dead memberships open).
 
 ## 2026-12-30 (Claude) - stocks that join or leave an NSE index, tested once (AF-20261230-21)
 
@@ -13693,3 +13700,88 @@ with main and with each branch: PR 294 had silently dropped AF-20261229-08 in an
 Fund holdings: a rule on our own columns also catches real increases, so each suspect was put to the vendor, whose own total for the tripled stocks exceeds 100%. 3,425 rows of 86 stocks blanked from the first bad
 session; the earlier repair began three weeks later and the nightly fill copied the older bad values forward again. On an expiry day the option step now reads the next contract.
 The correction of 23,762 old earnings-surprise rows waits for the nightly backup. Trap: a script that ignores unknown options runs when you ask it for help; read it first.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
+frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
+Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
+
+## 2026-12-31 (Claude) - review decisions: untuned weekly training, no exit-policy training, frozen model test (AF-20261230-27, -33, -35)
+
+The owner left three open choices to me. (1) The weekly ensemble training no longer tunes: the tuned settings never reached the saved model, so tuning only made `test_auc` describe another model.
+My earlier advice, passing them on, was wrong: the promotion gate compares `cv_auc`, which tuning would score on rows it had seen. (2) The weekly exit-policy training is off the schedule; nothing
+reads it. (3) The replacement model is frozen and graded once at 150 sessions (about August 2027). No nightly record: settling its profit would take over nine years.
+Lesson: before wiring an ignored setting through, check which number the promotion gate reads.
+
+## 2026-12-31 (Claude) - decided with the owner: a 10-stock Shortlist in place of the long Buy list (AF-20261231-03)
+
+Agreed in four rounds of questions; nothing is built yet. Why: a day publishes about 205 Buys, none with a proven edge. The highest-ranked 11 on 2026-12-31 were same-day calls, and each page picks its own list.
+Over the 23 sessions from 2026-11-30, a fresh top 10 without same-day calls changed 6 names a day, its largest sector held 3 places on average (5 at most), and 54 of the 167 longer-hold Buys of 12-31 traded under Rs 20 crore a day.
+
+**Purpose check.** Decision: which of at most 10 stocks to look into, for a hold of one to two weeks (swing and positional). Readers: `src/components/TodayPage.tsx:129`, `src/components/CommandCenterDashboard.tsx:103`,
+`src/components/HighConvictionPage.tsx:364`, `src/server/telegramRecommendations.ts:151` (evening message, repeated in the morning brief). Proof: the forward test below, registered before the list's first day.
+
+**The list**
+- Name: "Shortlist: stocks to look into". It is not a list of recommendations while nothing is proven.
+- At most 10. Places stay empty when fewer qualify.
+- Joins: highest `unified_score` among swing and positional Buy or Strong Buy calls, trading Rs 20 crore a day or more, not marked "do not enter" (`fetchEntryBlocks`), at most 3 from one sector.
+- Stays until its stop, its target or its time limit (5 sessions swing, 15 positional). New names only fill empty places. If it stops being ranked a Buy it stays, with a note saying so.
+- The joining rules apply only on joining: a listed stock that trades less or gets a "do not enter" mark stays, and the page shows that. A stock that left may return with a new plan, even after its stop.
+- "New today" is shown apart from "still running". Same-day calls get their own section, marked "today only".
+- Pages show the rank ("3rd of 946") and no longer say "Strong Buy". Stored labels, scores and weights do not change, so the running forward tests are untouched.
+- The same 10 appear on the home page, Alpha, Best Picks, the evening Telegram message and the morning brief, from one rule in one place. Alpha keeps the full list one click away.
+- No new avoid rule (AF-20261230-24: all five add about 0.03% a trade). Telegram stop and target alerts do not change.
+
+**The test**
+- Cost 0.50% a round trip. The running total is shown, marked "too early to judge" until a check date.
+- Halfway, 125 sessions (about July 2027): if the list is doing worse than the middle random list, remove it.
+- Final, 250 sessions (about January 2028): it must beat the average stock after costs, beat 95% of random lists built by the same rules, and be positive in both halves. A pass lets the owner decide whether the word "Buy" returns; it changes nothing by itself. A pass of the full ranking's own test (AF-20261006-03) does not count for this list.
+- Known limit: a random 10-stock basket differs from the average stock by 1.58% in 5 sessions (one standard deviation, 52 windows, Rs 20 crore names), so a year can prove only about 0.45% per 5 sessions on top of costs. "Still not proven" is a likely result.
+
+**Build notes.** Rebuild the list and its record each night from published plans, as `plan_ledger.py` does (`build_positions`, `random_picks`); no new table. Its protocol is frozen, so reuse its functions and do not edit it.
+`unified_recommendations_history` has no `timeframe` column; `unified_recommendations` has it (95 sessions on 2026-12-31). The browser's "New BUY signal" pop-up was not discussed; it is AF-20261231-02.
+Rejected: a fresh top 10 every day (too many changes to follow), no list at all, and filling empty places with weaker names.
+
+## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
+
+Five candidates, settled with the owner. Rebuilt: the job schedule list and the screener membership step. **Rejected, do not propose again without new evidence:**
+(1) A step list for the nightly job. Without its comments the job is already a plain ordered list, step times are already logged, and all seven runs of 22 to 30 December succeeded. A test of the order rules gives the safety without the risk.
+(2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
+(3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
+Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
+
+## 2026-12-31 (Claude) - the Shortlist is built (AF-20261231-03, AF-20261231-07)
+
+Merged first: PR 319 (by its own session, all four checks green).
+
+**What changed for a reader.** The home page, Alpha and Best Picks show the same list of at most 10 stocks, and so do the evening message and the morning brief. New stocks stand apart from running ones, each with its rank, session number,
+move since joining, stop and target, and any warning. Same-day calls sit below it, marked "today only". Alpha keeps the full ranking behind one click. No page says "Strong Buy"; stored labels are unchanged.
+
+**How it works.** Right after `unified_ranker.py`, `updateShortlist()` hands the "do not enter" stocks to `shortlist.py --persist`, which decides joins and exits and stores the list, the day's qualifying stocks and the protocol in `app_settings`.
+`shortlist.py --grade --persist` runs in the late-night extras. `fetchShortlist()` reads all of it for every surface. The evening message waits up to 10 minutes for the list and otherwise says which night's list it shows.
+A list is made once per session. A ranking made after 09:15 adds nobody, and gives the random lists nothing to pick from either.
+
+**Removed.** Best Picks' "validated trade setup" lane and its endpoint `getCapitulationSignal`: `measurement.md` records that the setup is no longer an edge. The stock page's `V1PeadConcallWidget`, which showed invented figures (AF-20261231-07).
+
+**Traps.** (1) `python shortlist.py --persist` against production starts the test: use it without the flag to look. (2) Telegram stop and target alerts follow each evening's ranking row, so their levels can differ from the plan a stock joined with. (3) `jobRegistryGraceMinutesConsistency.test.ts` finds a worker's
+`lockDuration` within 4,000 characters of its name; the ranker worker is 3 characters under that, so its next added line must remove one.
+
+## 2026-12-31 (Claude) - one accuracy page, 15 pages removed (AF-20261231-08, AF-20261231-09)
+
+The owner asked for one honest page and for the confusing ones to go. This replaces the 2026-12-24 decision to keep every page (AF-20261222-54).
+
+**Track Record** (`/signal-report-card`, `src/lib/trackRecord.ts`) reads only stored forward results and puts random stocks beside every list. On 30 December none beat random: one-day Buys -0.79% a trade against -0.69%, one-day Sell calls +0.10% against +0.09%.
+The multi-day lists look better than random but have 1.7 to 10.6 separate periods, so they are not ranked. A list is judged on its gap to random, never on its win rate.
+
+**Removed** pages redirect to Alpha or the Track Record. A page goes when it shows its own ranked list, or a win rate with nothing to compare against. Kept: raw data, stock pages, research tools and outside opinions, which are labelled as such.
+
+**Trap.** The browser pop-up was a list too: it named the ranking's top 30 on every page. When you change what "the list" is, search for its senders (pop-up, Telegram, agents) as well as its pages.
+Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messages (`agents.jobs.ts`), the technical scan's own pop-ups, `/tala/*` and the Market Command widget. The owner has been told.
+
+## 2026-12-31 (Claude) - futures, options and popular combinations, tested once (AF-20261231-11)
+
+- Asked by the owner: how F&O changes link with stock and index prices, and whether web strategies on our data give an edge. Nine tests registered first; results in `docs/audits/2026-12-31-fno-and-combinations.md`.
+- F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
+- The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
+- Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.

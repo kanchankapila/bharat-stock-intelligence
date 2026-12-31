@@ -1155,6 +1155,11 @@ MoneyControl keeps a standalone and a consolidated series and may stop updating 
 
 MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, not Nifty (123). A guess marked "?" in the parameter list was wrong twice: compare prices before using one.
 
+## 2026-12-30 - replacement model, live screen, other indices (AF-20261230-27..-29)
+
+Past days can compare two rankers now: `research/out/replacement-model-20261230/study.py` (needs the panel cache). A new model ranks better (IC +0.072 against +0.011) and earns nothing after costs. Do not rerun the live-screen or
+strategy-index tests. `round_trip_cost_bps` returns a fraction, not bps. Default a study to shuffled returns; ask for the real run with a commit id.
+
 ## 2026-12-30 - NSE index changes, 2010-2026 (AF-20261230-21)
 
 `research/out/index-changes-20261230/` rebuilds the dated list of additions and removals from public press releases (download, parse, events, prices, run). Two files are missing on niftyindices.com and exist on `nsearchives.nseindia.com/content/indices/`.
@@ -1174,3 +1179,11 @@ Before adding a breakdown to a nightly report, check that it does not show a run
 
 Combine finished branches into one pull request with `git merge-tree --write-tree`, then compare the ledger rows with main AND with every branch: a clean merge can still lose a row that a branch dropped earlier.
 When a repaired column is also filled forward at night, blank the whole run from its first bad session, or the fill brings the old value back. Never run a script with `--help` before reading how it handles options.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Before testing a filter, count what it removes: the share removed times the gap is the most it can add (6.5% of Buys, so under 0.1% a trade). The forward test is not on a job; run it by hand on the ledger's recheck date.
+In this shared tree `git diff <branch> -- <file>` reports a file absent from the shared index as deleted. Compare `git hash-object <file>` with `git rev-parse <branch>:<file>` instead.
+
+## 2026-12-31 (Claude) - review decisions AF-20261230-27, -33, -35
+Weekly ensemble training without `--tune`; exit-policy training unscheduled; replacement model frozen for one look at 150 sessions. Details: `docs/session-log.md`.

@@ -11,6 +11,8 @@ import { planStatus } from '../planLifecycle';
 import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
+import { fetchShortlist } from '../shortlist';
+import { fetchUnifiedIntradayPicks } from '../telegramRecommendations';
 import { fetchRiseFacts, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
 import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
@@ -25,6 +27,12 @@ async function urLatestAt(): Promise<string | null> {
 export function invalidateUrLatestAt() { invalidateLatestComputedAt('unified_recommendations'); }
 
 export const commandCenterRouter = router({
+
+  // The one list of stocks to look into, and the same-day calls beside it (AF-20261231-03).
+  getShortlist: publicProcedure.query(async () => {
+    const [list, sameDay] = await Promise.all([fetchShortlist(), fetchUnifiedIntradayPicks()]);
+    return { ...list, sameDay };
+  }),
 
   getCommandCenter: publicProcedure
     .input(z.object({

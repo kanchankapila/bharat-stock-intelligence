@@ -1,6 +1,6 @@
 {
  "table": "stock_futures_eod_history",
- "purpose": "NSE F&O bhavcopy futures per contract per session since 2024 (close, settle, contracts, OI, OI change, near/next rank, expiry-day flag).",
+ "purpose": "NSE F&O bhavcopy futures per contract per session since 2021 (close, settle, contracts, OI, OI change, near/next rank, expiry-day flag).",
  "grain": "(symbol, trade_date, expiry, instrument)",
  "category": "derivatives",
  "status": "live",

@@ -7,9 +7,8 @@ import { MONITOR_SCRIPTS } from '../monitorScripts';
  * declared cronPatterns: ['20 13 * * 1-5'] (correctly matching ml-daily-ops's real 7:30 PM IST
  * schedule -- the staleness MATH was fine) while their human-readable `schedule` label -- what
  * SystemMonitorPage.tsx actually displays -- still said 'Daily 5 PM', ml-daily-ops's schedule
- * from long before it moved to 7:30 PM. None of monitorScriptsCronMirror.test.ts /
- * monitorScriptsGraceMinutesConsistency.test.ts caught this because both only check
- * cronPatterns/graceMinutes against source -- neither ever cross-checks the free-text label
+ * from long before it moved to 7:30 PM. No other test caught this: they check
+ * cronPatterns/graceMinutes only, and never cross-checks the free-text label
  * against its own entry's cronPatterns. This is that missing cross-check, scoped to the ONE
  * pattern this repo has actually been bitten by (a stale hour baked into a label string) rather
  * than a fully general cron-to-English translator.

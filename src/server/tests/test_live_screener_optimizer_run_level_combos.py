@@ -109,6 +109,21 @@ class TestOptimizeForHorizonGroupsByRunNotDay:
         assert "JOIN live_screener_appearances" in src
 
 
+def test_a_combination_is_graded_on_what_its_button_returns(monkeypatch):
+    """AF-20261230-32: the tree found "A on, B off" and graded that, but the card publishes only "A", and pressing it
+    also returns the stocks that have B on. The grade must cover the same stocks as the button."""
+    def rows(day, n, run):
+        return [{"symbol": f"S{i}", "run_id": run, "appeared_at": day, "A": int(i % 4 < 2), "B": int(i % 4 in (1, 2)),
+                 "return_intraday": {0: 5.0, 1: -5.0, 2: -1.0, 3: -1.0}[i % 4]} for i in range(n)]
+    matrix = pd.DataFrame([r for k in range(10) for r in rows(f"2026-06-{k + 1:02d}", 40, k)])
+    saved = {}
+    monkeypatch.setattr(lso, "execute", lambda _sql, params: saved.update(json.loads(params[1])))
+    lso._optimize_for_horizon(None, "return_intraday", "k", fixed_horizon=True, prebuilt=(matrix, ["A", "B"]))
+    combos = {tuple(sorted(c["filters"])): c for c in saved["optimal_combinations"]}
+    assert len(combos) == len(saved["optimal_combinations"])      # one line per button
+    assert combos[("A",)]["win_rate"] == 0.5 and combos[("A",)]["avg_return"] == 0.0
+
+
 class TestMatrixFromAggregatesMatchesTheRawBuilder:
     """AF-20261003-11: the optimizer now groups to (run_id, symbol) in SQL and ships one row per
     group with a `filters` list. That shortcut must produce the SAME matrix the pandas builder

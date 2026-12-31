@@ -24,29 +24,8 @@ import '../styles/v6-theme.css';
 export interface NavItem { icon: React.ElementType; label: string; id: string; }
 export interface NavGroup { label: string; items: NavItem[]; }
 
-// Nav restructuring (2026-08-04 UX audit follow-up): the old flat 18-item "Intelligence" group
-// mixed the canonical cross-engine ranking (unified_recommendations, via unified_ranker.py --
-// see CLAUDE.md's "Scoring Authority" section) with several independent/alternative scoring
-// models and pure diagnostics tools, with no visual signal for which to trust first. Split into
-// three groups by what each tab actually is, verified against each page's own backend query
-// and on-page copy (several -- Best Picks, Strategy -- already self-label "independent scoring
-// model, not the unified cross-engine model" in their own UI; that framing is now reflected in
-// the nav itself instead of only showing up once you've already opened the page):
-//   - "Top Picks": canonical, unified_recommendations-backed. Placed right after Markets.
-//   - "Alternative Screens": independent scoring models -- a different lens, not a duplicate.
-//   - "Signal Tools": logs/diagnostics/research, not ranked "buy this" lists at all.
-// The old "Advanced" hide-behind-a-toggle mechanism (top-rated/signals/todays-picks/research)
-// is dropped in favor of this grouping -- each new group is small enough (4-7 items) to show
-// everything without an extra click, matching the density of the un-collapsed "Analysis" group.
-//
-// 2026-08-04 follow-up: "Top Picks" is capped at exactly the 2 pages worth trusting for a real
-// decision. Alpha (CommandCenterDashboard) and Buy Recs/Alpha Cockpit all ran the literal same
-// query (getBuyRecommendations -> unified_recommendations) under three different names -- Buy
-// Recs and Alpha Cockpit now redirect to /alpha (App.tsx) rather than exist as separate pages,
-// so there's no longer a real choice to make between them. Top Rated moved out -- it renders
-// stock_scores only (one INPUT to the canonical blend, not the merge itself) and already carries
-// its own LegacyScoreBanner -- it belongs beside Strategy/Strategy Builder in Alternative Screens,
-// not implying equal standing with the canonical page.
+// "Top Picks" holds the Shortlist's pages and one outside opinion. A page with its own ranked list does not come back here: 15 such
+// pages, or records with nothing to compare against, were removed on 2026-12-31 (AF-20261231-08) and redirect from V1Routes.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
@@ -74,10 +53,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Top Picks',
     items: [
-      { icon: Crosshair,    label: 'Decision Matrix Pro', id: 'decision-matrix' },
-      { icon: Zap,          label: 'Ranked Plans',        id: 'alpha'         },
-      { icon: Sparkles,     label: 'Trade Cockpit',       id: 'trade-cockpit' },
-      { icon: Radio,        label: 'ET Calls',            id: 'et-calls'      },
+      { icon: Zap,          label: 'Alpha',               id: 'alpha'         },
+      { icon: Star,         label: 'Best Picks',          id: 'best-picks'    },
+      { icon: Radio,        label: 'ET Calls (outside opinion)', id: 'et-calls' },
     ],
   },
   {
@@ -92,9 +70,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: TrendingUp, label: 'Options Intel', id: 'options' },
       { icon: TrendingUp, label: 'Options Desk', id: 'options-desk' },
       { icon: Zap,     label: 'Trendlyne',  id: 'trendlyne'   },
-      { icon: ChartCandlestick, label: 'Chart Patterns', id: 'chart-patterns' },
+      { icon: ChartCandlestick, label: 'Chart Patterns (outside opinion)', id: 'chart-patterns' },
       { icon: ChartCandlestick, label: 'Swing Lab', id: 'swing-lab' },
       { icon: Star,    label: 'Premium Screeners', id: 'premium-screeners' },
+      { icon: BarChart2, label: 'Screener Intel', id: 'screener-intelligence' },
       { icon: Search,     label: 'Discover',    id: 'discover'    },
       { icon: Briefcase,  label: 'Smart Money', id: 'smart-money' },
       { icon: Briefcase,  label: 'Institutional Flow', id: 'institutional-flow' },
@@ -107,30 +86,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Alternative Screens',
-    items: [
-      { icon: Crosshair, label: 'Best Picks',           id: 'best-picks'            },
-      { icon: Trophy,    label: 'Top Rated',            id: 'top-rated'             },
-      { icon: Star,      label: 'Strategy',             id: 'strategy'              },
-      { icon: Target,    label: 'Strategy Builder',     id: 'strategy-builder'      },
-      { icon: Layers,    label: 'Signal Intel',         id: 'signal-intelligence'   },
-      { icon: BarChart2, label: 'Screener Intel',       id: 'screener-intelligence' },
-      { icon: Zap,       label: 'Early Spotter',        id: 'early-spotter'         },
-      { icon: Zap,       label: "Today's Picks",        id: 'todays-picks'          },
-    ],
-  },
-  {
     label: 'Signal Tools',
     items: [
       { icon: Activity,     label: 'Live Orderflow',     id: 'live-orderflow'     },
-      { icon: Radio,        label: 'Signal Ledger',      id: 'signal-tracking'    },
-      { icon: Bell,         label: '15m Telegram Alerts', id: 'telegram-alerts'   },
-      { icon: Radio,        label: 'Signals',            id: 'signals'            },
-      { icon: ChartLine,    label: 'Signal Report Card', id: 'signal-report-card' },
-      { icon: ChartLine,    label: 'Signal Review',      id: 'signal-review'      },
+      { icon: Bell,         label: 'Telegram Alerts Sent', id: 'telegram-alerts'   },
+      { icon: Radio,        label: 'Technical Scan',     id: 'signals'            },
+      { icon: ChartLine,    label: 'Track Record',       id: 'signal-report-card' },
       { icon: Activity,     label: 'Sentiment',          id: 'sentiment'          },
       { icon: Radio,        label: 'News Intelligence',  id: 'news'               },
-      { icon: FlaskConical, label: 'Deep Learning',      id: 'deep-learning'      },
       { icon: History,      label: 'Backtest',           id: 'backtest'           },
       { icon: Settings2,    label: 'ML Builder',         id: 'builder'            },
       { icon: FlaskConical, label: 'Research',           id: 'research'           },
@@ -151,9 +114,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Agent Intelligence',
     items: [
       { icon: BarChart2,   label: 'Data Scientist', id: 'agent-data-scientist' },
-      { icon: Target,      label: 'Strategist',     id: 'agent-strategist'     },
-      { icon: Activity,    label: 'Auditor',        id: 'agent-auditor'        },
-      { icon: Settings2,   label: 'Optimizer',      id: 'agent-optimizer'      },
     ],
   },
   {
@@ -172,7 +132,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: SlidersHorizontal, label: 'Settings', id: 'settings' },
       { icon: MonitorDot,    label: 'System Monitor', id: 'monitor'   },
       { icon: Calendar,      label: 'Job Console',    id: 'jobs'      },
-      { icon: FileDown,      label: 'Export Portfolio', id: 'export-picks' },
     ],
   },
 ];
@@ -181,11 +140,11 @@ export const NAV_GROUPS: NavGroup[] = [
 export interface PrimaryNavItem extends NavItem { covers: (group: string, id: string) => boolean; }
 export const PRIMARY_NAV: PrimaryNavItem[] = [
   { icon: LayoutDashboard, label: 'Today',     id: 'dashboard',              covers: (_, id) => id === 'dashboard' },
-  { icon: Lightbulb,       label: 'Ideas',     id: 'alpha',                  covers: g => g === 'Top Picks' || g === 'Alternative Screens' },
+  { icon: Lightbulb,       label: 'Ideas',     id: 'alpha',                  covers: g => g === 'Top Picks' },
   { icon: Gauge,           label: 'Markets',   id: 'market-command',         covers: g => g === 'Markets' || g === 'Market Lab' },
   { icon: ChartCandlestick, label: 'Stocks',   id: 'stock-intelligence-hub', covers: (_, id) => id === 'stock-intelligence-hub' || id === 'details' },
   { icon: PieChart,        label: 'Portfolio', id: 'portfolio-tracker',      covers: g => g === 'Portfolio' },
-  { icon: History,         label: 'Record',    id: 'signal-report-card',     covers: (_, id) => ['signal-report-card', 'signal-review', 'signal-tracking'].includes(id) },
+  { icon: History,         label: 'Record',    id: 'signal-report-card',     covers: (_, id) => id === 'signal-report-card' },
 ];
 const PHONE_NAV_IDS = ['dashboard', 'alpha', 'market-command', 'stock-intelligence-hub'];
 
