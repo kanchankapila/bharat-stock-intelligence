@@ -74,6 +74,17 @@ Under the rule above, the test stops here.
 news, as the rebuild does. Overlap: October 0.158, November 0.571, December 0.620, all sessions 0.441, so it still fails. October stored
 scores flag 4.5% of names against about 15% in the rebuild; the cause is not established.
 
-**Proposed change, not approved.** Run the `FIXED - CURRENT` comparison as registered (its own inputs all pass). Report
+**Proposed change** (as written on 2026-12-31). Run the `FIXED - CURRENT` comparison as registered (its own inputs all pass). Report
 `NO_TECH - CURRENT` but do not let it remove technical. This would move a frozen rule after its check result was seen, so it is the
 owner's decision.
+
+## Amendment (approved by the owner 2027-01-01, after the failed check, before any return was read)
+
+- Run the test despite the failed technical check. Only `FIXED - CURRENT` decides, on the bar above.
+- `NO_TECH - CURRENT` is reported and cannot remove technical.
+- The frozen outcome stays on record: the check failed and, as registered, the test stopped. Running it is the owner's judgement.
+- Correction to "its own inputs all pass": fix (1) uses the previous close, which the rebuild check did not test. Checked now, with no
+  return read: on liquid share-days 2010-2026 the previous close used equals the share's prior bar within 0.1% in 100.0% of cases in
+  every year, is never missing, and gives the same up/not-up answer.
+- Control gate, stated before the controls are run: the planted effect counts as found if `FIXED - CURRENT` has t 2 or more at both 5
+  and 10 sessions; shuffled returns must give t within 2 of zero for both differences. Otherwise the real run is not made.
