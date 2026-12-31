@@ -13790,3 +13790,4 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 
 - Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
 - Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).
+- Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). No return read; a change to the rule waits on the owner.

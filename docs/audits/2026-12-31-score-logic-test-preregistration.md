@@ -55,3 +55,25 @@ reported beside it.
 Reported and not deciding: top 10, the 2011-2018 and 2019-2026 halves, excess over the average liquid share, and a run from 2023-11
 with stored regime labels. Controls run first: returns shuffled within each date (both differences must be within t 2 of zero) and a
 planted 1% a period for the names only the new arm holds (must be found).
+
+## Rebuild check result (2026-12-31): FAILED on technical. No return was read.
+
+57 sessions, lag 0 (the better lag).
+
+| Input | Needed | Got | |
+|---|---|---|---|
+| volume ratio | 0.80 | 0.993 | pass |
+| above 200-day average | 0.90 | 0.973 | pass |
+| momentum slot | 0.80 | 0.961 | pass |
+| confluence price sum | 0.80 | 0.925 | pass |
+| technical, names flagged | 0.50 | 0.371 | **fail** |
+
+Under the rule above, the test stops here.
+
+**Diagnostic, run after the failure (not part of the rule).** Stored signals were scored again without put-call ratio signals and without
+news, as the rebuild does. Overlap: October 0.158, November 0.571, December 0.620, all sessions 0.441, so it still fails. October stored
+scores flag 4.5% of names against about 15% in the rebuild; the cause is not established.
+
+**Proposed change, not approved.** Run the `FIXED - CURRENT` comparison as registered (its own inputs all pass). Report
+`NO_TECH - CURRENT` but do not let it remove technical. This would move a frozen rule after its check result was seen, so it is the
+owner's decision.
