@@ -13803,3 +13803,10 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - The step was copied in four syncs; it is now `screenerMembership.ts`. Same rows as before: one test runs the four real syncs on the test database and passed on the old copies first. Needs a restart of `bharat-server`.
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
+
+## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
+
+- Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
+- Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).
+- Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). Owner approved running anyway (2027-01-01), before any return was read.
+- Result: corrected minus current -0.003% at 5 sessions (t -0.19), +0.020% at 10 (t 0.71). Bar not met; live score unchanged.
