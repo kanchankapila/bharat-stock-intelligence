@@ -3,6 +3,7 @@ import { trpc } from '../lib/trpc';
 import { Loader2, TrendingUp, Shield, Zap, Target, Activity, CheckCircle2, Layers } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
+import { plainRating } from '../lib/shortlist';
 
 // ponytail: 3 pre-built scanners with no UI (getConvergenceSignals/getRegimeSectorSignals/
 // getQualityOversoldSignals) — all return the same flat {symbol, score, classification, ...}
@@ -40,7 +41,7 @@ const ScannerPanel: React.FC<{ scanner: ScannerKey; onSelectStock: (symbol: stri
             <span className="text-lg font-bold text-indigo-400">{r.score ?? r.rsi}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 mt-2 text-[12px] text-slate-400">
-            {r.classification && <span className="px-1.5 py-0.5 rounded bg-slate-800">{r.classification}</span>}
+            {r.classification && <span className="px-1.5 py-0.5 rounded bg-slate-800">{plainRating(r.classification)}</span>}
             {r.sector && <span className="px-1.5 py-0.5 rounded bg-slate-800">{r.sector}</span>}
             {r.rsi != null && r.score != null && <span className="px-1.5 py-0.5 rounded bg-slate-800">RSI {r.rsi}</span>}
             {r.qualityScreener && <span className="px-1.5 py-0.5 rounded bg-slate-800">{r.qualityScreener}</span>}

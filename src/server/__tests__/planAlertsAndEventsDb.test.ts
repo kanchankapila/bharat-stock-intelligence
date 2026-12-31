@@ -20,8 +20,8 @@ const mockLive = vi.hoisted(() => vi.fn());
 vi.mock('../liveQuotes', () => ({ loadLiveQuotes: mockLive }));
 const { dbAll, dbRun } = await import('../dbAsync');
 const { checkRecPlanHits } = await import('../recPlanAlerts');
-const { fetchPlanEvents } = await import('../planEvents');
-const { fetchPlanClosures } = await import('../planGuard');
+const { fetchPlanEvents, fetchRescaledSincePlan } = await import('../planEvents');
+const { fetchPlanClosures, livePlanCheck } = await import('../planGuard');
 
 const NOW = new Date('2026-11-19T06:00:00Z'); // 11:30 IST
 
@@ -69,6 +69,52 @@ describe('recPlanAlerts SQL (AF-20261117-15)', () => {
     const stamped = await dbAll<{ symbol: string }>(
       `SELECT symbol FROM "${SCHEMA}".recommendation_log WHERE symbol IN ('SBUY', 'PBUY') AND stop_alerted_at IS NOT NULL`);
     expect(stamped.map(r => r.symbol)).toEqual(['PBUY']);
+  });
+});
+
+describe('a split between a plan and today is never a stop (AF-20261231-04)', () => {
+  // Bosch, 2026-12-23: plans with a stop near 53,000 were marked stopped against a price of 2,765 on the new scale.
+  const publishedAt = '2026-11-18T17:00:00Z';
+  beforeEach(async () => {
+    for (const t of ['recommendation_log', 'intraday_ohlcv', 'corporate_actions', 'unified_recommendations', 'stock_ohlcv']) {
+      await dbRun(`DELETE FROM "${SCHEMA}".${t} WHERE symbol = 'SPLT'`);
+    }
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type) VALUES ('SPLT', '2026-11-19', 'SPLIT')`);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".intraday_ohlcv (symbol, datetime, open, high, low, close, volume, interval)
+       VALUES ('SPLT', '2026-11-19T04:00:00Z', 5, 5.2, 4.9, 5, 10, '15m')`);
+  });
+
+  it('the recorder skips the plan from before the split and still marks one from after it', async () => {
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".recommendation_log
+         (symbol, rec_type, signal_date, generated_at, timeframe, source, status, entry_price, stop_loss, target_1)
+       VALUES ('SPLT', 'BUY', '2026-11-18', '${publishedAt}', 'swing', 'before', 'ACTIVE', 100, 95, 110),
+              ('SPLT', 'BUY', '2026-11-18', '2026-11-19T03:50:00Z', 'swing', 'after', 'ACTIVE', 5.1, 4.95, 6)`);
+    await checkRecPlanHits(NOW);
+    const marked = await dbAll<{ source: string }>(
+      `SELECT source FROM "${SCHEMA}".recommendation_log WHERE symbol = 'SPLT' AND stop_alerted_at IS NOT NULL`);
+    expect(marked.map((r) => r.source)).toEqual(['after']);
+  });
+
+  it('the live check, the stored bars and the plan history say so too', async () => {
+    const plans = [{ symbol: 'SPLT', publishedAt, stop: 95, target: 110 }];
+    const rescaled = await fetchRescaledSincePlan(plans, NOW);
+    expect(livePlanCheck({ entryLow: 98, entryHigh: 102, stop: 95, target: 110 },
+      { symbol: 'SPLT', price: 5, changePct: 0, open: 5, high: 5.2, low: 4.9, prevClose: 5 }, rescaled.has('SPLT'))?.state)
+      .toBe('PRICE_SCALE_CHANGED');
+    expect((await fetchPlanClosures(plans, rescaled)).size).toBe(0);
+
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".unified_recommendations
+         (symbol, computed_at, generated_at, regime, unified_score, conviction_level, classification, stop_loss, target_1)
+       VALUES ('SPLT', '2026-11-19', '${publishedAt}', 'BULL', 80, 'A_HIGH', 'Buy', 95, 110)`);
+    await dbRun(`INSERT INTO "${SCHEMA}".stock_ohlcv (symbol, date, open, high, low, close, volume)
+                 VALUES ('SPLT', '2026-11-19', 5, 5.2, 4.9, 5, 10)`);
+    const { createCallerFactory } = await import('../trpc');
+    const { edgeRouter } = await import('../routers/edge.router');
+    const { plans: history } = await createCallerFactory(edgeRouter)({} as any).getPlanTimeline({ symbol: 'SPLT' });
+    expect(history[0].firstTouch).toEqual({ result: 'RESCALED', date: '2026-11-19' });
   });
 });
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrainCircuit, ChevronDown, ChevronUp } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
+import { plainRating } from '../lib/shortlist';
 
 const ENGINE_LABELS: Record<string, string> = {
   screener_stock_score: 'Screener', ml_score: 'ML', confluence_score: 'Confluence',
@@ -42,7 +43,7 @@ export const WhyThisPick: React.FC<{ symbol: string; timeframe?: 'long_term' | '
       <button type="button" onClick={() => setExpanded((value) => !value)} className="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-900/40 transition-colors">
         <span className="text-xs font-bold text-slate-300 font-display font-data flex items-center gap-2 sentence">
           <BrainCircuit className="w-4 h-4 text-indigo-400" /> Why This Unified Score
-          {score.classification && <span className={cn('text-[11px] px-2 py-0.5 rounded border font-bold normal-case tracking-normal', CLASS_COLORS[score.classification] || 'text-slate-400 bg-slate-500/10 border-slate-700')}>{score.classification}</span>}
+          {score.classification && <span className={cn('text-[11px] px-2 py-0.5 rounded border font-bold normal-case tracking-normal', CLASS_COLORS[score.classification] || 'text-slate-400 bg-slate-500/10 border-slate-700')}>{plainRating(score.classification)}</span>}
         </span>
         {expanded ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
       </button>

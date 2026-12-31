@@ -26,7 +26,7 @@ export function ForwardTestPanel() {
           Entry next open, fixed 0.25% cost per side, exits N sessions later at the open; these rows measure beating the
           equal-weight liquid ranked universe, not the fraction of trades with positive P&L. A tier needs
           {' '}{data?.minIndependentWindows ?? 20} independent windows (dates / horizon) before its verdict is evidence.
-          The published row grades Buy/Strong Buy calls against the universe; the trade table below grades Buy and Sell calls as trades.
+          The published row grades Buy calls against the universe; the trade table below grades Buy and Sell calls as trades.
         </p>
         <p className="text-[12.5px] text-amber-300 mt-1">{call.message}</p>
       </div>
@@ -65,7 +65,7 @@ export function ForwardTestPanel() {
         <div className="overflow-x-auto">
           <h3 className="text-[13px] font-semibold text-slate-200">Published calls as trades · win rate after costs</h3>
           <p className="text-[12px] text-slate-500 mt-1">
-            One trade per entry into the call (a name that stays Buy for 21 sessions is one position). Buy/Strong Buy: long
+            One trade per entry into the call (a name that stays Buy for 21 sessions is one position). Buy: long
             from the next open, exit at the open N sessions later, 0.25% per side. Sell/Strong Sell: intraday short sale, sold
             at the next open and bought back at that session's close, 0.09% per side; it wins when the price falls. A win is a
             net return above zero. The random-pick rate is the same trade on every liquid ranked name on the same dates, so
@@ -121,7 +121,7 @@ export function PlanLedgerPanel() {
       <div>
         <h2 className="v1-title-section">Published Buys closed at stop or target</h2>
         <p className="text-[12.5px] text-slate-400 mt-1">
-          Each Buy or Strong Buy is bought at the next open and closed at its stop or its target, whichever is reached first, or at the
+          Each Buy is bought at the next open and closed at its stop or its target, whichever is reached first, or at the
           last close of its holding period. A stock published again while its position is open is the same trade.
           {led ? ` Since ${led.since}, prices through ${led.prices_through ?? 'n/a'}, ${led.cost_round_trip_pct.toFixed(2)}% round-trip cost.` : ''}
         </p>

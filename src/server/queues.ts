@@ -386,7 +386,8 @@ async function processAISignal(job: Job): Promise<void> {
   // Broadcast via WebSocket so the frontend gets a real-time alert
   try {
     const { wsSignalService } = await import('./websocketService');
-    wsSignalService.broadcastNewSignal({
+    const { sendAlerts } = await import('./unifiedSignalBroadcast');
+    await sendAlerts(wsSignalService, [{
       type: 'new_signal',
       symbol,
       timestamp: now,
@@ -400,7 +401,7 @@ async function processAISignal(job: Job): Promise<void> {
         confidence: quantConfidence,
         reasoning: analysis.reasoning ?? null,
       },
-    });
+    }]);
   } catch {
     // WebSocket is best-effort
   }
@@ -1432,6 +1433,11 @@ async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps
   // apart from its app_settings snapshot; exits 2 on protocol drift; watched by `plan-ledger-freshness`.
   await runPython('plan_ledger.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('plan_ledger', e));
+
+  // The Shortlist's running result beside the average stock and 1,000 random lists (AF-20261231-03,
+  // docs/audits/2026-12-31-shortlist-preregistration.md). Exits 2 on protocol drift; watched by `shortlist-freshness`.
+  await runPython('shortlist.py', ['--grade', '--persist'], 5 * 60_000)
+    .catch(e => T.fail('shortlist_grade', e));
 
   // Pre-registered gap-up delay shadow (AF-20261126-15): appends each newly gradeable day to one app_settings
   // snapshot, changes no score or entry time, exits 2 on protocol drift; watched by `gap-up-delay-shadow-freshness`.
@@ -3570,9 +3576,7 @@ export async function initQueues(): Promise<boolean> {
         // Healthy runs measure 7-12 min (job_run_history duration_ms 418-708s), so the two
         // failures were HANGS under concurrent evening load (confluence-compute's own 30-min
         // cadence + the 17:10 digest reads + dq pollers), not legitimately longer work —
-        // this budget is headroom against DB-contention tail latency, not a growing workload.
-        // The run itself scans 2,352 candidates through a 90d recommendation_log RL-gate
-        // map plus 700k-row confluence window scans (its own stderr).
+        // this budget is headroom, not a growing workload.
         //
         // 45min -> 75min (2026-09-29, AF-20260929-04): this block's own protocol says raise
         // only when successful runs actually moved -- they have: 436s (09-23) -> 37min (09-24)
@@ -3581,8 +3585,11 @@ export async function initQueues(): Promise<boolean> {
         // post-close cluster + nightly memory squeeze (AF-20260928-03). 75min ~ 2x worst success.
         await runPython('unified_ranker.py', [], UNIFIED_RANKER_TIMEOUT_MS);
 
+        // First, because the 22:40 message waits for it (AF-20261231-03). A failure must not repeat the ranking.
+        await new StepTracker('unified-ranker').runQuiet('shortlist', async () => (await import('./shortlist')).updateShortlist());
+
         // Immutable input archive; never fails the run (alarm: ranker-input-snapshot-freshness DQ).
-        // 118s measured; 75+5 min stays inside the 85-min lock.
+        // 118s measured; 75+3+5 min stays inside the 85-min lock.
         await new StepTracker('unified-ranker').runQuiet('ranker_input_snapshot',
           () => runPython('ranker_input_snapshot.py', ['--persist'], 5 * 60_000));
 

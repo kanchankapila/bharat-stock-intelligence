@@ -12,6 +12,8 @@ const istDate = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 3600_0
 vi.mock('../telegramRecommendations', () => ({
   sendRecommendationsDigest: (...a: unknown[]) => sendRecommendationsDigest(...a),
 }));
+const shortlistIsUpToDate = vi.fn();
+vi.mock('../shortlist', () => ({ shortlistIsUpToDate: () => shortlistIsUpToDate() }));
 vi.mock('../jobWatchdog', () => ({ buildDailyDigest: vi.fn() }));
 vi.mock('../telegramService', () => ({ telegramService: { sendMarkdownMessage: vi.fn() } }));
 vi.mock('../jobs/registerJob', () => ({ registerRepeatableJob: vi.fn() }));
@@ -31,6 +33,7 @@ describe('recommendations digest never sends a previous-day ranking', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-11T17:10:00Z')); // 22:40 IST
+    shortlistIsUpToDate.mockReset().mockResolvedValue(true);
     sendRecommendationsDigest.mockReset();
     sendRecommendationsDigest.mockResolvedValue({ sent: true, picks: 10 });
   });
@@ -52,4 +55,27 @@ describe('recommendations digest never sends a previous-day ranking', () => {
     await processRecommendationsDigest();
     expect(sendRecommendationsDigest).toHaveBeenCalledTimes(1);
   });
+
+  it('waits for the Shortlist made from that ranking', async () => {
+    rankingGeneratedAt = '2026-11-11T17:00:08Z';
+    shortlistIsUpToDate.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    const { processRecommendationsDigest } = await import('../jobs/digests.jobs');
+    const run = processRecommendationsDigest();
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(sendRecommendationsDigest).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await run;
+    expect(sendRecommendationsDigest).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['never comes', () => shortlistIsUpToDate.mockResolvedValue(false)], ['cannot be read', () => shortlistIsUpToDate.mockRejectedValue(new Error('db'))]])(
+    'still sends when the Shortlist %s', async (_, arrange) => {
+      rankingGeneratedAt = '2026-11-11T17:00:08Z';
+      arrange();
+      const { processRecommendationsDigest } = await import('../jobs/digests.jobs');
+      const run = processRecommendationsDigest();
+      await vi.advanceTimersByTimeAsync(11 * 60_000);
+      await run;
+      expect(sendRecommendationsDigest).toHaveBeenCalledTimes(1);
+    });
 });

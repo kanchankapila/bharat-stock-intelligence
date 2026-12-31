@@ -16,6 +16,7 @@ import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import type { FactorBacktestFactor } from '../server/factorBacktestOutput';
 import { useSession } from '../lib/session';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 type Strategy = 'composite' | 'momentum' | 'quality' | 'value' | 'confluence' | 'investment_picks';
 
@@ -443,7 +444,7 @@ function ClassBadge({ cls }: { cls: string }) {
   return (
     <span className={cn('v1-badge text-[12px] font-display sentence', c.bg, c.border, c.text)}>
       <span className={cn('w-1.5 h-1.5 rounded-full', c.dot)} />
-      {cls}
+      {plainRating(cls)}
     </span>
   );
 }
@@ -654,13 +655,13 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
       <FactorBacktestLab />
 
       {/* Summary strip */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {(['Strong Buy','Buy','Hold','Avoid','Sell'] as const).map(cls => {
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {(['Buy','Hold','Avoid','Sell'] as const).map(cls => {
           const c = CLASS_COLORS[cls];
           return (
             <div key={cls} className={cn('v1-stat-pill', c.pill)}>
               <span className="v1-data-label">{cls}</span>
-              <span className={cn('v1-data-value tabular-nums', c.text)}>{byClass[cls] ?? 0}</span>
+              <span className={cn('v1-data-value tabular-nums', c.text)}>{(byClass[cls] ?? 0) + (cls === 'Buy' ? byClass['Strong Buy'] ?? 0 : 0)}</span>
             </div>
           );
         })}

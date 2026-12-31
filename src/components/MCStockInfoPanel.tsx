@@ -51,6 +51,7 @@ import ScreenerDetailsModal from './ScreenerDetailsModal';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import { ConvictionPill, StockTagRow } from './StockTagRow';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
   if (!data) return null;
@@ -748,7 +749,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     unifiedScore.unified_score >= 34 ? "bg-slate-800 text-slate-400" :
                     "bg-rose-500/10 text-rose-500"
                   )}>
-                    {unifiedScore.classification ?? 'Hold'} · {Number(unifiedScore.unified_score).toFixed(1)}
+                    {plainRating(unifiedScore.classification) ?? 'Hold'} · {Number(unifiedScore.unified_score).toFixed(1)}
                   </span>
                 )}
               </div>
@@ -766,7 +767,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   )}>
                     Rank: #{alphaData.score.score.toFixed(1)}
                   </span>
-                  <span className="text-[11px] font-bold text-blue-500/60 sentence">{alphaData.score.classification}</span>
+                  <span className="text-[11px] font-bold text-blue-500/60 sentence">{plainRating(alphaData.score.classification)}</span>
                 </div>
               )}
             </div>

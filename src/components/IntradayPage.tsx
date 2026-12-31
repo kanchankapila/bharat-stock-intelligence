@@ -8,6 +8,7 @@ import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { FnOIndexInsight } from './FnOIndexInsight';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 // ── Types (loosely mirror intraday_recommendations / getIntradayBreadth) ──────
 interface IntradayRec {
@@ -343,7 +344,7 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
                     </td>
                     <td className="px-2 py-3">
                       <span className={cn('v1-badge text-[12px] font-display sentence', clsStyle)}>
-                        {r.classification ?? 'Hold'}
+                        {plainRating(r.classification) ?? 'Hold'}
                       </span>
                     </td>
                     <td className="px-2 py-3 text-right">

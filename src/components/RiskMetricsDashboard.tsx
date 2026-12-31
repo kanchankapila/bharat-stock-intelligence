@@ -5,6 +5,7 @@ import {
   ChevronDown, ChevronUp, Info, Zap, BarChart2
 } from 'lucide-react';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 // ── Risk tier colour config ────────────────────────────────────────────────────
 const RISK_TIER_CONFIG = {
@@ -332,7 +333,7 @@ export const RiskMetricsDashboard: React.FC<Props> = ({ focusSymbol, collapsed =
                             row.composite_class === 'Hold' ? 'text-slate-400' :
                             'text-rose-400'
                           }`}>
-                            {row.composite_class ?? '—'}
+                            {plainRating(row.composite_class) ?? '—'}
                           </span>
                         </td>
                       </tr>

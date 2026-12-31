@@ -6,6 +6,7 @@ import { formatCr } from '../lib/format';
 import { relativeFromNow } from '../lib/timeFormat';
 import { TermText } from './TermText';
 import { Panel, ProvenanceTag, StatTile, Value } from './v1/DataParts';
+import { plainRating } from '../lib/shortlist';
 
 // Alpha-page honesty surfaces (spec 2026-10-08 section 2.D). Daily-cadence data: no polling.
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
@@ -58,14 +59,14 @@ export function WhatChangedCard() {
       title={`What changed since ${data.previous}`}
       aria-label="What changed since the previous ranker run"
       footer={<>
-        <span className="font-data text-[12px] text-slate-500">ranker {data.previous} → {data.latest} · Buy/Strong Buy {data.counts.previousBuys} → {data.counts.latestBuys} · source unified_recommendations</span>
+        <span className="font-data text-[12px] text-slate-500">ranker {data.previous} → {data.latest} · Buys {data.counts.previousBuys} → {data.counts.latestBuys} · source unified_recommendations</span>
         <span className="font-data text-[12px] text-slate-500">Changes in rank, not evidence of edge.</span>
       </>}
     >
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
-        <SymList title="New Buy / Strong Buy" rows={data.newBuys} render={r => `${r.from ?? 'not ranked'} → ${r.to}`} />
+        <SymList title="New Buys" rows={data.newBuys} render={r => `${plainRating(r.from) ?? 'not ranked'} → ${plainRating(r.to)}`} />
         <SymList title="Dropped from Buy" rows={data.dropped} render={r => `${r.from} → ${r.to ?? 'not ranked'}`} />
-        <SymList title="Classification flips" rows={data.flips} render={r => `${r.from} → ${r.to}`} />
+        <SymList title="Classification flips" rows={data.flips} render={r => `${plainRating(r.from)} → ${plainRating(r.to)}`} />
         <SymList title="Plans expired" rows={data.expiredPlans} render={r => `valid until ${r.valid_until}`} />
       </div>
     </Panel>
