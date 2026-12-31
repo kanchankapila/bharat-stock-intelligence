@@ -21,6 +21,8 @@
  * double-notify. This module is WebSocket-only.
  */
 import { dbAll } from './dbAsync';
+import { loadLiveQuotes } from './liveQuotes';
+import { fetchEntryBlocks } from './planGuard';
 import type { SignalAlert } from './websocketService';
 
 export interface CanonicalPickRow {
@@ -47,18 +49,44 @@ const BROADCASTABLE_CLASSIFICATION = ['Strong Buy', 'Buy'];
  * see CONVICTION_TIERS in unified_ranker.py. Keeps this channel selective. */
 const BROADCASTABLE_CONVICTION = ['S_ELITE', 'A_HIGH'];
 
+/** The stocks among these not to open a new position in now (planGuard.fetchEntryBlocks). */
+const blockedNow = async (symbols: string[]) => fetchEntryBlocks(symbols, await loadLiveQuotes());
+
+/** The latest ranking's top Buys, without expired plans and "do not enter" stocks (AF-20261231-02). */
 export async function fetchBroadcastablePicks(limit = 30): Promise<CanonicalPickRow[]> {
-  return dbAll<CanonicalPickRow>(
+  const rows = await dbAll<CanonicalPickRow>(
     `SELECT symbol, classification, conviction_level, unified_score,
             entry_zone_low, target_1, stop_loss, trade_reasoning
        FROM unified_recommendations
       WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
         AND classification IN (?, ?)
         AND conviction_level IN (?, ?)
-      ORDER BY unified_score DESC
-      LIMIT ?`,
-    [...BROADCASTABLE_CLASSIFICATION, ...BROADCASTABLE_CONVICTION, limit],
+        AND valid_until > CURRENT_TIMESTAMP
+      ORDER BY unified_score DESC`,
+    [...BROADCASTABLE_CLASSIFICATION, ...BROADCASTABLE_CONVICTION],
   );
+  const blocked = await blockedNow(rows.map((r) => r.symbol));
+  return rows.filter((r) => !blocked.has(r.symbol)).slice(0, limit);
+}
+
+/** Sends alerts, best effort, leaving out a Buy in a "do not enter" stock. Returns how many were sent. */
+export async function sendAlerts(ws: BroadcastTarget, alerts: SignalAlert[]): Promise<number> {
+  const isBuy = (a: SignalAlert) => a.signal?.signalType === 'BUY';
+  const blocked = await blockedNow(alerts.filter(isBuy).map((a) => a.symbol));
+  return push(ws, alerts.filter((a) => !(isBuy(a) && blocked.has(a.symbol))));
+}
+
+function push(ws: BroadcastTarget, alerts: SignalAlert[]): number {
+  let sent = 0;
+  for (const a of alerts) {
+    try {
+      ws.broadcastNewSignal(a);
+      sent++;
+    } catch (e) {
+      console.warn(`[UnifiedSignalBroadcast] broadcast failed for ${a.symbol}:`, (e as Error).message);
+    }
+  }
+  return sent;
 }
 
 /**
@@ -141,30 +169,21 @@ export async function broadcastCanonicalPicks(
   }
 
   const now = new Date().toISOString();
-  let sent = 0;
-  for (const r of rows) {
-    if (broadcastedSymbols.has(r.symbol)) continue;
-    broadcastedSymbols.add(r.symbol);
-    try {
-      ws.broadcastNewSignal({
-        type: 'new_signal',
-        symbol: r.symbol,
-        timestamp: now,
-        source: 'UNIFIED',
-        generatedAt: now,
-        signal: {
-          signalType: 'BUY',
-          entryPrice: r.entry_zone_low ?? null,
-          targetPrice: r.target_1 ?? null,
-          stopLoss: r.stop_loss ?? null,
-          confidence: Math.round(r.unified_score),
-          reasoning: r.trade_reasoning ?? `${r.classification} — ${r.conviction_level} conviction`,
-        },
-      });
-      sent++;
-    } catch (e) {
-      console.warn(`[UnifiedSignalBroadcast] broadcast failed for ${r.symbol}:`, (e as Error).message);
-    }
-  }
-  return sent;
+  const fresh = rows.filter((r) => !broadcastedSymbols.has(r.symbol));
+  for (const r of fresh) broadcastedSymbols.add(r.symbol);
+  return push(ws, fresh.map((r) => ({
+    type: 'new_signal',
+    symbol: r.symbol,
+    timestamp: now,
+    source: 'UNIFIED',
+    generatedAt: now,
+    signal: {
+      signalType: 'BUY',
+      entryPrice: r.entry_zone_low ?? null,
+      targetPrice: r.target_1 ?? null,
+      stopLoss: r.stop_loss ?? null,
+      confidence: Math.round(r.unified_score),
+      reasoning: r.trade_reasoning ?? `${r.classification} — ${r.conviction_level} conviction`,
+    },
+  })));
 }

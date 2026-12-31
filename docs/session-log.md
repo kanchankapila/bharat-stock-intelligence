@@ -13705,3 +13705,11 @@ The owner left three open choices to me. (1) The weekly ensemble training no lon
 My earlier advice, passing them on, was wrong: the promotion gate compares `cv_auc`, which tuning would score on rows it had seen. (2) The weekly exit-policy training is off the schedule; nothing
 reads it. (3) The replacement model is frozen and graded once at 150 sessions (about August 2027). No nightly record: settling its profit would take over nine years.
 Lesson: before wiring an ignored setting through, check which number the promotion gate reads.
+
+## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
+
+Five candidates, settled with the owner. Rebuilt: the job schedule list and the screener membership step. **Rejected, do not propose again without new evidence:**
+(1) A step list for the nightly job. Without its comments the job is already a plain ordered list, step times are already logged, and all seven runs of 22 to 30 December succeeded. A test of the order rules gives the safety without the risk.
+(2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
+(3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
+Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
