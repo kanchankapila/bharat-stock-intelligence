@@ -557,6 +557,32 @@ export function __resetMonitorNames(): void {
 
 
 
+/**
+ * What a finished run records: the one rule for every worker, whether registerRepeatableJob() made it or queues.ts
+ * wired it by hand (AF-20261231-01). Returns false when the run was skipped.
+ *
+ * - `{ skipped: true }` records nothing: a success there would hide the day's real failure.
+ * - `monitorAlreadyRecorded` records nothing more: StepTracker.finish() has written the run and its duration, and a
+ *   second row would count one run twice in the digest's failure rate.
+ * - `success: false` is a failure naming its steps. Strictly false: a processor that returns nothing succeeded.
+ */
+export function recordCompletedRun(
+  name: string, result: unknown, durationMs: number | undefined,
+  monitor: NonNullable<RepeatableJobConfig['monitorFn']> = recordHeartbeat,
+): boolean {
+  const r = result as { skipped?: boolean; success?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean } | null | undefined;
+  if (r?.skipped) return false;
+  if (r?.monitorAlreadyRecorded) return true;
+  if (r?.success === false) {
+    monitor(name, 'failed',
+      r.failedSteps?.length ? `${r.failedSteps.length} step(s) failed: ${r.failedSteps.join(', ')}` : undefined,
+      durationMs);
+  } else {
+    monitor(name, 'success', undefined, durationMs);
+  }
+  return true;
+}
+
 /** Wall-clock ms at which THIS process started consuming queues. */
 export const PROCESS_BOOTED_AT = Date.now();
 
@@ -688,42 +714,7 @@ export async function registerRepeatableJob(
     // duration_ms (2026-09-04): BullMQ already stamps processedOn when the worker picked the
     // job up, free for the taking here -- no new bookkeeping needed.
     const durationMs = job.processedOn ? Date.now() - job.processedOn : undefined;
-    // A skip is not a success: stamping one erases the day's real failures. The four jobs fixed
-    // for this in 2026-08-12 each hand-rolled this guard in queues.ts's own completed handlers;
-    // every job routed through THIS helper was still missing it. Skip paths return
-    // { skipped: true } and must leave the heartbeat (and onCompleted's result logging) alone.
-    const r = result as {
-      skipped?: boolean;
-      success?: boolean;
-      failedSteps?: string[];
-      monitorAlreadyRecorded?: boolean;
-    } | null | undefined;
-    if (r?.skipped) return;
-    // StepTracker has already persisted both the parent verdict and its measured duration.
-    // Writing again here creates two job_run_history rows for one BullMQ execution and doubles
-    // its contribution to the digest's failure-rate calculation. Keep onCompleted semantics,
-    // but leave the single-writer parent monitor alone.
-    if (r?.monitorAlreadyRecorded) {
-      cfg.onCompleted?.(result);
-      return;
-    }
-    // Sibling bug, same shape (ml-promotion-gate-review, 2026-08-19): a processor that already
-    // tracks its own internal steps via StepTracker and returns { success, failedSteps } (the
-    // ml-daily-ops/ml-weekly-retrain pattern, hand-rolled outside this helper specifically to
-    // avoid this) must not have that verdict overwritten by a blanket 'success' either -- the
-    // exact ACTION_ITEMS #16 bug this repo already fixed once for those two jobs, generalized so
-    // any FUTURE job wired through this shared helper doesn't have to bypass it to get the fix.
-    // Strict `=== false` (not falsy) so a processor that never reports success/failedSteps at
-    // all -- every existing caller, today -- keeps behaving exactly as before.
-    if (r?.success === false) {
-      monitor(mName, 'failed',
-        r.failedSteps?.length ? `${r.failedSteps.length} step(s) failed: ${r.failedSteps.join(', ')}` : undefined,
-        durationMs);
-      cfg.onCompleted?.(result);
-      return;
-    }
-    monitor(mName, 'success', undefined, durationMs);
-    cfg.onCompleted?.(result);
+    if (recordCompletedRun(mName, result, durationMs, monitor)) cfg.onCompleted?.(result);
   });
   worker.on('failed', (job, err) => {
     const fName = resolveMonitorName(job?.name, cfg.monitorName);

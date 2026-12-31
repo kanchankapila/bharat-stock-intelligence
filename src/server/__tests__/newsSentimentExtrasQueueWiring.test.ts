@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { EVERY } from '../jobSchedules';
 
 /**
  * Wiring test for the 2026-08-13 NSE RSS + MC earnings/deals news additions.
@@ -16,10 +17,10 @@ import { join } from 'node:path';
 const SOURCE = readFileSync(join(__dirname, '..', 'queues.ts'), 'utf8');
 
 const BASE_JOBS = [
-  { jobName: 'nse-announcements-refresh', handler: 'runNseAnnouncementsCycle', everyMs: 15 * 60 * 1000 },
-  { jobName: 'mc-earnings-news-refresh', handler: 'runMcEarningsNewsCycle', everyMs: 60 * 60 * 1000 },
-  { jobName: 'mc-deals-news-refresh', handler: 'runMcDealsNewsCycle', everyMs: 15 * 60 * 1000 },
-];
+  { jobName: 'nse-announcements-refresh', handler: 'runNseAnnouncementsCycle', time: 'nse-announcements', everyMs: 15 * 60 * 1000 },
+  { jobName: 'mc-earnings-news-refresh', handler: 'runMcEarningsNewsCycle', time: 'mc-earnings-news', everyMs: 60 * 60 * 1000 },
+  { jobName: 'mc-deals-news-refresh', handler: 'runMcDealsNewsCycle', time: 'mc-deals-news', everyMs: 15 * 60 * 1000 },
+] as const;
 
 const HOT_JOBS = [
   { jobName: 'mc-earnings-news-refresh-hot', handler: 'runMcEarningsNewsCycle' },
@@ -31,13 +32,13 @@ describe('news-sentiment extras (NSE RSS + MC earnings/deals) queue wiring', () 
     const handler = SOURCE.slice(SOURCE.indexOf("newsSentimentWorker.on('completed'"), SOURCE.indexOf("newsSentimentWorker.on('failed'"));
     const guard = handler.search(/if \(!\(result as .*\)\?\.mainCycle\) return;/);
     expect(guard).toBeGreaterThan(-1);
-    expect(guard).toBeLessThan(handler.indexOf("recordHeartbeat('news-sentiment', 'success'"));
+    expect(guard).toBeLessThan(handler.indexOf("recordCompletedRun('news-sentiment'"));
     // Marked by the cycle, not matched by name: the page's "run now" and catch-up runs use other names.
     expect(SOURCE.match(/mainCycle: true/g)).toHaveLength(1);
     expect(SOURCE).toMatch(/await svc\.runNewsSentimentCycle\(\);\s*return \{ mainCycle: true \};/);
   });
 
-  for (const { jobName, handler, everyMs } of BASE_JOBS) {
+  for (const { jobName, handler, time, everyMs } of BASE_JOBS) {
     it(`${jobName} is registered on newsSentimentQueue and reaches ${handler}()`, () => {
       expect(SOURCE).toMatch(new RegExp(`addJobWithCatchup\\(\\s*newsSentimentQueue,\\s*\\n\\s*'${jobName}'`));
       const dispatchMatch = SOURCE.match(
@@ -47,11 +48,8 @@ describe('news-sentiment extras (NSE RSS + MC earnings/deals) queue wiring', () 
     });
 
     it(`${jobName}'s repeat.every matches its documented cadence`, () => {
-      const regMatch = SOURCE.match(new RegExp(`'${jobName}'[\\s\\S]{0,200}?every: ([\\d\\s*]+)[,}]`));
-      expect(regMatch).not.toBeNull();
-      // eslint-disable-next-line no-eval
-      const actualEveryMs = eval(regMatch![1].trim());
-      expect(actualEveryMs).toBe(everyMs);
+      expect(SOURCE).toMatch(new RegExp(`'${jobName}'[\\s\\S]{0,200}?repeat: EVERY\\['${time}'\\]`));
+      expect(EVERY[time].every).toBe(everyMs);
     });
   }
 
@@ -67,11 +65,8 @@ describe('news-sentiment extras (NSE RSS + MC earnings/deals) queue wiring', () 
     });
 
     it(`${jobName} is offset 30 min from its base hourly job (effective ~30-min cadence together, same as BSE's hot pass)`, () => {
-      const regMatch = SOURCE.match(new RegExp(`'${jobName}'[\\s\\S]{0,200}?offset: ([\\d\\s*]+)[,\\s}]`));
-      expect(regMatch).not.toBeNull();
-      // eslint-disable-next-line no-eval
-      const offsetMs = eval(regMatch![1].trim());
-      expect(offsetMs).toBe(30 * 60 * 1000);
+      expect(SOURCE).toMatch(new RegExp(`'${jobName}'[\\s\\S]{0,200}?repeat: EVERY\\['mc-earnings-news-hot'\\]`));
+      expect(EVERY['mc-earnings-news-hot'].offset).toBe(30 * 60 * 1000);
     });
   }
 

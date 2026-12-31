@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CRON } from '../jobSchedules';
 
 /**
  * Regression test for the 2026-08-07 dead-column fix: corporate_actions.ratio had a real,
@@ -28,11 +29,8 @@ describe('corporate-actions-ingest-weekly wiring', () => {
   });
 
   it('does not collide with tickertape-scorecard-weekly or nse-sync-weekly on the same minute', () => {
-    // tickertape-scorecard-weekly: '0 13 * * 6'; nse-sync-weekly: '0 2 * * 0'
-    const ingestMatch = SOURCE.match(/jobName: 'corporate-actions-ingest-weekly'[\s\S]*?repeat: \{ pattern: '([^']+)' \}/);
-    expect(ingestMatch).not.toBeNull();
-    expect(ingestMatch![1]).not.toBe('0 13 * * 6');
-    expect(ingestMatch![1]).not.toBe('0 2 * * 0');
+    expect(CRON['corporate-actions-ingest']).not.toBe(CRON['tickertape-scorecard']);
+    expect(CRON['corporate-actions-ingest']).not.toBe(CRON['nse-sync']);
   });
 
   it('lockDuration is generously wider than the runPython timeout it wraps', () => {

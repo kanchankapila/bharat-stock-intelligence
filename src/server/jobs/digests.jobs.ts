@@ -16,6 +16,7 @@ import { telegramService } from '../telegramService';
 import { registerRepeatableJob } from './registerJob';
 import { dbGet, dbRun } from '../dbAsync';
 import { isTradingHolidayToday } from '../marketStatusService';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_JOB_DIGEST = 'job-digest';
 export const QUEUE_JOB_DIGEST_MORNING = 'job-digest-morning';
@@ -282,7 +283,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_JOB_DIGEST,
     jobName: 'job-digest-daily',
-    repeat: { pattern: '20 17 * * *' }, // 10:50 PM IST (17:20 UTC), covers daily post-market jobs
+    repeat: { pattern: CRON['job-digest'] },
     jobId: 'job-digest-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -307,7 +308,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_JOB_DIGEST_MORNING,
     jobName: 'job-digest-morning',
-    repeat: { pattern: '45 2 * * *' }, // 08:15 IST (02:45 UTC)
+    repeat: { pattern: CRON['job-digest-morning'] },
     jobId: 'job-digest-morning-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -324,7 +325,7 @@ export async function registerDigestJobs(connection: any) {
     jobName: 'recommendations-digest-daily',
     // 10:40 PM IST (17:10 UTC), Mon-Fri -- scheduled after unified-ranker
     // ('0 17 * * 1-5' = 22:30 IST) so it reads that day's freshly-built ranking
-    repeat: { pattern: '10 17 * * 1-5' },
+    repeat: { pattern: CRON['recommendations-digest'] },
     jobId: 'recommendations-digest-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -348,7 +349,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_MORNING_BRIEF,
     jobName: 'morning-brief-daily',
-    repeat: { pattern: '50 2 * * 1-5' },
+    repeat: { pattern: CRON['morning-brief'] },
     jobId: 'morning-brief-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,

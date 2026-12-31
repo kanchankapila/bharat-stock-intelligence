@@ -12,26 +12,17 @@ const tracked = [...src.matchAll(/const T = new StepTracker\('([^']+)'\)/g)].map
   return { name: m[1], at: m.index, finishAt, tail: src.slice(finishAt, finishAt + 300).split('\n').slice(0, 4).join('\n') };
 });
 
-function successHandler(name: string): string | undefined {
-  return [...src.matchAll(/\.on\('completed',[\s\S]*?\n    \}\);/g)]
-    .map(m => m[0])
-    .find(body => body.includes(`recordHeartbeat('${name}', 'success'`));
-}
-
 describe('a queues.ts run is recorded once', () => {
   it('finds the tracked jobs it is guarding', () => {
     expect(tracked.length).toBeGreaterThanOrEqual(8);
+    expect(tracked.filter(t => src.includes(`recordCompletedRun('${t.name}'`)).map(t => t.name).sort())
+      .toEqual(['intraday-fetcher', 'live-screener-collect', 'q2-drift-shadow-arm', 'stock-refresh']);
   });
 
-  it('a completed handler beside a StepTracker returns when the run is already recorded', () => {
+  // recordCompletedRun() then writes nothing more (jobSchedules.test.ts checks that for every worker).
+  it('a tracked run whose completed handler records says it is already recorded', () => {
     const doubled = tracked
-      .filter(t => {
-        const handler = successHandler(t.name);
-        if (!handler) return false;
-        const guard = handler.search(/monitorAlreadyRecorded\) return;/);
-        return guard < 0 || guard > handler.indexOf('recordHeartbeat(')
-          || !t.tail.includes('monitorAlreadyRecorded: verdict.monitorAlreadyRecorded');
-      })
+      .filter(t => src.includes(`recordCompletedRun('${t.name}'`) && !t.tail.includes('monitorAlreadyRecorded: verdict.monitorAlreadyRecorded'))
       .map(t => t.name);
     expect(doubled).toEqual([]);
   });

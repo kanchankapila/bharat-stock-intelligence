@@ -255,15 +255,15 @@ nse_stocks.fno_eligible | sync_nt_fno_symbols.py~psymbol-list
 nse_stocks.lot_size,fno_lot_updated_at | sync_nt_fno_symbols.py~stock-index-data ;; sync_nt_fno_symbols.py~psymbol-list
 nse_stocks.instrument_type | nse_equity_master_fetcher.py~EQUITY_L.csv ;; nse_equity_master_fetcher.py~eq_etfseclist
 [crons]
-# Scheduled jobs that src/server/jobRegistry.ts does not list: name | cron in UTC | file that holds it
-corporate-actions-ingest | 0 14 * * 6 | jobs/sync.jobs.ts
-company-profiles-sync | 15 19 * * 6 | jobs/sync.jobs.ts
-tickertape-scorecard-sync | 0 13 * * 6 | jobs/sync.jobs.ts
-screener-performance | 40 16 * * 1-5 | jobs/sync.jobs.ts
-dl-regime | 15 11 * * 1-5 | jobs/dl.jobs.ts
-mover-capture | 0 4-8 * * 1-5 | queues.ts
-technical-signals | */30 3-10 * * 1-5 | queues.ts
-trendlyne-midweek | 30 14 * * 2 | jobs/trendlyneWeekly.jobs.ts
+# Scheduled jobs that src/server/jobRegistry.ts does not list: name | its entry in src/server/jobSchedules.ts
+corporate-actions-ingest | corporate-actions-ingest
+company-profiles-sync | company-profiles-sync
+tickertape-scorecard-sync | tickertape-scorecard
+screener-performance | screener-performance
+dl-regime | dl-regime-update
+mover-capture | mover-intraday-capture
+technical-signals | technical-signals
+trendlyne-midweek | trendlyne-midweek
 [jobs]
 # writer file | jobs that run it (names from jobRegistry.ts or [crons])
 accuracy_scorecard.py | ml-nightly-extras
