@@ -57,5 +57,5 @@ liquid stock did that on the same days. **Windows** are independent periods: und
 Stored closes since 1 September match NSE's official closes, apart from 37 names whose recorded split, bonus or rights issue explains the gap. Three faults
 were found. None changes a figure in the first table by more than 0.1 point.
 - **Missing sector** on about 8% of ranking history rows. Fixed; every graded Buy now has a sector (AF-20261230-22).
-- **Old block deals copied onto later days**: 6,257 of 6,401 stored values. The copying is stopped; the old rows wait for your yes (AF-20261230-23).
+- **Old block deals copied onto later days**: 6,257 of 6,401 stored values. The copying is stopped and the copies are blanked (AF-20261230-23).
 - **Economic calendar had no future dates.** Filled to 29 January (AF-20261204-07).
