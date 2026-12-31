@@ -13735,6 +13735,12 @@ Over the 23 sessions from 2026-11-30, a fresh top 10 without same-day calls chan
 `unified_recommendations_history` has no `timeframe` column; `unified_recommendations` has it (95 sessions on 2026-12-31). The browser's "New BUY signal" pop-up was not discussed; it is AF-20261231-02.
 Rejected: a fresh top 10 every day (too many changes to follow), no list at all, and filling empty places with weaker names.
 
+## 2026-12-31 (Claude) - same-day exits are settled in the evening; no second source for the 16:00 bars (AF-20261228-09)
+
+Decided with the owner. "Sold at the end of the day" means the last trade, or the auction price where the stock has a closing auction. It is a price that could be had, and past grades already use it, so they stay comparable. Rejected: the last normal trade before 15:30 for every stock, which would mean grading the past again.
+**Rejected, do not propose again without a reader that needs it:** taking the 16:00 bars from Upstox. The bars are wrong for 451 of 780 stocks without an auction, but the evening check replaces them at about 19:30, before every grader, and nothing shown or scored reads them earlier.
+Trap: judge a last 15-minute bar against the last trade, never against the official close. For a stock without an auction the official close averages the last half hour, and MoneyControl and Yahoo both hand out that average as if it were a trade.
+
 ## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
 
 Five candidates, settled with the owner. Rebuilt: the job schedule list and the screener membership step. **Rejected, do not propose again without new evidence:**
@@ -13771,8 +13777,9 @@ The multi-day lists look better than random but have 1.7 to 10.6 separate period
 **Trap.** The browser pop-up was a list too: it named the ranking's top 30 on every page. When you change what "the list" is, search for its senders (pop-up, Telegram, agents) as well as its pages.
 Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messages (`agents.jobs.ts`), the technical scan's own pop-ups, `/tala/*` and the Market Command widget. The owner has been told.
 
-## 2026-12-31 (Claude) - same-day exits are settled in the evening; no second source for the 16:00 bars (AF-20261228-09)
+## 2026-12-31 (Claude) - futures, options and popular combinations, tested once (AF-20261231-11)
 
-Decided with the owner. "Sold at the end of the day" means the last trade, or the auction price where the stock has a closing auction. It is a price that could be had, and past grades already use it, so they stay comparable. Rejected: the last normal trade before 15:30 for every stock, which would mean grading the past again.
-**Rejected, do not propose again without a reader that needs it:** taking the 16:00 bars from Upstox. The bars are wrong for 451 of 780 stocks without an auction, but the evening check replaces them at about 19:30, before every grader, and nothing shown or scored reads them earlier.
-Trap: judge a last 15-minute bar against the last trade, never against the official close. For a stock without an auction the official close averages the last half hour, and MoneyControl and Yahoo both hand out that average as if it were a trade.
+- Asked by the owner: how F&O changes link with stock and index prices, and whether web strategies on our data give an edge. Nine tests registered first; results in `docs/audits/2026-12-31-fno-and-combinations.md`.
+- F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
+- The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
+- Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
