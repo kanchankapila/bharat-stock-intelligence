@@ -13691,7 +13691,7 @@ each way) it used 11% more tokens. Sessions told to start with `graphify query` 
 WRONG_PICK and HIT. Intraday reuses `intraday_outcome_resolver.py` (calls, bars, cost) and matches its stored prices on all 9,489 calls. No horizon pays after costs. "63% wrong picks" is what
 any stock's misses look like (88% lag their sector, ours 88%). While testing, an unaliased SQL column turned into NaN: `DataFrame(rows, columns=...)` on `db_compat` rows picks by column name.
 The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
-(AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
+(AF-20261230-23, 6,257 copies blanked with the owner's yes). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
 
 ## 2026-12-30 (Claude) - Vendor data live, two repairs, open sessions closed (AF-20261229-12, -14, -16, -17, AF-20261230-40..-42)
 
@@ -13803,6 +13803,13 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - The step was copied in four syncs; it is now `screenerMembership.ts`. Same rows as before: one test runs the four real syncs on the test database and passed on the old copies first. Needs a restart of `bharat-server`.
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
+
+## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
+
+- Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
+- Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).
+- Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). Owner approved running anyway (2027-01-01), before any return was read.
+- Result: corrected minus current -0.003% at 5 sessions (t -0.19), +0.020% at 10 (t 0.71). Bar not met; live score unchanged.
 
 ## 2027-01-01 (Claude) - options and news steps run after their data (AF-20261231-12, AF-20261231-13)
 
