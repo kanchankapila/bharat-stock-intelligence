@@ -11,6 +11,7 @@ import { updateMonitorState } from '../monitoringService';
 import { registerRepeatableJob } from './registerJob';
 import { StepTracker } from '../jobSteps';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_DL_MACRO_FETCH    = 'dl-macro-fetch';
 export const QUEUE_DL_FEATURE_REFRESH = 'dl-feature-refresh';
@@ -78,7 +79,7 @@ export async function registerDlJobs(connection: any) {
     connection,
     queueName: QUEUE_DL_MACRO_FETCH,
     jobName: 'dl-macro-daily',
-    repeat: { pattern: '30 2 * * 1-5' }, // 8:00 AM IST
+    repeat: { pattern: CRON['dl-macro-fetch'] },
     jobId: 'dl-macro-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -96,7 +97,7 @@ export async function registerDlJobs(connection: any) {
     // reads stock_ohlcv, but that day's bar is only persisted by stock-refresh at 4:00 PM
     // and gap-filled at 4:15 PM — so running at 3:30 PM (the closing bell itself) built
     // every DL feature set without the current session in it, every day.
-    repeat: { pattern: '30 11 * * 1-5' },
+    repeat: { pattern: CRON['dl-feature-refresh'] },
     jobId: 'dl-feature-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -111,7 +112,7 @@ export async function registerDlJobs(connection: any) {
     connection,
     queueName: QUEUE_DL_REGIME_UPDATE,
     jobName: 'dl-regime-daily',
-    repeat: { pattern: '15 11 * * 1-5' }, // 4:45 PM IST
+    repeat: { pattern: CRON['dl-regime-update'] },
     jobId: 'dl-regime-daily',
     removeOnComplete: 3,
     removeOnFail: 3,

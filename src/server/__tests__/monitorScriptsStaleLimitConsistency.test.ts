@@ -1,17 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { CronExpressionParser } from 'cron-parser';
+import { CRON } from '../jobSchedules';
 import { MONITOR_SCRIPTS } from '../monitorScripts';
 
 /**
- * Extends the mirror-consistency audit (monitorScriptsCronMirror.test.ts,
- * jobRegistryCronMirror.test.ts) to MONITOR_SCRIPTS.staleLimitHours.
+ * Checks MONITOR_SCRIPTS.staleLimitHours against the schedule of the job that drives each entry.
  *
  * staleLimitHours is monitor.router.ts's getSystemStatus() FALLBACK lateness check --
  * `isLate = ageHours > s.staleLimitHours` -- used ONLY for an entry that has no cronPatterns
- * (an entry WITH cronPatterns is judged by computeCronLateness() instead, which is already
- * covered by monitorScriptsCronMirror.test.ts; staleLimitHours sits unused on those entries).
+ * (an entry WITH cronPatterns is judged by computeCronLateness() instead;
+ * staleLimitHours sits unused on those entries).
  * For a no-cronPatterns entry, staleLimitHours must be >= the real worst-case gap between
  * consecutive runs of the job that actually drives it, or the entry false-flags 'stale' every
  * time that gap is checked mid-cycle -- exactly the bug class found and fixed 2026-08-03 for
@@ -20,8 +18,7 @@ import { MONITOR_SCRIPTS } from '../monitorScripts';
  * bumped 800->900h after computing the true "first Sunday of month" worst-case gap by hand).
  *
  * This test automates that hand computation so it can't silently go stale again: for each
- * cronPatterns-less entry, it locates the entry's real driving job in source via the same
- * marker-matching technique as jobRegistryCronMirror.test.ts, derives the job's real
+ * cronPatterns-less entry, it takes the driving job's time from jobSchedules.ts, derives the job's real
  * worst-case gap -- from cron-parser for a literal cron cadence, or from an explicit
  * first-Sunday-of-month model for the one entry (working-capital) whose real cadence is a
  * conditional sub-cadence of a weekly cron, not expressible as a raw cron pattern -- and
@@ -33,47 +30,6 @@ import { MONITOR_SCRIPTS } from '../monitorScripts';
  * false-alarm risk (900h > the real 168h worst case), but a genuine staleness-detection blind
  * spot, fixed alongside this test (see monitorScripts.ts's financial-ratios entry).
  */
-
-function readAllSource(): string {
-  const jobsDir = join(__dirname, '..', 'jobs');
-  const files = [
-    join(__dirname, '..', 'queues.ts'),
-    ...readdirSync(jobsDir).filter(f => f.endsWith('.jobs.ts')).map(f => join(jobsDir, f)),
-  ];
-  return files.map(f => readFileSync(f, 'utf8')).join('\n');
-}
-
-const src = readAllSource();
-
-const patRe = /repeat:\s*\{\s*pattern:\s*'([^']+)'/g;
-const allPatternMatches = [...src.matchAll(patRe)].map(m => ({ index: m.index!, pattern: m[1] }));
-
-/**
- * Same "check every occurrence of the marker, look only forward, take the globally nearest
- * (occurrence, pattern) pairing" strategy as jobRegistryCronMirror.test.ts's realNear() --
- * see that file for the two real false positives (a bidirectional window latching onto a
- * PRECEDING job's pattern; a marker string that also matches an unrelated `export const
- * QUEUE_X` declaration or later callback reference) that forced this specific approach.
- */
-const MAX_LOOKAHEAD = 2000;
-function findRealPattern(marker: string): string | null {
-  const positions: number[] = [];
-  for (let idx = src.indexOf(marker); idx !== -1; idx = src.indexOf(marker, idx + 1)) {
-    positions.push(idx);
-  }
-  if (!positions.length) return null;
-
-  let best: { distance: number; pattern: string } | null = null;
-  for (const pos of positions) {
-    for (const pm of allPatternMatches) {
-      const d = pm.index - pos;
-      if (d >= 0 && d <= MAX_LOOKAHEAD && (!best || d < best.distance)) {
-        best = { distance: d, pattern: pm.pattern };
-      }
-    }
-  }
-  return best?.pattern ?? null;
-}
 
 /**
  * Worst-case gap (hours) between consecutive fires of a literal cron pattern, found by
@@ -164,24 +120,24 @@ describe('MONITOR_SCRIPTS.staleLimitHours consistency', () => {
   });
 
   /**
-   * jobName is the source marker used to look up the real driving job's cron pattern; the
-   * optional `monthlyGated` flag marks the entry whose real cadence is a conditional
-   * sub-cadence of that cron, not the cron itself; `marketHoursSkipGated` marks the entry
-   * whose real cadence is "24/7 except weekday market hours" -- no marker/cron lookup needed
+   * `job` is the driving job's entry in jobSchedules.ts; the optional `monthlyGated` flag marks
+   * the entry whose real cadence is a conditional sub-cadence of that cron, not the cron itself;
+   * `marketHoursSkipGated` marks the entry
+   * whose real cadence is "24/7 except weekday market hours" -- no schedule lookup needed
    * for that one, since the gap is a fixed constant, not derived from a repeat pattern.
    */
-  const driving: Array<{ id: string; jobName?: string; monthlyGated?: boolean; marketHoursSkipGated?: boolean }> = [
-    { id: 'ml-ensemble-train', jobName: "'ml-weekly-retrain'" },
-    { id: 'trendlyne-fundamentals', jobName: "'ml-weekly-retrain'" },
-    { id: 'ohlcv-backfill', jobName: "'ohlcv-gap-fill-weekly'" },
-    { id: 'company-profiles-sync', jobName: "jobName: 'sync-company-profiles'" },
-    { id: 'working-capital', jobName: "jobName: 'trendlyne-ratios-monthly-check'", monthlyGated: true },
-    { id: 'tickertape-scorecard', jobName: "jobName: 'tickertape-scorecard-weekly'" },
+  const driving: Array<{ id: string; job?: keyof typeof CRON; monthlyGated?: boolean; marketHoursSkipGated?: boolean }> = [
+    { id: 'ml-ensemble-train', job: 'ml-weekly-retrain' },
+    { id: 'trendlyne-fundamentals', job: 'ml-weekly-retrain' },
+    { id: 'ohlcv-backfill', job: 'ohlcv-gap-fill-weekly' },
+    { id: 'company-profiles-sync', job: 'company-profiles-sync' },
+    { id: 'working-capital', job: 'trendlyne-ratios-monthly', monthlyGated: true },
+    { id: 'tickertape-scorecard', job: 'tickertape-scorecard' },
     { id: 'confluence-compute', marketHoursSkipGated: true },
     // 2026-08-07 dead-column-sweep addition: corporate_actions.ratio had a real, correct
     // writer (ohlcv_quality.py's ingest_corporate_actions()) that was never scheduled with
     // ingest enabled -- see sync.jobs.ts's processCorporateActionsIngest for the full writeup.
-    { id: 'corporate-actions-ingest', jobName: "jobName: 'corporate-actions-ingest-weekly'" },
+    { id: 'corporate-actions-ingest', job: 'corporate-actions-ingest' },
   ];
 
   it('driving-job list covers every no-cronPatterns MONITOR_SCRIPTS entry', () => {
@@ -192,7 +148,7 @@ describe('MONITOR_SCRIPTS.staleLimitHours consistency', () => {
     expect(missing).toEqual([]);
   });
 
-  it.each(driving)('$id: staleLimitHours covers the real worst-case gap for its driving job', ({ id, jobName, monthlyGated, marketHoursSkipGated }) => {
+  it.each(driving)('$id: staleLimitHours covers the real worst-case gap for its driving job', ({ id, job, monthlyGated, marketHoursSkipGated }) => {
     const entry = (MONITOR_SCRIPTS as readonly any[]).find(s => s.id === id);
     expect(entry, `${id} not found in MONITOR_SCRIPTS`).toBeDefined();
     expect(entry!.staleLimitHours, `${id} has no staleLimitHours`).toBeTypeOf('number');
@@ -215,12 +171,10 @@ describe('MONITOR_SCRIPTS.staleLimitHours consistency', () => {
       return;
     }
 
-    const realPattern = findRealPattern(jobName!);
-    expect(realPattern, `no repeat pattern found near marker "${jobName}" for ${id} -- source shape may have changed`).not.toBeNull();
-    const worst = worstCaseGapHoursFromCron(realPattern!);
+    const worst = worstCaseGapHoursFromCron(CRON[job!]);
     expect(
       entry!.staleLimitHours,
-      `${id}: staleLimitHours=${entry!.staleLimitHours}h does not cover driving job "${jobName}"'s real worst-case gap of ${worst}h (pattern "${realPattern}")`,
+      `${id}: staleLimitHours=${entry!.staleLimitHours}h does not cover driving job "${job}"'s real worst-case gap of ${worst}h (pattern "${CRON[job!]}")`,
     ).toBeGreaterThanOrEqual(worst);
   });
 

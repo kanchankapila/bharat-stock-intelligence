@@ -12,7 +12,7 @@ import { MONITOR_SCRIPTS } from '../monitorScripts';
  * each of JOB_REGISTRY's three everyMs-driven jobs (news-sentiment, trendlyne-intraday,
  * confluence-compute), SHOULD there also be an independent MONITOR_SCRIPTS DB-freshness entry
  * -- not just the job_heartbeat "did the BullMQ processor return without throwing" signal
- * jobRegistryCronMirror.test.ts already covers?
+ * JOB_REGISTRY's late alerts already cover?
  *
  * That question matters because job_heartbeat can be structurally blind to a real problem:
  * confluence-compute's processor (confluence.jobs.ts) returns `{ computed: 0, ... }` -- a

@@ -4,9 +4,7 @@ import { join } from 'node:path';
 import { JOB_REGISTRY } from '../jobRegistry';
 
 /**
- * Extends the mirror-consistency audit (jobRegistryCronMirror.test.ts,
- * monitorScriptsCronMirror.test.ts, monitorScriptsStaleLimitConsistency.test.ts) to
- * JOB_REGISTRY.graceMinutes.
+ * Checks JOB_REGISTRY.graceMinutes against each job's lock and budget.
  *
  * jobHeartbeat.ts's getLateJobs(): `deadline = expectedAt + graceMinutes*60000; if (now <
  * deadline) continue;` -- graceMinutes is how long AFTER a cron's expected fire time a job is
@@ -17,8 +15,7 @@ import { JOB_REGISTRY } from '../jobRegistry';
  * job gets flagged 'late' while it is still running completely normally, every single time it
  * takes anywhere close to its own allowed time.
  *
- * This test locates each entry's real driving job in source (same marker-matching technique as
- * jobRegistryCronMirror.test.ts) and asserts graceMinutes covers its declared lockDuration (and,
+ * This test locates each entry's real driving job in source by a marker string and asserts graceMinutes covers its declared lockDuration (and,
  * for the two jobs whose processor wraps itself in an explicit `withJobTimeout` budget larger
  * than its Worker's own lockDuration, that budget too).
  *
@@ -67,9 +64,7 @@ const allLockMatches = [...src.matchAll(lockRe)].map(m => ({
 
 /**
  * Finds a job's own lockDuration, given a marker string that identifies its registration.
- * Unlike jobRegistryCronMirror.test.ts's realNear() (which checks every occurrence of the
- * marker and searches forward from each, because a job's cron `repeat:` pattern can legitimately
- * sit before OR after different marker occurrences depending on call-site shape), lockDuration
+ * lockDuration
  * is always set on the Worker, constructed textually AFTER the job's own registration in every
  * call site in this codebase -- so searching forward from every occurrence risks the exact
  * failure this test's own construction hit: closed-day-early-batch's `recordHeartbeat(...)` call
@@ -114,8 +109,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
 
   const scheduled = JOB_REGISTRY.filter(j => j.cronPattern || j.everyMs);
 
-  // jobName -> marker identifying its registration site, reusing exactly the markers already
-  // verified correct in jobRegistryCronMirror.test.ts (see that file for how each was derived).
+  // jobName -> marker identifying its registration site.
   const driving: Record<string, string> = {
     'stock-refresh': "'refresh-all-daily'",
     'ohlcv-official-close': 'ohlcvBackfillWorker = new Worker',

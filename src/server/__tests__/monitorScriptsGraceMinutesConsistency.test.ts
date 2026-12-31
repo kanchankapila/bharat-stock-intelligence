@@ -4,9 +4,7 @@ import { join } from 'node:path';
 import { MONITOR_SCRIPTS } from '../monitorScripts';
 
 /**
- * Extends the mirror-consistency audit (monitorScriptsCronMirror.test.ts,
- * monitorScriptsStaleLimitConsistency.test.ts, jobRegistryCronMirror.test.ts,
- * jobRegistryGraceMinutesConsistency.test.ts) to MONITOR_SCRIPTS.graceMinutes.
+ * The same check as jobRegistryGraceMinutesConsistency.test.ts, for MONITOR_SCRIPTS.graceMinutes.
  *
  * monitor.router.ts's getSystemStatus() calls computeCronLateness(cronPatterns,
  * (s as any).graceMinutes ?? 60, lastRunTime, now) for any entry that has cronPatterns --

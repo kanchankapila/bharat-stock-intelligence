@@ -1,3 +1,5 @@
+import { CRON, LATE_DEADLINES } from './jobSchedules';
+
 /**
  * MONITOR_SCRIPTS registry — the ~20 Python-engine / queue entries tracked via real
  * DB-freshness checks (see monitor.router.ts's getSystemStatus/getLastRunAt). Lives in
@@ -32,7 +34,7 @@ export const MONITOR_SCRIPTS = [
     // The queue is registered across 08:30-16:00 IST, but its isMarketOpen() guard skips
     // pre-open and the 16:00 post-close slot without stamping success. Judge only the real
     // 09:30-15:30 scan slots or every healthy day becomes falsely late after 16:45.
-    cronPatterns: ['0,30 4-9 * * 1-5', '0 10 * * 1-5'],
+    cronPatterns: LATE_DEADLINES['technical-signals'],
     graceMinutes: 45,
   },
   {
@@ -58,7 +60,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['0 2 * * 1-5', '20 13 * * 1-5'],
+    cronPatterns: [CRON['outcome-resolver'], CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -80,7 +82,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['0 2 * * 1-5', '20 13 * * 1-5'],
+    cronPatterns: [CRON['outcome-resolver'], CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -101,7 +103,7 @@ export const MONITOR_SCRIPTS = [
     // that doesn't help Saturday). Found 2026-08-03 while auditing job/Telegram health.
     // Since 2026-12-24 it runs in ml-nightly-extras, queued when ml-daily-ops ends; its slot is still the
     // parent's, and the grace is that JOB_REGISTRY entry's.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 420,
   },
   {
@@ -125,7 +127,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -147,7 +149,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -169,7 +171,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -210,7 +212,7 @@ export const MONITOR_SCRIPTS = [
     // (critical: true, real Telegram alert) every Sat/Sun off Friday's success, the exact
     // "false-alarm every weekend" bug class already fixed for dl-feature-refresh/drift-detector/
     // ml-ensemble-incremental on 2026-07-19. Found 2026-08-03 while auditing job/Telegram health.
-    cronPatterns: ['15 11 * * 1-5'],
+    cronPatterns: [CRON['dl-regime-update']],
     graceMinutes: 45,
   },
   {
@@ -228,9 +230,8 @@ export const MONITOR_SCRIPTS = [
     // day's OHLCV bar was persisted) to 30 11 * * 1-5 (5:00pm IST). This mirror was not
     // updated at the time, so feature-engineering false-alarmed 'stale' (critical: true,
     // real Telegram alert) every weekday between the old 4:30pm deadline and the real
-    // 5:00pm+ run completing -- found 2026-08-03 while auditing job/Telegram health. Keep
-    // in lockstep with dl.jobs.ts's 'dl-feature-daily' repeat pattern.
-    cronPatterns: ['30 11 * * 1-5'],
+    // 5:00pm+ run completing -- found 2026-08-03 while auditing job/Telegram health.
+    cronPatterns: [CRON['dl-feature-refresh']],
     graceMinutes: 60,
   },
   {
@@ -252,7 +253,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -275,7 +276,7 @@ export const MONITOR_SCRIPTS = [
     // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
     // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
     // 2026-08-03 while building the graceMinutes mirror-consistency test.
-    cronPatterns: ['20 13 * * 1-5'],
+    cronPatterns: [CRON['ml-daily-ops']],
     graceMinutes: 280,
   },
   {
@@ -290,7 +291,7 @@ export const MONITOR_SCRIPTS = [
     pyScript: 'screener_performance.py',
     queueName: 'screener-performance',
     staleLimitHours: 26,
-    cronPatterns: ['40 16 * * 1-5'],
+    cronPatterns: [CRON['screener-performance']],
     // 180 -> 300 (AF-20260917-21): the chain's step budgets now sum to 258 min, so a
     // legitimate near-budget run ends ~20:50 UTC -- past the old 19:40 UTC deadline
     // (16:40 + 180min) and would false-flag 'late' on its heaviest evenings.
@@ -314,7 +315,7 @@ export const MONITOR_SCRIPTS = [
     pyScript: null,
     queueName: 'company-profiles-sync',
     staleLimitHours: 360,
-    cronPatterns: ['15 19 * * 6'],
+    cronPatterns: [CRON['company-profiles-sync']],
     graceMinutes: 260,
     disabledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL)
       ? undefined
@@ -363,7 +364,7 @@ export const MONITOR_SCRIPTS = [
     // means a single broken underlying fetcher pins the whole entry stale) -- that is a real
     // data problem to chase (see trendlyne_adv_tech_fetcher.py / trendlyne_price_analysis_fetcher.py),
     // not a timing false-positive, so this field only removes the "checked mid-week" noise.
-    cronPatterns: ['30 14 * * 2'],
+    cronPatterns: [CRON['trendlyne-midweek']],
     graceMinutes: 120,
   },
   {
@@ -395,7 +396,7 @@ export const MONITOR_SCRIPTS = [
     // by dataQualityChecks.ts at the fetcher's real smart cadence; this does not fake a write.
     heartbeatName: 'trendlyne-ratios-monthly',
     staleLimitHours: 260,
-    cronPatterns: ['30 0 * * 6'],
+    cronPatterns: [CRON['trendlyne-ratios-monthly']],
     // Parent heartbeat lands only after the whole batch, whose BullMQ lock is 290 minutes.
     graceMinutes: 290,
   },
@@ -461,11 +462,9 @@ export const MONITOR_SCRIPTS = [
     // onward) -- confirmed live 2026-08-04/05 (last real snapshot_at 2026-08-04T10:00:00.238Z,
     // matching the digest's own stale alert). Fixed by bounding the expected-occurrence set to
     // the REAL 3:45-10:00 UTC window with 3 sub-patterns instead of one coarse hour-range one --
-    // deliberately NOT the literal repeat pattern registered in queues.ts (see the
-    // monitorScriptsCronMirror.test.ts exclusion for this id, matching the news-sentiment
-    // precedent for a synthesized-but-verified-equivalent cron set).
+    // deliberately NOT the time the queue registers (lateDeadlines.test.ts).
     // graceMinutes: 25 = 15-min interval + 10 min tolerance for a slow quote-fetch cycle.
-    cronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'],
+    cronPatterns: LATE_DEADLINES['market-hours-15-min'],
     graceMinutes: 25,
   },
   // Both entries below (2026-08-03) close a gap found while auditing whether JOB_REGISTRY's
@@ -527,7 +526,7 @@ export const MONITOR_SCRIPTS = [
     // breaking news is intraday-relevant, so pausing it would degrade intraday awareness") --
     // unlike confluence-compute/trendlyne-intraday, there's no day/hour gating to model, so a
     // plain every-15-min cron is exact rather than an approximation.
-    cronPatterns: ['*/15 * * * *'],
+    cronPatterns: LATE_DEADLINES['news-sentiment'],
     // Worker lockDuration is 10min (queues.ts's newsSentimentWorker); graceMinutes generously
     // exceeds it to tolerate a slow RSS-fetch cycle without false-alarming.
     graceMinutes: 45,
