@@ -9,10 +9,10 @@ def lag(a, n=1):
 def place(df, col, SI, DI, shape):
     o = np.full(shape, np.nan, 'float32'); k = df.symbol.isin(SI) & df.date.isin(DI); d = df[k]
     o[d.symbol.map(SI).values, d.date.map(DI).values] = d[col].values; return o
-def build(C):
+def build(C, last='2026-12-28'):
     px = pd.read_csv(C + '/px.csv', dtype={'symbol': 'category', 'date': 'category', **{c: 'float32' for c in ('open', 'high', 'low', 'close', 'volume')}})
-    td = pd.read_csv(C + '/today.csv'); td['date'] = '2026-12-28'
-    n = px.date.value_counts(); days = sorted(n[n > 600].index.astype(str)); days = [d for d in days if d < '2026-12-28'] + ['2026-12-28']; DI = {d: i for i, d in enumerate(days)}
+    td = pd.read_csv(C + '/today.csv'); td['date'] = last
+    n = px.date.value_counts(); days = sorted(n[n > 600].index.astype(str)); days = [d for d in days if d < last] + [last]; DI = {d: i for i, d in enumerate(days)}
     px['val'] = px.close * px.volume
     big = px.groupby('symbol', observed=True).val.quantile(.8); syms = sorted(big[big >= 3e7].index.astype(str)); syms = [s for s in syms if 'NIFTY' not in s and not s.endswith('BEES')]
     SI = {s: i for i, s in enumerate(syms)}; sh = (len(syms), len(days)); M = {}

@@ -13698,3 +13698,10 @@ The owner then asked whether our data is sound. Closes since 1 September match N
 Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
 frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
 Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
+
+## 2026-12-31 (Claude) - review decisions: untuned weekly training, no exit-policy training, frozen model test (AF-20261230-27, -33, -35)
+
+The owner left three open choices to me. (1) The weekly ensemble training no longer tunes: the tuned settings never reached the saved model, so tuning only made `test_auc` describe another model.
+My earlier advice, passing them on, was wrong: the promotion gate compares `cv_auc`, which tuning would score on rows it had seen. (2) The weekly exit-policy training is off the schedule; nothing
+reads it. (3) The replacement model is frozen and graded once at 150 sessions (about August 2027). No nightly record: settling its profit would take over nine years.
+Lesson: before wiring an ignored setting through, check which number the promotion gate reads.

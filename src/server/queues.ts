@@ -1817,42 +1817,10 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // Fetch + labelling moved to processMlWeeklyData (ml-weekly-data, Friday) 2026-09-12,
   // AF-20260912-13 -- see that function's docstring for the measured reason. This job is now
   // TRAIN-ONLY and reads the database; it must not regain a fetcher.
-  // Retrain the exit policy models. Growing-dataset timeout history: 10min killed it
-  // deterministically once signal_excursions reached ~145k rows (bumped to 20min on
-  // 2026-07-26, measured 703s uncontended at that size); by the 2026-08-23 run the table had
-  // grown to 362k trainable rows (+151%) and 20min became deterministic too -- killed at
-  // exactly 1,200,000ms two weeks running (2026-08-17 silently, 2026-08-23 surfaced via
-  // job_heartbeat), leaving the live model >1 week stale both times. Re-timed standalone
-  // 2026-08-24: ~2,090s (~35min) wall at 362k trainable rows (309k after the fundamentals
-  // as-of join) -- confirmed past capacity, not contention; bumped 20min -> 45min, which
-  // leaves headroom for roughly another doubling. If it times out again, re-time the script
-  // standalone first (contention vs capacity) -- GradientBoosting fits 4 models (2 targets x
-  // split-fit + refit-all) at n_estimators=300, so runtime scales with row count. Safe to
-  // extend: no chain-level budget wraps this processor (only ml-daily-ops/quant-eod-sync get
-  // withJobTimeout) and this worker's 6h lockDuration dwarfs the added 25min.
-  // T.run (not a bare .catch), ml-promotion-gate-review 2026-08-19: exit_policy writes a
-  // promotion decision to model_registry on every run, and this step's --train call has already
-  // timed out silently in production (2026-08-17) with nothing surfacing it beyond this log line
-  // -- same fix already applied to ml-ensemble-train below.
-  // 2026-08-29: hit the 45min ceiling again (bumped from 20min just 5 days earlier, 2026-08-24)
-  // -- the real fix is exit_policy.py's own MAX_TRAINING_ROWS cap (added this session, keeps its
-  // query's row count roughly flat instead of growing every week); this bump to 60min is a
-  // margin against transient contention on top of that, not a second "wait for it to keep
-  // growing" deferral.
-  // 2026-09-10: timed out at 60min again (AF-20260910-13). Per the instruction above, the
-  // script was re-timed STANDALONE before touching this number rather than bumped a fourth
-  // time: 06:04:45Z -> 06:49:54Z = 45m09s, exit 0, on 150k excursions (holdout n=12,790), with
-  // the full platform live around it. So this is contention, not capacity -- MAX_TRAINING_ROWS
-  // is holding the row count flat as intended. 90min = ~2x the measured standalone run, which
-  // covers the >1.33x contention factor the chain actually exhibits instead of the 33% margin
-  // that kept failing. Still safe per the note above: nothing wraps this processor in a
-  // chain-level budget and the worker's 6h lockDuration dwarfs it.
-  // 2026-09-15: timed out at 90min (5400s) on 2026-09-12 under concurrent ml-weekly-retrain
-  // load. 120min = ~2.66x measured standalone (45min), absorbing the worst observed contention.
-  await T.run('exit-policy-train', () => runPython('exit_policy.py', ['--train'], 120 * 60_000));
-  // --tune runs Optuna hyperparameter search (this is what took the model from AUC 0.70 to
-  // 0.757 in the first place) — without it, every scheduled retrain silently falls back to
-  // untuned defaults, which measured ~0.20 AUC worse on held-out test in one observed run.
+  // exit-policy-train left this schedule 2026-12-31 (AF-20261230-35): its only reader, screener_signal_generator.py,
+  // was unscheduled 2026-10-05. `python exit_policy.py --train` still runs by hand.
+  // No --tune (AF-20261230-33): the tuned settings never reached the saved model, and the promotion gate compares
+  // cv_auc, which would be scored on rows the tuning had seen.
   // Soft failure: if ml-ensemble-train crashes (e.g. ValueError in score_pending), log the
   // warning but let the weekly job continue to breakout_classifier, strategy-optimizer, etc.
   // and always reach T.finish() so the heartbeat is written.
@@ -1861,7 +1829,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // headroom, not the 2x the neighbouring steps carry). 150min = 1.9x that measurement; the worker lockDuration
   // (6h) and the job's graceMinutes (390) still dwarf it.
   await T.run('ml-ensemble-train', tolerateCompletedCrash(T, 'ml-ensemble-train',
-    () => runPython('ml_ensemble.py', ['--train', '--tune', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
+    () => runPython('ml_ensemble.py', ['--train', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
     .catch(e => T.fail('ml-ensemble-train', e));
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // its 0.176 is a held-out rank correlation, not an AUC below a coin flip. Retest: AF-20261227-23.

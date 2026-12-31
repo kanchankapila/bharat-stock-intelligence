@@ -162,7 +162,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     'ml-nightly-extras', // queued by the parent when it ends, so it is judged against the parent's slot
   ];
 
-  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'exit-policy-train'];
+  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train'];
 
   const pinned: Array<{ jobName: string; marker: string; label: string }> = [
     // Legacy hand-rolled queues.ts registrations (not yet migrated to registerRepeatableJob).

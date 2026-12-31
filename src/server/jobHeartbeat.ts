@@ -194,6 +194,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'cs-ranker-train',
       // AF-20261222-80: no longer scheduled since 2026-12-22; run by hand only.
       'strategy-optimizer', 'backtest-optimizer',
+      // AF-20261230-35: exit-policy training unscheduled 2026-12-31, its output had no reader.
+      'exit-policy-train', 'model-registry-active-exit_policy',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped
