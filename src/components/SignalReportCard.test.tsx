@@ -1,5 +1,6 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 const q = (data: unknown) => ({ useQuery: () => ({ data, isLoading: false, error: null, isError: false }) });
@@ -9,19 +10,17 @@ const tierRows = (verdict: string) => [
 ];
 vi.mock('../lib/trpc', () => ({
   trpc: {
-    getSignalReportCard: q({
-      sourceSummary: [], outcomeSummary: [], activeSignalGrowth: [], recommendationSourceBreakdown: [],
-      recentBacktestResults: [], strategyPerformance: [],
-      recommendationSummary: { total_recommendations: 0, win_count: 0, avg_actual_return_pct: null, worst_actual_return_pct: null },
-    }),
-    getLiveHitRates: q({ rows: [] }),
+    getClosedAtHighShadow: q({ report: { summary: { primary: { n: 4, mean: -3.83, trades: 8, status: 'LOW-DATA' } } } }),
+    getIntradayEmissionGateStatus: q({ long: { open: false, avg_pnl_pct: -0.689, n_trades: 985 }, short: { open: false, avg_pnl_pct: -0.443, n_trades: 908 } }),
+    getShortlist: q({ places: [], record: null }),
+    getResearchVerdicts: q({ swing: { panel: {}, ledger: 'AF-20261207-08', file: 'x', rows: [{ setup: 'VCP', events: 10, grossExcessPct: 0.1, netExcessPct: -0.2, t: -1, holm: false, verdict: 'FAIL' }] }, pyne: null }),
     getEdgeStatus: q({
       forwardTest: { protocol_hash: '13210b4e2c3ae688', generated_at: '2026-10-08T21:27:09',
         blocks: { forward: { since: '2026-10-06', calls: 4650, sessions: 2, tiers: { '5': tierRows('LOW-DATA'), '10': tierRows('LOW-DATA') },
           trade_profitability: {
             long_5: { side: 'long', horizon: '5d', trades: 1135, wins: 463, win_rate: 0.408, base_win_rate: 0.443, win_rate_lift: -0.035,
               avg_net_return_pct: -0.787, avg_win_pct: 4.741, avg_loss_pct: -4.596, profit_factor: 0.711, eff_dates: 5, low_data: true },
-            short_intraday: { side: 'short', horizon: 'intraday', trades: 2125, wins: 1113, win_rate: 0.524, base_win_rate: 0.52, win_rate_lift: 0.004,
+            short_intraday: { side: 'short', horizon: 'intraday', trades: 2125, wins: 1113, win_rate: 0.524, base_win_rate: 0.52, win_rate_lift: 0.004, win_rate_lift_ci95: 0.017, base_avg_net_return_pct: -0.06,
               avg_net_return_pct: -0.053, avg_win_pct: 1.727, avg_loss_pct: -2.014, profit_factor: 0.945, eff_dates: 29, low_data: false },
             '21': { buy_calls: 9, profit_rate: 0.99 },   // superseded v1 Buy-only shape: must not render as a trade
           } } } },
@@ -44,8 +43,27 @@ vi.mock('../lib/trpc', () => ({
   },
 }));
 
-const { SignalReportCard } = await import('./SignalReportCard');
-const html = renderToStaticMarkup(<SignalReportCard />);
+const { SignalReportCard, intradayLine } = await import('./SignalReportCard');
+const html = renderToStaticMarkup(<MemoryRouter><SignalReportCard /></MemoryRouter>);
+
+describe('/signal-report-card comparison of our lists', () => {
+  it('opens with the verdict and puts every list beside random stocks', () => {
+    expect(html).toContain('None of our lists has been shown to beat stocks picked at random.');
+    expect(html.indexOf('Sell calls, sold short for one day')).toBeLessThan(html.indexOf('Buys for days'));   // judged before unranked
+    expect(html).toContain('No better than random');
+    expect(html).toContain('Too early to judge');
+    expect(html).toContain('No result yet: its first session has not been graded.');
+  });
+  it('carries no list ranked by win rate or growth, which had no random comparison', () => {
+    expect(html).not.toMatch(/Trade Candidates|Alpha Candidates|Resolver WIN|Top Strategy Performance/);
+  });
+  it('says why the Intraday page is not in the table', () => {
+    expect(html).toContain('985 buys averaged −0.69% and 908 sells averaged −0.44% after costs. It is switched off');
+    expect(intradayLine({ long: { open: true, avg_pnl_pct: 0.2, n_trades: 300 } })).not.toContain('switched off');
+    expect(intradayLine(null)).toBeNull();
+  });
+  it('shows the past-price setup tests', () => expect(html).toContain('VCP'));
+});
 
 describe('/signal-report-card forward test and reliability sections', () => {
   it('renders the frozen forward test per coverage tier with hash, windows and calendar block', () => {

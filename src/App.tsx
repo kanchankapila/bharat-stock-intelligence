@@ -28,11 +28,6 @@ import V1Routes from './v1/V1Routes';
 // Phase 2 of the frontend consolidation ("V6 Canonical Workbench" proposal): v5's desk-page
 // implementations, swapped in only for dashboardVersion==='v6' -- v1/v2/v3 keep their existing
 // pages exactly as-is, matching the "gradual, default now, delete later" rollout.
-// RiskMetricsDashboard.tsx was fully built and wired to real procedures (getMultiFactorScores,
-// getRiskMetrics, getRiskDistribution, getRegimeSummary) but had NO route pointing at it at all
-// -- found 2026-08-07 during the version-consolidation review. Ships at /risk now (v1/v2/v3's
-// non-v6 fallback; v6 gets v5's RiskDeskPage, the stronger of the two independent
-// implementations of the same four procedures).
 
 
 const CHUNK_LOAD_ERRORS = ['Failed to fetch dynamically imported module', 'Loading chunk', 'dynamically imported module', 'Importing a module script failed'];

@@ -349,7 +349,6 @@ export function MarketLabPage({
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/live-orderflow" className="v1-btn-secondary"><Radio className="h-4 w-4" /> Live orderflow</Link>
-          <Link to="/strategy" className="v1-btn-secondary">Full strategy desk <ExternalLink className="h-4 w-4" /></Link>
         </div>
       </div>
 

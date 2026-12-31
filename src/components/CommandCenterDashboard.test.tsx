@@ -21,6 +21,8 @@ vi.mock('../lib/trpc', () => ({
       ],
       lastComputedAt: '2026-10-08', avgEngineTrackRecord: null,
     }),
+    getShortlist: q({ session: '2026-10-08', rankedFor: '2026-10-08', upToDate: true, record: null, places: [], sameDay: [] }),
+    getRecentCloseSeries: q(undefined),
     runUnifiedRanker: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     getEdgeStatus: q(lowData),
     getWhatChanged: q({ latest: '2026-10-08', previous: '2026-10-07',
@@ -80,7 +82,14 @@ describe('Alpha (CommandCenterDashboard) honesty surfaces', () => {
     expect(dir('PICKA')).toBe('up');
     expect(dir('SHORTA')).toBe('down');
     expect(dir('UNKNOWN')).toBe('flat');
-    expect(html).toMatch(/class="v1-text-bearish font-semibold">Strong Sell<\/span>/);
+    expect(html).toMatch(/class="v1-text-bearish font-semibold">Sell<\/span>/);
+  });
+
+  it('leads with the Shortlist and keeps the full ranking one click away, without "Strong"', () => {
+    expect(html.indexOf('Shortlist: stocks to look into')).toBeLessThan(html.indexOf('<details'));
+    expect(html.indexOf('<details')).toBeLessThan(html.indexOf('PICKA'));
+    expect(html).not.toMatch(/<details[^>]*open/);
+    expect(html).not.toContain('Strong');
   });
 
   it('dates the ranking and says when the live-price time was not reported', () => {

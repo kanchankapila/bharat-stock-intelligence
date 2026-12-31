@@ -17,6 +17,7 @@ import { StockTagRow } from './StockTagRow';
 import { StockSummary } from './StockSummary';
 import { AddToPortfolioButton } from './AddToPortfolioButton';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
+import { plainRating } from '../lib/shortlist';
 
 type TabId = 'overview' | 'technicals' | 'fundamentals' | 'ownership' | 'fno' | 'earnings' | 'news';
 
@@ -168,7 +169,7 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
             {score?.score != null ? Math.round(score.score) : '—'}
           </span>
           <span className="text-[12px] text-slate-500 mt-1 sentence">
-            {score?.classification ?? 'No score yet'}
+            {plainRating(score?.classification) ?? 'No score yet'}
           </span>
           <span className="text-[12px] text-slate-500 mt-1 text-center">stock_scores, long-term; an input to the ranker, not the canonical rank. A rank, not a probability.</span>
           {score?.confidence != null && (

@@ -24,7 +24,7 @@ describe('site menu', () => {
 
   it('highlights the page itself, then the area it belongs to', () => {
     for (const p of PRIMARY_NAV) expect(activePrimary(p.id)).toBe(p.id);
-    expect(activePrimary('signal-review')).toBe('signal-report-card');
+    expect(activePrimary('best-picks')).toBe('alpha');
     expect(activePrimary('sectors')).toBe('market-command');
     expect(activePrimary('jobs-dashboard')).toBeUndefined();
   });

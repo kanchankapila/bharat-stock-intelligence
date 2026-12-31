@@ -99,9 +99,9 @@ export function convictionTone(level: unknown) {
 /** Classification (Strong Buy / Buy / Hold / Sell / Strong Sell) -> action + tone. */
 export function classifyAction(classification: unknown): { action: string; tone: RegimeRead['tone']; long: boolean } {
   const c = String(classification ?? '').toLowerCase();
-  if (c.includes('strong buy')) return { action: 'STRONG BUY', tone: 'up', long: true };
+  if (c.includes('strong buy')) return { action: 'BUY', tone: 'up', long: true };
   if (c.includes('buy')) return { action: 'BUY', tone: 'up', long: true };
-  if (c.includes('strong sell')) return { action: 'STRONG SELL', tone: 'down', long: false };
+  if (c.includes('strong sell')) return { action: 'SELL', tone: 'down', long: false };
   if (c.includes('sell')) return { action: 'SELL', tone: 'down', long: false };
   return { action: 'HOLD', tone: 'flat', long: false };
 }

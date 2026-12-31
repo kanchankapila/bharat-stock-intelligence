@@ -14,7 +14,6 @@ const PremiumScreenersPage  = React.lazy(() => import('../components/PremiumScre
 const LiveMarketScreener      = React.lazy(() => import('../components/LiveMarketScreener').then(m => ({ default: m.LiveMarketScreener })));
 const EODMarketScreener       = React.lazy(() => import('../components/EODMarketScreener').then(m => ({ default: m.EODMarketScreener })));
 const NSEStockDiscovery       = React.lazy(() => import('../components/NSEStockDiscovery'));
-const TopRatedStocks          = React.lazy(() => import('../components/TopRatedStocks'));
 const FnOIntelligenceCenter   = React.lazy(() => import('../components/FnOIntelligenceCenter'));
 const OptionsIntelligence     = React.lazy(() => import('../components/OptionsIntelligence'));
 const PortfolioAnalytics      = React.lazy(() => import('../components/PortfolioAnalytics'));
@@ -25,7 +24,6 @@ const MarketLabPage           = React.lazy(() => import('../components/MarketLab
 const ValuationLabPage        = React.lazy(() => import('../components/ValuationLabPage'));
 const IndexValuationPage      = React.lazy(() => import('../components/IndexValuationPage'));
 const StrategyBuilder         = React.lazy(() => import('../components/StrategyBuilder'));
-const ExportPortfolioView     = React.lazy(() => import('../components/ExportPortfolioView'));
 const SystemMonitorPage       = React.lazy(() => import('../components/SystemMonitorPage'));
 const ProfilePage             = React.lazy(() => import('../components/ProfilePage'));
 const TodayPage               = React.lazy(() => import('../components/TodayPage'));
@@ -34,33 +32,22 @@ const SuperstarPortfolio      = React.lazy(() => import('../components/Superstar
 const SmartMoneyPage          = React.lazy(() => import('../components/SmartMoneyPage'));
 const EarningsPage            = React.lazy(() => import('../components/EarningsPage'));
 const EarningsPreviewPage     = React.lazy(() => import('../components/EarningsPreviewPage'));
-const TradeDecisionCockpit    = React.lazy(() => import('../components/TradeDecisionCockpit'));
 const HedgeFundResearch       = React.lazy(() => import('../components/HedgeFundResearch'));
-const SignalIntelligence      = React.lazy(() => import('../components/SignalIntelligence'));
 const SignalReportCard        = React.lazy(() => import('../components/SignalReportCard').then(m => ({ default: m.SignalReportCard })));
 const DLIIntelligenceCenter   = React.lazy(() => import('../components/DLIIntelligenceCenter'));
 const NewsIntelligenceHub     = React.lazy(() => import('../components/NewsIntelligenceHub'));
-const TodaysPicks             = React.lazy(() => import('../components/TodaysPicks').then(m => ({ default: m.TodaysPicks })));
 const ScreenerIntelligencePage = React.lazy(() => import('../components/ScreenerIntelligencePage').then(m => ({ default: m.ScreenerIntelligencePage })));
 const AgentDataScientistPage   = React.lazy(() => import('../components/AgentDataScientistPage').then(m => ({ default: m.AgentDataScientistPage })));
-const AgentStrategistPage      = React.lazy(() => import('../components/AgentStrategistPage').then(m => ({ default: m.AgentStrategistPage })));
-const AgentAuditorPage         = React.lazy(() => import('../components/AgentAuditorPage').then(m => ({ default: m.AgentAuditorPage })));
-const AgentOptimizerPage       = React.lazy(() => import('../components/AgentOptimizerPage').then(m => ({ default: m.AgentOptimizerPage })));
 const CommandCenterDashboard   = React.lazy(() => import('../components/CommandCenterDashboard').then(m => ({ default: m.CommandCenterDashboard })));
 const ToDoPage           = React.lazy(() => import('../components/ToDoPage').then(m => ({ default: m.ToDoPage })));
-const InvestmentStrategy = React.lazy(() => import('../components/InvestmentStrategy').then(m => ({ default: m.InvestmentStrategy })));
 const IndicesPage        = React.lazy(() => import('../components/IndicesPage').then(m => ({ default: m.IndicesPage })));
-const StrategyIntelligence = React.lazy(() => import('../components/StrategyIntelligence').then(m => ({ default: m.StrategyIntelligence })));
 const HighConvictionPage = React.lazy(() => import('../components/HighConvictionPage').then(m => ({ default: m.HighConvictionPage })));
 const EtCallsPage = React.lazy(() => import('../components/EtCallsPage').then(m => ({ default: m.EtCallsPage })));
-const UltimateDecisionMatrix = React.lazy(() => import('../components/UltimateDecisionMatrix').then(m => ({ default: m.UltimateDecisionMatrix })));
 const DailySignals       = React.lazy(() => import('../components/DailySignals').then(m => ({ default: m.DailySignals })));
 const TelegramAlertsPage = React.lazy(() => import('../components/TelegramAlertsPage').then(m => ({ default: m.TelegramAlertsPage })));
 const SentimentIntelligence = React.lazy(() => import('../components/SentimentIntelligence').then(m => ({ default: m.SentimentIntelligence })));
-const SignalTracking     = React.lazy(() => import('../components/SignalTracking').then(m => ({ default: m.SignalTracking })));
 const StockChatbot       = React.lazy(() => import('../components/StockChatbot'));
 const JobsDashboardPage   = React.lazy(() => import('../components/JobsDashboardPage'));
-const EarlyHoursSpotter   = React.lazy(() => import('../components/EarlyHoursSpotter'));
 const ChartPatternsPage   = React.lazy(() => import('../components/ChartPatternsPage'));
 const SwingLabPage        = React.lazy(() => import('../components/SwingLabPage'));
 const IntradayPage       = React.lazy(() => import('../components/IntradayPage'));
@@ -93,7 +80,6 @@ const OptionsDeskPage          = React.lazy(() => import('../components/OptionsD
 const InstitutionalFlowDeskPage = React.lazy(() => import('../components/InstitutionalFlowDeskPage').then(m => ({ default: m.InstitutionalFlowDeskPage })));
 const EarningsPulseDeskPage    = React.lazy(() => import('../components/EarningsPulseDeskPage').then(m => ({ default: m.EarningsPulseDeskPage })));
 const RiskDeskPage             = React.lazy(() => import('../components/RiskDeskPage').then(m => ({ default: m.RiskDeskPage })));
-const SignalReviewPage         = React.lazy(() => import('../components/SignalReviewPage').then(m => ({ default: m.SignalReviewPage })));
 const LiveOrderflowPage        = React.lazy(() => import('../components/LiveOrderflowPage').then(m => ({ default: m.LiveOrderflowPage })));
 const V2Settings               = React.lazy(() => import('../components/V2Settings').then(m => ({ default: m.V2Settings })));
 
@@ -167,6 +153,22 @@ const V1Routes = ({
             <Route path="/v7-signals" element={<Navigate to="/signals" replace />} />
             <Route path="/v7-stock" element={<Navigate to="/stock-intelligence-hub" replace />} />
             <Route path="/v7-stock/:symbol" element={<RetiredV7StockRedirect />} />
+            {/* Pages removed on 2026-12-31: second pick lists, or records with nothing to compare against (AF-20261231-08). */}
+            <Route path="/todays-picks" element={<Navigate to="/alpha" replace />} />
+            <Route path="/top-rated" element={<Navigate to="/alpha" replace />} />
+            <Route path="/agent-strategist" element={<Navigate to="/alpha" replace />} />
+            <Route path="/agent-auditor" element={<Navigate to="/signal-report-card" replace />} />
+            <Route path="/agent-optimizer" element={<Navigate to="/signal-report-card" replace />} />
+            <Route path="/strategy-builder" element={<Navigate to="/alpha" replace />} />
+            <Route path="/early-spotter" element={<Navigate to="/alpha" replace />} />
+            <Route path="/signal-intelligence" element={<Navigate to="/alpha" replace />} />
+            <Route path="/signal-review" element={<Navigate to="/signal-report-card" replace />} />
+            <Route path="/signal-tracking" element={<Navigate to="/signal-report-card" replace />} />
+            <Route path="/trade-cockpit" element={<Navigate to="/alpha" replace />} />
+            <Route path="/decision-matrix" element={<Navigate to="/alpha" replace />} />
+            <Route path="/strategy" element={<Navigate to="/alpha" replace />} />
+            <Route path="/export-picks" element={<Navigate to="/alpha" replace />} />
+            <Route path="/deep-learning" element={<Navigate to="/research" replace />} />
             <Route path="/*" element={
                 <motion.div
                     key={activeTab}
@@ -216,11 +218,9 @@ const V1Routes = ({
                                     />
                                 </V1PageFrame>
                             } />
-                            <Route path="/decision-matrix" element={<UltimateDecisionMatrix onSelectStock={onSelectStock} onToggleWatchlist={onToggleWatchlist} watchlist={watchlist} />} />
-                            <Route path="/alpha" element={<CommandCenterDashboard onSelectStock={(s) => { onSelectStock(s); navigate('/trade-cockpit'); }} />} />
+                            <Route path="/alpha" element={<CommandCenterDashboard onSelectStock={onSelectStock} />} />
                             <Route path="/buy-recs" element={<Navigate to="/alpha" replace />} />
                             <Route path="/money-flow" element={<MoneyFlowPage />} />
-                            <Route path="/top-rated" element={<TopRatedStocks onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} />} />
                             <Route path="/intraday" element={<IntradayPage onSelectStock={onSelectStock} />} />
                             <Route path="/premarket" element={
                                 <V1PageFrame title="Pre-Market Briefing" description="What changed overnight, before the market opens.">
@@ -283,7 +283,6 @@ const V1Routes = ({
                                     <RiskDeskPage onSelectSymbol={onSelectStock} />
                                 </V1PageFrame>
                             } />
-                            <Route path="/todays-picks" element={<TodaysPicks onSelectStock={onSelectStock} />} />
                             <Route path="/et-calls" element={<EtCallsPage onSelectStock={onSelectStock} />} />
                             <Route path="/chart-patterns" element={
                                 <V1PageFrame title="Chart Patterns" description="Patterns that Moneycontrol’s technical desk has flagged.">
@@ -295,13 +294,8 @@ const V1Routes = ({
                                     <SwingLabPage onSelectStock={onSelectStock} />
                                 </V1PageFrame>
                             } />
-                            <Route path="/early-spotter" element={<EarlyHoursSpotter onSelectStock={onSelectStock} />} />
                             <Route path="/screener-intelligence" element={<ScreenerIntelligencePage onSelectStock={onSelectStock} />} />
                             <Route path="/agent-data-scientist" element={<AgentDataScientistPage />} />
-                            <Route path="/agent-strategist" element={<AgentStrategistPage />} />
-                            <Route path="/agent-auditor" element={<AgentAuditorPage />} />
-                            <Route path="/agent-optimizer" element={<AgentOptimizerPage />} />
-                            <Route path="/trade-cockpit" element={<TradeDecisionCockpit onSelectStock={onSelectStock} />} />
                             <Route path="/details" element={detailSymbol ? (
                                 <V1StockDetails
                                     key={detailSymbol}
@@ -324,15 +318,8 @@ const V1Routes = ({
                             )} />
                             <Route path="/backtest" element={<V1Backtest stocks={stocks} />} />
                             <Route path="/signals" element={<DailySignals onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} />} />
-                            <Route path="/telegram-alerts" element={<TelegramAlertsPage onSelectStock={onSelectStock} />} />
-                            <Route path="/signal-tracking" element={<SignalTracking />} />
-                            <Route path="/signal-intelligence" element={<SignalIntelligence />} />
+                            <Route path="/telegram-alerts" element={<TelegramAlertsPage />} />
                             <Route path="/signal-report-card" element={<SignalReportCard />} />
-                            <Route path="/signal-review" element={
-                                <V1PageFrame title="Signal Review" description="What happened after each past signal.">
-                                    <SignalReviewPage onSelectSymbol={onSelectStock} />
-                                </V1PageFrame>
-                            } />
                             <Route path="/live-orderflow" element={
                                 <V1PageFrame title="Live Orderflow & OHLC" description="Orders and prices for the Nifty 50, as they trade.">
                                     <LiveOrderflowPage />
@@ -349,10 +336,7 @@ const V1Routes = ({
                                     {researchSubTab === 'overview' ? <HedgeFundResearch onAddWatchlist={onToggleWatchlist} /> : <DLIIntelligenceCenter onSelectStock={onSelectStock} />}
                                 </V1PageFrame>
                             } />
-                            <Route path="/strategy" element={<StrategyIntelligence onSelectStock={onSelectStock} />} />
                             <Route path="/best-picks" element={<HighConvictionPage onSelectStock={onSelectStock} />} />
-                            <Route path="/strategy-builder" element={<InvestmentStrategy onSelectStock={onSelectStock} />} />
-                            <Route path="/deep-learning" element={<DLIIntelligenceCenter onSelectStock={onSelectStock} />} />
                             <Route path="/news" element={<NewsIntelligenceHub />} />
                             <Route path="/sentiment" element={<SentimentIntelligence onSelectStock={onSelectStock} />} />
                             <Route path="/economics" element={
@@ -383,7 +367,6 @@ const V1Routes = ({
                             <Route path="/block-deals" element={<V1PageFrame><FlowTerminalPage /></V1PageFrame>} />
                             <Route path="/portfolio-tracker" element={<PortfolioTrackerPage userId={userId} onSelectStock={onSelectStock} />} />
                             <Route path="/builder" element={<V1PageFrame><StrategyBuilder /></V1PageFrame>} />
-                            <Route path="/export-picks" element={<V1PageFrame><ExportPortfolioView /></V1PageFrame>} />
                             <Route path="/settings" element={
                                 <V1PageFrame title="Settings" description="Choose how the site behaves for you.">
                                     <V2Settings />
