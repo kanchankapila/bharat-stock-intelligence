@@ -73,7 +73,7 @@ const RULES: Record<string, Pair[]> = {
     rule('runTechnicalSignalScan(', GRID, "the grid keeps any row already there, so the scan of the day's final bar must write first"),
     rule(GRID, featureSteps, 'feature steps update rows; without the full grid most stocks have no row to update'),
     rule(featureSteps, DENSIFY, 'a feature written after the fill is missing from what the models read tonight'),
-    rule(DENSIFY, [ENSEMBLE_UPDATE, ENSEMBLE_SCORE, BREAKOUT_TRAIN], 'models must train and score on filled rows'),
+    rule(DENSIFY, [ENSEMBLE_UPDATE, ENSEMBLE_SCORE], 'the ensemble must train and score on filled rows'),
 
     rule("runPython('extra_endpoints_fetcher.py', ['--scope', 'daily']", py('extra_features_parser'), 'the parser reads the stored responses'),
     rule(py('investsights_fundamentals_fetcher', "'--limit', '2500'"), py('fundamentals_snapshot'), "the snapshot copies tonight's fundamentals"),
@@ -108,10 +108,9 @@ const RULES: Record<string, Pair[]> = {
   processMlNightlyExtras: [
     rule(SCORECARD, GATE, 'the gate reads the scorecard snapshot'),
     rule([py('call_attribution', "'--persist'"), GATE], 'sendLearningReview(', "Friday's message reports both"),
-    rule(py('paper_book', "'--persist'"), py('sizing_shadow_arm', "'--persist'"), "it re-weights the paper book's own holdings"),
     rule(['forward_test_report', 'plan_ledger', 'gap_up_delay_shadow', 'combo_reversal_shadow', 'accuracy_scorecard', 'call_attribution',
       'ranker_challenger_gate', 'paper_book', 'sizing_shadow_arm', 'liquid_hold_shadow'].map((s) => py(s, "'--persist'")),
-    py('performance_tracker', "'--horizon', '5'"), "graders judge last night's ranking, so they run before the long steps, ahead of the 22:30 ranking"),
+    py('performance_tracker', "'--horizon', '5'"), "timing, not data: graders judge last night's ranking, so they go ahead of the long steps and finish before the 22:30 ranking"),
   ].flat(),
 
   processMlWeeklyData: [
