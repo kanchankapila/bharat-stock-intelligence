@@ -13707,6 +13707,11 @@ Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped B
 frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
 Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
 
+## 2026-12-31 (Claude) - Leftovers of the sessions stopped by the usage limit (AF-20261229-14, -17, -19, AF-20261226-33, AF-20261230-23)
+
+Six sessions stopped before they could report. Their overnight checks were read and five findings closed. Two approved corrections ran on the backup of 30 December: index P/E history and old earnings surprises.
+Trap: a session's open question can be out of date. Check production before asking the owner again: the block-deal repair was asked for here after another session had done it.
+
 ## 2026-12-31 (Claude) - review decisions: untuned weekly training, no exit-policy training, frozen model test (AF-20261230-27, -33, -35)
 
 The owner left three open choices to me. (1) The weekly ensemble training no longer tunes: the tuned settings never reached the saved model, so tuning only made `test_auc` describe another model.
