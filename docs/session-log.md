@@ -13740,6 +13740,7 @@ Rejected: a fresh top 10 every day (too many changes to follow), no list at all,
 Decided with the owner. "Sold at the end of the day" means the last trade, or the auction price where the stock has a closing auction. It is a price that could be had, and past grades already use it, so they stay comparable. Rejected: the last normal trade before 15:30 for every stock, which would mean grading the past again.
 **Rejected, do not propose again without a reader that needs it:** taking the 16:00 bars from Upstox. The bars are wrong for 451 of 780 stocks without an auction, but the evening check replaces them at about 19:30, before every grader, and nothing shown or scored reads them earlier.
 Trap: judge a last 15-minute bar against the last trade, never against the official close. For a stock without an auction the official close averages the last half hour, and MoneyControl and Yahoo both hand out that average as if it were a trade.
+GitHub's Python tests hung on this pull request twice: a new test replaced the connection's close() and the clean-up ran before it was put back, so an open connection kept its lock and the next database test waited for ever. Fixed in the test; `reset_throwaway_schema` now gives up after 60 s, so the next such mistake is an error with a name.
 
 ## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
 
