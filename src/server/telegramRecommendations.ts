@@ -8,7 +8,7 @@
  * universe today) -- the last alert fired on 2026-07-18 and nothing has been sent since.
  *
  * Reads the canonical ranking tables rather than individual signals:
- *   - unified_recommendations  (unified_ranker.py, 07:30 IST) -> swing / positional picks
+ *   - the Shortlist (shortlist.ts, decided after unified_ranker.py) -> swing / positional picks
  *   - intraday_recommendations (intraday_ranker.py, every 15m) -> intraday picks
  *
  * Every pick carries its horizon, the reason it was selected, and the screeners it appears in.
@@ -17,10 +17,11 @@ import { dbAll } from './dbAsync';
 import { telegramService, sanitizeMarkdown } from './telegramService';
 import { normaliseHorizon, type CanonicalHorizon } from './horizon';
 import { parsePythonJson } from './parsePythonJson';
-import { fetchPlanEvents } from './planEvents';
 import { fetchEntryBlocks } from './planGuard';
 import { loadLiveQuotes } from './liveQuotes';
+import { fetchShortlist, type Shortlist } from './shortlist';
 import { deriveCallState, type ForwardTestReport } from '../lib/callState';
+import { SHORTLIST_NAME, plainRating, rankLabel, recordLine } from '../lib/shortlist';
 export { normaliseHorizon } from './horizon';
 
 /** Picks shown per horizon. Telegram caps a message at 4096 chars; see splitForTelegram. */
@@ -34,6 +35,11 @@ export interface Pick {
   symbol: string;
   horizon: Horizon;
   action: string;
+  /** Place in the full ranking, shown instead of the label. Null when the stock has left the ranking. */
+  rank?: number | null;
+  of?: number | null;
+  /** Set for a Shortlist stock that joined on an earlier session. */
+  running?: { day: number; days: number; sinceJoinedPct: number | null } | null;
   score: number | null;
   conviction: string | null;
   entry: number | null;
@@ -56,7 +62,10 @@ export interface Pick {
 export interface DigestData {
   date: string;
   regime: string | null;
+  /** The Shortlist. */
   longTerm: Pick[];
+  shortlistNote?: string | null;
+  shortlistRecord?: string;
   intraday: Pick[];
   intradayGated: boolean;
   intradayGateReason: string | null;
@@ -148,49 +157,42 @@ const BUY_CLASSIFICATIONS = ['Strong Buy', 'Buy'];
 // The latest-day filter below stays on the bare computed_at column: wrapped in substring() it cannot
 // use idx_ur_date_score and read the whole table (up to 31 s per call, 2026-12-22).
 
-export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
-  const rows = await dbAll<any>(
-    `SELECT symbol, computed_at, unified_score, conviction_level, classification, timeframe,
-            entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
-            trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count, valid_until
-       FROM unified_recommendations
-      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
-        AND classification IN (?, ?)
-        AND valid_until > CURRENT_TIMESTAMP
-        AND COALESCE(upper(timeframe), 'POSITIONAL') <> 'INTRADAY'
-      ORDER BY unified_score DESC
-      LIMIT ?`,
-    [...BUY_CLASSIFICATIONS, limit],
-  );
-  const events = await fetchPlanEvents(rows.map((r) => ({ symbol: r.symbol, validUntil: r.valid_until })))
-    .catch((e) => {
-      console.warn('[TelegramRecommendations] plan events unavailable:', (e as Error).message);
-      return new Map<string, string[]>();
-    });
-  const blocks = await fetchEntryBlocks(rows.map((r) => r.symbol), await loadLiveQuotes());
-  return rows.map((r) => {
-    const scr = parseScreeners(r.screener_names_json);
+/** The Shortlist as message picks: the same stocks, plans and notes as the pages (AF-20261231-03). */
+export function shortlistPicks(list: Shortlist): Pick[] {
+  return list.places.map((p) => {
+    const scr = parseScreeners(p.screenersJson);
     return {
-      symbol: r.symbol,
-      horizon: normaliseHorizon(r.timeframe),
-      action: r.classification,
-      score: r.unified_score,
-      conviction: r.conviction_level,
-      entry: r.entry_zone_low,
-      entryHigh: r.entry_zone_high,
-      stopLoss: r.stop_loss,
-      target: r.target_1,
-      riskReward: r.risk_reward,
-      sector: r.sector,
-      reason: r.trade_reasoning,
+      symbol: p.symbol,
+      horizon: normaliseHorizon(p.timeframe),
+      action: 'Buy',
+      rank: p.rank,
+      of: p.of,
+      running: p.isNew ? null : { day: p.day, days: p.days, sinceJoinedPct: p.sinceJoinedPct },
+      score: null,
+      conviction: null,
+      entry: p.entryLow,
+      entryHigh: p.entryHigh,
+      stopLoss: p.stop,
+      target: p.target,
+      riskReward: null,
+      sector: p.sector,
+      reason: p.reason,
       screeners: scr.names,
-      screenerCount: r.bullish_screener_count ?? scr.count,
-      engineCoverage: r.engine_coverage_count,
-      executionWarning: blocks.get(r.symbol)?.label ?? null,
-      planEvents: events.get(r.symbol) ?? [],
+      screenerCount: p.screenerCount ?? scr.count,
+      engineCoverage: p.engineCoverage,
+      executionWarning: p.notes.join(' · ') || null,
+      planEvents: p.planEvents,
       source: 'unified' as const,
     };
   });
+}
+
+/** Said in the message whenever the list is not tonight's, so an old list is never read as a new one. */
+export function shortlistNote(list: { session: string | null; rankedFor: string | null; upToDate: boolean }): string | null {
+  if (list.upToDate) return null;
+  return list.session
+    ? `The Shortlist was not updated for ${list.rankedFor ?? 'the latest ranking'}. Below is the list made for ${list.session}.`
+    : 'The Shortlist has not been made yet.';
 }
 
 /**
@@ -202,12 +204,14 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
  */
 export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
   const rows = await dbAll<any>(
-    `SELECT symbol, unified_score, conviction_level, classification,
-            entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
-            trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count
-       FROM unified_recommendations
-      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
-        AND classification IN (?, ?)
+    `SELECT * FROM (
+       SELECT symbol, unified_score, conviction_level, classification, timeframe, valid_until,
+              entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
+              trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count,
+              (row_number() OVER (ORDER BY NULLIF(unified_score, 'NaN'::float8) DESC NULLS LAST, symbol))::int AS rank, (count(*) OVER ())::int AS of
+         FROM unified_recommendations
+        WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)) r
+      WHERE classification IN (?, ?)
         AND valid_until > CURRENT_TIMESTAMP
         AND upper(timeframe) = 'INTRADAY'
       ORDER BY unified_score DESC
@@ -221,6 +225,8 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
       symbol: r.symbol,
       horizon: 'INTRADAY' as const,
       action: r.classification,
+      rank: r.rank ?? null,
+      of: r.of ?? null,
       score: r.unified_score,
       conviction: r.conviction_level,
       entry: r.entry_zone_low,
@@ -328,8 +334,8 @@ export async function buildRecommendationsDigest(
 ): Promise<DigestData> {
   const mode = opts.engineIntraday ?? 'latest';
   const onlyDate = mode === 'today' ? istDate() : undefined;
-  const [longTerm, engineIntraday, unifiedIntraday, engineGate, call] = await Promise.all([
-    fetchLongTermPicks(),
+  const [shortlist, engineIntraday, unifiedIntraday, engineGate, call] = await Promise.all([
+    fetchShortlist(),
     mode === 'none' ? Promise.resolve([] as Pick[]) : fetchIntradayPicks(MAX_PICKS_PER_HORIZON, onlyDate),
     fetchUnifiedIntradayPicks(),
     mode === 'none' ? Promise.resolve({ gated: false, reason: null }) : fetchIntradayGateState(onlyDate),
@@ -365,7 +371,9 @@ export async function buildRecommendationsDigest(
   return {
     date: meta[0]?.d ?? new Date().toISOString().slice(0, 10),
     regime: meta[0]?.regime ?? null,
-    longTerm,
+    longTerm: shortlistPicks(shortlist),
+    shortlistNote: shortlistNote(shortlist),
+    shortlistRecord: recordLine(shortlist.record),
     intraday,
     intradayGated: gate.gated,
     intradayGateReason: gate.reason,
@@ -377,7 +385,7 @@ export async function buildRecommendationsDigest(
 function renderPick(p: Pick, idx: number): string {
   const lines: string[] = [];
   const sector = p.sector && p.sector !== 'Unknown' ? ` · ${sanitizeMarkdown(p.sector)}` : '';
-  lines.push(`*${idx}. ${sanitizeMarkdown(p.symbol)}* — ${p.action}${sector}`);
+  lines.push(`*${idx}. ${sanitizeMarkdown(p.symbol)}* — ${p.of ? rankLabel(p.rank, p.of) : plainRating(p.action)}${sector}`);
   lines.push(`🕒 Horizon: *${HORIZON_LABEL[p.horizon]}*`);
 
   const scoreBits: string[] = [];
@@ -415,20 +423,39 @@ function renderPick(p: Pick, idx: number): string {
   return lines.join('\n');
 }
 
+/** A stock already on the list: where it stands, without repeating why it joined. */
+function renderRunning(p: Pick): string {
+  const r = p.running!;
+  const move = r.sinceJoinedPct == null ? '' : ` · ${r.sinceJoinedPct >= 0 ? '+' : ''}${r.sinceJoinedPct.toFixed(1)}% since it joined`;
+  return [
+    `*${sanitizeMarkdown(p.symbol)}* — session ${r.day} of ${r.days}${move}`,
+    `SL ${fmtPrice(p.stopLoss)} · Target ${fmtPrice(p.target)} · ${rankLabel(p.rank, p.of)}`,
+    ...(p.executionWarning ? [`⚠️ ${sanitizeMarkdown(p.executionWarning)}`] : []),
+    ...(p.planEvents?.length ? [`📅 Before this plan expires: ${sanitizeMarkdown(p.planEvents.join(' · '))}`] : []),
+  ].join('\n');
+}
+
 export function renderDigest(d: DigestData): string {
   const out: string[] = [];
   out.push(`📈 *BHARAT STOCK INTELLIGENCE — ${d.call.state === 'EDGE' ? 'DAILY PICKS' : 'DAILY WATCH-LIST'}*`);
   out.push(`_${d.date}${d.regime ? ` · Market regime: ${sanitizeMarkdown(d.regime)}` : ''}_`);
   out.push(`_${sanitizeMarkdown(d.call.message)}_`);
 
-  out.push('\n━━━━━━━━━━━━━━━━━━━━\n*🗓 POSITIONAL / SWING*');
+  out.push(`\n━━━━━━━━━━━━━━━━━━━━\n*📋 ${SHORTLIST_NAME.toUpperCase()}*`);
+  if (d.shortlistNote) out.push(`⚠️ ${sanitizeMarkdown(d.shortlistNote)}`);
+  const running = d.longTerm.filter((p) => p.running), fresh = d.longTerm.filter((p) => !p.running);
   if (d.longTerm.length === 0) {
-    out.push('_No qualifying multi-day picks today._');
+    out.push('_No stock is on the list today._');
   } else {
-    d.longTerm.forEach((p, i) => out.push(renderPick(p, i + 1)));
+    out.push('_The same list is on the home page, Alpha and Best Picks. Each stock stays until its stop, its target or its last session._');
   }
+  if (fresh.length) out.push('*New today*');
+  fresh.forEach((p, i) => out.push(renderPick(p, i + 1)));
+  if (running.length) out.push('*Still running*');
+  running.forEach((p) => out.push(renderRunning(p)));
+  if (d.shortlistRecord) out.push(`_${sanitizeMarkdown(d.shortlistRecord)}_`);
 
-  out.push('\n━━━━━━━━━━━━━━━━━━━━\n*⚡ INTRADAY*');
+  out.push('\n━━━━━━━━━━━━━━━━━━━━\n*⚡ TODAY ONLY (same-day calls)*');
   if (d.intraday.length > 0) {
     if (d.intradayGated) {
       // Be explicit about provenance: the dedicated intraday engine is suppressed, so these
@@ -450,7 +477,7 @@ export function renderDigest(d: DigestData): string {
 
   out.push('\n━━━━━━━━━━━━━━━━━━━━');
   out.push(`_${d.totalBuys} buy-rated stocks in today's full ranking._`);
-  out.push('_The unified Buy / Strong Buy rating is a relative rank, not a calibrated win probability._');
+  out.push('_The Buy rating is a relative rank, not a calibrated win probability._');
   out.push('_Research output, not investment advice. Verify before trading._');
   return out.join('\n\n');
 }

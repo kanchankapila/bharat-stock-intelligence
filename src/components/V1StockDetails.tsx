@@ -24,7 +24,6 @@ import { FinologyPanel } from './FinologyPanel';
 // Ported from v2's V2StockDetails (2026-08-20 v1 consolidation) -- self-contained, so reusable
 // as-is; genuinely absent from both this page and the separate Stock Intelligence Hub page.
 import { AiInsightsTab } from './AiInsightsTab';
-import { V1PeadConcallWidget } from './V1PeadConcallWidget';
 import { PlanTimeline } from './PlanTimeline';
 import { CompanyAnnouncements, FnoBanBadge } from './NseExchangeData';
 import { V1TradeRiskCalculatorWidget } from './V1TradeRiskCalculatorWidget';
@@ -596,10 +595,7 @@ export const V1StockDetails: React.FC<{
 
               <PlanTimeline symbol={symbol} />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <V1PeadConcallWidget symbol={symbol} />
-                <V1TradeRiskCalculatorWidget initialEntry={initialStock?.price ?? 1000} symbol={symbol} />
-              </div>
+              <V1TradeRiskCalculatorWidget initialEntry={initialStock?.price ?? 1000} symbol={symbol} />
 
               <React.Suspense fallback={<PageFallback />}><V1TechnicalAnalysis symbol={symbol} /></React.Suspense>
               <MCErrorBoundary>

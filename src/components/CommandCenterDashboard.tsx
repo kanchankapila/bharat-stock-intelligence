@@ -8,7 +8,9 @@ import { V1PageFrame } from './v1/V1PageFrame';
 import { TermText } from './TermText';
 import { FreshnessChip, Meter, Panel, ProvenanceTag, Seg, StatTile, TierMeter, Value } from './v1/DataParts';
 import { livePriceFreshness, rankerFreshness } from './v1/freshness';
+import { ShortlistPanel } from './v1/ShortlistPanel';
 import { TradeFacts } from './v1/TradeFacts';
+import { plainRating } from '../lib/shortlist';
 
 type ConvictionFilter = 'ALL' | 'S_ELITE' | 'A_HIGH' | 'B_MEDIUM' | 'C_LOW' | 'D_MARGINAL';
 type HorizonFilter    = 'ALL' | 'intraday' | 'swing' | 'long_term';
@@ -47,7 +49,7 @@ export function PickDetail({ pick, flags, onOpen, pricesStale, costPct }: {
     <Panel
       title={pick.symbol}
       tone={dir === 'up' ? 'up' : dir === 'down' ? 'down' : 'neutral'}
-      status={<span className={dirClass(dir)}>{pick.classification ?? 'Unrated'}</span>}
+      status={<span className={dirClass(dir)}>{plainRating(pick.classification) ?? 'Unrated'}</span>}
       footer={<span className="font-data text-[12px] text-slate-500">unified_recommendations · ranker {String(pick.computed_at ?? '').slice(0, 10) || 'date not reported'}</span>}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -122,7 +124,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
   const current = picks.find(p => p.symbol === selected) ?? picks[0];
 
   return (
-    <V1PageFrame title="Ranked plans" description="Today’s stocks in ranked order, each with an entry, stop and target." contentClassName="space-y-4" actions={<>
+    <V1PageFrame title="Alpha" description="The stocks to look into, and the full ranking they come from." contentClassName="space-y-4" actions={<>
         <FreshnessChip state={ranker.state} title="Nightly ranking, judged by weekday sessions missed (holidays not excluded)">
           Ranker {data?.lastComputedAt ? String(data.lastComputedAt).slice(0, 10) : 'none'}
           {ranker.behind ? ` · ${ranker.behind} session${ranker.behind > 1 ? 's' : ''} behind` : ''}
@@ -137,6 +139,11 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
       </>}>
 
       <EdgeCallBanner />
+
+      <ShortlistPanel onSelectStock={onSelectStock} />
+
+      <details className="space-y-4">
+        <summary className="v1-card cursor-pointer p-4 text-[15px] font-semibold text-indigo-400">Show the full ranking and what changed</summary>
 
       <MarketPulseStrip extra={<>
         <StatTile label="Regime (HMM)" title="Hidden-Markov-model posterior for today's label. It is not a measure of how often the label is right."
@@ -203,7 +210,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
                             onClick={(e) => { e.stopPropagation(); onSelectStock(p.symbol); }}
                             onFocus={() => setSelected(p.symbol)}>{p.symbol}</button>
                         </td>
-                        <td><span className={dirClass(direction(p.classification))}>{p.classification ?? '—'}</span></td>
+                        <td><span className={dirClass(direction(p.classification))}>{plainRating(p.classification) ?? '—'}</span></td>
                         <td><TierMeter tier={p.conviction_level} /></td>
                         <td className="num"><Value value={p.unified_score} kind="num" digits={0} /></td>
                         <td className="num"><Value value={p.livePrice} kind="price" stale={pricesStale} /></td>
@@ -229,6 +236,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
       )}
 
       <WhatChangedCard />
+      </details>
 
       <p className="font-data text-[12px] text-slate-500" style={{ whiteSpace: 'normal' }}>
         Intraday picks and their emission gate are on the Intraday page.

@@ -1,0 +1,49 @@
+RANDOM STOCKS IN PLACE OF THE LISTINGS (no result here), planted fall 0.0% | against the average liquid stock, open to open, before costs
+
+DECIDES
+  10% or more of the company unlocks, 8 sessions       107 events  40 months   +0.25%  t +0.40  middle  -0.46%  below average 54%
+     before 2024-12-01                                  57 events  20 months   +0.07%  t +0.10  middle  -0.46%  below average 54%
+     after                                              50 events  20 months   +0.45%  t +0.42  middle  -0.34%  below average 54%
+
+REFERENCE ONLY
+  under 10% unlocks                                    115 events  40 months   +0.55%  t +0.93  middle  -0.36%  below average 57%
+  20% or more unlocks                                   67 events  32 months   +0.36%  t +0.41  middle  -0.47%  below average 57%
+  30% or more unlocks                                   37 events  22 months   +0.30%  t +0.27  middle  -1.02%  below average 59%
+  Rs 50 crore a day or more                             21 events  16 months   -0.82%  t -0.72  middle  +0.94%  below average 48%
+  only filings dated day 87 or later                    77 events  34 months   +0.54%  t +0.62  middle  -0.12%  below average 53%
+  same large group, 26 sessions earlier                107 events  43 months   +0.84%  t +1.28  middle  -0.36%  below average 53%
+  same large group, the 8 sessions before              107 events  41 months   +0.16%  t +0.28  middle  +0.12%  below average 47%
+  same large group, the 8 sessions after               107 events  41 months   -0.16%  t -0.23  middle  -0.57%  below average 55%
+  same large group, 26 sessions later                  107 events  40 months   -0.06%  t -0.13  middle  +0.68%  below average 46%
+  buy when the 8 sessions end, hold 20, less 0.5%      107 events  41 months   -0.27%  t -0.27  middle  -1.34%  below average 59%
+  large less small: -0.30%, t -0.35
+  by year {2022: {'size': 19, 'mean': -0.37}, 2023: {'size': 11, 'mean': 2.19}, 2024: {'size': 28, 'mean': -0.16}, 2025: {'size': 20, 'mean': 1.48}, 2026: {'size': 29, 'mean': -0.54}}
+  rank correlation of the locked share with the return, listings with any locked -0.01
+  2000 random draws of the deciding line: average +0.008%, spread 0.66%; t at or below -2.24 in 2.3%, at or above +2.24 in 1.1%
+
+VERDICT: NO FALL OF THE 90-DAY SIZE | 95% range -0.95% to +1.45% | large less small -0.30% | smallest fall this sample could prove about 1.4%
+
+=== a planted fall of 2.5% in the large group: does the test find it? ===
+RANDOM STOCKS IN PLACE OF THE LISTINGS (no result here), planted fall 2.5% | against the average liquid stock, open to open, before costs
+
+DECIDES
+  10% or more of the company unlocks, 8 sessions       107 events  40 months   -2.25%  t -3.68  middle  -2.96%  below average 71%
+     before 2024-12-01                                  57 events  20 months   -2.43%  t -3.62  middle  -2.96%  below average 70%
+     after                                              50 events  20 months   -2.05%  t -1.89  middle  -2.84%  below average 72%
+
+REFERENCE ONLY
+  under 10% unlocks                                    115 events  40 months   +0.55%  t +0.93  middle  -0.36%  below average 57%
+  20% or more unlocks                                   67 events  32 months   -2.14%  t -2.46  middle  -2.97%  below average 75%
+  30% or more unlocks                                   37 events  22 months   -2.20%  t -1.94  middle  -3.52%  below average 73%
+  Rs 50 crore a day or more                             21 events  16 months   -3.32%  t -2.94  middle  -1.56%  below average 67%
+  only filings dated day 87 or later                    77 events  34 months   -1.96%  t -2.29  middle  -2.62%  below average 71%
+  same large group, 26 sessions earlier                107 events  43 months   +0.84%  t +1.28  middle  -0.36%  below average 53%
+  same large group, the 8 sessions before              107 events  41 months   +0.16%  t +0.28  middle  +0.12%  below average 47%
+  same large group, the 8 sessions after               107 events  41 months   -0.16%  t -0.23  middle  -0.57%  below average 55%
+  same large group, 26 sessions later                  107 events  40 months   -0.06%  t -0.13  middle  +0.68%  below average 46%
+  buy when the 8 sessions end, hold 20, less 0.5%      107 events  41 months   -0.27%  t -0.27  middle  -1.34%  below average 59%
+  large less small: -2.80%, t -3.21
+  by year {2022: {'size': 19, 'mean': -2.87}, 2023: {'size': 11, 'mean': -0.31}, 2024: {'size': 28, 'mean': -2.66}, 2025: {'size': 20, 'mean': -1.02}, 2026: {'size': 29, 'mean': -3.04}}
+  rank correlation of the locked share with the return, listings with any locked -0.205
+
+VERDICT: PASS (avoid) | 95% range -3.45% to -1.05% | large less small -2.80% | smallest fall this sample could prove about 1.4%

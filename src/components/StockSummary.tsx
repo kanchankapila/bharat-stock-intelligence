@@ -6,6 +6,7 @@ import { debtToEquityRatio } from '../lib/format';
 import { C, ChartPanel, Legend, PanelState, istDate, signedPct } from './charts/kit';
 import { inr } from './charts/market';
 import { LabelledLines, OddsBar, PartsBar, PlanCandles, RangeBar, ScoreHistory, type Bar } from './charts/stock';
+import { plainRating } from '../lib/shortlist';
 
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
 const LENGTH: Record<string, string> = { INTRADAY: 'one day', SWING: 'about a week', POSITIONAL: 'up to three weeks' };
@@ -86,7 +87,7 @@ export function StockSummary({ symbol, name }: { symbol: string; name: string })
     sectorRet21d: n(tech?.sector_ret_21d), daysToResults: n(unified?.days_to_next_results), debtRatio: debtToEquityRatio(fund?.debt_to_equity), interestCover: n(unified?.interest_coverage),
   });
 
-  const history = ((timelineQ.data?.plans ?? []) as any[]).filter(p => n(p.unified_score) != null).map(p => ({ date: String(p.computed_at).slice(0, 10), score: n(p.unified_score)!, rating: p.classification ?? 'Not rated' })).reverse();
+  const history = ((timelineQ.data?.plans ?? []) as any[]).filter(p => n(p.unified_score) != null).map(p => ({ date: String(p.computed_at).slice(0, 10), score: n(p.unified_score)!, rating: plainRating(p.classification) ?? 'Not rated' })).reverse();
   const yearLow = n(quote?.low52w) ?? n(fund?.fifty_two_week_low), yearHigh = n(quote?.high52w) ?? n(fund?.fifty_two_week_high);
   const f1 = (v: unknown, d = 1, after = '') => (n(v) != null ? `${n(v)!.toFixed(d)}${after}` : '—');
   const keys: Array<[string, string]> = [
@@ -114,7 +115,7 @@ export function StockSummary({ symbol, name }: { symbol: string; name: string })
         </ChartPanel>
         <ChartPanel title="The plan" note={!plan ? undefined : current?.valid_until ? `Hold for ${LENGTH[unified?.timeframe] ?? 'a limited time'}, until ${day(current.valid_until)}.` : undefined}>
           {rankLoading ? <PanelState loading empty="" height={240} /> : !plan ? (
-            <p className="text-[15px] text-slate-400">{unified?.classification ? `There is no plan, because the stock is rated ${unified.classification}. Only a Buy comes with an entry, a stop and a target.` : 'There is no plan, because the stock is not in our latest ranking.'}</p>
+            <p className="text-[15px] text-slate-400">{unified?.classification ? `There is no plan, because the stock is rated ${plainRating(unified.classification)}. Only a Buy comes with an entry, a stop and a target.` : 'There is no plan, because the stock is not in our latest ranking.'}</p>
           ) : <>
             {ended && <p role="status" className="mb-4 rounded-lg bg-amber-950 text-amber-300 px-3.5 py-2.5 text-sm font-medium">{ended}</p>}
             <table className="w-full text-[15px]"><tbody>

@@ -17,6 +17,7 @@ import { updateMonitorState } from '../monitoringService';
 import { registerRepeatableJob } from './registerJob';
 import { isMarketOpen } from '../marketStatusService';
 import { trendlynePending, withTrendlyneSlot } from '../trendlyneGate';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_TRENDLYNE_MIDWEEK = 'trendlyne-midweek';
 export const QUEUE_TRENDLYNE_RATIOS_MONTHLY = 'trendlyne-ratios-monthly';
@@ -232,7 +233,7 @@ export async function registerTrendlyneWeeklyJobs(connection: any) {
     // Tuesday 14:30 UTC (8:00 PM IST). Moved off 6:00 PM IST 2026-07-31: the three
     // screener syncs relocated into the 6:00-6:40 PM block, and this heavy weekly
     // Trendlyne batch landed exactly on et-marketstats-sync every Tuesday.
-    repeat: { pattern: '30 14 * * 2' },
+    repeat: { pattern: CRON['trendlyne-midweek'] },
     jobId: 'trendlyne-midweek-weekly',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -260,7 +261,7 @@ export async function registerTrendlyneWeeklyJobs(connection: any) {
     // runs on ALL Sundays (weekly); working_capital + mf_stock_holdings only on the first
     // Sunday of the month. Weekly cadence (168h gap) is unchanged by the hour-of-day move, so
     // financial-ratios/working-capital's staleLimitHours in monitorScripts.ts need no change.
-    repeat: { pattern: '30 0 * * 6' }, // Saturday 06:00 IST (00:30 UTC)
+    repeat: { pattern: CRON['trendlyne-ratios-monthly'] },
     jobId: 'trendlyne-ratios-monthly-weekly-check',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -294,7 +295,7 @@ export async function registerTrendlyneWeeklyJobs(connection: any) {
     // connect-timeouts in one hour). Net throughput still RISES (80 vs 72 slices/day) because
     // the off-peak cadence is denser; near-static datasets gain nothing from landing at 11 PM
     // rather than 2 AM, and lockDuration 15min covers the measured 3-5min slice runtime.
-    repeat: { pattern: '*/15 0-15,20-23 * * *' },
+    repeat: { pattern: CRON['trendlyne-catchup'] },
     jobId: 'trendlyne-catchup-slice',
     removeOnComplete: 3,
     removeOnFail: 3,

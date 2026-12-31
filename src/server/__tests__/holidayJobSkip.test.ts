@@ -239,6 +239,6 @@ describe('holiday-skip guard is wired into every targeted evening/night job', ()
     expect(completedIdx).toBeGreaterThanOrEqual(0);
     const completedBody = queuesSrc.slice(completedIdx, completedIdx + 500);
     expect(completedBody).toContain('if (result.skipped)');
-    expect(completedBody.indexOf('recordHeartbeat')).toBeGreaterThan(completedBody.indexOf('return;'));
+    expect(completedBody.indexOf('recordCompletedRun')).toBeGreaterThan(completedBody.indexOf('return;'));
   });
 });

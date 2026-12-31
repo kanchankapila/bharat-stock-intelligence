@@ -10,7 +10,7 @@ describe('ml-ensemble-train budget keeps headroom over the measured standalone r
   const MEASURED_MIN = 77.6;
 
   it('is at least 1.5x the measured 77.6 min', () => {
-    const m = src.match(/runPython\('ml_ensemble\.py', \['--train', '--tune', '--score', '--label', 'triple_barrier'\], (\d+) \* 60_000\)/);
+    const m = src.match(/runPython\('ml_ensemble\.py', \['--train', '--score', '--label', 'triple_barrier'\], (\d+) \* 60_000\)/);
     expect(m, 'ml-ensemble-train runPython call not found').not.toBeNull();
     expect(Number(m![1])).toBeGreaterThanOrEqual(MEASURED_MIN * 1.5);
   });

@@ -21,6 +21,7 @@ import { updateMonitorState } from '../monitoringService';
 import { registerRepeatableJob } from './registerJob';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_SCREENER_PERFORMANCE = 'screener-performance';
 export const QUEUE_COMPANY_PROFILES_SYNC = 'company-profiles-sync';
@@ -363,7 +364,7 @@ export async function registerSyncJobs(connection: any) {
     //
     // 21:00 UTC (not 20:30) so it clears ohlcv-gap-fill-weekly, which fires Fri 20:30 UTC
     // = Sat 2:00 AM IST -- the one day-of-week where these two would otherwise collide.
-    repeat: { pattern: '40 16 * * 1-5' }, // 10:10 PM IST (16:40 UTC)
+    repeat: { pattern: CRON['screener-performance'] },
     jobId: 'screener-performance-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -415,7 +416,7 @@ export async function registerSyncJobs(connection: any) {
     // Weekly, Saturday 19:15 UTC = Sunday 00:45 IST (AF-20261202-04; moved off 06:00 IST
     // 2026-12-17): the local LM Studio model runs after 00:30 IST when host load is lowest, before
     // the other Sunday jobs (10:30, 14:00 IST). Consecutive runs rotate all 7 scrape shards by week.
-    repeat: { pattern: '15 19 * * 6' },
+    repeat: { pattern: CRON['company-profiles-sync'] },
     // Requires an AI backend; re-enabled by GEMINI_API_KEY or LM_STUDIO_BASE_URL + restart.
     unscheduledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL) ? undefined : 'GEMINI_API_KEY and LM_STUDIO_BASE_URL not set (AF-20261017-08)',
     jobId: 'company-profiles-sync-weekly',
@@ -436,7 +437,7 @@ export async function registerSyncJobs(connection: any) {
     connection,
     queueName: QUEUE_TICKERTAPE_SCORECARD,
     jobName: 'tickertape-scorecard-weekly',
-    repeat: { pattern: '0 13 * * 6' }, // Saturday 1:00 PM UTC
+    repeat: { pattern: CRON['tickertape-scorecard'] },
     jobId: 'tickertape-scorecard-weekly',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -453,7 +454,7 @@ export async function registerSyncJobs(connection: any) {
     queueName: QUEUE_NSE_SYNC,
     jobName: 'nse-sync-weekly',
     // Weekly on Saturday at 2 AM UTC (7:30 AM IST) for low load time.
-    repeat: { pattern: '0 2 * * 6' },
+    repeat: { pattern: CRON['nse-sync'] },
     jobId: 'nse-sync-weekly-repeatable',
     removeOnComplete: { age: 86400 },   // Keep for 1 day
     removeOnFail: { age: 604800 },      // Keep failures for 7 days
@@ -491,7 +492,7 @@ export async function registerSyncJobs(connection: any) {
     // Saturday) clears, ahead of the Sunday 2:00 AM UTC nse-sync-weekly cluster. Splits/
     // bonuses/dividends change slowly (weekly is ample, matches financial_ratios_fetcher.py's
     // own weekly-not-daily reasoning for similarly slow-moving data).
-    repeat: { pattern: '0 14 * * 6' },
+    repeat: { pattern: CRON['corporate-actions-ingest'] },
     jobId: 'corporate-actions-ingest-weekly',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -516,7 +517,7 @@ export async function registerSyncJobs(connection: any) {
     // resolve to TODAY's date (i.e. today's stock_ohlcv/technical_signals rows must already
     // exist), which they do well before this slot -- EOD OHLCV ingestion runs earlier in the
     // evening cluster.
-    repeat: { pattern: '35 15 * * 1-5' },
+    repeat: { pattern: CRON['index-membership'] },
     jobId: 'index-membership-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -532,7 +533,7 @@ export async function registerSyncJobs(connection: any) {
     jobName: 'analyst-estimates-sync-daily',
     jobId: 'analyst-estimates-sync-daily',
     // Daily Mon-Fri at 14:15 UTC (7:45 PM IST) after market close
-    repeat: { pattern: '15 14 * * 1-5' },
+    repeat: { pattern: CRON['analyst-estimates-sync'] },
     removeOnComplete: 3,
     removeOnFail: 3,
     processor: processAnalystEstimatesSync,

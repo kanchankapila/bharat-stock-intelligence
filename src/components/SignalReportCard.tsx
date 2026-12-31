@@ -1,409 +1,110 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
-import { Card } from './Card';
-import { LiveHitRates } from './LiveHitRates';
+import { cn } from '../lib/utils';
+import type { ForwardTestReport, PlanLedger } from '../lib/callState';
+import { recordLine, type ShortlistRecord } from '../lib/shortlist';
+import { trackHeadline, trackRows, VERDICT_TEXT, type TrackVerdict } from '../lib/trackRecord';
 import { ForwardTestPanel, PlanLedgerPanel, ReliabilityPanel } from './EdgeEvidence';
-import { Loader2, ChartLine, TrendingUp, ArrowUpRight, ArrowDownRight, Activity, BarChart2, Target } from 'lucide-react';
-import { TermText } from './TermText';
+import { SetupStudies } from './SwingLabPage';
+import { useShortlist } from './v1/ShortlistPanel';
+import { V1PageFrame } from './v1/V1PageFrame';
 
-const formatPct = (value?: number | null) => {
-  if (value == null || Number.isNaN(value)) return '—';
-  return `${value.toFixed(2)}%`;
+const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
+const pct = (v: number | null) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`);
+const TONE: Record<TrackVerdict, string> = {
+  BETTER: 'text-emerald-400', BETTER_BUT_LOST: 'text-amber-300', NO_BETTER: 'text-ink', WORSE: 'text-rose-400', TOO_EARLY: 'text-slate-500',
 };
+const longDate = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 
-const formatNum = (value?: number | null) => {
-  if (value == null || Number.isNaN(value)) return '—';
-  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-};
+interface Gate { long?: { open: boolean; avg_pnl_pct: number | null; n_trades: number }; short?: { open: boolean; avg_pnl_pct: number | null; n_trades: number } }
 
-const formatDate = (value?: string | null) => {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString();
-};
+/** The Intraday page's list has no random comparison stored, so it gets a sentence and no place in the table. */
+export function intradayLine(gate: Gate | null | undefined): string | null {
+  const sides = ([['buys', gate?.long], ['sells', gate?.short]] as const).filter(([, s]) => s?.avg_pnl_pct != null);
+  if (!sides.length) return null;
+  const results = sides.map(([name, s]) => `${s!.n_trades.toLocaleString('en-IN')} ${name} averaged ${pct(s!.avg_pnl_pct)}`).join(' and ');
+  const off = sides.every(([, s]) => !s!.open) ? ' It is switched off until that turns positive.' : '';
+  return `The Intraday page’s own list is not in the table, because we store no random comparison for it. Over the last 10 sessions, ${results} after costs.${off}`;
+}
 
+const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <details className="v1-card p-4">
+    <summary className="cursor-pointer text-[15px] font-semibold text-ink min-h-8">{title}</summary>
+    <div className="mt-4 space-y-5">{children}</div>
+  </details>
+);
+
+/** The one page that says how accurate our lists are (AF-20261231-08). Other pages link here and quote no success rate of their own. */
 export function SignalReportCard() {
-  const { data, isLoading, error } = trpc.getSignalReportCard.useQuery();
-
-  if (isLoading) {
-    return (
-      <div className="p-6">
-        <Card title="Signal Report Card">
-          <div className="flex items-center justify-center py-20 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin mr-3" />
-            Loading signal report...
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="p-6">
-        <Card title="Signal Report Card">
-          <div className="text-rose-300">Unable to load the signal report card. {error?.message ?? ''}</div>
-        </Card>
-      </div>
-    );
-  }
-
-  const {
-    sourceSummary,
-    outcomeSummary,
-    activeSignalGrowth,
-    recommendationSummary,
-    recommendationSourceBreakdown,
-    recentBacktestResults,
-    strategyPerformance,
-  } = data;
-
-  const tradeCandidates = [...activeSignalGrowth]
-    .sort((a, b) => (b.growth_pct ?? 0) - (a.growth_pct ?? 0))
-    .slice(0, 12);
-
-  const alphaCandidates = [...activeSignalGrowth]
-    .filter((row) => row.growth_pct != null)
-    .sort((a, b) => (b.growth_pct ?? 0) - (a.growth_pct ?? 0))
-    .slice(0, 6);
+  const edge = trpc.getEdgeStatus.useQuery(undefined, DAILY);
+  const high = trpc.getClosedAtHighShadow.useQuery(undefined, DAILY);
+  const gate = trpc.getIntradayEmissionGateStatus.useQuery(undefined, DAILY);
+  const shortlist = useShortlist();
+  const ledger = edge.data?.planLedger as PlanLedger | null | undefined;
+  const rows = trackRows({ planLedger: ledger, forwardTest: edge.data?.forwardTest as ForwardTestReport | null | undefined, closedAtHigh: high.data?.report });
+  const intraday = intradayLine(gate.data as Gate | null | undefined);
 
   return (
-    <div className="p-4 md:p-6 space-y-8">
-      <div>
-        <h1 className="v1-title-page">Signal Intelligence Engine</h1>
-        <p className="mt-2 text-sm text-slate-400">Overview of current engine performance, confidence, and source signal health.</p>
-      </div>
-
-      <ForwardTestPanel />
-      <PlanLedgerPanel />
-      <ReliabilityPanel />
-      <LiveHitRates />
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Historical logged recommendation outcomes" icon={ChartLine}>
-          <div className="space-y-3 text-sm text-slate-300">
-            <p className="text-[12.5px] text-slate-500">Long-only recommendation-log simulations; separate from canonical ranker calls and actual broker fills.</p>
-            <div className="flex justify-between">
-              <span>Completed simulations</span>
-              <strong className="text-ink">{formatNum(recommendationSummary.total_recommendations)}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Trade win rate (net &gt; 0)</span>
-              <strong className="text-ink">{formatPct(recommendationSummary.win_count && recommendationSummary.total_recommendations ? (recommendationSummary.win_count / recommendationSummary.total_recommendations) * 100 : 0)}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Avg net return</span>
-              <strong className="text-ink">{formatPct(recommendationSummary.avg_actual_return_pct)}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Avg winning / losing trade</span>
-              <strong className="text-ink">{formatPct(recommendationSummary.avg_win_pct)} / {formatPct(recommendationSummary.avg_loss_pct)}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Worst net return</span>
-              <strong className="text-ink">{formatPct(recommendationSummary.worst_actual_return_pct)}</strong>
-            </div>
-          </div>
-        </Card>
-
-        <Card title="Source Confidence" icon={Activity}>
-          <div className="space-y-3 text-sm text-slate-300">
-            <div className="flex justify-between">
-              <span>Avg signal confidence</span>
-              <strong className="text-ink">{formatPct(sourceSummary.reduce((sum, row) => sum + (row.avg_confidence_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Avg technical score</span>
-              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_technical_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Avg quant score</span>
-              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_quant_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Avg signal age</span>
-              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_age_days ?? 0), 0) / Math.max(sourceSummary.length, 1))}d</strong>
-            </div>
-          </div>
-        </Card>
-
-        <Card title="Recent Backtests" icon={BarChart2}>
-          <div className="space-y-3 text-sm text-slate-300">
-            <div className="flex justify-between">
-              <span>Runs</span>
-              <strong className="text-ink">{recentBacktestResults.length}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Latest CAGR</span>
-              <strong className="text-ink">{formatPct(recentBacktestResults[0]?.cagr_pct)}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span><TermText>Latest backtest win rate</TermText></span>
-              <strong className="text-ink">{formatPct(recentBacktestResults[0]?.win_rate)}</strong>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <div>
-        <h2 className="v1-title-section">Trade Candidates</h2>
-        <p className="mt-2 text-sm text-slate-400">Stocks with live signals and growth since the signal was generated.</p>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-1">
-        <Card title="Trade Candidates" icon={ArrowUpRight}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Symbol</th>
-                  <th className="px-3 py-2">Signal Source</th>
-                  <th className="px-3 py-2">Generated</th>
-                  <th className="px-3 py-2 text-right">Entry</th>
-                  <th className="px-3 py-2 text-right">Growth</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tradeCandidates.map((row, index) => (
-                  <tr key={`${row.id}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.symbol}</td>
-                    <td className="px-3 py-2 text-slate-400">{row.signal_source}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatDate(row.signal_date)}</td>
-                    <td className="px-3 py-2 text-right text-slate-300">{formatNum(row.entry_price)}</td>
-                    <td className={`px-3 py-2 text-right font-semibold ${row.growth_pct != null && row.growth_pct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-                      {formatPct(row.growth_pct)}
-                    </td>
+    <V1PageFrame title="Track Record" description="How our lists did after we published them, beside random stocks bought on the same days.">
+      <div className="space-y-6">
+        <section aria-label="Comparison of our lists">
+          <h2 className="v1-title-section">
+            {edge.isLoading ? 'Loading the record…' : edge.isError ? 'The record could not be loaded.' : trackHeadline(rows)}
+          </h2>
+          {rows.length > 0 && <>
+            <p className="mt-1.5 text-[14px] text-slate-400 max-w-[75ch]">
+              The best list is at the top, by how far it beat random stocks. A high win rate alone means little, because random stocks also win often.
+              {ledger ? ` Published since ${longDate(ledger.since)}${ledger.prices_through ? `, with prices to ${longDate(ledger.prices_through)}` : ''}.` : ''}
+            </p>
+            <div className="v1-card mt-4 overflow-x-auto">
+              <table className="w-full text-[14px] tabular-nums">
+                <thead>
+                  <tr className="text-left text-[12.5px] text-slate-500">
+                    {['Place', 'List', 'Our average trade', 'Random stocks', 'Difference', 'Verdict', 'Trades', 'Separate periods'].map((h, i) =>
+                      <th key={h} scope="col" className={cn('px-3 py-2.5 font-normal whitespace-nowrap', [2, 3, 4, 6, 7].includes(i) && 'text-right', h === 'Verdict' && 'hidden md:table-cell')}>{h}</th>)}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.key} className={cn('border-t border-slate-800', r.place == null && 'text-slate-500')}>
+                      <td className="px-3 py-3">{r.place ?? '—'}</td>
+                      <td className="px-3 py-3 min-w-44"><span className={cn('font-semibold', r.place != null && 'text-ink')}>{r.list}</span><span className="block text-[12.5px] text-slate-500">{r.held}</span><span className={cn('block text-[12.5px] md:hidden', TONE[r.verdict])}>{VERDICT_TEXT[r.verdict]}</span></td>
+                      <td className="px-3 py-3 text-right">{pct(r.own)}</td>
+                      <td className="px-3 py-3 text-right">{pct(r.random)}</td>
+                      <td className="px-3 py-3 text-right font-semibold">{pct(r.gap)}</td>
+                      <td className={cn('hidden px-3 py-3 min-w-36 md:table-cell', TONE[r.verdict])}>{VERDICT_TEXT[r.verdict]}</td>
+                      <td className="px-3 py-3 text-right">{r.trades.toLocaleString('en-IN')}</td>
+                      <td className="px-3 py-3 text-right">{r.periods.toFixed(r.periods < 20 ? 1 : 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="mt-3 space-y-1 text-[13px] text-slate-400 max-w-[75ch]">
+              <li>Results are per trade, after costs. They use recorded prices, not your broker’s fills.</li>
+              <li>We judge a list after 20 separate periods. Trades that overlap in time rise and fall together, so a 5-session trade needs 5 new sessions to add one period.</li>
+              <li>“Better” means it won more often than random stocks by more than luck explains, and made money.</li>
+              {rows.some(r => r.key === 'closed_at_high') && <li>The closed-at-high test is compared with the average stock, so only its difference is shown. It is an experiment, not a list of picks.</li>}
+              {intraday && <li>{intraday}</li>}
+            </ul>
+          </>}
+        </section>
+
+        <section className="v1-card p-4" aria-label="Shortlist record">
+          <h2 className="v1-title-section">The Shortlist</h2>
+          <p className="mt-1.5 text-[14px] text-slate-300">{shortlist.isError ? 'Its record could not be loaded.' : recordLine(shortlist.data?.record as ShortlistRecord | null | undefined)}</p>
+          <p className="mt-1 text-[13px] text-slate-400 max-w-[75ch]">
+            It is graded as one list of ten equal places, against 1,000 lists drawn at random under the same rules. It is checked after 125 sessions and judged after 250.
+            {' '}<Link to="/alpha" className="font-semibold text-indigo-400 hover:underline">See today’s Shortlist</Link>
+          </p>
+        </section>
+
+        <Fold title="Chart setups tested on past prices"><SetupStudies /></Fold>
+        <Fold title="Every published Buy, closed at its stop or target"><PlanLedgerPanel /></Fold>
+        <Fold title="The frozen forward test"><ForwardTestPanel /></Fold>
+        <Fold title="Does our win probability match what happens?"><ReliabilityPanel /></Fold>
       </div>
-
-      <div>
-        <h2 className="v1-title-section">Strategy Intelligence</h2>
-        <p className="mt-2 text-sm text-slate-400">Performance metrics from strategy evaluation and backtest analytics.</p>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Top Strategy Performance" icon={Target}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
-                  <th className="px-3 py-2">Avg Net Return</th>
-                </tr>
-              </thead>
-              <tbody>
-                {strategyPerformance.slice(0, 10).map((row, index) => (
-                  <tr key={`${row.strategy_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.strategy_name}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_return_pct)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <Card title="Strategy Builder Hub" icon={Activity}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Signals</th>
-                  <th className="px-3 py-2">Active</th>
-                  <th className="px-3 py-2">Avg Confidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sourceSummary.map((row, index) => (
-                  <tr key={`${row.signal_source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.signal_source}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.total_signals)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.active_signals)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div>
-        <h2 className="v1-title-section">Alpha</h2>
-        <p className="mt-2 text-sm text-slate-400">The strongest signal performers by growth since generation.</p>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-1">
-        <Card title="Alpha Candidates" icon={TrendingUp}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Symbol</th>
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Growth Since Signal</th>
-                  <th className="px-3 py-2 text-right">Entry</th>
-                  <th className="px-3 py-2">Generated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {alphaCandidates.map((row, index) => (
-                  <tr key={`${row.id}-alpha-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.symbol}</td>
-                    <td className="px-3 py-2 text-slate-400">{row.signal_source}</td>
-                    <td className={`px-3 py-2 text-slate-300 font-semibold ${row.growth_pct != null && row.growth_pct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-                      {formatPct(row.growth_pct)}
-                    </td>
-                    <td className="px-3 py-2 text-right text-slate-300">{formatNum(row.entry_price)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatDate(row.signal_date)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Top Strategy Performance" icon={Target}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
-                  <th className="px-3 py-2">Avg net return</th>
-                </tr>
-              </thead>
-              <tbody>
-                {strategyPerformance.slice(0, 10).map((row, index) => (
-                  <tr key={`${row.strategy_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.strategy_name}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_return_pct)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Signal Source Breakdown" icon={Activity}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Signal Source</th>
-                  <th className="px-3 py-2">Total</th>
-                  <th className="px-3 py-2">Active</th>
-                  <th className="px-3 py-2">Avg Confidence</th>
-                  <th className="px-3 py-2">Avg Tech</th>
-                  <th className="px-3 py-2">Avg Quant</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sourceSummary.map((row, index) => (
-                  <tr key={`${row.signal_source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.signal_source}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.total_signals)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.active_signals)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.avg_technical_score)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.avg_quant_score)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Recommendation Breakdown" icon={Activity}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Count</th>
-                  <th className="px-3 py-2">Avg net return</th>
-                  <th className="px-3 py-2">Avg Confidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recommendationSourceBreakdown.map((row, index) => (
-                  <tr key={`${row.source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.source}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatNum(row.total_recs)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_actual_return_pct)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <Card title="Recent Backtest Runs" icon={ArrowDownRight}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Run</th>
-                  <th className="px-3 py-2"><TermText>Backtest win rate</TermText></th>
-                  <th className="px-3 py-2">Backtest return</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentBacktestResults.slice(0, 10).map((row, index) => (
-                  <tr key={`${row.run_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">{row.run_name}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.total_return_pct)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-1">
-        <Card title="Outcome Summary by Source" icon={Activity}>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
-              <thead>
-                <tr className="text-slate-400 text-xs sentence">
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Horizon</th>
-                  <th className="px-3 py-2">Trade win rate (net &gt; 0)</th>
-                  <th className="px-3 py-2">Avg realized net return</th>
-                </tr>
-              </thead>
-              <tbody>
-                {outcomeSummary.map((row, index) => (
-                  <tr key={`${row.signal_source}-${row.horizon_days}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-ink">
-                      {row.signal_source === 'TECHNICAL' ? 'TECHNICAL (every scanned stock, long: a base rate)' : row.signal_source}
-                    </td>
-                    <td className="px-3 py-2 text-slate-300">{row.horizon_days}d</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.total_outcomes ? ((row.profitable_count ?? 0) / row.total_outcomes) * 100 : null)}</td>
-                    <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_return_pct)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
-    </div>
+    </V1PageFrame>
   );
 }

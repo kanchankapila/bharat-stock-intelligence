@@ -4,10 +4,12 @@ import {
   Zap, TrendingUp, TrendingDown, Target, ShieldAlert, Gauge,
   ArrowUpDown, Search, Radio, Activity, Flame, ChevronRight,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { FnOIndexInsight } from './FnOIndexInsight';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 // ── Types (loosely mirror intraday_recommendations / getIntradayBreadth) ──────
 interface IntradayRec {
@@ -69,7 +71,6 @@ type SortKey = 'intraday_score' | 'breakout_score' | 'risk_reward' | 'position_s
 const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ onSelectStock }) => {
   const recsQ = trpc.getIntradayRecommendations.useQuery({ limit: 100 }, { refetchInterval: 60_000 });
   const breadthQ = trpc.getIntradayBreadth.useQuery(undefined, { refetchInterval: 60_000 });
-  const accuracyQ = trpc.getIntradayAccuracy.useQuery({ days: 30 });
   const gateQ = trpc.getIntradayEmissionGateStatus.useQuery(undefined, { refetchInterval: 60_000 });
 
   const [sortKey, setSortKey] = useState<SortKey>('intraday_score');
@@ -226,47 +227,9 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
         );
       })()}
 
-      {/* ── Backtest accuracy (paper-trade outcomes, last 30d) ──────────── */}
-      {(() => {
-        const a = accuracyQ.data?.overall as { total?: number; wins?: number; losses?: number; avg_pnl?: number; total_pnl?: number } | undefined;
-        const total = Number(a?.total ?? 0);
-        if (!total) {
-          return (
-            <div className="v1-card px-5 py-4 text-sm text-slate-500 flex items-center gap-2">
-              <Gauge className="w-4 h-4" /> Paper-trade accuracy accrues after market close — no resolved intraday trades yet.
-            </div>
-          );
-        }
-        const wins = Number(a?.wins ?? 0);
-        const winRate = (wins / total) * 100;
-        const avgPnl = Number(a?.avg_pnl ?? 0);
-        const totalPnl = Number(a?.total_pnl ?? 0);
-        const pos = avgPnl >= 0;
-        return (
-          <div className="v1-card p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <div className="v1-data-label"><TermText>Win Rate (30d)</TermText></div>
-              <div className={cn('v1-data-value tabular-nums', winRate >= 50 ? 'text-emerald-300' : 'text-amber-300')}>{winRate.toFixed(1)}%</div>
-              <div className="text-[12px] text-slate-600">{wins}W / {Number(a?.losses ?? 0)}L of {total}</div>
-            </div>
-            <div>
-              <div className="v1-data-label">Avg P&amp;L / trade</div>
-              <div className={cn('v1-data-value tabular-nums', pos ? 'text-emerald-300' : 'text-rose-300')}>{pos ? '+' : ''}{avgPnl.toFixed(2)}%</div>
-              <div className="text-[12px] text-slate-600">paper, net of cost, entry→exit</div>
-            </div>
-            <div>
-              <div className="v1-data-label">Sum of trade %</div>
-              <div className={cn('v1-data-value tabular-nums', totalPnl >= 0 ? 'text-emerald-300' : 'text-rose-300')}>{totalPnl >= 0 ? '+' : ''}{totalPnl.toFixed(1)}%</div>
-              <div className="text-[12px] text-slate-600">paper, net of cost, not compounded</div>
-            </div>
-            <div>
-              <div className="v1-data-label">Resolved Trades</div>
-              <div className="v1-data-value tabular-nums text-slate-200">{total}</div>
-              <div className="text-[12px] text-slate-600">EOD paper-traded</div>
-            </div>
-          </div>
-        );
-      })()}
+      <p className="text-sm text-slate-500">
+        How these picks did against random stocks from the same session is on the <Link to="/signal-report-card" className="underline">Track Record</Link>.
+      </p>
 
       {/* ── Controls ────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3">
@@ -343,7 +306,7 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
                     </td>
                     <td className="px-2 py-3">
                       <span className={cn('v1-badge text-[12px] font-display sentence', clsStyle)}>
-                        {r.classification ?? 'Hold'}
+                        {plainRating(r.classification) ?? 'Hold'}
                       </span>
                     </td>
                     <td className="px-2 py-3 text-right">

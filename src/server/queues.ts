@@ -24,7 +24,7 @@ import { withFactorBacktestSlot } from './factorBacktestGate';
 import { withTrendlyneSlot } from './trendlyneGate';
 import { UNIFIED_RANKER_TIMEOUT_MS } from './jobBudgets';
 import { registerScreenerJobs } from './jobs/screeners.jobs';
-import { addJobWithCatchup, reclaimStaleActiveJobs } from './jobs/registerJob';
+import { addJobWithCatchup, reclaimStaleActiveJobs, recordCompletedRun } from './jobs/registerJob';
 import { registerAgentJobs } from './jobs/agents.jobs';
 import { registerOperationsJobs, resolveOutcomesResilient } from './jobs/operations.jobs';
 import { registerSyncJobs } from './jobs/sync.jobs';
@@ -58,6 +58,7 @@ import { sendPlanGuardAlerts } from './planGuardAlerts';
 import { sendLearningReview } from './learningReview';
 import { waitForRankerInputsLogged } from './rankerReadiness';
 import { cycleSlotMs, waitForIntradayBars } from './intradayReadiness';
+import { CRON, EVERY } from './jobSchedules';
 
 // Keep the literal failed-heartbeat write for this aggregate in one place. The worker has
 // several mutually exclusive accounting failures, but duplicating the write at every branch
@@ -386,7 +387,8 @@ async function processAISignal(job: Job): Promise<void> {
   // Broadcast via WebSocket so the frontend gets a real-time alert
   try {
     const { wsSignalService } = await import('./websocketService');
-    wsSignalService.broadcastNewSignal({
+    const { sendAlerts } = await import('./unifiedSignalBroadcast');
+    await sendAlerts(wsSignalService, [{
       type: 'new_signal',
       symbol,
       timestamp: now,
@@ -400,7 +402,7 @@ async function processAISignal(job: Job): Promise<void> {
         confidence: quantConfidence,
         reasoning: analysis.reasoning ?? null,
       },
-    });
+    }]);
   } catch {
     // WebSocket is best-effort
   }
@@ -1433,6 +1435,11 @@ async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps
   await runPython('plan_ledger.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('plan_ledger', e));
 
+  // The Shortlist's running result beside the average stock and 1,000 random lists (AF-20261231-03,
+  // docs/audits/2026-12-31-shortlist-preregistration.md). Exits 2 on protocol drift; watched by `shortlist-freshness`.
+  await runPython('shortlist.py', ['--grade', '--persist'], 5 * 60_000)
+    .catch(e => T.fail('shortlist_grade', e));
+
   // Pre-registered gap-up delay shadow (AF-20261126-15): appends each newly gradeable day to one app_settings
   // snapshot, changes no score or entry time, exits 2 on protocol drift; watched by `gap-up-delay-shadow-freshness`.
   // Takes seconds: a 78-day replay ran in 28 s, and a night adds one day.
@@ -1817,42 +1824,10 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // Fetch + labelling moved to processMlWeeklyData (ml-weekly-data, Friday) 2026-09-12,
   // AF-20260912-13 -- see that function's docstring for the measured reason. This job is now
   // TRAIN-ONLY and reads the database; it must not regain a fetcher.
-  // Retrain the exit policy models. Growing-dataset timeout history: 10min killed it
-  // deterministically once signal_excursions reached ~145k rows (bumped to 20min on
-  // 2026-07-26, measured 703s uncontended at that size); by the 2026-08-23 run the table had
-  // grown to 362k trainable rows (+151%) and 20min became deterministic too -- killed at
-  // exactly 1,200,000ms two weeks running (2026-08-17 silently, 2026-08-23 surfaced via
-  // job_heartbeat), leaving the live model >1 week stale both times. Re-timed standalone
-  // 2026-08-24: ~2,090s (~35min) wall at 362k trainable rows (309k after the fundamentals
-  // as-of join) -- confirmed past capacity, not contention; bumped 20min -> 45min, which
-  // leaves headroom for roughly another doubling. If it times out again, re-time the script
-  // standalone first (contention vs capacity) -- GradientBoosting fits 4 models (2 targets x
-  // split-fit + refit-all) at n_estimators=300, so runtime scales with row count. Safe to
-  // extend: no chain-level budget wraps this processor (only ml-daily-ops/quant-eod-sync get
-  // withJobTimeout) and this worker's 6h lockDuration dwarfs the added 25min.
-  // T.run (not a bare .catch), ml-promotion-gate-review 2026-08-19: exit_policy writes a
-  // promotion decision to model_registry on every run, and this step's --train call has already
-  // timed out silently in production (2026-08-17) with nothing surfacing it beyond this log line
-  // -- same fix already applied to ml-ensemble-train below.
-  // 2026-08-29: hit the 45min ceiling again (bumped from 20min just 5 days earlier, 2026-08-24)
-  // -- the real fix is exit_policy.py's own MAX_TRAINING_ROWS cap (added this session, keeps its
-  // query's row count roughly flat instead of growing every week); this bump to 60min is a
-  // margin against transient contention on top of that, not a second "wait for it to keep
-  // growing" deferral.
-  // 2026-09-10: timed out at 60min again (AF-20260910-13). Per the instruction above, the
-  // script was re-timed STANDALONE before touching this number rather than bumped a fourth
-  // time: 06:04:45Z -> 06:49:54Z = 45m09s, exit 0, on 150k excursions (holdout n=12,790), with
-  // the full platform live around it. So this is contention, not capacity -- MAX_TRAINING_ROWS
-  // is holding the row count flat as intended. 90min = ~2x the measured standalone run, which
-  // covers the >1.33x contention factor the chain actually exhibits instead of the 33% margin
-  // that kept failing. Still safe per the note above: nothing wraps this processor in a
-  // chain-level budget and the worker's 6h lockDuration dwarfs it.
-  // 2026-09-15: timed out at 90min (5400s) on 2026-09-12 under concurrent ml-weekly-retrain
-  // load. 120min = ~2.66x measured standalone (45min), absorbing the worst observed contention.
-  await T.run('exit-policy-train', () => runPython('exit_policy.py', ['--train'], 120 * 60_000));
-  // --tune runs Optuna hyperparameter search (this is what took the model from AUC 0.70 to
-  // 0.757 in the first place) — without it, every scheduled retrain silently falls back to
-  // untuned defaults, which measured ~0.20 AUC worse on held-out test in one observed run.
+  // exit-policy-train left this schedule 2026-12-31 (AF-20261230-35): its only reader, screener_signal_generator.py,
+  // was unscheduled 2026-10-05. `python exit_policy.py --train` still runs by hand.
+  // No --tune (AF-20261230-33): the tuned settings never reached the saved model, and the promotion gate compares
+  // cv_auc, which would be scored on rows the tuning had seen.
   // Soft failure: if ml-ensemble-train crashes (e.g. ValueError in score_pending), log the
   // warning but let the weekly job continue to breakout_classifier, strategy-optimizer, etc.
   // and always reach T.finish() so the heartbeat is written.
@@ -1861,7 +1836,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // headroom, not the 2x the neighbouring steps carry). 150min = 1.9x that measurement; the worker lockDuration
   // (6h) and the job's graceMinutes (390) still dwarf it.
   await T.run('ml-ensemble-train', tolerateCompletedCrash(T, 'ml-ensemble-train',
-    () => runPython('ml_ensemble.py', ['--train', '--tune', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
+    () => runPython('ml_ensemble.py', ['--train', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
     .catch(e => T.fail('ml-ensemble-train', e));
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // its 0.176 is a held-out rank correlation, not an AUC below a coin flip. Retest: AF-20261227-23.
@@ -2154,7 +2129,7 @@ export async function initQueues(): Promise<boolean> {
       'refresh-all-daily',
       {},
       {
-        repeat: { pattern: '30 10 * * 1-5' },  // 10:30 AM UTC = 4:00 PM IST, weekdays only
+        repeat: { pattern: CRON['stock-refresh'] },
         jobId: 'refresh-all-daily-repeatable',
         removeOnComplete: { age: 86400 },   // Keep completed jobs for 1 day
         removeOnFail: { age: 86400, count: 100 },  // Keep failed jobs for 1 day, max 100
@@ -2174,19 +2149,13 @@ export async function initQueues(): Promise<boolean> {
       },
     );
 
-    // The monitorAlreadyRecorded guard below: processStockRefresh's own StepTracker already wrote this
-    // job's true verdict, and a blanket 'success' stamp here would overwrite it -- the same shape
-    // registerJob.ts guards for. Kept OUTSIDE the handler body on purpose: holidayJobSkip.test.ts
-    // asserts on a 500-char slice measured from the handler's opening line, so a comment inside it
-    // pushes recordHeartbeat out of that window (recurring-bugs.md's marker-distance class).
     stockWorker.on('completed', (job, result) => {
       if (result.skipped) {
         console.log('[QUEUE] stock-refresh completed without new data');
         return;
       }
       console.log(`[QUEUE] stock-refresh completed: ${result.count} stocks`);
-      if (result?.monitorAlreadyRecorded) return;
-      recordHeartbeat('stock-refresh', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('stock-refresh', result, bullJobDurationMs(job));
     });
     stockWorker.on('failed', (job, err) => {
       console.error(`[QUEUE] stock-refresh failed:`, err.message);
@@ -2223,9 +2192,9 @@ export async function initQueues(): Promise<boolean> {
       },
     );
 
-    signalWorker.on('completed', (job) => {
+    signalWorker.on('completed', (job, result) => {
       console.log(`[QUEUE] ai-signals job ${job?.data?.symbol} completed successfully`);
-      recordHeartbeat('ai-signals', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('ai-signals', result, bullJobDurationMs(job));
     });
 
     signalWorker.on('failed', (job, err) => {
@@ -2309,7 +2278,7 @@ export async function initQueues(): Promise<boolean> {
         // post-close run), plus the same in-handler isMarketOpen() check for holiday-awareness.
         // 03:00-10:30 UTC = 08:30-16:00 IST, weekdays (every 30 min). Spans the full NSE session
         // (09:15-15:30 IST) plus a pre-open and post-close cycle either side.
-        repeat: { pattern: '*/30 3-10 * * 1-5' },
+        repeat: { pattern: CRON['technical-signals'] },
         jobId: 'technical-signals-daily',
         removeOnComplete: 3,
         removeOnFail: 3,
@@ -2338,10 +2307,9 @@ export async function initQueues(): Promise<boolean> {
       },
     );
 
-    technicalSignalsWorker.on('completed', (_job, result?: { skipped?: boolean }) => {
+    technicalSignalsWorker.on('completed', (_job, result) => {
       console.log('[QUEUE] technical-signals completed');
-      if (result?.skipped) return;
-      updateMonitorState('technical-scan', 'success', undefined, bullJobDurationMs(_job));
+      recordCompletedRun('technical-scan', result, bullJobDurationMs(_job), updateMonitorState);
     });
     technicalSignalsWorker.on('failed', (_job, err) => {
       console.error('[QUEUE] technical-signals failed:', err.message);
@@ -2376,7 +2344,7 @@ export async function initQueues(): Promise<boolean> {
         {
           // 15 min: RSS feeds lag ~15-30 min, so a tighter cadence just re-fetches
           // identical articles across 23 sources (wasted requests + block risk).
-          repeat: { every: 15 * 60 * 1000 },
+          repeat: EVERY['news-sentiment'],
           jobId: 'news-sentiment-repeatable',
           removeOnComplete: 5,
           removeOnFail: 3,
@@ -2387,7 +2355,7 @@ export async function initQueues(): Promise<boolean> {
         'company-news-refresh',
         {},
         {
-          repeat: { every: 6 * 60 * 60 * 1000 }, // every 6 hours
+          repeat: EVERY['company-news'],
           jobId: 'company-news-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2400,7 +2368,7 @@ export async function initQueues(): Promise<boolean> {
         'mc-stock-news-refresh',
         {},
         {
-          repeat: { every: 2 * 60 * 60 * 1000 }, // every 2 hours
+          repeat: EVERY['mc-stock-news'],
           jobId: 'mc-stock-news-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2412,7 +2380,7 @@ export async function initQueues(): Promise<boolean> {
         'bse-announcements-refresh',
         {},
         {
-          repeat: { every: 60 * 60 * 1000 }, // every hour
+          repeat: EVERY['bse-announcements'],
           jobId: 'bse-announcements-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2428,7 +2396,7 @@ export async function initQueues(): Promise<boolean> {
         'bse-announcements-refresh-hot',
         {},
         {
-          repeat: { every: 60 * 60 * 1000, offset: 30 * 60 * 1000 },
+          repeat: EVERY['bse-announcements-hot'],
           jobId: 'bse-announcements-hot-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2443,7 +2411,7 @@ export async function initQueues(): Promise<boolean> {
         'gnews-market-refresh',
         {},
         {
-          repeat: { every: 2 * 60 * 60 * 1000 }, // 2h -> 24 req/day (2 calls/cycle)
+          repeat: EVERY['gnews-market'],
           jobId: 'gnews-market-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2453,7 +2421,7 @@ export async function initQueues(): Promise<boolean> {
         'gnews-stocks-refresh',
         {},
         {
-          repeat: { every: 60 * 60 * 1000 }, // 1h -> 24 req/day (1 call/cycle, rotating batch)
+          repeat: EVERY['gnews-stocks'],
           jobId: 'gnews-stocks-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2463,7 +2431,7 @@ export async function initQueues(): Promise<boolean> {
         'gnews-global-refresh',
         {},
         {
-          repeat: { every: 6 * 60 * 60 * 1000 }, // 6h -> 4 req/day (1 call/cycle)
+          repeat: EVERY['gnews-global'],
           jobId: 'gnews-global-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2476,7 +2444,7 @@ export async function initQueues(): Promise<boolean> {
         'investing-ideas-refresh',
         {},
         {
-          repeat: { every: 3 * 60 * 60 * 1000 }, // every 3h
+          repeat: EVERY['investing-ideas'],
           jobId: 'investing-ideas-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2489,7 +2457,7 @@ export async function initQueues(): Promise<boolean> {
         'nse-announcements-refresh',
         {},
         {
-          repeat: { every: 15 * 60 * 1000 }, // 15 min
+          repeat: EVERY['nse-announcements'],
           jobId: 'nse-announcements-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2505,7 +2473,7 @@ export async function initQueues(): Promise<boolean> {
         'mc-earnings-news-refresh',
         {},
         {
-          repeat: { every: 60 * 60 * 1000 }, // hourly
+          repeat: EVERY['mc-earnings-news'],
           jobId: 'mc-earnings-news-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2516,7 +2484,7 @@ export async function initQueues(): Promise<boolean> {
         'mc-earnings-news-refresh-hot',
         {},
         {
-          repeat: { every: 60 * 60 * 1000, offset: 30 * 60 * 1000 },
+          repeat: EVERY['mc-earnings-news-hot'],
           jobId: 'mc-earnings-news-hot-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2528,7 +2496,7 @@ export async function initQueues(): Promise<boolean> {
         'mc-deals-news-refresh',
         {},
         {
-          repeat: { every: 15 * 60 * 1000 }, // 15 min
+          repeat: EVERY['mc-deals-news'],
           jobId: 'mc-deals-news-repeatable',
           removeOnComplete: 3,
           removeOnFail: 3,
@@ -2596,7 +2564,7 @@ export async function initQueues(): Promise<boolean> {
       console.log(`[QUEUE] news-sentiment completed (${job.name})`);
       // Only the main cycle can tell an outage from a quiet feed (AF-20261228-02).
       if (!(result as { mainCycle?: boolean } | undefined)?.mainCycle) return;
-      recordHeartbeat('news-sentiment', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('news-sentiment', result, bullJobDurationMs(job));
     });
     newsSentimentWorker.on('failed', (job, err) => {
       console.error('[QUEUE] news-sentiment failed:', err.message);
@@ -2618,7 +2586,7 @@ export async function initQueues(): Promise<boolean> {
       'trendlyne-intraday-scan',
       {},
       {
-        repeat: { every: 15 * 60 * 1000 }, // 15 minutes
+        repeat: EVERY['trendlyne-intraday'],
         jobId: 'trendlyne-intraday-repeatable',
         removeOnComplete: 5,
         removeOnFail: 3,
@@ -2647,10 +2615,9 @@ export async function initQueues(): Promise<boolean> {
       },
     );
 
-    trendlyneIntradayWorker.on('completed', (job, result?: { skipped?: boolean }) => {
+    trendlyneIntradayWorker.on('completed', (job, result) => {
       console.log('[QUEUE] trendlyne-intraday completed');
-      if (result?.skipped) return;
-      recordHeartbeat('trendlyne-intraday', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('trendlyne-intraday', result, bullJobDurationMs(job));
     });
     trendlyneIntradayWorker.on('failed', (job, err) => {
       console.error('[QUEUE] trendlyne-intraday failed:', err.message);
@@ -2682,15 +2649,11 @@ export async function initQueues(): Promise<boolean> {
     // screener_features_fetcher.py reads what it writes. An 18:30 start was tried and
     // correctly rejected by jobPipelineOrdering.test.ts ("expected 790 to be less than 780")
     // — that ordering contract is the binding constraint here, not the bhavcopy.
-    //
-    // Keep this comment OUTSIDE the options object: jobRegistryCronMirror.test.ts locates the
-    // real pattern by character distance from the nearest 'ml-daily-ops' marker, so a long
-    // comment wedged between the two makes a DIFFERENT queue's cron the closer match.
     await addJobWithCatchup(mlDailyOpsQueue,
       'ml-daily-ops',
       {},
       {
-        repeat: { pattern: '20 13 * * 1-5' },
+        repeat: { pattern: CRON['ml-daily-ops'] },
         jobId: 'ml-daily-ops',
         removeOnComplete: 3,
         removeOnFail: 3,
@@ -2756,7 +2719,7 @@ export async function initQueues(): Promise<boolean> {
     // why it no longer belongs in the Saturday chain.
     mlWeeklyDataQueue = new Queue(QUEUE_ML_WEEKLY_DATA, { connection });
     await addJobWithCatchup(mlWeeklyDataQueue, 'ml-weekly-data', {}, {
-      repeat: { pattern: '0 18 * * 5' },
+      repeat: { pattern: CRON['ml-weekly-data'] },
       jobId: 'ml-weekly-data',
       removeOnComplete: 2, removeOnFail: 3,
     });
@@ -2784,7 +2747,7 @@ export async function initQueues(): Promise<boolean> {
     // repeatable's `next` to detect a slot missed by a restart) — removing it here first would
     // erase that signal before the helper ever sees it.
     await addJobWithCatchup(mlWeeklyRetrainQueue, 'ml-weekly-retrain', {}, {
-      repeat: { pattern: '0 5 * * 0' }, // Sunday 10:30 IST: Saturday belongs to the ~18h full DL retrain
+      repeat: { pattern: CRON['ml-weekly-retrain'] },
       jobId: 'ml-weekly-retrain',
       removeOnComplete: 2, removeOnFail: 3,
     });
@@ -2819,7 +2782,7 @@ export async function initQueues(): Promise<boolean> {
     // days). addJobWithCatchup removes only STALE repeatables (next < now), reclaims orphaned
     // actives, and queues a catch-up when the schedule was missed — self-healing by design.
     await addJobWithCatchup(intradayFetcherQueue, 'intraday-fetcher', {}, {
-      repeat: { pattern: '*/15 3-10 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['intraday-fetcher'], tz: 'Etc/UTC' },
       jobId: 'intraday-fetcher',
       removeOnComplete: 5,
       removeOnFail: 3,
@@ -2829,12 +2792,9 @@ export async function initQueues(): Promise<boolean> {
       processIntradayFetcher,
       { connection, concurrency: 1, lockDuration: 10 * 60 * 1000, lockRenewTime: 2 * 60 * 1000 },
     );
-    intradayFetcherWorker.on('completed', (job, result?: { skipped?: boolean; monitorAlreadyRecorded?: boolean }) => {
+    intradayFetcherWorker.on('completed', (job, result) => {
       console.log('[QUEUE] intraday-fetcher completed');
-      if (result?.skipped) return;
-      // processIntradayFetcher's StepTracker already wrote the verdict -- don't clobber it.
-      if (result?.monitorAlreadyRecorded) return;
-      recordHeartbeat('intraday-fetcher', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('intraday-fetcher', result, bullJobDurationMs(job));
     });
     intradayFetcherWorker.on('failed', (job, err) => {
       console.error('[QUEUE] intraday-fetcher failed:', err.message);
@@ -2856,9 +2816,8 @@ export async function initQueues(): Promise<boolean> {
       // (live EOD screens + calc_* classes) was labeled with YESTERDAY's session and today's
       // calc classes were silently dropped (df filtered to a date that did not exist yet).
       // Found live 2026-09-09: trade_date 09-07 rows captured on 09-08 16:05, zero 09-08 rows.
-      // 16:50 IST lands after both writers with margin; jobRegistryCronMirror does not track
-      // this queue (not in JOB_REGISTRY — only its parent ml-daily-ops is).
-      repeat: { pattern: '20 11 * * 1-5', tz: 'Etc/UTC' },
+      // 16:50 IST lands after both writers with margin.
+      repeat: { pattern: CRON['mover-screener-capture'], tz: 'Etc/UTC' },
       jobId: 'mover-capture-daily',
       removeOnComplete: 3,
       removeOnFail: 3,
@@ -2868,10 +2827,9 @@ export async function initQueues(): Promise<boolean> {
       processMoverCapture,
       { connection, concurrency: 1, lockDuration: 10 * 60 * 1000, lockRenewTime: 2 * 60 * 1000 },
     );
-    moverWorker.on('completed', (job, result?: { skipped?: boolean }) => {
+    moverWorker.on('completed', (job, result) => {
       console.log('[QUEUE] mover-screener-capture completed');
-      if (result?.skipped) return;
-      recordHeartbeat('mover-screener-capture', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('mover-screener-capture', result, bullJobDurationMs(job));
     });
     moverWorker.on('failed', (job, err) => {
       console.error('[QUEUE] mover-screener-capture failed:', err.message);
@@ -2887,7 +2845,7 @@ export async function initQueues(): Promise<boolean> {
     // addJobWithCatchup, not a raw add — same 2026-09-08 dead-repeatable failure as
     // intraday-fetcher (see the comment there for the mechanism).
     await addJobWithCatchup(moverIntradayQueue, 'mover-intraday-slot', {}, {
-      repeat: { pattern: '0 4-8 * * 1-5', tz: 'Etc/UTC' },   // 09:30/10:30/11:30/12:30/13:30 IST
+      repeat: { pattern: CRON['mover-intraday-capture'], tz: 'Etc/UTC' },
       jobId: 'mover-intraday-slot',
       removeOnComplete: 3,
       removeOnFail: 3,
@@ -2903,10 +2861,9 @@ export async function initQueues(): Promise<boolean> {
       },
       { connection, concurrency: 1, lockDuration: 6 * 60 * 1000, lockRenewTime: 2 * 60 * 1000 },
     );
-    moverIntradayWorker.on('completed', (job, result?: { skipped?: boolean }) => {
+    moverIntradayWorker.on('completed', (job, result) => {
       console.log('[QUEUE] mover-intraday-capture completed');
-      if (result?.skipped) return;   // skip must not stamp over a real failure's heartbeat
-      recordHeartbeat('mover-intraday-capture', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('mover-intraday-capture', result, bullJobDurationMs(job));
     });
     moverIntradayWorker.on('failed', (job, err) => {
       console.error('[QUEUE] mover-intraday-capture failed:', err.message);
@@ -2925,7 +2882,7 @@ export async function initQueues(): Promise<boolean> {
     const QUEUE_MOVER_STUDY = 'mover-reverse-engineering-study';
     const moverStudyQueue = new Queue(QUEUE_MOVER_STUDY, { connection });
     await addJobWithCatchup(moverStudyQueue, 'mover-study-weekly', {}, {
-      repeat: { pattern: '30 8 * * 0', tz: 'Etc/UTC' },   // Sunday 14:00 IST, market closed
+      repeat: { pattern: CRON['mover-study-weekly'], tz: 'Etc/UTC' },
       jobId: 'mover-study-weekly',
       removeOnComplete: 2,
       removeOnFail: 3,
@@ -2945,10 +2902,9 @@ export async function initQueues(): Promise<boolean> {
       },
       { connection, concurrency: 1, lockDuration: 75 * 60 * 1000, lockRenewTime: 5 * 60 * 1000 },
     );
-    moverStudyWorker.on('completed', (job, result?: { skipped?: boolean }) => {
+    moverStudyWorker.on('completed', (job, result) => {
       console.log('[QUEUE] mover-study-weekly completed');
-      if (result?.skipped) return;
-      recordHeartbeat('mover-study-weekly', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('mover-study-weekly', result, bullJobDurationMs(job));
     });
     moverStudyWorker.on('failed', (job, err) => {
       console.error('[QUEUE] mover-study-weekly failed:', err.message);
@@ -2980,7 +2936,7 @@ export async function initQueues(): Promise<boolean> {
     // intraday-fetcher (see the comment there for the mechanism); this queue was one of
     // the two the DQ freshness checks caught live (2 trading days of zero captures).
     await addJobWithCatchup(liveScreenerCollectQueue, 'live-screener-collect', {}, {
-      repeat: { pattern: '*/15 3-10 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['live-screener-collect'], tz: 'Etc/UTC' },
       jobId: 'live-screener-collect-repeatable',
       removeOnComplete: 5,
       removeOnFail: 3,
@@ -2990,12 +2946,9 @@ export async function initQueues(): Promise<boolean> {
       processLiveScreenerCollect,
       { connection, concurrency: 1, lockDuration: 8 * 60 * 1000 }
     );
-    liveScreenerCollectWorker.on('completed', (job, result?: { skipped?: boolean; monitorAlreadyRecorded?: boolean }) => {
+    liveScreenerCollectWorker.on('completed', (job, result) => {
       console.log('[QUEUE] live-screener-collect completed');
-      if (result?.skipped) return;
-      // processLiveScreenerCollect's StepTracker already wrote the verdict -- don't clobber it.
-      if (result?.monitorAlreadyRecorded) return;
-      recordHeartbeat('live-screener-collect', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('live-screener-collect', result, bullJobDurationMs(job));
     });
     liveScreenerCollectWorker.on('failed', (job, err) => {
       console.error('[QUEUE] live-screener-collect failed:', err.message);
@@ -3026,7 +2979,7 @@ export async function initQueues(): Promise<boolean> {
       // epoch was 22:10 UTC (= 03:40 IST), while every sibling cron job in this file resolves
       // to `tz: 'Etc/UTC'` either explicitly or via addJobWithCatchup()'s auto-injection --
       // this was the one holdout still using a raw, pre-registerJob.ts-extraction Queue.add().
-      repeat: { pattern: '40 3 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['preopen-snapshot'], tz: 'Etc/UTC' },
       jobId: 'preopen-daily',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3063,7 +3016,7 @@ export async function initQueues(): Promise<boolean> {
     const QUEUE_INTRADAY_PREOPEN = 'intraday-preopen';
     const intradayPreopenQueue = new Queue(QUEUE_INTRADAY_PREOPEN, { connection });
     await addJobWithCatchup(intradayPreopenQueue, 'intraday-preopen-daily', {}, {
-      repeat: { pattern: '20 2 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['intraday-preopen'], tz: 'Etc/UTC' },
       jobId: 'intraday-preopen-daily',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3103,7 +3056,7 @@ export async function initQueues(): Promise<boolean> {
     // runPython; the run is then thrown so BullMQ records it failed, not an empty success.
     const nseBulkBlockQueue = new Queue('nse-bulk-block', { connection });
     await addJobWithCatchup(nseBulkBlockQueue, 'nse-bulk-block-daily', {}, {
-      repeat: { pattern: '40 14 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['nse-bulk-block'], tz: 'Etc/UTC' },
       jobId: 'nse-bulk-block-daily',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3116,8 +3069,8 @@ export async function initQueues(): Promise<boolean> {
         return { success: true };
       },
       { connection, concurrency: 1, lockDuration: 8 * 60_000 });
-    nseBulkBlockWorker.on('completed', (job) => {
-      recordHeartbeat('nse-bulk-block', 'success', undefined, bullJobDurationMs(job));
+    nseBulkBlockWorker.on('completed', (job, result) => {
+      recordCompletedRun('nse-bulk-block', result, bullJobDurationMs(job));
     });
     nseBulkBlockWorker.on('failed', (job, err) => {
       recordHeartbeat('nse-bulk-block', 'failed', err?.message, bullJobDurationMs(job));
@@ -3129,7 +3082,7 @@ export async function initQueues(): Promise<boolean> {
     // 5-6 min at 1.5 s per name; the fetcher takes nothing outside 09:15-15:15 IST.
     const orderbookDepthQueue = new Queue('nse-orderbook-depth', { connection });
     await addJobWithCatchup(orderbookDepthQueue, 'nse-orderbook-depth-intraday', {}, {
-      repeat: { pattern: '50 3,5,7 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['nse-orderbook-depth'], tz: 'Etc/UTC' },
       jobId: 'nse-orderbook-depth-intraday',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3142,9 +3095,8 @@ export async function initQueues(): Promise<boolean> {
         return { success: true };
       },
       { connection, concurrency: 1, lockDuration: 15 * 60_000 });
-    orderbookDepthWorker.on('completed', (job) => {
-      if (job.returnvalue?.skipped) return;
-      recordHeartbeat('nse-orderbook-depth', 'success', undefined, bullJobDurationMs(job));
+    orderbookDepthWorker.on('completed', (job, result) => {
+      recordCompletedRun('nse-orderbook-depth', result, bullJobDurationMs(job));
     });
     orderbookDepthWorker.on('failed', (job, err) => {
       recordHeartbeat('nse-orderbook-depth', 'failed', err?.message, bullJobDurationMs(job));
@@ -3161,7 +3113,7 @@ export async function initQueues(): Promise<boolean> {
     // the grader re-grades on what landed. No skip path exists, so no skip can be stamped as success.
     const q2DriftQueue = new Queue('q2-drift-shadow-arm', { connection });
     await addJobWithCatchup(q2DriftQueue, 'q2-drift-shadow-arm-daily', {}, {
-      repeat: { pattern: '5 16 * * 1-5', tz: 'Etc/UTC' },
+      repeat: { pattern: CRON['q2-drift-shadow-arm'], tz: 'Etc/UTC' },
       jobId: 'q2-drift-shadow-arm-daily',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3187,9 +3139,8 @@ export async function initQueues(): Promise<boolean> {
         return { success: verdict.ok, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
       },
       { connection, concurrency: 1, lockDuration: 60 * 60_000 });
-    q2DriftWorker.on('completed', (job) => {
-      if (job.returnvalue?.monitorAlreadyRecorded) return;
-      recordHeartbeat('q2-drift-shadow-arm', 'success', undefined, bullJobDurationMs(job));
+    q2DriftWorker.on('completed', (job, result) => {
+      recordCompletedRun('q2-drift-shadow-arm', result, bullJobDurationMs(job));
     });
     q2DriftWorker.on('failed', (job, err) => {
       recordHeartbeat('q2-drift-shadow-arm', 'failed', err?.message, bullJobDurationMs(job));
@@ -3225,7 +3176,7 @@ export async function initQueues(): Promise<boolean> {
     const regimeRep = await regimeQueue.getJobSchedulers();
     for (const r of regimeRep) await regimeQueue.removeJobScheduler(r.key);
     await addJobWithCatchup(regimeQueue, 'regime-intraday', {}, {
-      repeat: { pattern: '*/15 3-10 * * 1-5' },
+      repeat: { pattern: CRON['market-regime-refresh'] },
       jobId: 'regime-intraday',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3308,7 +3259,7 @@ export async function initQueues(): Promise<boolean> {
       // 07:10 IST weekdays (pre-open). Moved off 07:30 IST 2026-07-31 — it started on the
       // same minute as unified-ranker, which it also dispatches (with a 20-min delay) on
       // closed days, so the two were contending at exactly the moment it fans work out.
-      repeat: { pattern: '40 1 * * 1-5' },
+      repeat: { pattern: CRON['closed-day-early-batch'] },
       jobId: 'closed-day-early-batch',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3368,11 +3319,11 @@ export async function initQueues(): Promise<boolean> {
       if (result?.skipped) return;
       // Own heartbeat: sharing 'ohlcv-backfill' would let a 16:40 success hide a failed 16:20 gap-fill.
       if (job.name === 'ohlcv-official-close') {
-        recordHeartbeat('ohlcv-official-close', 'success', undefined, bullJobDurationMs(job));
+        recordCompletedRun('ohlcv-official-close', result, bullJobDurationMs(job));
         return;
       }
       console.log(`[QUEUE] ohlcv-backfill (${job.data?.mode}) done`);
-      updateMonitorState('ohlcv-backfill', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('ohlcv-backfill', result, bullJobDurationMs(job), updateMonitorState);
     });
     ohlcvBackfillWorker.on('failed', (job, err) => {
       if (job?.name === 'ohlcv-official-close') {
@@ -3405,7 +3356,7 @@ export async function initQueues(): Promise<boolean> {
     // of ml-weekly-data (Friday 18:00 UTC). The 30-day lookback makes the exact weekday
     // irrelevant to coverage -- only the latency of repairing a restated bar changes.
     await addJobWithCatchup(ohlcvBackfillQueue, 'ohlcv-gap-fill-weekly', { mode: 'gap-fill', lookback: 30 }, {
-      repeat: { pattern: '0 18 * * 4' },
+      repeat: { pattern: CRON['ohlcv-gap-fill-weekly'] },
       jobId: 'ohlcv-gap-fill-weekly',
       removeOnComplete: 2, removeOnFail: 3,
     });
@@ -3414,14 +3365,14 @@ export async function initQueues(): Promise<boolean> {
       // minute as research-postclose. Order that matters is unchanged and now explicit:
       // stock-refresh 4:00 PM writes the day's bar -> this gap-fills it 4:20 PM ->
       // dl-feature-refresh reads stock_ohlcv at 5:00 PM.
-      repeat: { pattern: '50 10 * * 1-5' },
+      repeat: { pattern: CRON['ohlcv-gap-fill-daily'] },
       jobId: 'ohlcv-gap-fill-daily',
       removeOnComplete: 3, removeOnFail: 3,
     });
     // 16:40 IST: NSE publishes its closing-price file at 16:33 (AF-20261228-09). The jobs that read the day's closes
     // (stuck-signal-resolver, mover-capture, dl-feature-refresh) start after it; closingPriceTimings.test.ts holds the order.
     await addJobWithCatchup(ohlcvBackfillQueue, 'ohlcv-official-close', {}, {
-      repeat: { pattern: '10 11 * * 1-5' },
+      repeat: { pattern: CRON['ohlcv-official-close'] },
       jobId: 'ohlcv-official-close',
       removeOnComplete: 3, removeOnFail: 3,
     });
@@ -3487,7 +3438,7 @@ export async function initQueues(): Promise<boolean> {
       'sync-quant-eod',
       {},
       {
-        repeat: { pattern: '30 16 * * 1-5' }, // 10:00 PM IST (16:30 UTC), Mon-Fri after daily ops
+        repeat: { pattern: CRON['quant-eod-sync'] },
         jobId: 'quant-eod-sync-daily',
         removeOnComplete: 3,
         removeOnFail: 3,
@@ -3534,7 +3485,7 @@ export async function initQueues(): Promise<boolean> {
         // PE_TTM, PBV_A, relative performance vs NIFTY/sector), so a 10:00 read stored a
         // 45-minute-old session price as the day's value. After the close every row is the
         // session's close-based value; withTrendlyneSlot serializes it behind the 18:10 screener sync.
-        repeat: { pattern: '45 13 * * 1-5' },
+        repeat: { pattern: CRON['trendlyne-daily-fetch'] },
         jobId: 'trendlyne-daily-fetch-daily',
         removeOnComplete: 5,
         removeOnFail: 3,
@@ -3561,9 +3512,8 @@ export async function initQueues(): Promise<boolean> {
       { connection, concurrency: 1, lockDuration: 30 * 60_000 }
     );
 
-    trendlyneDailyFetchWorker.on('completed', (job, result?: { skipped?: boolean }) => {
-      if (result?.skipped) return;
-      recordHeartbeat('trendlyne-daily-fetch', 'success', undefined, bullJobDurationMs(job));
+    trendlyneDailyFetchWorker.on('completed', (job, result) => {
+      recordCompletedRun('trendlyne-daily-fetch', result, bullJobDurationMs(job));
     });
     trendlyneDailyFetchWorker.on('failed', (job, e) => {
       console.error('[QUEUE] trendlyne-daily-fetch failed:', e.message);
@@ -3602,9 +3552,7 @@ export async function initQueues(): Promise<boolean> {
         // Healthy runs measure 7-12 min (job_run_history duration_ms 418-708s), so the two
         // failures were HANGS under concurrent evening load (confluence-compute's own 30-min
         // cadence + the 17:10 digest reads + dq pollers), not legitimately longer work —
-        // this budget is headroom against DB-contention tail latency, not a growing workload.
-        // The run itself scans 2,352 candidates through a 90d recommendation_log RL-gate
-        // map plus 700k-row confluence window scans (its own stderr).
+        // this budget is headroom, not a growing workload.
         //
         // 45min -> 75min (2026-09-29, AF-20260929-04): this block's own protocol says raise
         // only when successful runs actually moved -- they have: 436s (09-23) -> 37min (09-24)
@@ -3613,20 +3561,20 @@ export async function initQueues(): Promise<boolean> {
         // post-close cluster + nightly memory squeeze (AF-20260928-03). 75min ~ 2x worst success.
         await runPython('unified_ranker.py', [], UNIFIED_RANKER_TIMEOUT_MS);
 
+        // First, because the 22:40 message waits for it (AF-20261231-03). A failure must not repeat the ranking.
+        await new StepTracker('unified-ranker').runQuiet('shortlist', async () => (await import('./shortlist')).updateShortlist());
+
         // Immutable input archive; never fails the run (alarm: ranker-input-snapshot-freshness DQ).
-        // 118s measured; 75+5 min stays inside the 85-min lock.
+        // 118s measured; 75+3+5 min stays inside the 85-min lock.
         await new StepTracker('unified-ranker').runQuiet('ranker_input_snapshot',
           () => runPython('ranker_input_snapshot.py', ['--persist'], 5 * 60_000));
 
-        // Push today's highest-conviction canonical picks over WebSocket (2026-08-05 fix --
-        // see unifiedSignalBroadcast.ts's header for the gap this closes). Best-effort: the
-        // ranker's own DB write already succeeded above, so a broadcast failure here must
-        // never fail the job.
+        // Pop-up for the stocks that joined the Shortlist. Best effort: the ranking is already stored.
         try {
-          const { broadcastCanonicalPicks } = await import('./unifiedSignalBroadcast');
+          const { broadcastShortlistJoins } = await import('./unifiedSignalBroadcast');
           const { wsSignalService } = await import('./websocketService');
-          const sent = await broadcastCanonicalPicks(wsSignalService);
-          console.log(`[QUEUE] unified-ranker broadcast ${sent} canonical pick(s) over WebSocket`);
+          const sent = await broadcastShortlistJoins(wsSignalService);
+          console.log(`[QUEUE] unified-ranker announced ${sent} new Shortlist stock(s) over WebSocket`);
         } catch (e) {
           console.warn('[QUEUE] unified-ranker WS broadcast failed:', (e as Error).message);
         }
@@ -3651,7 +3599,7 @@ export async function initQueues(): Promise<boolean> {
       {
         // 22:30 IST (17:00 UTC), post-close. Was 07:30 IST (02:00 UTC) — pre-open next day.
         // Moved to 22:30 IST so all daily recommendations, digests, and ranker updates complete before 23:30 IST.
-        repeat:  { pattern: '0 17 * * 1-5' },
+        repeat:  { pattern: CRON['unified-ranker'] },
         jobId:   'unified-ranker-daily-repeatable',
         attempts: 2,
         backoff:  { type: 'fixed', delay: 60_000 },
@@ -3670,7 +3618,7 @@ export async function initQueues(): Promise<boolean> {
       // closed-day run's real verdict with a 0 s success every holiday evening (AF-20261002-04).
       if ((result as { skipped?: boolean } | undefined)?.skipped) return;
       console.log('[QUEUE] unified-ranker done');
-      recordHeartbeat('unified-ranker', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('unified-ranker', result, bullJobDurationMs(job));
     });
     unifiedRankerWorkerInstance.on('failed', async (job, err) => {
       console.error('[QUEUE] unified-ranker failed:', err.message);
@@ -3782,9 +3730,9 @@ export async function initQueues(): Promise<boolean> {
       },
       { connection, concurrency: 1, lockDuration: 5 * 60_000 },
     );
-    dataQualityDailyWorker.on('completed', (job) => {
+    dataQualityDailyWorker.on('completed', (job, result) => {
       console.log('[QUEUE] data-quality-daily sent');
-      recordHeartbeat('data-quality-daily', 'success', undefined, bullJobDurationMs(job));
+      recordCompletedRun('data-quality-daily', result, bullJobDurationMs(job));
     });
     dataQualityDailyWorker.on('failed', (job, err) => {
       console.error('[QUEUE] data-quality-daily failed:', err.message);
@@ -3800,7 +3748,7 @@ export async function initQueues(): Promise<boolean> {
     // end (~01:35 IST) and before the 04:00 IST logical-session cutoff, so the report still
     // labels the same trading day — and unified-ranker + digests still precede it.
     await addJobWithCatchup(dataQualityDailyQueue, 'data-quality-daily-run', {}, {
-      repeat: { pattern: '30 21 * * *' }, // 3:00 AM IST (21:30 UTC), daily after unified-ranker & digests
+      repeat: { pattern: CRON['data-quality-daily'] },
       jobId: 'data-quality-daily-repeatable',
       removeOnComplete: 3,
       removeOnFail: 3,
@@ -3813,9 +3761,8 @@ export async function initQueues(): Promise<boolean> {
       processTrendlyneChecklistCycle,
       { connection, concurrency: 1, lockDuration: 20 * 60 * 1000, lockRenewTime: 3 * 60 * 1000 },
     );
-    trendlyneChecklistCycleWorker.on('completed', (job, result?: { skipped?: boolean }) => {
-      if (result?.skipped) return;
-      recordHeartbeat('trendlyne-checklist-cycle', 'success', undefined, bullJobDurationMs(job));
+    trendlyneChecklistCycleWorker.on('completed', (job, result) => {
+      recordCompletedRun('trendlyne-checklist-cycle', result, bullJobDurationMs(job));
     });
     trendlyneChecklistCycleWorker.on('failed', (job, err) => {
       console.error('[QUEUE] trendlyne-checklist-cycle failed:', err.message);

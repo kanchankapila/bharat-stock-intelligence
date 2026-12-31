@@ -1179,7 +1179,11 @@ Before adding a breakdown to a nightly report, check that it does not show a run
 
 Before testing a filter, count what it removes: the share removed times the gap is the most it can add (6.5% of Buys, so under 0.1% a trade). The forward test is not on a job; run it by hand on the ledger's recheck date.
 In this shared tree `git diff <branch> -- <file>` reports a file absent from the shared index as deleted. Compare `git hash-object <file>` with `git rev-parse <branch>:<file>` instead.
+
 ## 2026-12-30 (Claude) - Closing many sessions at once
 
 Combine finished branches into one pull request with `git merge-tree --write-tree`, then compare the ledger rows with main AND with every branch: a clean merge can still lose a row that a branch dropped earlier.
 When a repaired column is also filled forward at night, blank the whole run from its first bad session, or the fill brings the old value back. Never run a script with `--help` before reading how it handles options.
+
+## 2026-12-31 (Claude) - review decisions AF-20261230-27, -33, -35
+Weekly ensemble training without `--tune`; exit-policy training unscheduled; replacement model frozen for one look at 150 sessions. Details: `docs/session-log.md`.

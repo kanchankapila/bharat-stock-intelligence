@@ -1,5 +1,5 @@
 ---
-description: Sweep every date anchor, staleness calculation, cron mirror and row-vs-date window in the repo against the "Dates & scheduling" bug cluster — the single largest recurrence group in the recurring-bug rules, held in bugs-data-layer.md (~35 recorded instances), only 2 of whose 6 signatures are statically enforced
+description: Sweep every date anchor, staleness calculation, copied job time and row-vs-date window in the repo against the "Dates & scheduling" bug cluster — the single largest recurrence group in the recurring-bug rules, held in bugs-data-layer.md (~35 recorded instances), only 2 of whose 6 signatures are statically enforced
 disable-model-invocation: true
 ---
 
@@ -76,14 +76,13 @@ permanent false `EMERGENCY_RETRAIN` and a real 0.85× `win_probability` haircut 
 is to slice on `df["date"].isin(sorted_distinct_dates[-N:])`. Check the source table's actual
 shape (`information_schema` or `df['date'].value_counts()`), never the comment above the line.
 
-## 5. Cron mirror drift
+## 5. Copied job times
 
-A `cronPattern` written in `queues.ts` and mirrored into `jobRegistry.ts` / `monitorScripts.ts`
-drifts and produces phantom "late"/"stale" alerts forever. Five mirror-consistency test suites
-guard this — confirm they still pass and still cover every registry:
+Every job time is typed once, in `src/server/jobSchedules.ts`. A second copy drifts and produces
+phantom "late"/"stale" alerts forever. These suites guard it — confirm they still pass:
 
 ```bash
-npx vitest run --reporter=dot -t "mirror"
+npx vitest run --reporter=dot src/server/__tests__/jobSchedules.test.ts src/server/__tests__/lateDeadlines.test.ts
 ```
 
 A guard test built on a hand-enumerated allowlist only guards what someone remembered to list.

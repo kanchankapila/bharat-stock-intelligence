@@ -9,6 +9,7 @@
  * with outcome_resolver.
  */
 import { dbAll, dbRun } from './dbAsync';
+import { rescaledSincePublish } from './planEvents';
 
 /**
  * Plans whose touches are recorded (AF-20261217-07). Not `intraday`: those plans are logged after the close from
@@ -20,6 +21,7 @@ export const ALERTED_PLAN_SQL = `COALESCE(timeframe, '') <> 'intraday'`;
 export interface PlanBarRow {
   id: number;
   symbol: string;
+  generated_at?: unknown;
   stop_loss: number | null;
   trailing_stop: number | null;
   target_1: number | null;
@@ -185,7 +187,7 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
   const sessionStart = `${istDate}T09:15:00+05:30`;
   // Entry is the session after signal_date, so only plans signalled before today are open today.
   const rows = await dbAll<PlanBarRow>(
-    `SELECT r.id, r.symbol, r.stop_loss, r.trailing_stop, r.target_1,
+    `SELECT r.id, r.symbol, r.generated_at, r.stop_loss, r.trailing_stop, r.target_1,
             r.stop_alerted_at, r.target_alerted_at, b.day_low, b.day_high, b.last_close
        FROM recommendation_log r
        JOIN (SELECT symbol, MIN(low) AS day_low, MAX(high) AS day_high,
@@ -199,7 +201,12 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
         AND ${ALERTED_PLAN_SQL}`,
     [sessionStart, istDate],
   );
-  const hits = detectPlanHits(rows);
+  const touched = detectPlanHits(rows);
+  // The day's low on the new price scale is far below a stop set before a split (AF-20261231-04). A failed read throws:
+  // the next run sees the same day low, and a wrong mark is permanent.
+  const publishedAt = new Map(rows.map(r => [r.id, r.generated_at]));
+  const rescaled = await rescaledSincePublish(touched.map(h => ({ symbol: h.symbol, publishedAt: publishedAt.get(h.id) })), now);
+  const hits = touched.filter((_, i) => !rescaled[i]);
   const stops = hits.filter(h => h.kind !== 'TARGET');
   const targetIds = hits.filter(h => h.kind === 'TARGET').map(h => h.id);
   if (stops.length) {

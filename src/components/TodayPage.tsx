@@ -4,20 +4,18 @@ import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { deriveCallState, type ForwardTestReport, type PlanLedger } from '../lib/callState';
 import { marketFindings, marketHeadline, summariseMoves } from '../lib/findings';
-import { isNseMarketOpen, marketHoursRefetchInterval } from '../lib/timeFormat';
+import { isNseMarketOpen } from '../lib/timeFormat';
 import { useMarketOpen } from '../lib/useMarketOpen';
 import type { MarketData } from '../services/marketService';
 import { C, ChartPanel, Legend, PanelState, signedPct } from './charts/kit';
-import { FlowBars, IndexChart, MoneyMap, MoveHistogram, PlanBar, RecordChart, RotationMap, Sparkline, inr, type RotationPoint } from './charts/market';
-import { riseCaution } from './v1/tradeFactLines';
+import { FlowBars, IndexChart, MoneyMap, MoveHistogram, RecordChart, RotationMap, inr, type RotationPoint } from './charts/market';
+import { ShortlistPanel } from './v1/ShortlistPanel';
 import { V1PageFrame } from './v1/V1PageFrame';
 
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
 const num = (v: unknown) => { const n = typeof v === 'string' ? parseFloat(v.replace(/,/g, '')) : typeof v === 'number' ? v : NaN; return Number.isFinite(n) ? n : null; };
 const longDate = (d: string, weekday = false) =>
   new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'long', ...(weekday ? { weekday: 'long' } : {}) });
-const HORIZON: Record<string, string> = { INTRADAY: '1 day', SWING: 'Days', POSITIONAL: 'Weeks' };
-const BUY = new Set(['Buy', 'Strong Buy']);
 const SECTOR_LABEL: Record<string, string> = { FMCG: 'consumer goods', Pharma: 'pharma', Auto: 'autos', Metal: 'metals', Realty: 'property', Media: 'media', Energy: 'energy', 'PSU Bank': 'state-owned banks', 'Pvt Bank': 'private banks' };
 
 /** "829.6K" and "2.3M" from the quote feed, in shares. */
@@ -47,42 +45,6 @@ export function withLatestClose(rows: Array<{ time: number; close: number }>, da
 const Change: React.FC<{ v: number | null | undefined; neutral?: boolean }> = ({ v, neutral }) =>
   v == null ? <span className="text-slate-500" title="No data">—</span>
     : <span className={cn('font-semibold', neutral ? 'text-ink' : v > 0 ? 'text-emerald-400' : v < 0 ? 'text-rose-400' : 'text-slate-400')}>{signedPct(v)}</span>;
-
-function PicksTable({ picks, closes, onSelectStock }: { picks: any[]; closes: Record<string, number[]> | undefined; onSelectStock: (s: string) => void }) {
-  const rows = picks.map(p => {
-    const at = (v: unknown) => (num(v) != null && num(p.livePrice) ? (num(v)! / num(p.livePrice)! - 1) * 100 : null);
-    return { p, stop: at(p.stop_loss), target: at(p.target_1) };
-  });
-  const drawable = rows.filter(r => r.stop != null && r.target != null);
-  const min = Math.min(-1, ...drawable.map(r => r.stop!)), max = Math.max(1, ...drawable.map(r => r.target!));
-  return (
-    <div className="overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0">
-      <table className="w-full text-[15px] [&_th]:text-[13px] [&_th]:font-medium [&_th]:text-slate-400 [&_th]:pb-2.5 [&_th]:pr-3 [&_th]:whitespace-nowrap [&_td]:py-2.5 [&_td]:pr-3 [&_td]:border-t [&_td]:border-slate-800">
-        <thead><tr>
-          <th className="text-left">Stock</th><th className="text-left hidden md:table-cell">40 days</th><th className="text-right">Price</th><th className="text-right">Today</th>
-          <th className="text-left pl-4 w-[26%] hidden lg:table-cell">Stop, price and target</th><th className="text-right hidden sm:table-cell">To stop</th><th className="text-right hidden sm:table-cell">To target</th>
-          <th className="text-left pl-3 hidden md:table-cell">Horizon</th><th className="text-right hidden xl:table-cell">Traded a day</th><th className="text-right !pr-0">Score</th>
-        </tr></thead>
-        <tbody>
-          {rows.map(({ p, stop, target }) => (
-            <tr key={p.symbol} className="hover:bg-indigo-950/60">
-              <td><button type="button" onClick={() => onSelectStock(p.symbol)} className="text-left block"><span className="block font-bold text-ink hover:text-indigo-400 hover:underline">{p.symbol}</span><span className="block text-[13px] text-slate-400">{p.sector ?? 'Sector unknown'}</span></button>{p.liveCheck?.invalidated && <span className="block max-w-[22rem] text-[13px] text-rose-400">{p.liveCheck.label}</span>}{riseCaution(p.tradeFacts?.rise) && <span className="block max-w-[22rem] text-[13px] text-amber-300">{riseCaution(p.tradeFacts.rise)}</span>}</td>
-              <td className="hidden md:table-cell"><Sparkline values={closes?.[p.symbol]} label={`${p.symbol}: last 40 closes`} /></td>
-              <td className="text-right">{num(p.livePrice) != null ? inr(num(p.livePrice)!) : '—'}</td>
-              <td className="text-right"><Change v={num(p.changePercent)} /></td>
-              <td className="pl-4 hidden lg:table-cell">{stop != null && target != null && stop < 0 && target > 0 ? <PlanBar symbol={p.symbol} stopPct={stop} targetPct={target} min={min} max={max} /> : <span className="text-[13px] text-slate-400">{stop != null && stop >= 0 ? 'Below its stop' : target != null ? 'Past its target' : 'No levels'}</span>}</td>
-              <td className="text-right hidden sm:table-cell">{stop != null ? signedPct(stop, 1) : '—'}</td>
-              <td className="text-right hidden sm:table-cell">{target != null ? signedPct(target, 1) : '—'}</td>
-              <td className="pl-3 hidden md:table-cell whitespace-nowrap">{HORIZON[p.timeframe] ?? '—'}</td>
-              <td className="text-right hidden xl:table-cell whitespace-nowrap">{p.tradeFacts?.medianTradedCr != null ? `₹${Math.round(p.tradeFacts.medianTradedCr).toLocaleString('en-IN')} cr` : '—'}</td>
-              <td className="text-right !pr-0 font-bold">{num(p.unified_score)?.toFixed(1) ?? '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 function RecordPanel() {
   const { data, isLoading, isError } = trpc.getEdgeStatus.useQuery(undefined, DAILY);
@@ -122,13 +84,6 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
   const flowsQ = trpc.getFiiDiiFlow.useQuery({ days: 30 }, DAILY);
   const rotationQ = trpc.getSectorRotationIntel.useQuery(undefined, DAILY);
   const { data: macro } = trpc.getMacroSnapshot.useQuery(undefined, DAILY);
-  const picksQ = trpc.getCommandCenter.useQuery({ conviction: 'ALL', horizon: 'ALL', limit: 30 },
-    { refetchInterval: marketHoursRefetchInterval(5 * 60_000), staleTime: 5 * 60_000, refetchOnWindowFocus: false });
-  const { data: changed } = trpc.getWhatChanged.useQuery(undefined, DAILY);
-
-  const picks = ((picksQ.data?.eodPicks ?? []) as any[]).filter(p => BUY.has(p.classification)).slice(0, 10);
-  const symbols = picks.map(p => p.symbol as string);
-  const { data: closes } = trpc.getRecentCloseSeries.useQuery({ symbols, days: 40 }, { ...DAILY, enabled: symbols.length > 0 });
 
   const groups: any[] = (indices as any)?.data?.indiceList ?? [];
   const quotes = useMemo(() => new Map(groups.flatMap(g => g.list ?? []).map((i: any) => [String(i.name).toUpperCase(), { value: num(i.value), change: num(i.changePer) }])), [groups]);
@@ -162,7 +117,6 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
     moves, sectors: sectors.map((s: { name: string; change: number }) => s), flows, niftyPct: nifty?.change, vixPct: vix?.change,
     trend: pulse?.regime ? { distPct: pulse.regime.distPct, fromHighPct: high ? (pulse.regime.close / high - 1) * 100 : null } : null,
   });
-  const planFor = picks[0]?.computed_at ? String(picks[0].computed_at).slice(0, 10) : null;
 
   return (
     <V1PageFrame>
@@ -215,14 +169,7 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
           </ChartPanel>
         </div>
 
-        <ChartPanel
-          title={planFor ? `Top-ranked Buys for ${longDate(planFor, true)}` : 'Top-ranked Buys'}
-          note={<>{changed?.previous ? `${changed.counts.latestBuys} stocks are rated Buy, ${changed.counts.latestBuys < changed.counts.previousBuys ? 'down from' : changed.counts.latestBuys > changed.counts.previousBuys ? 'up from' : 'the same as'} ${changed.counts.previousBuys}. ` : ''}The order is an unproven ranking, not a forecast.</>}
-          action={<Link to="/alpha" className="self-center text-[15px] font-semibold text-indigo-400 hover:underline">See the ranking</Link>}
-        >
-          {picks.length ? <PicksTable picks={picks} closes={closes} onSelectStock={onSelectStock} />
-            : <PanelState loading={picksQ.isLoading} error={picksQ.isError} empty="No stock is rated Buy in the latest ranking." height={400} />}
-        </ChartPanel>
+        <ShortlistPanel onSelectStock={onSelectStock} action={<Link to="/alpha" className="self-center text-[15px] font-semibold text-indigo-400 hover:underline">See the full ranking</Link>} />
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
           <RecordPanel />

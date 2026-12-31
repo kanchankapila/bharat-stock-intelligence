@@ -14,7 +14,7 @@ describe('weekly recovery wiring', () => {
 
   it('persists parent heartbeat status for the NSE archive worker', () => {
     expect(queues).toContain("nseBulkBlockWorker.on('completed'");
-    expect(queues).toContain("recordHeartbeat('nse-bulk-block', 'success'");
+    expect(queues).toContain("recordCompletedRun('nse-bulk-block'");
     expect(queues).toContain("nseBulkBlockWorker.on('failed'");
     expect(queues).toContain("recordHeartbeat('nse-bulk-block', 'failed'");
   });
