@@ -23,6 +23,12 @@ const appShell = readFileSync(path.join(SRC, 'components', 'AppShell.tsx'), 'utf
 const v1Routes = readFileSync(path.join(SRC, 'v1', 'V1Routes.tsx'), 'utf8');
 const marketLab = readFileSync(path.join(SRC, 'components', 'MarketLabPage.tsx'), 'utf8');
 
+/** Second pick lists, and records shown without random stocks beside them. Each old address redirects. */
+const REMOVED_PAGES = [
+  'todays-picks', 'top-rated', 'agent-strategist', 'agent-auditor', 'agent-optimizer', 'strategy-builder', 'early-spotter',
+  'signal-intelligence', 'signal-review', 'signal-tracking', 'trade-cockpit', 'decision-matrix', 'strategy', 'export-picks', 'deep-learning',
+];
+
 /**
  * Routes that are deliberately NOT sidebar entries, each with the reason it cannot be one.
  * Both remaining entries are `<Navigate replace>` redirects — they have no page to show.
@@ -35,6 +41,7 @@ const NON_NAV_ROUTES: Record<string, string> = {
   'v7-screener': 'retired UI alias to the active screener',
   'v7-signals': 'retired UI alias to the active signals page',
   'v7-stock': 'retired UI alias to stock intelligence; symbol links use /details',
+  ...Object.fromEntries(REMOVED_PAGES.map((p) => [p, 'removed page, redirects (AF-20261231-08)'])),
 };
 
 function navIds(): string[] {
@@ -51,7 +58,7 @@ function routePaths(): string[] {
 
 describe('sidebar navigation is complete and every entry resolves', () => {
   it('the scan is not vacuous — it still reads both real tables', () => {
-    expect(navIds().length).toBeGreaterThan(60);
+    expect(navIds().length).toBeGreaterThan(50);
     expect(routePaths().length).toBeGreaterThan(60);
   });
 
@@ -113,6 +120,13 @@ describe('sidebar navigation is complete and every entry resolves', () => {
     expect(v1Routes).not.toContain('components/v7/');
     expect(readFileSync(path.join(SRC, 'App.tsx'), 'utf8')).not.toContain('const isV7');
     expect(existsSync(path.join(SRC, 'components', 'v7'))).toBe(false);
+  });
+
+  it('the pages removed for confusing the picks stay out of the menu and redirect', () => {
+    for (const page of REMOVED_PAGES) {
+      expect(navIds(), page).not.toContain(page);
+      expect(v1Routes, page).toMatch(new RegExp(`path="/${page}" element={<Navigate to="/(alpha|research|signal-report-card)" replace />}`));
+    }
   });
 
   it('the retired v5 shell entry has not come back', () => {

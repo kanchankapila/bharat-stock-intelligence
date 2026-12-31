@@ -6,6 +6,7 @@ import { ago, DASH, frac, n0, num, pct } from '../lib/format';
 import { Chip, Meter, Panel, SymbolLink } from '../components/Primitives';
 import { DataTable } from '../components/DataTable';
 import { BarRow } from '../components/Charts';
+import { plainRating } from '../../lib/shortlist';
 
 const TABS = [
   { k: 'leaderboard', label: 'Measured leaderboard', icon: Trophy },
@@ -298,7 +299,7 @@ const CONFLUENCE_COLUMNS = [
               : 'text-mark-3',
         )}
       >
-        {r.classification ?? DASH}
+        {plainRating(r.classification) ?? DASH}
       </span>
     ),
   },

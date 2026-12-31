@@ -245,7 +245,7 @@ describe('renderDigest', () => {
     expect(text).toContain('DAILY WATCH-LIST');
     expect(text).not.toContain('DAILY PICKS');
     expect(text.indexOf('No verified edge yet')).toBeGreaterThan(-1);
-    expect(text.indexOf('No verified edge yet')).toBeLessThan(text.indexOf('POSITIONAL / SWING'));
+    expect(text.indexOf('No verified edge yet')).toBeLessThan(text.indexOf('SHORTLIST'));
   });
 
   it('says DAILY PICKS only when the frozen forward test reads EDGE', () => {
@@ -258,6 +258,27 @@ describe('renderDigest', () => {
     expect((await fetchCallState()).state).toBe('NO_CALL');
     vi.mocked(dbAll).mockRejectedValueOnce(new Error('db down'));
     expect((await fetchCallState()).state).toBe('UNPROVEN');
+  });
+
+  it('shows a new stock in full and a running one in short, by rank and never as "Strong Buy" (AF-20261231-03)', () => {
+    const text = renderDigest(digest({
+      longTerm: [
+        pick({ symbol: 'OLDONE', action: 'Buy', rank: 40, of: 946, running: { day: 3, days: 5, sinceJoinedPct: -1.25 }, executionWarning: 'No longer ranked a Buy (40th of 946)' }),
+        pick({ symbol: 'NEWONE', action: 'Strong Buy', rank: 3, of: 946 }),
+      ],
+      shortlistRecord: 'Too early to judge.',
+    }));
+    expect(text).toContain('SHORTLIST: STOCKS TO LOOK INTO');
+    expect(text).toContain('3rd of 946');
+    expect(text).toContain('session 3 of 5 · -1.3% since it joined');
+    expect(text).toContain('No longer ranked a Buy');
+    expect(text).toContain('Too early to judge.');
+    expect(text).not.toContain('Strong Buy');
+    expect(text.indexOf('NEWONE')).toBeLessThan(text.indexOf('OLDONE'));
+  });
+
+  it('says when the list is not for the latest ranking', () => {
+    expect(renderDigest(digest({ shortlistNote: 'The Shortlist was not updated for 2026-12-31.' }))).toContain('The Shortlist was not updated for 2026-12-31.');
   });
 
   it('explains an empty intraday section when the emission gate is closed', () => {

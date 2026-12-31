@@ -69,7 +69,7 @@ over this summary):
   ranker) and, after it, the plan guard (`planGuard.ts` / `planGuardAlerts.ts`, AF-20261119-21): each
   published TOP Buy is checked against the session it was published for (gap below stop, stop/target
   touched, opened above the entry zone and never came back) plus high-impact bearish news since
-  publication; shown on Best Picks and sent once per day per state to Telegram. Display and alerts only;
+  publication; shown on Alpha's full ranking and sent once per day per state to Telegram. Display and alerts only;
   nothing re-ranks in session. Live quotes refresh every 5 min (`liveQuotes.ts` is the one reader).
 - **Inside `ml-daily-ops`, after the bhavcopy step:** exchange F&O files (`nse_fo_bhav_history_fetcher.py
   --days-back 10`, participant-wise OI/volume and the F&O ban list via `nse_fo_market_positioning_fetcher.py`,
@@ -99,6 +99,12 @@ It is unvalidated and the API returns it as null; do not read a size as convicti
 The served table covers a **core universe of about 950 names** (`src/server/core_universe.py`,
 AF-20261220-01): median traded value of Rs 5 cr a day or more, price of Rs 15 or more, not on ASM or GSM,
 plus held names. `unified_recommendations_history` keeps every ranked name and is the table to grade on.
+
+**Shortlist** (AF-20261231-03): at most 10 swing and positional Buys taken from the canonical ranking, the same on the home page,
+Alpha, Best Picks, the evening message and the morning brief. It is a selection, not another score. `shortlist.py` decides who joins and
+leaves, once per session, right after `unified_ranker.py`; `shortlist.ts` `fetchShortlist` is the only reader. A stock stays until its stop,
+its target or its last session. Nightly it is graded beside the average stock and 1,000 random lists under a frozen protocol
+(`docs/audits/2026-12-31-shortlist-preregistration.md`): change no rule before the halfway check.
 
 Outcome resolution, backtests, model evaluation, and monitoring provide feedback for research and
 operations. Do not assume every source follows this exact path or that a feedback loop is

@@ -19,6 +19,7 @@ history (`git show d77ac607:.claude/rules/scoring-authority.md`).
 - "Consolidation" means keeping UI reads from bypassing the canonical table, not deleting the input tables. The ranker reads them, so
   they cannot be merged into it.
 - `intraday_ranker.py` writes `intraday_recommendations`, a separate ranking for the running session. It is not an input to the canonical one.
+- The Shortlist (`shortlist.py`) selects from the canonical ranking and adds no score. Its rules are frozen until the halfway check (AF-20261231-03).
 - `getTopRatedStocks` reads `unified_recommendations` for `long_term` and `stock_scores` for other timeframes; the page discloses it.
 - `quant_scores` has one row per symbol and no `date`. Its history is `quant_scores_history`.
 

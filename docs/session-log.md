@@ -13743,6 +13743,34 @@ Five candidates, settled with the owner. Rebuilt: the job schedule list and the 
 (3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
 Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
 
+## 2026-12-31 (Claude) - the Shortlist is built (AF-20261231-03, AF-20261231-07)
+
+Merged first: PR 319 (by its own session, all four checks green).
+
+**What changed for a reader.** The home page, Alpha and Best Picks show the same list of at most 10 stocks, and so do the evening message and the morning brief. New stocks stand apart from running ones, each with its rank, session number,
+move since joining, stop and target, and any warning. Same-day calls sit below it, marked "today only". Alpha keeps the full ranking behind one click. No page says "Strong Buy"; stored labels are unchanged.
+
+**How it works.** Right after `unified_ranker.py`, `updateShortlist()` hands the "do not enter" stocks to `shortlist.py --persist`, which decides joins and exits and stores the list, the day's qualifying stocks and the protocol in `app_settings`.
+`shortlist.py --grade --persist` runs in the late-night extras. `fetchShortlist()` reads all of it for every surface. The evening message waits up to 10 minutes for the list and otherwise says which night's list it shows.
+A list is made once per session. A ranking made after 09:15 adds nobody, and gives the random lists nothing to pick from either.
+
+**Removed.** Best Picks' "validated trade setup" lane and its endpoint `getCapitulationSignal`: `measurement.md` records that the setup is no longer an edge. The stock page's `V1PeadConcallWidget`, which showed invented figures (AF-20261231-07).
+
+**Traps.** (1) `python shortlist.py --persist` against production starts the test: use it without the flag to look. (2) Telegram stop and target alerts follow each evening's ranking row, so their levels can differ from the plan a stock joined with. (3) `jobRegistryGraceMinutesConsistency.test.ts` finds a worker's
+`lockDuration` within 4,000 characters of its name; the ranker worker is 3 characters under that, so its next added line must remove one.
+
+## 2026-12-31 (Claude) - one accuracy page, 15 pages removed (AF-20261231-08, AF-20261231-09)
+
+The owner asked for one honest page and for the confusing ones to go. This replaces the 2026-12-24 decision to keep every page (AF-20261222-54).
+
+**Track Record** (`/signal-report-card`, `src/lib/trackRecord.ts`) reads only stored forward results and puts random stocks beside every list. On 30 December none beat random: one-day Buys -0.79% a trade against -0.69%, one-day Sell calls +0.10% against +0.09%.
+The multi-day lists look better than random but have 1.7 to 10.6 separate periods, so they are not ranked. A list is judged on its gap to random, never on its win rate.
+
+**Removed** pages redirect to Alpha or the Track Record. A page goes when it shows its own ranked list, or a win rate with nothing to compare against. Kept: raw data, stock pages, research tools and outside opinions, which are labelled as such.
+
+**Trap.** The browser pop-up was a list too: it named the ranking's top 30 on every page. When you change what "the list" is, search for its senders (pop-up, Telegram, agents) as well as its pages.
+Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messages (`agents.jobs.ts`), the technical scan's own pop-ups, `/tala/*` and the Market Command widget. The owner has been told.
+
 ## 2026-12-31 (Claude) - futures, options and popular combinations, tested once (AF-20261231-11)
 
 - Asked by the owner: how F&O changes link with stock and index prices, and whether web strategies on our data give an edge. Nine tests registered first; results in `docs/audits/2026-12-31-fno-and-combinations.md`.

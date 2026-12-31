@@ -1011,35 +1011,4 @@ export const monitorRouter = router({
 
       return { asOf: runRow?.created_at ?? null, stocks };
     }),
-
-  // The capitulation triple (gap_down AND open_eq_low AND top_loser, next-session open->close):
-  // once the platform's one validated setup, no longer an edge (AF-20261026-73; long-only
-  // t 1.08 after 0.30%, AF-20261126-13). The page shows matches only while evidence.is_edge holds.
-  // Every other page-level score here (unified_score, win_probability, screener consensus)
-  // has been measured null-to-negative net of costs -- this procedure exists so the frontend
-  // has ONE place to show a signal alongside the actual evidence for it, rather than another
-  // unvalidated badge. Evidence comes from screener_combo_finder.py's own persisted backtest
-  // (app_settings.screener_combo_finder_tier1, same value getScreenerComboFinderStatus reads);
-  // live matches come from live_capitulation_screener.py's 15-min intraday scan, written under
-  // filter_key='todayCapitulation' into the existing live_screener_appearances table.
-  getCapitulationSignal: publicProcedure
-    .query(async () => {
-      const evidenceRow = await dbGet<{ value: string }>(
-        "SELECT value FROM app_settings WHERE key = 'screener_combo_finder_tier1'"
-      );
-      let evidence: any = null;
-      try { evidence = evidenceRow ? JSON.parse(evidenceRow.value) : null; } catch { evidence = null; }
-
-      const latestRun = await dbGet<{ id: number; timestamp: string }>(
-        "SELECT id, timestamp FROM live_screener_runs WHERE status IN ('SUCCESS','PARTIAL') ORDER BY id DESC LIMIT 1"
-      );
-      const matches = latestRun
-        ? await dbAll<{ symbol: string; price: number; change_per: number; volume: number }>(
-            "SELECT symbol, price, change_per, volume FROM live_screener_appearances WHERE run_id = ? AND filter_key = 'todayCapitulation'",
-            [latestRun.id]
-          )
-        : [];
-
-      return { asOf: latestRun?.timestamp ?? null, matches, evidence };
-    }),
 });

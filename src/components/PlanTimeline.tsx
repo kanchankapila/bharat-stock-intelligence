@@ -1,5 +1,6 @@
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
+import { plainRating } from '../lib/shortlist';
 
 // Per-stock ranker plan lifecycle: generated -> entry zone -> valid until -> first touch of T1/SL
 // (from stock_ohlcv highs/lows) or expiry. A CSS timeline on purpose: no chart library needed.
@@ -32,7 +33,7 @@ export function PlanTimeline({ symbol }: { symbol: string }) {
             <li key={p.computed_at} className="border-l-2 border-slate-700 pl-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-slate-300">
                 <span className="font-semibold text-ink">{p.computed_at}</span>
-                <span>{p.classification ?? '—'}{p.timeframe ? ` · ${p.timeframe}` : ''} · rank score {p.unified_score?.toFixed?.(0) ?? '—'}</span>
+                <span>{plainRating(p.classification) ?? '—'}{p.timeframe ? ` · ${p.timeframe}` : ''} · rank score {p.unified_score?.toFixed?.(0) ?? '—'}</span>
                 <span>entry {p.entry_zone_low != null ? `₹${p.entry_zone_low.toFixed(2)}–${p.entry_zone_high?.toFixed(2) ?? '—'}` : '—'}</span>
                 <span className="text-rose-300">SL {rs(p.stop_loss)}</span>
                 <span className="text-emerald-300">T1 {rs(p.target_1)}</span>
