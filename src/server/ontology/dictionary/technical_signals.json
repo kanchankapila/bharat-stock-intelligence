@@ -499,14 +499,14 @@
    "unit": "shares",
    "terminology": "block net quantity",
    "reference": null,
-   "caveat": "One-day event. Until 2026-12-29 the nightly fill copied a deal onto later days; trust a value only where stock_block_deal_daily has that symbol and date (AF-20261230-23)."
+   "caveat": "One-day event, blank on every other day. Copies left on later days by the old nightly fill were blanked 2026-12-30; feature_store still holds its copies (AF-20261230-23)."
   },
   "block_deal_value_cr": {
    "meaning": "Block-deal value.",
    "unit": "INR crore",
    "terminology": "block value",
    "reference": null,
-   "caveat": "One-day event. Until 2026-12-29 the nightly fill copied a deal onto later days; trust a value only where stock_block_deal_daily has that symbol and date (AF-20261230-23)."
+   "caveat": "One-day event, blank on every other day. Copies left on later days by the old nightly fill were blanked 2026-12-30; feature_store still holds its copies (AF-20261230-23)."
   },
   "eps_ttm": {
    "meaning": "Trailing-twelve-month EPS.",
