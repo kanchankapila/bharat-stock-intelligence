@@ -13742,3 +13742,10 @@ Five candidates, settled with the owner. Rebuilt: the job schedule list and the 
 (2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
 (3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
 Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
+
+## 2026-12-31 (Claude) - futures, options and popular combinations, tested once (AF-20261231-11)
+
+- Asked by the owner: how F&O changes link with stock and index prices, and whether web strategies on our data give an edge. Nine tests registered first; results in `docs/audits/2026-12-31-fno-and-combinations.md`.
+- F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
+- The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
+- Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
