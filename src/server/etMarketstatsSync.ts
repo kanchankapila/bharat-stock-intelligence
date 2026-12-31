@@ -1,7 +1,8 @@
 import { dbAll, dbRun, dbTransaction } from './dbAsync';
-import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
+import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
+import { recordScreenerMembership } from './screenerMembership';
 import {
   initEtMarketstatsScreeners, getEtMarketstatsScreenerDefs,
   fetchEtMarketstatsAllPages, getFieldValue, cleanNseSymbol, extractMetricRows, isBseListing,
@@ -102,11 +103,6 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
         continue;
       }
 
-      const prevSymbols = new Set<string>(
-        (await dbAll<{ symbol: string }>(`SELECT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = 'et_marketstats'`,
-          [def.screenerKey])).map(r => r.symbol).filter(Boolean)
-      );
-
       const today = new Date().toISOString().slice(0, 10);
       const incomingSymbols = new Set<string>();
 
@@ -175,25 +171,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
         await bulkUpsert(tx, [...metricRowsByKey.values()], METRIC_COLS, buildMetricUpsertSql);
       });
 
-      const entered = Array.from(incomingSymbols).filter(s => !prevSymbols.has(s));
-      const exited  = Array.from(prevSymbols).filter(s => !incomingSymbols.has(s));
-
-      if (entered.length > 0) {
-        // appeared_at records WHEN the sync saw it -- appeared_date is date-only and is
-        // the dedup key, so it cannot carry a time. See the migration.
-        const appearedAt = new Date().toISOString();
-        // 4 bind params per row; the 'et_marketstats' literal stays in the SQL
-        // (screenerAppearedAt.test.ts pins the source literal on the INSERT line).
-        const buildAppSql = (n: number) =>
-          `INSERT OR IGNORE INTO screener_appearances (screener_id, source, symbol, appeared_date, appeared_at) VALUES ${rowGroupsWith(n, "(?, 'et_marketstats', ?, ?, ?)")}`;
-        await dbTransaction((tx) =>
-          bulkUpsert(tx, entered.map(s => [def.screenerKey, s, today, appearedAt]), 4, buildAppSql));
-      }
-      if (exited.length > 0) {
-        await dbRun(
-          `UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'et_marketstats'`,
-          [today, def.screenerKey, ...exited]);
-      }
+      await recordScreenerMembership('et_marketstats', def.screenerKey, incomingSymbols);
 
       synced++;
       console.log(`  [ET_MARKETSTATS] "${def.label}": ${records.length} rows, ${incomingSymbols.size} symbols resolved`);

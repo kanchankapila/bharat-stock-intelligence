@@ -13785,3 +13785,9 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
 - The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
 - Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
+
+## 2026-12-31 (Claude) - one step records who joined and left a vendor list (AF-20261231-06)
+
+- The step was copied in four syncs; it is now `screenerMembership.ts`. Same rows as before: one test runs the four real syncs on the test database and passed on the old copies first. Needs a restart of `bharat-server`.
+- Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
+- Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.

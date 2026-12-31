@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { vi, test, expect, beforeEach } from 'vitest';
 
 // 2026-08-09 live audit: trendlyne_screener_stocks' PK is (screener_id, stock_id), and Trendlyne's
@@ -173,10 +172,4 @@ test('an exit is written to both screener tables in one transaction', async () =
     .filter((q) => /UPDATE screener_(appearances|history_log)/.test(q));
   expect(exits(dbRunMock.mock.calls)).toEqual([]);
   expect(txs.map((tx) => exits(tx.run.mock.calls).length).filter(Boolean)).toEqual([2]);
-});
-
-test('the MoneyControl sync writes both exit updates through its transaction', () => {
-  const src = readFileSync(new URL('../moneycontrolScreener.ts', import.meta.url), 'utf8');
-  expect(src).not.toMatch(/dbRun\(\s*`UPDATE screener_(appearances|history_log)/);
-  expect(src.match(/tx\.run\(\s*`UPDATE screener_(appearances|history_log)/g)).toHaveLength(2);
 });
