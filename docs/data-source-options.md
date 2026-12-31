@@ -47,7 +47,7 @@ change (`npm run migrate:up`).
 | Option chain | NSE | NiftyTrader (open), Trendlyne smart options | by index or stock | Not compared here |
 | F&O ban list | NSE | NiftyTrader `ban-list` (adds the share of the limit in use) | yes | Not compared. NSE publishes the same limits in its daily `combineoi` file, back to at least January 2023 |
 | Bulk and block deals | NSE file | StockEdge, NiftyTrader (10 rows a page) | no | The exchange file is complete |
-| New issues | NSE | InvestSights `ipo` (lock-in end dates, investor quotas), StockEdge, Economic Times | yes | 297 listed issues since May 2026, 151 of them with lock-in end dates; the one checked by hand is 30 and 90 days from allotment |
+| New issues | NSE | InvestSights `ipo` (lock-in end dates, investor quotas), StockEdge, Economic Times | yes | 297 listed issues since May 2026, 151 of them with lock-in end dates; the one checked by hand is 30 and 90 days from allotment. NSE's own `public-past-issues` without dates gave 1,540 issues back to 2012 on 2026-12-31 (1,469 of them from 2017), SME marked, a few under a temporary code (Ola Electric as OLAPP) |
 | Macro series | FRED and others | InvestSights `economic-indicators`, MoneyControl US bonds | yes | Not compared |
 
 Joining: use the ISIN or NSE symbol where the vendor sends one. TejHQ and Tickertape do. MoneyControl, StockEdge and Economic Times use their own ids, which must go

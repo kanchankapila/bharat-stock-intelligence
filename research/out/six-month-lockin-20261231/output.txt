@@ -1,0 +1,23 @@
+REAL RETURNS | against the average liquid stock, open to open, before costs
+
+DECIDES
+  10% or more of the company unlocks, 8 sessions       107 events  40 months   -0.37%  t -0.48  middle  +0.13%  below average 49%
+     before 2024-12-01                                  57 events  20 months   +0.27%  t +0.36  middle  +0.48%  below average 44%
+     after                                              50 events  20 months   -1.10%  t -0.79  middle  -0.84%  below average 54%
+
+REFERENCE ONLY
+  under 10% unlocks                                    115 events  40 months   -1.07%  t -1.71  middle  -1.82%  below average 63%
+  20% or more unlocks                                   67 events  32 months   +0.05%  t +0.05  middle  +0.52%  below average 43%
+  30% or more unlocks                                   37 events  22 months   -0.94%  t -0.56  middle  +0.45%  below average 43%
+  Rs 50 crore a day or more                             21 events  16 months   -3.55%  t -1.53  middle  -4.63%  below average 71%
+  only filings dated day 87 or later                    77 events  34 months   -0.60%  t -0.70  middle  +0.03%  below average 49%
+  same large group, 26 sessions earlier                107 events  43 months   +0.43%  t +0.49  middle  +0.18%  below average 49%
+  same large group, the 8 sessions before              107 events  41 months   +0.01%  t +0.02  middle  -0.86%  below average 59%
+  same large group, the 8 sessions after               107 events  41 months   +0.29%  t +0.46  middle  -0.25%  below average 51%
+  same large group, 26 sessions later                  106 events  40 months   +0.25%  t +0.39  middle  -0.48%  below average 55%
+  buy when the 8 sessions end, hold 20, less 0.5%      107 events  41 months   +0.27%  t +0.30  middle  -0.91%  below average 50%
+  large less small: +0.70%, t +0.64
+  by year {2022: {'size': 19, 'mean': -1.52}, 2023: {'size': 11, 'mean': 4.22}, 2024: {'size': 28, 'mean': 0.42}, 2025: {'size': 20, 'mean': -2.09}, 2026: {'size': 29, 'mean': -0.92}}
+  rank correlation of the locked share with the return, listings with any locked 0.059
+
+VERDICT: NO FALL OF THE 90-DAY SIZE | 95% range -1.88% to +1.14% | large less small +0.70% | smallest fall this sample could prove about 1.7%

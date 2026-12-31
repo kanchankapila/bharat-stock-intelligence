@@ -1,0 +1,28 @@
+298 winners of 2876 (10.4%), 53 days, 225 different winning stocks
+stocks bought 3+ times: 439 | won every time: 0 | never won: 242
+winners from the best 5 days: 73 | best 10 days: 120 | share of all Buys on those 10: 31 %
+days with no winner: 1
+average net: winners +7.77, rest -1.72; rest that still ended above zero: 31.5%
+
+target distance in daily ranges, thirds of each day:
+        target_away    won  stopped    net    n
+third                                         
+0            7.842  0.160    0.237 -1.038  976
+1            9.597  0.083    0.249 -0.493  940
+2           11.192  0.067    0.320 -0.667  960
+
+median of winners, median of the rest, and share of each in the top half of its day
+  target_away               7.837    9.542     35%   52%   n 275 / 2408
+  stop_away                 6.075    5.375     59%   50%   n 275 / 2408
+  atr_pct                   3.457    3.578     48%   51%   n 275 / 2408
+  ret_1d                    0.005   -0.000     62%   49%   n 275 / 2408
+  ret_5d                    0.010    0.003     55%   50%   n 275 / 2408
+  ret_60d                   0.043    0.054     48%   51%   n 275 / 2408
+  volume_over_20d           1.030    0.837     57%   50%   n 275 / 2408
+  dist_high_250d           -0.117   -0.123     52%   50%   n 275 / 2395
+  delivery_pct             46.180   48.015     45%   51%   n 275 / 2408
+  log_traded_value         19.892   19.690     51%   50%   n 275 / 2408
+  opt_pcr_oi                0.653    0.641     56%   50%   n 99 / 753
+  unified_score            81.450   80.885     50%   51%   n 275 / 2408
+  screener_stock_score     89.730   88.310     53%   50%   n 275 / 2408
+  fundamental_score        80.997   76.215     54%   50%   n 275 / 2408
