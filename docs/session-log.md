@@ -13785,3 +13785,8 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - F&O changes describe the same day (Nifty put/call open interest 0.75) and not the next. Implied volatility forecasts the size of a move. The popular build-up recipe loses.
 - The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
 - Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
+
+## 2026-12-31 - Score logic test: decisions (AF-20261231-14)
+
+- Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
+- Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).

@@ -1,0 +1,57 @@
+# Score logic test: pre-registration (written 2026-12-31, before any return was read)
+
+Owner approved: scope (confluence and technical first), test before changing, price parts rebuilt from daily prices, one corrected
+version, technical with and without, top 50 after 0.50%, 5 and 10 sessions, and the two bars below. Ledger: AF-20261231-14.
+Code: `research/out/score-logic-20261231/`. No live score changes in this pass.
+
+## Arms (three, no others)
+
+- `CURRENT`: confluence price parts plus technical, blended.
+- `FIXED`: the same with three changes to confluence: (1) volume points only when that session's close is above its previous close;
+  (2) the 4 trend points for `momentum_score > 70` are removed, the 0-8 momentum slot stays; (3) above the 200-day average scores
+  once: the +5 stays, the duplicate +3 is removed. The +2 for being more than 5% above it stays (it measures distance).
+- `NO_TECH`: `CURRENT` confluence alone.
+
+## Rebuild
+
+- Confluence = trend + volume + momentum slot, each with the regime multiplier, then percentile rank 0-100 within the date.
+  Fundamentals are left out of every arm, and so is the 4-point `rank_composite` item (it uses fundamentals).
+- Technical = mean of the last 4 sessions' score (the ranker's window), then percentile rank. Score = `detectSignals` and
+  `scoreSignals` run on the adjusted bars (last 205 sessions); below 2 counts as 0.
+- Left out of the technical score (no long history): win-rate multipliers, news, put-call ratio, earnings discount, FII discount,
+  and skipping names with an open recommendation. The ranker's penalties applied after the blend are left out of every arm.
+- Blend: the live base weights with ML dropped. Deciding run: the `SIDEWAYS` weights and multipliers (the code's fallback) on every
+  date, because stored regime labels start only in 2023-11 and may be backfilled.
+- Universe on each date: median 20-session traded value of Rs 5 cr or more and price Rs 15 or more, companies only, dead ones included.
+  ASM and GSM flags cannot be rebuilt.
+
+## Rebuild check: all must pass, or no return is read
+
+Sessions from 2026-10-01 to 2026-12-24, median across dates, at the 0 or 1 session lag that matches `volume_ratio` best.
+
+| Input | Against stored | Needed |
+|---|---|---|
+| volume ratio | `technical_signals.volume_ratio` | rank correlation 0.80 |
+| above 200-day average | `technical_signals.above_sma200` | agreement 0.90 |
+| momentum slot | `confluence_signals.sector_strength_score` | rank correlation 0.80 |
+| confluence price sum | stored trend + volume + momentum | rank correlation 0.80 |
+| technical, names flagged | `technical_signals.signal_score` not 0 | overlap (Jaccard) 0.50 |
+
+## Trading rules
+
+Scores at the close of day t; top 50 bought at the next open, equal weight, sold at the close of session t+h (h = 5, then 10).
+Periods do not overlap (one fixed schedule every h sessions, from the first date with 252 sessions of history). A share that opens
+locked up (open = high = low, 4.5% or more above the previous close) is not bought. A share that stops trading is sold at its last
+close. Ties are broken by one fixed random order (seed 0). 0.50% per holding; it cancels in a paired difference, so turnover is
+reported beside it.
+
+## Pass marks (frozen)
+
+- **Fixes:** adopt `FIXED` if the mean of `FIXED - CURRENT` per period is 0 or more at **both** 5 and 10 sessions. A pass does not
+  show the fix earns more.
+- **Removing technical:** only if `NO_TECH - CURRENT` is positive with t 2 or more at **both** 5 and 10 sessions. Even then the
+  weight changes only on the owner's decision.
+
+Reported and not deciding: top 10, the 2011-2018 and 2019-2026 halves, excess over the average liquid share, and a run from 2023-11
+with stored regime labels. Controls run first: returns shuffled within each date (both differences must be within t 2 of zero) and a
+planted 1% a period for the names only the new arm holds (must be found).
