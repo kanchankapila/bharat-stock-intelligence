@@ -40,7 +40,7 @@ export function ForwardTestPanel() {
           </div>
           <table className="w-full text-[12.5px] tabular-nums">
             <thead className="text-slate-500">
-              <tr>{['Tier (top %)', 'Dates', 'Independent windows', 'Beat-universe rate', 'Random-pick beat rate', 'Lift ±95%', 'Excess after cost', 't', 'Verdict'].map(h =>
+              <tr>{['Tier (top %)', 'Dates', 'Independent windows', 'Beat the average stock', 'Random stock did', 'Lift ±95%', 'Excess after cost', 't', 'Verdict'].map(h =>
                 <th key={h} scope="col" className="text-left font-normal px-1.5 py-1">{h}</th>)}</tr>
             </thead>
             <tbody>
@@ -223,7 +223,7 @@ export function ReliabilityPanel() {
         </ResponsiveContainer>
       </div>
       <table className="w-full text-[12.5px] tabular-nums">
-        <caption className="sr-only">Predicted vs realised hit rate by probability bin</caption>
+        <caption className="sr-only">Predicted vs realised win rate by probability bin</caption>
         <thead className="text-slate-500"><tr>{['Bin', 'Predicted', 'Realised', 'n', 'Dates'].map(h => <th key={h} scope="col" className="text-left font-normal px-1.5">{h}</th>)}</tr></thead>
         <tbody>{pts.map((b: any) => (
           <tr key={b.bin} className="border-t border-slate-800 text-slate-300">

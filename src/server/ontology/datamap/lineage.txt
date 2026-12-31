@@ -238,6 +238,7 @@ v_endpoint_discovery_summary | - | !Event-driven (view: always current with mark
 v_fno_endpoints | - | !Event-driven (view: always current with market_endpoint_registry)
 v_stock_screeners | - | !Event-driven (view: always current with market_endpoint_registry)
 v_technical_signal_write_activity | - | !Event-driven (view: always current with technical_signal_observations)
+v_dividend_yield | - | !Event-driven (view: always current with stock_corporate_action_history and stock_ohlcv)
 v_technical_signals_current | - | !Intraday/Live (view: always current with technical_signals)
 v_working_market_endpoints | - | !Event-driven (view: always current with market_endpoint_registry)
 technical_signal_observations | - | !Event-driven (database trigger on every write to the source tables)

@@ -26,6 +26,7 @@ def agent_db(pg_conn, monkeypatch):
         CREATE TABLE stock_fundamentals(symbol TEXT PRIMARY KEY, trailing_pe REAL, price_to_book REAL,
             return_on_equity REAL, revenue_growth REAL, earnings_growth REAL, debt_to_equity REAL,
             market_cap REAL, piotroski_f_score INTEGER, dividend_yield REAL);
+        CREATE TABLE v_dividend_yield(symbol TEXT PRIMARY KEY, regular_pct REAL, special_pct REAL);
         CREATE TABLE stock_scores(symbol TEXT, timeframe TEXT, score REAL, confidence REAL,
             classification TEXT, top_domain TEXT, PRIMARY KEY(symbol, timeframe));
         CREATE TABLE unified_recommendations(symbol TEXT, computed_at TEXT, unified_score REAL,

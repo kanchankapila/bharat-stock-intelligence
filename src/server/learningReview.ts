@@ -4,6 +4,7 @@
  * (call_attribution.py -> 'call_attribution_summary', ranker_challenger_gate.py -> 'ranker_challenger_gate')
  * and sends one Telegram message on Fridays. Report only: nothing here changes a score or a weight.
  */
+import { NO_OTHER_PICKS } from '../lib/shortlist';
 import { dbAll } from './dbAsync';
 import { parsePythonJson } from './parsePythonJson';
 import { sanitizeMarkdown, telegramService } from './telegramService';
@@ -18,7 +19,7 @@ const CAUSE_LABEL: Record<string, string> = {
   UNFILLABLE: 'unfillable (locked limit-up at entry)',
 };
 
-interface Bucket { calls?: number; hit_rate?: number; hit_rate_per_date?: number; random_hit_rate?: number; mean_excess_pct?: number; eff_dates?: number; low_data?: boolean; t_eff?: number }
+interface Bucket { calls?: number; hit_rate?: number; hit_rate_per_date?: number; random_hit_rate?: number; mean_net_return_pct?: number; random_net_return_pct?: number; win_rate?: number; random_win_rate?: number; mean_excess_pct?: number; eff_dates?: number; low_data?: boolean; t_eff?: number }
 interface AttributionSummary {
   horizon?: number; calls?: number; hits?: number; misses?: number; overall?: Bucket;
   cause_share?: Record<string, number | null>; buckets?: Record<string, Record<string, Bucket>>;
@@ -30,8 +31,14 @@ interface GateSnapshot { status?: string; candidates?: string[]; arms?: Record<s
 const pct = (v: unknown, dp = 0) => (typeof v === 'number' && Number.isFinite(v) ? `${(v * 100).toFixed(dp)}%` : 'n/a');
 const num = (v: unknown, dp = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(dp) : 'n/a');
 
-const hitVsRandom = (o: Bucket) => o.random_hit_rate === undefined
-  ? `hit ${pct(o.hit_rate)}` : `hit ${pct(o.hit_rate_per_date)}, random pick ${pct(o.random_hit_rate)}`;
+/** Rupees on every ₹10,000 put in: 1% is ₹100. */
+const rupees = (v: number | undefined) => typeof v !== 'number' || !Number.isFinite(v) ? 'not measured' : `${v < 0 ? 'lost' : 'made'} ₹${Math.abs(Math.round(v * 100))}`;
+const result = (o: Bucket) => `an average Buy ${rupees(o.mean_net_return_pct)}, a random stock ${rupees(o.random_net_return_pct)}. ` +
+  `Made money ${pct(o.win_rate)} of the time (random ${pct(o.random_win_rate)}). ` +
+  `Beat the average stock ${pct(o.hit_rate_per_date)} (random ${pct(o.random_hit_rate)}). ${windows(o)}.`;
+const NAME: Record<number, string> = {
+  0: 'Same day, never shown', 5: 'Buys for days, held 5 sessions', 15: 'Buys for weeks, held 15 sessions',
+};
 const windows = (o: Bucket) => `${num(o.eff_dates, 1)} independent windows${o.low_data ? ', LOW-DATA' : ''}`;
 
 export function formatLearningReview(att: AttributionSummary | null, gate: GateSnapshot | null, date: string): string {
@@ -39,30 +46,31 @@ export function formatLearningReview(att: AttributionSummary | null, gate: GateS
   if (!att || !att.calls) {
     lines.push('No published Buy has a closed window yet.');
   } else {
-    const o = att.overall ?? {};
-    lines.push(`${att.calls} Buy calls graded at ${att.horizon ?? 5} sessions vs the liquid universe after costs: ` +
-      `${hitVsRandom(o)}, mean excess ${num(o.mean_excess_pct)}% (${windows(o)})`);
-    for (const h of Object.values(att.horizons ?? {}).filter(x => x.calls)) {
-      const name = h.horizon === 0 ? `same day${h.calls_shown === 0 ? ', never shown to users' : ''}` : `${h.horizon} sessions`;
-      lines.push(`• ${name}: ${h.calls} calls, ${hitVsRandom(h.overall ?? {})}, ` +
-        `mean excess ${num(h.overall?.mean_excess_pct)}% (${windows(h.overall ?? {})})`);
-    }
+    lines.push('*On every ₹10,000, after costs:*');
+    const all = [att, ...Object.values(att.horizons ?? {})].filter(x => x.calls);
+    const line = (h: AttributionSummary) =>
+      `• ${NAME[h.horizon ?? 5] ?? `All Buys, held ${h.horizon} sessions`} (${h.calls}): ${result(h.overall ?? {})}`;
+    const onPlan = (h: AttributionSummary) => [5, 15].includes(h.horizon ?? 5);
+    lines.push(...all.filter(onPlan).map(line));
+    const background = all.filter(h => !onPlan(h));
+    if (background.length) lines.push('', '*Background only, no plan is held this long or this short:*', ...background.map(line));
+    lines.push('', NO_OTHER_PICKS);
     const share = Object.entries(att.cause_share ?? {})
       .filter(([, v]) => typeof v === 'number' && v > 0)
       .sort((a, b) => (b[1] as number) - (a[1] as number));
     if (share.length) {
-      lines.push('', `*Why the ${att.misses} misses missed:*`);
+      lines.push('', `*Why ${att.misses} Buys for days did worse than the average stock:*`);
       for (const [c, v] of share) lines.push(`• ${pct(v)} ${CAUSE_LABEL[c] ?? c}`);
       if (att.random_miss_lagged_sector_share !== undefined) {
-        lines.push(`${pct(att.miss_lagged_sector_share)} of misses lagged their own sector; ` +
-          `for a random stock that misses it is ${pct(att.random_miss_lagged_sector_share)}.`);
+        lines.push(`${pct(att.miss_lagged_sector_share)} of them lagged their own sector; ` +
+          `for a random stock that did worse it is ${pct(att.random_miss_lagged_sector_share)}.`);
       }
     }
     const s = att.stops;
     if (s && typeof s.winner_mae_p80_pct === 'number') {
-      lines.push('', `*Stops:* 80% of winners dipped no more than ${num(-s.winner_mae_p80_pct, 1)}%; ` +
+      lines.push('', `*Stops:* 80% of the Buys that beat the average stock dipped no more than ${num(-s.winner_mae_p80_pct, 1)}%; ` +
         `the median published stop sits ${num(-(s.median_stop_dist_pct ?? NaN), 1)}% away; ` +
-        `${pct(s.winners_whose_mae_crossed_stop)} of winners crossed their stop on the way.`);
+        `${pct(s.winners_whose_mae_crossed_stop)} of them crossed their stop on the way.`);
     }
     const worst = Object.entries(att.buckets ?? {}).flatMap(([dim, b]) =>
       Object.entries(b).map(([k, v]) => ({ dim, k, ...v })))

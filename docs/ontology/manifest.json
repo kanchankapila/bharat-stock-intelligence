@@ -37,13 +37,13 @@
   "files": [
     {
       "file": "ontology.ttl",
-      "bytes": 694653,
-      "sha256": "cb82219fe42e3190a2da111a910b96e14fea58dcaba196966c39fce6bf51c48f"
+      "bytes": 694738,
+      "sha256": "561569f0ab34d5cf812ad2dd411699ec057a1d87c341cbec89f127e861893c30"
     },
     {
       "file": "ontology.jsonld",
-      "bytes": 1028343,
-      "sha256": "819e010349e340256c39fc79dc6d88fbf17636ad102e87405bd12d6c983b6ed6"
+      "bytes": 1028428,
+      "sha256": "0137005a810947f86709758c9080e509855dc182c46eed1afd4a5f095a88bebc"
     },
     {
       "file": "context.jsonld",
@@ -57,28 +57,28 @@
     },
     {
       "file": "ontology.prov.ttl",
-      "bytes": 33514,
-      "sha256": "4785ab3bb6fdcaa55b931bd9ea776ed9175efe72232ca13a3f752c1f660425d7"
+      "bytes": 33531,
+      "sha256": "0a0a23ea446b47a32f280405ec52a9c4ab870e69cd4c52412607bbe3bfd800de"
     },
     {
       "file": "catalog.ttl",
-      "bytes": 299201,
-      "sha256": "7a4c0664db614f750cbd079fd5332b74de984fbc2fadc0baf1dd3e619d75b202"
+      "bytes": 299218,
+      "sha256": "a776a1fa17f12b78b7e183d9b0ba144ce658a69b19e15950c6e7fb427b50c15c"
     },
     {
       "file": "catalog.jsonld",
-      "bytes": 440431,
-      "sha256": "4b93fbae07142a18a3aa1366f66ea39db8439f6625cb2955a01d5c59835fd7e2"
+      "bytes": 440448,
+      "sha256": "9f3a706350e355957a2e78f97d52bc27256f85fe480f6aeb91be6c59e6943805"
     },
     {
       "file": "ontology.cypher",
-      "bytes": 893204,
-      "sha256": "97e1e48879e5303e985eb6d551804ca3ccfca9422b39e8e968856467722a76d1"
+      "bytes": 893289,
+      "sha256": "c4ccf868fdca7f63256766b9ae7e15ca718b03ac7927305cf00200b496babc32"
     },
     {
       "file": "ontology.graphml",
-      "bytes": 128016,
-      "sha256": "60399f2a6bfaa4e39802e4a1a3d01a579aa37ad19262f383740e35626c58e1e6"
+      "bytes": 128033,
+      "sha256": "92a297f7dbe7629b7e4d506f44027ec6943870f7737938183c63bec88b824e8e"
     },
     {
       "file": "ontology.mmd",
@@ -87,8 +87,8 @@
     },
     {
       "file": "ontology.md",
-      "bytes": 293936,
-      "sha256": "4f88a7ab2d8fcb7f6a70373817e3883b4292d19ce15e1469fafbe2ffc1e24901"
+      "bytes": 294021,
+      "sha256": "c2001766795be5161e7fce784647a94057996f7da22f2e950d0ee96c032fa5a3"
     },
     {
       "file": "llms.txt",

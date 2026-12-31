@@ -7542,8 +7542,8 @@ bsiv:attribution_cause     rdf:type skos:ConceptScheme ;
 bsiv:attribution_cause.hit     rdf:type skos:Concept ;
     skos:inScheme bsiv:attribution_cause ;
     skos:notation "HIT" ;
-    skos:prefLabel "Hit" ;
-    skos:definition "Net return beat the same-session liquid-universe mean." .
+    skos:prefLabel "Beat the average stock" ;
+    skos:definition "Return after costs beat the average liquid stock bought the same session. It can still have lost money." .
 
 bsiv:attribution_cause.unfillable     rdf:type skos:Concept ;
     skos:inScheme bsiv:attribution_cause ;
@@ -11689,7 +11689,7 @@ _:col_recommendation_log_actual_return_pct     bsi:columnName "actual_return_pct
     bsi:leakageRisk "target" .
 
 bsis:call_attribution     rdf:type bsi:Table ;
-    rdfs:label "Why each published Buy hit or missed" ;
+    rdfs:label "How each published Buy did, and why the misses missed" ;
     rdfs:comment "One row per published Buy / Strong Buy whose window has closed: next-open entry, forward and excess return vs the same-session liquid universe, path statistics (MAE/MFE, stop and target touches) and ONE primary miss cause." ;
     bsi:realizes bsi:SignalOutcome ;
     bsi:rowClass bsit:call_attribution ;

@@ -44,9 +44,6 @@ function digest(over: Partial<DigestData> = {}): DigestData {
     date: '2026-07-31',
     regime: 'HIGH_VOL',
     longTerm: [pick()],
-    intraday: [],
-    intradayGated: false,
-    intradayGateReason: null,
     totalBuys: 427,
     call: deriveCallState(null),
     ...over,
@@ -281,44 +278,6 @@ describe('renderDigest', () => {
     expect(renderDigest(digest({ shortlistNote: 'The Shortlist was not updated for 2026-12-31.' }))).toContain('The Shortlist was not updated for 2026-12-31.');
   });
 
-  it('explains an empty intraday section when the emission gate is closed', () => {
-    // Silence here would read as "no setups today" rather than "the engine is suppressed".
-    const text = renderDigest(digest({
-      intraday: [],
-      intradayGated: true,
-      intradayGateReason: "the intraday engine's trailing realised edge is not positive",
-    }));
-    expect(text).toContain('No intraday calls published');
-    expect(text).toContain('trailing realised edge is not positive');
-  });
-
-  it('renders intraday picks with the intraday horizon when the gate is open', () => {
-    const text = renderDigest(digest({
-      intraday: [pick({ symbol: 'PRICOLLTD', horizon: 'INTRADAY', source: 'intraday', screeners: [] })],
-    }));
-    expect(text).toContain('PRICOLLTD');
-    expect(text).toContain('INTRADAY (same session)');
-  });
-
-  it('discloses provenance when the gate is closed but unified intraday picks are shown', () => {
-    // The dedicated intraday engine being paused must not be hidden just because a different
-    // engine supplied picks -- otherwise a reader assumes the gated engine endorsed them.
-    const text = renderDigest(digest({
-      intraday: [pick({ symbol: 'PRICOLLTD', horizon: 'INTRADAY' })],
-      intradayGated: true,
-      intradayGateReason: "the intraday engine's trailing realised edge is not positive",
-    }));
-    expect(text).toContain('Dedicated intraday engine is paused');
-    expect(text).toContain("unified ranker's intraday-horizon picks");
-    expect(text).toContain('PRICOLLTD');
-    // 2026-08-10: these entries inherit their price from confluence_signals, which is frozen for
-    // the whole session -- disclose that so a reader checking mid-session doesn't mistake it for a
-    // live quote. Since 2026-11-12 (AF-20261112-01) the levels anchor on the previous session's
-    // close, so that is what the disclosure must say.
-    expect(text).toContain("anchored on the previous session's close");
-    expect(text).toContain('check a live quote before acting');
-  });
-
   it('handles missing levels without printing NaN or undefined', () => {
     const text = renderDigest(digest({
       longTerm: [pick({ entry: null, stopLoss: null, target: null, riskReward: null })],
@@ -334,37 +293,15 @@ describe('renderDigest', () => {
   });
 });
 
-describe('buildRecommendationsDigest engine intraday modes', () => {
-  function routeDb(engineRows: unknown[], ranToday: boolean) {
+describe('same-day calls (AF-20270101-01)', () => {
+  it('reads no same-day call from either engine and leaves them out of the count', async () => {
     vi.mocked(dbAll).mockReset();
-    vi.mocked(dbAll).mockImplementation((async (sql: string) => {
-      if (sql.includes('FROM intraday_recommendations') && sql.includes('classification IN')) return engineRows;
-      if (sql.includes('FROM intraday_recommendations') && sql.includes('LIKE')) return [];
-      if (sql.includes('FROM intraday_recommendations')) return ranToday ? [{ '?column?': 1 }] : [];
-      return [];
-    }) as never);
-  }
-  const engineRow = { symbol: 'ENG', intraday_score: 70, classification: 'Buy', cmp: 100, entry_price: 100 };
-
-  it("'none' never queries the engine, so the post-close digest cannot carry an ended session's calls", async () => {
-    routeDb([engineRow], true);
-    const d = await buildRecommendationsDigest({ engineIntraday: 'none' });
-    expect(d.intraday.find(p => p.source === 'intraday')).toBeUndefined();
-    expect(vi.mocked(dbAll).mock.calls.some(c => String(c[0]).includes('FROM intraday_recommendations'))).toBe(false);
-  });
-
-  it("'today' keeps the pre-open engine rows and pins the date", async () => {
-    routeDb([engineRow], true);
-    const d = await buildRecommendationsDigest({ engineIntraday: 'today' });
-    expect(d.intraday.map(p => p.symbol)).toContain('ENG');
-    const q = vi.mocked(dbAll).mock.calls.find(c => String(c[0]).includes('classification IN') && String(c[0]).includes('intraday_recommendations'));
-    expect(String(q?.[0])).not.toContain('max(substring');
-  });
-
-  it("'today' says so when the pre-open run produced nothing", async () => {
-    routeDb([], false);
-    const d = await buildRecommendationsDigest({ engineIntraday: 'today' });
-    expect(d.intradayGated).toBe(true);
-    expect(d.intradayGateReason).toMatch(/pre-open intraday ranking did not run/);
+    vi.mocked(dbAll).mockResolvedValue([] as never);
+    const text = renderDigest(await buildRecommendationsDigest());
+    const read = vi.mocked(dbAll).mock.calls.map((c) => String(c[0]));
+    expect(read.some((q) => q.includes('intraday_recommendations'))).toBe(false);
+    expect(read.find((q) => q.includes('AS buys'))).toContain("<> 'INTRADAY'");
+    expect(text).not.toMatch(/TODAY ONLY|intraday/i);
+    expect(text).toContain('We have no long-term picks.');
   });
 });

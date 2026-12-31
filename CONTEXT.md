@@ -140,6 +140,10 @@ random liquid pick once 0.50% a round trip is charged. Longer history (2021-2026
 part of the ranker near zero outside rising markets, and most published factors tested here are null,
 inverted or smaller than their own trading cost.
 
+**What is shown and how it is judged (owner, 2027-01-01, AF-20270101-01).** Pages and messages show plans of days and weeks only. Same-day calls are recorded and graded
+but never listed, and pages say there are no long-term picks. A Buy is judged over its own plan (5 or 15 sessions) by average money made or lost after costs beside random
+stocks on the same days; win rate comes second.
+
 A realistic goal is a rank IC of roughly 0.02-0.05 that holds out of sample, on liquid names, with turnover
 low enough to keep it. That is a modest edge, not high accuracy, and part of the system's job is not
 presenting an unproven ranking as trustworthy. `.claude/rules/measurement.md` has the current readings, the

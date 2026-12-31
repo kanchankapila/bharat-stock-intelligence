@@ -179,6 +179,6 @@ describe('fetchShortlist', () => {
     await store(day(0), [place('EBNORMAL'), place('EBOTHER')]);
     const got = await createCallerFactory(commandCenterRouter)({} as any).getShortlist();
     expect(got.places.map((p) => p.symbol)).toEqual(['EBNORMAL', 'EBOTHER']);
-    expect(got.sameDay).toEqual([]);
+    expect(got).not.toHaveProperty('sameDay');
   });
 });

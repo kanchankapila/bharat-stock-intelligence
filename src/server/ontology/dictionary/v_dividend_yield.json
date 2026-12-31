@@ -1,0 +1,43 @@
+{
+ "table": "v_dividend_yield",
+ "purpose": "View: dividend yield today, from the dividends each company declared with a record date in the last 12 months, regular and special apart. Shown on the stock pages and read by the chatbot (AF-20261230-41).",
+ "grain": "(symbol): one row per stock that has corporate-action history and a close in the last 21 days",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "db/schema.postgres.sql (view)"
+ ],
+ "source": "stock_corporate_action_history dividends, moved to today's share basis with ohlcv_adjustment_factors, over the latest stock_ohlcv close.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Holds only today's value, so joining it to past rows leaks the future. A test needs the yield as it stood on each past date."
+ },
+ "caveats": [
+  "Today's value only; no history is kept.",
+  "A stock missing from the view has no corporate-action history here. That is not a zero yield."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock.",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "regular_pct": {
+   "meaning": "Interim and final dividends of the last 12 months as a share of the latest close; 0 when none was paid.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": "NULL when our record gives over 15% and Yahoo less than half of it: the recorded amount is not believable."
+  },
+  "special_pct": {
+   "meaning": "Special dividends of the last 12 months as a share of the latest close.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": "One-off: do not expect it next year, and do not add it to the regular yield."
+  }
+ }
+}

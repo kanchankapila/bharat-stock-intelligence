@@ -408,8 +408,8 @@
       "id": "win_rate",
       "label": "Win rate",
       "match": "win rate",
-      "meaning": "The share of trades that ended in profit. Check whether trading costs are counted, because they change the answer.",
-      "role": "Shown for past calls and backtests. Always compare it with a random pick on the same days.",
+      "meaning": "The share of trades that made money. On our record pages, trading costs are taken off first.",
+      "role": "Shown second, after the average money made or lost per trade. Always compare it with random stocks on the same days.",
       "status": "practice",
       "evidence": "At 5 days, published Buys have won about as often as random picks.",
       "modules": [

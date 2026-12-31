@@ -13804,6 +13804,13 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
 
+## 2027-01-01 (Claude) - open findings checked for a fix that is already in place
+
+The owner asked which open findings a later fix has already solved, and to close those. Fourteen rows closed: nine on production readings taken 01:29 to 01:41 IST
+(AF-20260905-15, AF-20261004-07, AF-20261222-60, AF-20261222-70, AF-20261224-40, -41, -92, AF-20261230-30, -31), three overtaken by later work
+(AF-20261003-08, AF-20261108-02, AF-20261222-25) and two repeats (AF-20261028-07 into AF-20261103-13, AF-20261210-05 into AF-20261226-34). No code, score or stored row changed.
+Nine more rows carry the same night's readings and stay open.
+
 ## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
 
 - Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
@@ -13820,9 +13827,15 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - The live model barely uses either input: the largest move in a probability is 0.004 and the 50 highest stay the same. This repairs data; it is not an accuracy gain.
 - Trap: a stored "0% change" can be the vendor serving the previous session again. Both totals identical is a repeat, not a quiet day.
 
-## 2027-01-01 (Claude) - open findings checked for a fix that is already in place
+## 2027-01-01 (Claude) - what we stop showing and how a Buy is judged (AF-20270101-01, AF-20261230-41)
 
-The owner asked which open findings a later fix has already solved, and to close those. Fourteen rows closed: nine on production readings taken 01:29 to 01:41 IST
-(AF-20260905-15, AF-20261004-07, AF-20261222-60, AF-20261222-70, AF-20261224-40, -41, -92, AF-20261230-30, -31), three overtaken by later work
-(AF-20261003-08, AF-20261108-02, AF-20261222-25) and two repeats (AF-20261028-07 into AF-20261103-13, AF-20261210-05 into AF-20261226-34). No code, score or stored row changed.
-Nine more rows carry the same night's readings and stay open.
+The owner answered seven questions on the report "What happened to our Buys", yes to each.
+
+- **Same-day calls** leave the pages and Telegram; the engine keeps recording and grading them. Rejected: showing them with a warning. They lost slightly more than random stocks over 60 days.
+- **A Buy is graded over its own plan**: 5 sessions for days, 15 for weeks. 21 and 63 sessions are background. `call_attribution.timeframe` holds the plan.
+- **Money first**: average result after costs beside random stocks, then the share that made money. "Hit" is now "beat the average stock".
+- **No long-term picks**, said plainly on the pages. Rejected: building such a list; the 30 December study found the smallest edge we could prove is larger than the one to expect.
+- **Dividend yield** comes from declared dividends (`v_dividend_yield`), regular and special apart. Correction: `div_yield_ttm` is Trendlyne's figure, not dividends paid.
+
+Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
+(3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).

@@ -8017,7 +8017,7 @@
           "@id": "schema:Dataset"
         }
       ],
-      "dct:title": "Why each published Buy hit or missed",
+      "dct:title": "How each published Buy did, and why the misses missed",
       "dct:description": "One row per published Buy / Strong Buy whose window has closed: next-open entry, forward and excess return vs the same-session liquid universe, path statistics (MAE/MFE, stop and target touches) and ONE primary miss cause.",
       "dct:identifier": "call_attribution",
       "schema:name": "call_attribution",

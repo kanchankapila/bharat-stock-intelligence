@@ -525,7 +525,7 @@ def cards() -> Tuple[DataCard, ...]:
                     "and `stop_alerted_level` is the stop that fired; not outcomes.",
                     "Long-only: short setups are never written here.")),
 
-        _c("call_attribution", "Why each published Buy hit or missed", "SignalOutcome",
+        _c("call_attribution", "How each published Buy did, and why the misses missed", "SignalOutcome",
            ("symbol", "call_session", "horizon"),
            "One row per published Buy / Strong Buy whose window has closed: next-open entry, "
            "forward and excess return vs the same-session liquid universe, path statistics "

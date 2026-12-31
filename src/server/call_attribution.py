@@ -20,7 +20,12 @@ The summary also carries the inputs for two follow-up rules, as descriptions onl
   * abstention: hit rate and excess by regime / liquidity band / sector, on independent windows.
 Neither changes a score; a rule built on them goes through ranker_challenger_gate.py first.
 
-Horizons (AF-20261230-20): the same published Buys held 5, 21 and 63 sessions, and horizon 0 = intraday. Every hit
+Each Buy is judged over its own plan (owner, 2027-01-01, AF-20270101-01): 5 sessions for SWING, 15 for POSITIONAL. Rows are
+stored for every Buy at every horizon; the summary at 5 and 15 counts only the plans meant for it, 21 and 63 are background
+for all of them, and same-day calls are left out (plan_ledger.py grades them). What an average Buy made or lost after costs,
+beside a random stock, is read first, then how often each made money. HIT only means "beat the average stock".
+
+Horizons (AF-20261230-20): the published Buys held 5, 15, 21 and 63 sessions, and horizon 0 = the hidden intraday engine. Every hit
 rate carries the random-pick rate: the share of that session's liquid universe that passes the same HIT rule.
   * Intraday re-uses intraday_outcome_resolver.py: its calls (the first Buy cycle of the day), its bars and its cost,
     entry at the first 15-minute open after the ranking, exit at the last bar's close. Only calls it graded are here.
@@ -34,7 +39,7 @@ No 10-session horizon: that is the frozen test AF-20261225-02, which gets one lo
 summaries leave traded value blank for calls from its start date; the stored rows keep it.
 
 Usage (from src/server):
-    python call_attribution.py [--since 2026-09-01] [--horizons 5 21 63 0] [--json] [--persist]
+    python call_attribution.py [--since 2026-09-01] [--horizons 5 15 21 63 0] [--json] [--persist]
 --persist upserts `call_attribution` rows and one app_settings row 'call_attribution_summary' (the 5-session summary,
 with the others under "horizons"). Without it the run only SELECTs.
 """
@@ -62,7 +67,8 @@ BUY = ("Buy", "Strong Buy")
 CAUSES = ("UNFILLABLE", "EVENT", "STOP_TOO_TIGHT", "COST", "TOO_SLOW", "SECTOR_DRAG", "WRONG_PICK")
 MIN_SECTOR_NAMES = 3
 INTRADAY = 0
-HORIZONS = (5, 21, 63, INTRADAY)
+HORIZONS = (5, 15, 21, 63, INTRADAY)
+PLAN_OF = {5: "SWING", 15: "POSITIONAL"}
 INTRADAY_COST = (I.INTRADAY_SLIPPAGE_BPS + 2 * I.INTRADAY_COMMISSION_BPS) / 10_000
 # Fixed before any result was read. Each run compares the ones its calls carry.
 SEPARATOR_FIELDS = ("unified_score", "adt", "confluence_score", "technical_score", "engine_coverage_count",
@@ -123,7 +129,7 @@ def _bucket_stats(df: pd.DataFrame, horizon: int, cost: float) -> dict:
     """`hit_rate` pools the calls. The per-date fields are the ones to quote: each date counts once, beside the share of
     that date's universe passing the same rule."""
     hit = (df["cause"] == "HIT").astype(float)
-    by = df.assign(hit=hit, lift=hit - df["base_hit"]).groupby("date")[["excess", "hit", "base_hit", "lift", "fwd"]].mean()
+    by = df.assign(hit=hit, lift=hit - df["base_hit"], won=(df["fwd"] - cost > 0).astype(float)).groupby("date")[["excess", "hit", "base_hit", "lift", "fwd", "won", "base_won", "u"]].mean()
     per_date = by["excess"]
     n = len(per_date)
     eff = _effective_dates(n, horizon)
@@ -135,6 +141,8 @@ def _bucket_stats(df: pd.DataFrame, horizon: int, cost: float) -> dict:
             "lift": float(by["lift"].mean()),
             "lift_ci95": float(1.96 * by["lift"].std(ddof=1) / root) if eff >= 2 else float("nan"),
             "mean_net_return_pct": float((by["fwd"].mean() - cost) * 100),
+            "random_net_return_pct": float((by["u"].mean() - cost) * 100),
+            "win_rate": float(by["won"].mean()), "random_win_rate": float(by["base_won"].mean()),
             "mean_excess_pct": float(per_date.mean() * 100) if n else float("nan"), "t_eff": t,
             "low_data": bool(eff < MIN_DATES_RELIABLE)}
 
@@ -242,10 +250,11 @@ def price_basis(adjusted: float | None, raw: float | None) -> float:
 
 
 def _add_benchmarks(p: pd.DataFrame, col: str, by: str, cost: float) -> None:
-    """Per `by` group: u = universe mean, base_hit = share of it that HITs, sector_mean (u when the sector is thin),
+    """Per `by` group: u = universe mean, base_hit = share of it that HITs, base_won = share that made money, sector_mean (u when the sector is thin),
     base_miss_lag = share of the universe's own misses that lagged their sector, the yardstick for WRONG_PICK."""
     p["u"] = p.groupby(by)[col].transform("mean")
     p["base_hit"] = (p[col] - cost > p["u"]).astype(float).where(p[col].notna()).groupby(p[by]).transform("mean")
+    p["base_won"] = (p[col] - cost > 0).astype(float).where(p[col].notna()).groupby(p[by]).transform("mean")
     sec = p.groupby([by, "sector"])[col]
     p["sector_mean"] = sec.transform("mean").where((sec.transform("count") >= MIN_SECTOR_NAMES) & p["sector"].notna(), p["u"])
     p["base_miss_lag"] = (p[col] < p["sector_mean"]).astype(float).where(p[col] - cost < p["u"]).groupby(p[by]).transform("mean")
@@ -290,7 +299,8 @@ def attribute(panel: pd.DataFrame, bars: dict, sessions: pd.DatetimeIndex, horiz
                      "classification": r.classification, "unified_score": float(r.unified_score),
                      "sector": r.sector, "regime": r.regime, "adt": float(r.adt), "adt_band": adt_band(float(r.adt)),
                      "entry_open": entry, "stop_dist": (stop / entry - 1) if stop and entry == entry and entry > 0 else float("nan"),
-                     "fwd": fwd, "base_hit": r.base_hit, "base_miss_lag": r.base_miss_lag,
+                     "fwd": fwd, "u": r.u, "base_hit": r.base_hit, "base_won": r.base_won, "base_miss_lag": r.base_miss_lag,
+                     "timeframe": getattr(r, "timeframe", None),
                      **{f: getattr(r, f) for f in SEPARATOR_FIELDS[2:] if hasattr(r, f)},
                      **c, "cause": classify_cause(c, cost)})
     out = pd.DataFrame(rows)
@@ -335,7 +345,8 @@ def attribute_intraday(day: str, calls: list[dict], bars: dict, universe: pd.Dat
                          "classification": r["classification"], "unified_score": r["intraday_score"], "sector": u["sector"],
                          "regime": r["intraday_regime"], "adt": float(u["adt"]), "adt_band": adt_band(float(u["adt"])),
                          "entry_open": entry, "exit_close": float(u["exit"]), "stop_dist": stop / entry - 1, "fwd": u["fwd"],
-                         "base_hit": u["base_hit"], "base_miss_lag": u["base_miss_lag"], **{f: r[f] for f in SEPARATOR_FIELDS[5:]},
+                         "u": u["u"], "base_hit": u["base_hit"], "base_won": u["base_won"], "base_miss_lag": u["base_miss_lag"],
+                         "timeframe": "INTRADAY", **{f: r[f] for f in SEPARATOR_FIELDS[5:]},
                          **c, "cause": classify_cause(c, cost)})
     out = pd.DataFrame(rows)
     if not out.empty:
@@ -360,9 +371,11 @@ def fill_sector(sector: pd.Series, symbol: pd.Series, known: dict) -> pd.Series:
 
 def load_calls(con, since: str) -> pd.DataFrame:
     lo = (pd.Timestamp(since) - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
-    df = pd.DataFrame(con.execute(f"SELECT {', '.join(CALL_COLS)} FROM unified_recommendations_history "
-                                  "WHERE generated_at >= ? AND unified_score IS NOT NULL", (lo,)).fetchall(),
-                      columns=CALL_COLS)
+    # The history has no plan length. A run missing from unified_recommendations leaves it blank.
+    df = pd.DataFrame(con.execute(f"SELECT {', '.join('h.' + c for c in CALL_COLS)}, r.timeframe FROM unified_recommendations_history h "
+                                  "LEFT JOIN unified_recommendations r ON r.symbol = h.symbol AND r.computed_at = h.computed_at "
+                                  "WHERE h.generated_at >= ? AND h.unified_score IS NOT NULL", (lo,)).fetchall(),
+                      columns=[*CALL_COLS, "timeframe"])
     df["generated_at"] = pd.to_datetime(df["generated_at"], utc=True).dt.tz_convert("Asia/Kolkata")
     for c in ("unified_score", *CALL_COLS[6:]):
         df[c] = pd.to_numeric(df[c], errors="coerce")
@@ -408,7 +421,7 @@ def load_adt_before(con, start: str, sessions: pd.DatetimeIndex) -> dict:
 
 
 def load_context(con, since: str, horizons: list[int]) -> dict:
-    """Everything the 5, 21 and 63-session runs share, read once."""
+    """Everything the multi-day runs share, read once."""
     sessions = F.load_sessions(con)
     calls = F.apply_protocol_start(F.latest_call_per_session(load_calls(con, since), sessions), since)
     if calls.empty:
@@ -420,11 +433,20 @@ def load_context(con, since: str, horizons: list[int]) -> dict:
             "ex_dates": load_ex_dates(con, since), "raw_closes": load_raw_closes(con, buys, start)}
 
 
+def on_plan(att: pd.DataFrame, horizon: int) -> pd.DataFrame:
+    """The Buys whose plan lasts `horizon` sessions; for any other horizon every multi-day Buy. A blank plan is left out."""
+    plan = att["timeframe"].replace("LONG_TERM", "POSITIONAL")          # the older name of the same 15-session plan
+    return att[plan == PLAN_OF[horizon]] if horizon in PLAN_OF else att[plan.isin(PLAN_OF.values())]
+
+
 def _summary(att: pd.DataFrame, since: str, horizon: int, cost: float) -> dict:
+    blank = 0
+    if horizon != INTRADAY and not att.empty:
+        blank, att = int(att["timeframe"].isna().sum()), on_plan(att, horizon)
     if horizon != INTRADAY and not att.empty:
         # AF-20261225-02 judges heavily traded Buys from this date, once. Remove after its verdict (about October 2027).
         att = att.assign(**{c: att[c].where(att["date"] < FROZEN_LIQUID_TEST["start_date"]) for c in ("adt", "adt_band")})
-    out = {"since": since, "horizon": horizon, "cost_round_trip": cost,
+    out = {"since": since, "horizon": horizon, "plan": PLAN_OF.get(horizon), "calls_without_plan": blank, "cost_round_trip": cost,
            "generated_at": datetime.datetime.now().isoformat(timespec="seconds"), **summarise(att, horizon, cost)}
     return out if att.empty else {**out, "separators": separators(att, horizon)}
 
@@ -497,7 +519,7 @@ def run_all(con, since: str, horizons: list[int], do_persist: bool = False) -> t
 
 DB_COLS = ["symbol", "call_session", "horizon", "classification", "unified_score", "sector", "regime", "adt",
            "entry_open", "fwd", "excess", "gross_excess", "excess_2h", "sector_rel", "idio", "mae", "mfe",
-           "stop_dist", "stop_hit", "target_hit", "target_after_stop", "unfillable", "has_exdate", "cause"]
+           "stop_dist", "stop_hit", "target_hit", "target_after_stop", "unfillable", "has_exdate", "cause", "timeframe"]
 
 
 def _sql_value(v):
@@ -513,7 +535,8 @@ def _sql_value(v):
 def persist_rows(con, att: pd.DataFrame) -> None:
     if not att.empty:
         cols = ", ".join(DB_COLS)
-        upd = ", ".join(f"{c} = excluded.{c}" for c in DB_COLS if c not in ("symbol", "call_session", "horizon"))
+        upd = ", ".join(f"{c} = excluded.{c}" for c in DB_COLS if c not in ("symbol", "call_session", "horizon", "timeframe"))
+        upd += ", timeframe = COALESCE(excluded.timeframe, call_attribution.timeframe)"
         sql = (f"INSERT INTO call_attribution ({cols}, computed_at) VALUES ({', '.join('?' for _ in DB_COLS)}, now()) "
                f"ON CONFLICT (symbol, call_session, horizon) DO UPDATE SET {upd}, computed_at = now()")
         con.executemany(sql, [tuple(_sql_value(v) for v in rec) for rec in att[DB_COLS].itertuples(index=False)])
@@ -548,8 +571,9 @@ def main() -> int:
         for h, summary in results.items():
             o = summary.get("overall", {})
             print(f"[call_attribution] h={h}: {summary.get('calls', 0)} Buy calls since {a.since}, "
-                  f"hit {o.get('hit_rate_per_date', float('nan')):.1%} vs random {o.get('random_hit_rate', float('nan')):.1%}, "
-                  f"mean excess {o.get('mean_excess_pct', float('nan')):+.2f}% ({o.get('eff_dates', 0):.1f} independent windows"
+                  f"average {o.get('mean_net_return_pct', float('nan')):+.2f}% after costs vs random {o.get('random_net_return_pct', float('nan')):+.2f}%, "
+                  f"made money {o.get('win_rate', float('nan')):.1%} vs {o.get('random_win_rate', float('nan')):.1%}, "
+                  f"beat the average stock {o.get('hit_rate_per_date', float('nan')):.1%} vs {o.get('random_hit_rate', float('nan')):.1%} ({o.get('eff_dates', 0):.1f} independent windows"
                   f"{', LOW-DATA' if o.get('low_data') else ''})")
             for c, share in (summary.get("cause_share") or {}).items():
                 print(f"  {c:<15} {share:6.1%}" if share == share else f"  {c:<15}    n/a")

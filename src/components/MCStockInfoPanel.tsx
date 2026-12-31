@@ -989,7 +989,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <CompactMetricCard label="P/B Ratio" value={eq?.PB || essentials?.pb || sp?.priceBook || '—'} icon={PieChart} />
             <CompactMetricCard label="ROE %" value={km.roe != null ? `${Number(km.roe).toFixed(1)}%` : '—'} color="text-emerald-400" icon={TrendingUp} />
             <CompactMetricCard label="Market Cap" value={essentials?.marketCap || eq?.MKTCAP ? `₹${String(eq?.MKTCAP || essentials?.marketCap || '0').replace(/[^\d.]/g, '')}Cr` : '—'} color="text-blue-400" icon={Users} />
-            <CompactMetricCard label="Div Yield" value={essentials?.dividendYield ? `${essentials.dividendYield}%` : eq?.DY ? `${eq.DY}%` : km.divyield ? `${km.divyield}%` : '—'} color="text-amber-400" icon={Zap} />
+            <CompactMetricCard label="Div Yield" value={km.divyield ?? (essentials?.dividendYield ? `${essentials.dividendYield}%` : eq?.DY ? `${eq.DY}%` : '—')} color="text-amber-400" icon={Zap} />
             {trendlyneOverview?.dvm && (
               <CompactMetricCard 
                 label="Trendlyne DVM" 
@@ -1553,7 +1553,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   { label: 'ROA %',      val: km.roa != null ? `${Number(km.roa).toFixed(1)}%` : null, color: 'text-teal-400' },
                   { label: 'Debt/Eq',    val: km.debt_equity,            color: (Number(km.debt_equity) > 1) ? 'text-rose-400' : 'text-emerald-400' },
                   { label: 'Cur. Ratio', val: km.current_ratio,         color: (Number(km.current_ratio) >= 1.5) ? 'text-emerald-400' : 'text-amber-400' },
-                  { label: 'Div Yield',  val: km.divyield != null ? `${km.divyield}%` : null, color: 'text-amber-400' },
+                  { label: 'Div Yield',  val: km.divyield, color: 'text-amber-400' },
                   { label: 'EV/Sales',   val: km.ev_sales,               color: 'text-slate-400' },
                 ].filter(m => m.val != null && m.val !== '').map((m, i) => (
                   <CompactMetricCard key={i} label={m.label} value={String(m.val)} color={m.color} />

@@ -29,13 +29,14 @@ def get_stock_fundamentals(symbol: str, db_path: str = DB_PATH) -> dict | None:
                sf.trailing_pe, sf.price_to_book, sf.return_on_equity,
                sf.revenue_growth, sf.earnings_growth, sf.debt_to_equity / 100.0 AS debt_to_equity,
                ROUND(sf.market_cap / 10000000.0, 0) AS market_cap_cr,
-               sf.piotroski_f_score, sf.dividend_yield,
+               sf.piotroski_f_score, dy.regular_pct AS dividend_yield, dy.special_pct AS special_dividend_yield,
                ur.unified_score, ur.classification,
                ss.score AS screener_news_score, ss.top_domain,
                fb.technical AS technical_score, fb.fundamental AS fundamental_score,
                fb.momentum AS momentum_score, fb.valuation AS valuation_score
         FROM nse_stocks ns
         LEFT JOIN stock_fundamentals sf ON ns.symbol = sf.symbol
+        LEFT JOIN v_dividend_yield dy ON dy.symbol = ns.symbol
         LEFT JOIN stock_scores ss ON ns.symbol = ss.symbol AND ss.timeframe = 'long_term'
         LEFT JOIN stock_factor_breakdown fb ON ns.symbol = fb.symbol AND fb.timeframe = 'long_term'
         LEFT JOIN unified_recommendations ur ON ur.symbol = ns.symbol
@@ -79,7 +80,7 @@ def filter_stocks_by_fundamentals(
                sf.revenue_growth,
                ROUND(sf.market_cap / 10000000.0, 0) AS market_cap_cr,
                sf.piotroski_f_score,
-               sf.debt_to_equity / 100.0 AS debt_to_equity, sf.dividend_yield,
+               sf.debt_to_equity / 100.0 AS debt_to_equity, dy.regular_pct AS dividend_yield,
                ur.unified_score, ur.classification,
                ss.score AS screener_news_score
         FROM stock_fundamentals sf
@@ -87,6 +88,7 @@ def filter_stocks_by_fundamentals(
              AND ur.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
         LEFT JOIN stock_scores ss ON sf.symbol = ss.symbol AND ss.timeframe = 'long_term'
         JOIN nse_stocks ns ON sf.symbol = ns.symbol
+        LEFT JOIN v_dividend_yield dy ON dy.symbol = ns.symbol
         WHERE {' AND '.join(conditions)}
         ORDER BY ur.unified_score DESC
         LIMIT ?
