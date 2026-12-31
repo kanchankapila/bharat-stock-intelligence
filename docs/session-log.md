@@ -13705,3 +13705,32 @@ The owner left three open choices to me. (1) The weekly ensemble training no lon
 My earlier advice, passing them on, was wrong: the promotion gate compares `cv_auc`, which tuning would score on rows it had seen. (2) The weekly exit-policy training is off the schedule; nothing
 reads it. (3) The replacement model is frozen and graded once at 150 sessions (about August 2027). No nightly record: settling its profit would take over nine years.
 Lesson: before wiring an ignored setting through, check which number the promotion gate reads.
+
+## 2026-12-31 (Claude) - decided with the owner: a 10-stock Shortlist in place of the long Buy list (AF-20261231-03)
+
+Agreed in four rounds of questions; nothing is built yet. Why: a day publishes about 205 Buys, none with a proven edge. The highest-ranked 11 on 2026-12-31 were same-day calls, and each page picks its own list.
+Over the 23 sessions from 2026-11-30, a fresh top 10 without same-day calls changed 6 names a day, its largest sector held 3 places on average (5 at most), and 54 of the 167 longer-hold Buys of 12-31 traded under Rs 20 crore a day.
+
+**Purpose check.** Decision: which of at most 10 stocks to look into, for a hold of one to two weeks (swing and positional). Readers: `src/components/TodayPage.tsx:129`, `src/components/CommandCenterDashboard.tsx:103`,
+`src/components/HighConvictionPage.tsx:364`, `src/server/telegramRecommendations.ts:151` (evening message, repeated in the morning brief). Proof: the forward test below, registered before the list's first day.
+
+**The list**
+- Name: "Shortlist: stocks to look into". It is not a list of recommendations while nothing is proven.
+- At most 10. Places stay empty when fewer qualify.
+- Joins: highest `unified_score` among swing and positional Buy or Strong Buy calls, trading Rs 20 crore a day or more, not marked "do not enter" (`fetchEntryBlocks`), at most 3 from one sector.
+- Stays until its stop, its target or its time limit (5 sessions swing, 15 positional). New names only fill empty places. If it stops being ranked a Buy it stays, with a note saying so.
+- The joining rules apply only on joining: a listed stock that trades less or gets a "do not enter" mark stays, and the page shows that. A stock that left may return with a new plan, even after its stop.
+- "New today" is shown apart from "still running". Same-day calls get their own section, marked "today only".
+- Pages show the rank ("3rd of 946") and no longer say "Strong Buy". Stored labels, scores and weights do not change, so the running forward tests are untouched.
+- The same 10 appear on the home page, Alpha, Best Picks, the evening Telegram message and the morning brief, from one rule in one place. Alpha keeps the full list one click away.
+- No new avoid rule (AF-20261230-24: all five add about 0.03% a trade). Telegram stop and target alerts do not change.
+
+**The test**
+- Cost 0.50% a round trip. The running total is shown, marked "too early to judge" until a check date.
+- Halfway, 125 sessions (about July 2027): if the list is doing worse than the middle random list, remove it.
+- Final, 250 sessions (about January 2028): it must beat the average stock after costs, beat 95% of random lists built by the same rules, and be positive in both halves. A pass lets the owner decide whether the word "Buy" returns; it changes nothing by itself. A pass of the full ranking's own test (AF-20261006-03) does not count for this list.
+- Known limit: a random 10-stock basket differs from the average stock by 1.58% in 5 sessions (one standard deviation, 52 windows, Rs 20 crore names), so a year can prove only about 0.45% per 5 sessions on top of costs. "Still not proven" is a likely result.
+
+**Build notes.** Rebuild the list and its record each night from published plans, as `plan_ledger.py` does (`build_positions`, `random_picks`); no new table. Its protocol is frozen, so reuse its functions and do not edit it.
+`unified_recommendations_history` has no `timeframe` column; `unified_recommendations` has it (95 sessions on 2026-12-31). The browser's "New BUY signal" pop-up was not discussed; it is AF-20261231-02.
+Rejected: a fresh top 10 every day (too many changes to follow), no list at all, and filling empty places with weaker names.
