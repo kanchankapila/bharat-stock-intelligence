@@ -21,6 +21,7 @@ import { runPython } from '../pythonRunner';
 import { withFactorBacktestSlot } from '../factorBacktestGate';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_STOCK_SCORING          = 'stock-scoring';
 export const QUEUE_MC_SCREENER_SYNC       = 'mc-screener-sync';
@@ -252,7 +253,7 @@ export async function registerScreenerJobs(connection: any) {
     connection,
     queueName: QUEUE_STOCK_SCORING,
     jobName: 'score-all',
-    repeat: { pattern: '0 15 * * 1-5' }, // 8:30 PM IST (15:00 UTC), Mon-Fri after daily ops
+    repeat: { pattern: CRON['stock-scoring'] },
     jobId: 'score-all-repeatable',
     removeOnComplete: 5,
     removeOnFail: 3,
@@ -272,7 +273,7 @@ export async function registerScreenerJobs(connection: any) {
     // `screener_momentum_score` — the largest single engine weight in most REGIME_WEIGHTS
     // regimes — off `screener_appearances`, which this job populates. Now: syncs 6:00-6:40 PM,
     // then ml-daily-ops 7:30 PM, then stock-scoring 10:30 PM — strictly downstream.
-    repeat: { pattern: '50 12 * * 1-5' },
+    repeat: { pattern: CRON['mc-screener-sync'] },
     jobId: 'mc-sync-repeatable',
     removeOnComplete: 5,
     removeOnFail: 3,
@@ -291,7 +292,7 @@ export async function registerScreenerJobs(connection: any) {
     jobName: 'etnow-sync',
     // 6:40 PM IST (13:10 UTC) weekdays — staggered 20 min after mc-sync, still ahead of
     // ml-daily-ops (7:30 PM). Moved from 11:30 PM; see the mc-sync note for why.
-    repeat: { pattern: '10 13 * * 1-5' },
+    repeat: { pattern: CRON['etnow-screener-sync'] },
     jobId: 'etnow-sync-repeatable',
     removeOnComplete: 5,
     removeOnFail: 3,
@@ -315,7 +316,7 @@ export async function registerScreenerJobs(connection: any) {
     // (2026-08-04: removed the redundant re-syncs from quant-eod-sync/stock-scoring — see
     // trendlyne-screener-sync and mc-sync's notes) — every sync's ordering ahead of
     // ml-daily-ops/stock-scoring is load-bearing now, not just this one.
-    repeat: { pattern: '30 12 * * 1-5' },
+    repeat: { pattern: CRON['et-marketstats-sync'] },
     jobId: 'et-marketstats-sync-repeatable',
     removeOnComplete: 5,
     removeOnFail: 3,
@@ -338,7 +339,7 @@ export async function registerScreenerJobs(connection: any) {
     // time that same evening. Removing those two call sites (job-timing audit) meant Trendlyne
     // screener membership needed its own slot here, alongside its MC/ETnow/ET-marketstats
     // siblings, instead of being left in the 10:00/10:30 PM slot.
-    repeat: { pattern: '40 12 * * 1-5' },
+    repeat: { pattern: CRON['trendlyne-screener-sync'] },
     jobId: 'trendlyne-screener-sync-repeatable',
     removeOnComplete: 5,
     removeOnFail: 3,
@@ -356,7 +357,7 @@ export async function registerScreenerJobs(connection: any) {
     queueName: QUEUE_FUNDAMENTALS_SYNC,
     jobName: 'sync-fundamentals-weekly',
     data: { phase2Only: false },
-    repeat: { pattern: '0 3 * * 6' }, // Saturday 08:30 IST (03:00 UTC) — early on the closed day, not Sunday
+    repeat: { pattern: CRON['fundamentals-sync'] },
     jobId: 'fundamentals-sync-weekly',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -371,7 +372,7 @@ export async function registerScreenerJobs(connection: any) {
     connection,
     queueName: QUEUE_QUANT_SCORING,
     jobName: 'quant-score-daily',
-    repeat: { pattern: '20 15 * * 1-5' }, // 8:50 PM IST (15:20 UTC), Mon-Fri after stock scoring
+    repeat: { pattern: CRON['quant-scoring'] },
     jobId: 'quant-scoring-daily',
     removeOnComplete: 3,
     removeOnFail: 3,

@@ -25,6 +25,7 @@ import log from '../logger';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
 import { withTrendlyneSlot } from '../trendlyneGate';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_RESEARCH_PREMARKET = 'research-premarket';
 export const QUEUE_RESEARCH_POSTCLOSE = 'research-postclose';
@@ -187,7 +188,7 @@ export async function registerOperationsJobs(connection: any) {
     // 20:00 UTC / 01:30 IST — after stock-scoring (17:00 UTC) and ml-daily-ops have written the
     // day's scores, so the embedded stock profiles carry that day's numbers rather than
     // yesterday's. Every day, not 1-5: news_articles accrues on weekends too.
-    repeat: { pattern: '0 20 * * *' },
+    repeat: { pattern: CRON['chatbot-reingest'] },
     jobId: 'chatbot-reingest-repeatable',
     removeOnComplete: { age: 86400 },
     removeOnFail: { age: 604800 },
@@ -204,7 +205,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_RESEARCH_PREMARKET,
     jobName: 'research-premarket-daily',
-    repeat: { pattern: '0 3 * * 1-5' },
+    repeat: { pattern: CRON['research-premarket'] },
     jobId: 'research-premarket-repeatable',
     removeOnComplete: { age: 86400 },
     removeOnFail: { age: 604800 },
@@ -223,7 +224,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_RESEARCH_POSTCLOSE,
     jobName: 'research-postclose-daily',
-    repeat: { pattern: '45 10 * * 1-5' },
+    repeat: { pattern: CRON['research-postclose'] },
     jobId: 'research-postclose-repeatable',
     removeOnComplete: { age: 86400 },
     removeOnFail: { age: 604800 },
@@ -245,7 +246,7 @@ export async function registerOperationsJobs(connection: any) {
     // pipeline needs them, and the session's first 15m bars were already in intraday_ohlcv.
     // Every input it grades (yesterday's EOD bars) has landed by the night before, and 07:30
     // puts fresh outcomes in front of the 08:20 morning brief.
-    repeat: { pattern: '0 2 * * 1-5' },
+    repeat: { pattern: CRON['outcome-resolver'] },
     jobId: 'outcome-resolver-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -282,7 +283,7 @@ export async function registerOperationsJobs(connection: any) {
     queueName: QUEUE_ONTOLOGY_REFRESH,
     jobName: 'ontology-refresh-daily',
     // 21:50 UTC / 03:20 IST — nse_stocks (the identity master) has settled; 21:30 is data-quality-daily.
-    repeat: { pattern: '50 21 * * *' },
+    repeat: { pattern: CRON['ontology-refresh'] },
     jobId: 'ontology-refresh-repeatable',
     removeOnComplete: { age: 86400 },
     removeOnFail: { age: 604800 },
@@ -313,7 +314,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_STUCK_SIGNAL_RESOLVER,
     jobName: 'stuck-signal-resolver',
-    repeat: { pattern: '25 11 * * 1-5' },
+    repeat: { pattern: CRON['stuck-signal-resolver'] },
     jobId: 'stuck-signal-resolver',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -336,7 +337,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_EQUISENSE_SYNC,
     jobName: 'equisense-sync',
-    repeat: { pattern: '45 12 * * *' },
+    repeat: { pattern: CRON['equisense-sync'] },
     jobId: 'equisense-sync',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -362,7 +363,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_NSE_SHAREHOLDING,
     jobName: 'nse-shareholding-master',
-    repeat: { pattern: '30 19 21-27 1,4,7,10 *' },
+    repeat: { pattern: CRON['nse-shareholding-master'] },
     jobId: 'nse-shareholding-master',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -386,7 +387,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_TL_SECTOR_MAP,
     jobName: 'tl-sector-map',
-    repeat: { pattern: '45 11 * * 1-5' },
+    repeat: { pattern: CRON['tl-sector-map'] },
     jobId: 'tl-sector-map',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -411,7 +412,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_CMOTS_QUARTERLY,
     jobName: 'cmots-quarterly',
-    repeat: { pattern: '0 12 * * 3' },
+    repeat: { pattern: CRON['cmots-quarterly'] },
     jobId: 'cmots-quarterly',
     removeOnComplete: 3,
     removeOnFail: 3,

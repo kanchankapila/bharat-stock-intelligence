@@ -17,6 +17,7 @@ import { dbGet, dbAll } from '../dbAsync';
 import { registerRepeatableJob } from './registerJob';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { sanitizeMarkdown } from '../telegramService';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_AGENT_DATA_SCIENTIST = 'agent-data-scientist';
 export const QUEUE_AGENT_STRATEGIST     = 'agent-strategist';
@@ -138,7 +139,7 @@ export async function registerAgentJobs(connection: any) {
     // 00:45 IST Tue-Sat (UTC Mon-Fri 19:15): after the evening chain and the 23:15 pg_dump, with the
     // LLM running on the local LM Studio model (AF-20261217-11). The four agents run in dependency
     // order: data-scientist -> strategist -> auditor -> optimizer. UTC cron, so '1-5' is Mon-Fri evening.
-    repeat: { pattern: '15 19 * * 1-5' },
+    repeat: { pattern: CRON['agent-data-scientist'] },
     jobId: 'agent-ds-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -157,7 +158,7 @@ export async function registerAgentJobs(connection: any) {
     jobName: 'agent-strat-daily',
     // 01:05 IST, 20 min after the data-scientist (its quality gate) and before the auditor. Picks are
     // for the next session; run_date is the close it was built from (logical trading date).
-    repeat: { pattern: '35 19 * * 1-5' },
+    repeat: { pattern: CRON['agent-strategist'] },
     jobId: 'agent-strat-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -172,7 +173,7 @@ export async function registerAgentJobs(connection: any) {
     queueName: QUEUE_AGENT_AUDITOR,
     jobName: 'agent-audit-daily',
     // 01:25 IST, after the strategist; audits the previous run's picks against the close.
-    repeat: { pattern: '55 19 * * 1-5' },
+    repeat: { pattern: CRON['agent-auditor'] },
     jobId: 'agent-audit-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -187,7 +188,7 @@ export async function registerAgentJobs(connection: any) {
     queueName: QUEUE_AGENT_OPTIMIZER,
     jobName: 'agent-optim-daily',
     // 02:10 IST, after the auditor (it reads the audit reports) and the 01:30 chatbot re-ingest.
-    repeat: { pattern: '40 20 * * 1-5' },
+    repeat: { pattern: CRON['agent-optimizer'] },
     jobId: 'agent-optim-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -205,7 +206,7 @@ export async function registerAgentJobs(connection: any) {
     queueName: QUEUE_AGENT_MORNING_ALPHA,
     jobName: 'agent-morning-alpha-daily',
     // 08:05 IST Mon-Fri (UTC cron): after dl-macro-fetch at 08:00, before the 08:20 morning brief.
-    repeat: { pattern: '35 2 * * 1-5' },
+    repeat: { pattern: CRON['agent-morning-alpha'] },
     jobId: 'agent-morning-alpha-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
