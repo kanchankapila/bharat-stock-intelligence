@@ -226,6 +226,9 @@ export function ChartPatternsPage({ onSelectStock }: ChartPatternsPageProps) {
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-slate-400">
+        Patterns published by MoneyControl. This is an outside opinion, not our Shortlist. In our test, trading these plans did not make money after costs.
+      </p>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="v1-data-label">

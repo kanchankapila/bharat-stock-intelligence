@@ -8,17 +8,16 @@ vi.mock('../lib/trpc', () => ({
     getQuantScoringStatus: { useQuery: () => ({ data: { total_scored: 1421, pending: 0 }, isLoading: false, isError: false, refetch: vi.fn() }) },
     getDLModelPerformance: { useQuery: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }) },
     getModelRocDiagnostics: { useQuery: () => ({ data: undefined, isLoading: false }) },
-    getLiveHitRates: { useQuery: () => ({ data: undefined, isLoading: false }) },
     getScreenerSurfacingSignals: { useQuery: () => ({ data: [], isLoading: false }) },
   },
 }));
 
 describe('ModelStudioPage', () => {
-  it('renders all five tabs, and the scoring-authority disclosure', () => {
+  it('renders all four tabs, and the scoring-authority disclosure', () => {
     const html = renderToStaticMarkup(<ModelStudioPage />);
     expect(html).toContain('Scoring Status');
     expect(html).toContain('ROC Diagnostics');
-    expect(html).toContain('Live Hit Rates');
+    expect(html).not.toContain('Hit Rate');
     expect(html).toContain('Surfacing Monitor');
     expect(html).toContain('DL Performance');
     expect(html).toContain('component inputs to the canonical unified ranking');

@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { trpc } from '../lib/trpc';
 import {
-  TrendingDown, TrendingUp, Zap, RefreshCw, AlertCircle,
-  Loader2, ChevronUp, ChevronDown, SlidersHorizontal, X,
-  CheckCircle2, Activity, Target, BarChart2, ArrowUpRight, Plus, Minus
+  TrendingDown, TrendingUp, Zap, RefreshCw, AlertCircle, Loader2, ChevronUp, ChevronDown, SlidersHorizontal, X, CheckCircle2, Activity, ArrowUpRight, Plus, Minus,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { TermText } from './TermText';
@@ -473,7 +471,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
   const [selectedDate, setSelectedDate] = useState<string | undefined>(undefined);
   const [filters, setFilters] = useState<Filters>({ minScore: 1, signalTypes: [], aboveSma200: false, minVolumeRatio: 1 });
   const [showFilters, setShowFilters] = useState(false);
-  const [showWinRates, setShowWinRates] = useState(false);
   const [showSector, setShowSector] = useState(false);
   const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'signal_score', dir: 'desc' });
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -486,7 +483,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
   const { data: rawRows, isLoading, error, refetch } = trpc.getTechnicalSignals.useQuery(
     { date: selectedDate, minScore: filters.minScore, limit: 200 }
   );
-  const { data: winRates } = trpc.getSignalWinRates.useQuery(undefined, { enabled: showWinRates });
   const { data: sectorStats } = trpc.getSectorSignalStats.useQuery(
     { date: selectedDate }, { enabled: showSector }
   );
@@ -538,8 +534,11 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
         <div>
           <h2 className="v1-title-page tracking-tight flex items-center gap-2">
             <Zap className="w-6 h-6 text-amber-400" />
-            Daily Technical Signals
+            Technical Scan
           </h2>
+          <p className="text-slate-400 text-sm mt-1">
+            What the indicators show today, for looking around. In our tests setups like these did not beat random stocks after costs, so this is not a buy list.
+          </p>
           <p className="text-slate-400 text-sm mt-1">
             {totalToday > 0
               ? `${totalToday} setups in the latest scan across all NSE stocks`
@@ -579,17 +578,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
           >
             <Activity className="w-4 h-4" />
             Sectors
-          </button>
-          <button
-            onClick={() => setShowWinRates(p => !p)}
-            className={cn('flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors',
-              showWinRates
-                ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-300'
-                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
-            )}
-          >
-            <BarChart2 className="w-4 h-4" />
-            Trade Outcomes
           </button>
           <button
             onClick={() => rescan.mutate({})}
@@ -658,139 +646,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               )}
             >{d}</button>
           ))}
-        </div>
-      )}
-
-      {/* Win Rate Panel */}
-      {showWinRates && (
-        <div className="v1-card-up p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="v1-title-section flex items-center gap-2">
-              <BarChart2 className="w-4 h-4" />
-              Scanner Universe Base Rate
-            </p>
-            <p className="text-[12px] text-slate-400">Every stock the technical scanner grades, simulated as a long on actual prices</p>
-          </div>
-
-          {/* signal_outcomes 'technical' rows are the daily full-universe grid (~2,150 stocks a day), each
-              graded as a long whether its reading was bullish or bearish. Their win rate is what a random
-              pick earns, not a recommendation's win rate; that lives on the dashboard and Edge Evidence. */}
-          {winRates?.labelDefinition && (
-            <p className="text-[12px] leading-relaxed text-amber-300/80 border border-amber-500/20 bg-amber-500/5 rounded-lg px-2.5 py-1.5">
-              <span className="font-bold">This is a base rate, not a recommendation win rate.</span> Every stock the
-              technical scanner grades each day (about 2,150) is simulated as a long from the next open, bullish or
-              bearish alike; a win is a net <code>return_pct &gt; 0</code> after the resolver exit and costs, flat exits
-              included. Use it as the bar a call has to beat: the score buckets below show whether higher scanner scores
-              do better than any stock. Recommendation trade win rates (Buy as a long, Sell as an intraday short) are on
-              the dashboard and the Edge Evidence page. Resolver population: <span className="font-data font-bold">{winRates.labelDefinition}</span>.
-              Simulated from recorded prices, not broker fills.
-            </p>
-          )}
-
-          {!winRates && (
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Loading net profit-rate data…
-            </div>
-          )}
-
-          {winRates && winRates.overall.total === 0 && (
-            <p className="text-sm text-slate-400">No resolved outcomes yet. Profit rates populate as signal dates age past the 5- and 15-day horizons.</p>
-          )}
-
-          {winRates && winRates.overall.total > 0 && (
-            <>
-              {/* Overall stats */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                {[
-                  { label: 'Stocks Graded', value: winRates.overall.total.toString(), color: 'text-slate-100', card: 'v1-card-neutral' as const },
-                  { label: 'Base Win Rate (any stock)', value: `${winRates.overall.winRate.toFixed(1)}%`, color: 'text-slate-100', card: 'v1-card-neutral' as const },
-                  { label: 'Avg Net Return', value: `${winRates.overall.avgReturn >= 0 ? '+' : ''}${winRates.overall.avgReturn.toFixed(2)}%`, color: winRates.overall.avgReturn >= 0 ? 'text-emerald-400' : 'text-rose-400', card: winRates.overall.avgReturn >= 0 ? 'v1-card-up' as const : 'v1-card-down' as const },
-                  { label: 'Avg Profitable Trade', value: `+${winRates.overall.avgWin.toFixed(2)}%`, color: 'text-emerald-400', card: 'v1-card-up' as const },
-                  { label: 'Avg Nonprofitable Trade', value: `${winRates.overall.avgLoss.toFixed(2)}%`, color: 'text-rose-400', card: 'v1-card-down' as const },
-                ].map(({ label, value, color, card }) => (
-                  <div key={label} className={cn(card, 'p-3 text-center')}>
-                    <div className="v1-data-label mb-1"><TermText>{label}</TermText></div>
-                    <div className={cn('v1-data-value tabular-nums', color)}>{value}</div>
-                  </div>
-                ))}
-              </div>
-
-              {/* By horizon */}
-              <div className="grid grid-cols-2 gap-3">
-                {([5, 15] as const).map(h => {
-                  const hd = winRates.byHorizon[h];
-                  if (!hd || hd.total === 0) return null;
-                  return (
-                    <div key={h} className="v1-card p-3">
-                      <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">{h}-Day Horizon</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-slate-400">{hd.total} trades</span>
-                        <span className={cn('text-lg font-bold', hd.winRate >= 55 ? 'text-emerald-400' : hd.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
-                          {hd.winRate.toFixed(1)}% profitable
-                        </span>
-                        <span className={cn('text-sm font-bold', hd.avgReturn >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                          {hd.avgReturn >= 0 ? '+' : ''}{hd.avgReturn.toFixed(2)}%
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* By signal type */}
-              {Object.keys(winRates.bySignalType).length > 0 && (
-                <div>
-                  <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">Net Profit Rate by Signal Type</p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {(Object.entries(winRates.bySignalType) as [SignalType, { total: number; wins: number; winRate: number; avgReturn: number }][])
-                      .sort((a, b) => b[1].winRate - a[1].winRate)
-                      .map(([type, stats]) => {
-                        const m = SIG_META[type];
-                        if (!m || stats.total < 3) return null;
-                        const wr = stats.winRate;
-                        return (
-                          <div key={type} className="flex items-center gap-3 bg-slate-900/40 rounded-lg border border-slate-800/50 px-3 py-2">
-                            <span className={cn('text-[12px] font-bold min-w-[80px]', m.color)}>{m.short}</span>
-                            <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                              <div className={cn('h-full rounded-full', wr >= 55 ? 'bg-emerald-500' : wr >= 45 ? 'bg-amber-500' : 'bg-rose-500')}
-                                style={{ width: `${Math.min(wr, 100)}%` }} />
-                            </div>
-                            <span className={cn('text-xs font-bold w-12 text-right tabular-nums', wr >= 55 ? 'text-emerald-400' : wr >= 45 ? 'text-amber-400' : 'text-rose-400')}>
-                              {wr.toFixed(0)}%
-                            </span>
-                            <span className="text-[12px] text-slate-400 w-12 text-right tabular-nums">n={stats.total}</span>
-                          </div>
-                        );
-                      })
-                    }
-                  </div>
-                </div>
-              )}
-
-              {/* By score bucket */}
-              {Object.keys(winRates.byScoreBucket).length > 0 && (
-                <div>
-                  <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">Net Profit Rate by Signal Score</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(['7-10', '4-6', '1-3'] as const).map(bucket => {
-                      const b = winRates.byScoreBucket[bucket];
-                      if (!b || b.total === 0) return null;
-                      return (
-                        <div key={bucket} className="v1-card p-3 text-center">
-                          <div className="text-[11px] font-bold font-display text-slate-400 mb-1 sentence">Score {bucket}</div>
-                          <div className={cn('text-lg font-bold', b.winRate >= 55 ? 'text-emerald-400' : b.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
-                            {b.winRate.toFixed(0)}%
-                          </div>
-                          <div className="text-[12px] text-slate-400 mt-0.5">{b.total} trades</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
         </div>
       )}
 

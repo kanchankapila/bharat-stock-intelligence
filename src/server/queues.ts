@@ -3569,15 +3569,12 @@ export async function initQueues(): Promise<boolean> {
         await new StepTracker('unified-ranker').runQuiet('ranker_input_snapshot',
           () => runPython('ranker_input_snapshot.py', ['--persist'], 5 * 60_000));
 
-        // Push today's highest-conviction canonical picks over WebSocket (2026-08-05 fix --
-        // see unifiedSignalBroadcast.ts's header for the gap this closes). Best-effort: the
-        // ranker's own DB write already succeeded above, so a broadcast failure here must
-        // never fail the job.
+        // Pop-up for the stocks that joined the Shortlist. Best effort: the ranking is already stored.
         try {
-          const { broadcastCanonicalPicks } = await import('./unifiedSignalBroadcast');
+          const { broadcastShortlistJoins } = await import('./unifiedSignalBroadcast');
           const { wsSignalService } = await import('./websocketService');
-          const sent = await broadcastCanonicalPicks(wsSignalService);
-          console.log(`[QUEUE] unified-ranker broadcast ${sent} canonical pick(s) over WebSocket`);
+          const sent = await broadcastShortlistJoins(wsSignalService);
+          console.log(`[QUEUE] unified-ranker announced ${sent} new Shortlist stock(s) over WebSocket`);
         } catch (e) {
           console.warn('[QUEUE] unified-ranker WS broadcast failed:', (e as Error).message);
         }

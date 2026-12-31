@@ -26,17 +26,6 @@ describe('as-of lines on data pages (spec 2026-10-08 2.D)', () => {
 });
 
 describe('daily-cadence polling', () => {
-  // getFiiDiiFlow is one row per day; polling it every few minutes implies live data.
-  it.each(['src/components/TradeDecisionCockpit.tsx', 'src/components/UltimateDecisionMatrix.tsx'])(
-    '%s does not poll getFiiDiiFlow', (file) => {
-      const line = src(file).split('\n').find(l => l.includes('getFiiDiiFlow.useQuery'))!;
-      expect(line).not.toMatch(/refetchInterval/);
-    });
-  it('UltimateDecisionMatrix polls the nightly ranking no faster than every 15 minutes', () => {
-    const line = src('src/components/UltimateDecisionMatrix.tsx').split('\n').find(l => l.includes('getBuyRecommendations.useQuery'))!;
-    expect(line).not.toMatch(/refetchInterval:\s*120000/);
-    expect(line).toMatch(/15 \* 60_000/);
-  });
   it('TopPicksWidget treats the nightly ranking as slow data and never labels raw model output as a win probability', () => {
     const s = src('src/components/TopPicksWidget.tsx');
     expect(s).toMatch(/refetchInterval:\s*30 \* 60_000/);

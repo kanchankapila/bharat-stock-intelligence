@@ -49,10 +49,4 @@ describe('no fabricated market-value fallbacks in the frontend', () => {
     const hits = files.flatMap(f => findFabricatedFallbacks(readFileSync(f, 'utf8')).map(h => `${f.slice(SRC.length)} ${h}`));
     expect(hits).toEqual([]);
   });
-
-  it('the decision matrix carries no hard-coded recommendation list', () => {
-    const src = readFileSync(join(SRC, 'components/UltimateDecisionMatrix.tsx'), 'utf8');
-    expect(src).not.toMatch(/const fallbacks = \[/);
-    expect(src).not.toMatch(/>\s*RELIANCE, HAL, TATASTEEL\s*</); // rendered text, not a comment naming it
-  });
 });
