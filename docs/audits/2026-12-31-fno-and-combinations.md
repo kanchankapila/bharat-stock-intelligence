@@ -3,7 +3,7 @@
 Rules: `2026-12-31-fno-and-combinations-preregistration.md`, committed before the run (`5a808e13`, `b9b2ec71`). Run once on 2026-12-31. Code and full output: `research/out/fno-and-combinations-20261231/`.
 
 **Answer.** Futures and options move with the price on the same day, but say almost nothing about the next day that pays for the trade. They do tell how FAR a stock will move.
-Of the popular recipes, buying strong uptrends passed as registered. It is one lead, trend following, not two, and it is not proven: it is no better than plain momentum, and a forward run to confirm it needs about seven years.
+Of the popular recipes, buying strong uptrends passed as registered. It is one lead, trend following, not two, and it is not proven: the trend template is no better than plain momentum, CAN SLIM beat momentum from 2016 but not measurably since 2021, and a forward run to confirm it needs about seven years.
 
 ## The registered verdicts, unchanged
 
@@ -39,10 +39,19 @@ With a second vendor (MarketsMojo, about 2,500 companies, 93 of them no longer a
 | what the profit and volume rules add to the trend template, 2016-06 on, first / second vendor | +0.30% / +0.32% | 2.0 / 1.6 |
 | the same from 2021 | +0.01% / -0.04% | 0.0 / -0.3 |
 
+C2 against plain 12-month momentum on the same dates:
+
+| | From 2016 | From 2021 |
+|---|---|---|
+| first vendor | +0.64% (t 3.5) | +0.21% (t 0.9) |
+| second vendor | +0.48% (t 2.2) | +0.11% (t 0.6) |
+
+It did beat momentum over the whole period; since 2021 the difference cannot be told from zero.
+
 So the profit rule has added nothing for six years. What is left is: **strong uptrends, bought while the whole market is above its 200-day average**, +0.6% to +0.9% a month after costs against the average share.
 With the market below that average the C2 rule lost 0.47% (26 periods, t -0.6). C1 without the market rule also earned its gain mostly in periods when the average share fell (+1.04%, against +0.14% when it rose), so it is not simply a bet on a rising market. That the market rule helps the trend template was seen only after the result.
 
-Half the trades lose to the average share (median +0.02%), so a few large winners make the mean, and it takes a list of about 40 names held for 20 sessions. **It does not transfer to a list of ten held one to two weeks.**
+Half the trades lose to the average share (median +0.02%), so a few large winners make the mean, and the list held about 40 names for 20 sessions. **It was not tested on ten names or on a hold of one to two weeks**; because the gain comes from a few large winners, a short list may miss it.
 The deepest fall of the list was 35%.
 
 **Against earlier results.** The momentum, profit-growth and low-volatility blend read +0.24% a month (t 1.2) and a two-part blend failed. Those averaged ranks; this needs every condition at once. The 20-session model of 2026-12-31 read
