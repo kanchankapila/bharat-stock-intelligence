@@ -2524,6 +2524,27 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'shortlist-freshness',
+    label: 'Shortlist (at most 10 stocks, made from the nightly ranking and graded nightly)',
+    category: 'scoring',
+    critical: false,
+    sql: `SELECT (SELECT value::jsonb->>'session' FROM app_settings WHERE key = 'shortlist') AS list_for,
+                 (SELECT "updatedAt" FROM app_settings WHERE key = 'shortlist_record') AS last_date,
+                 substring(max(computed_at), 1, 10) AS ranked_for,
+                 max(generated_at) < now() - interval '2 hours' AS settled
+            FROM unified_recommendations WHERE computed_at = (SELECT max(computed_at) FROM unified_recommendations)`,
+    evaluate: (row, now) => {
+      if (!row?.ranked_for) return { status: 'warn', detail: 'No ranking to make a Shortlist from' };
+      if (!row.list_for) return { status: 'warn', detail: 'No Shortlist yet - shortlist.py --persist runs after unified_ranker.py' };
+      if (row.list_for < row.ranked_for && row.settled) {
+        return { status: 'fail', detail: `Shortlist is for ${row.list_for}, the ranking is for ${row.ranked_for}: the pages and the evening message show an old list` };
+      }
+      const stale = tradingDaysStale(row.last_date, now);
+      if (stale != null && stale > 3) return { status: 'warn', detail: `Shortlist for ${row.list_for}; its result is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `Shortlist for ${row.list_for}` };
+    },
+  },
+  {
     id: 'ranker-challenger-gate',
     label: 'Ranker champion/challenger gate (shadow arms vs the published ranking, pre-registered)',
     category: 'scoring',

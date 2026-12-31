@@ -13742,3 +13742,19 @@ Five candidates, settled with the owner. Rebuilt: the job schedule list and the 
 (2) One reader for published Buys. The ranking has one clean batch a day (40 of 40 days, no missing score), so the repeated lookups agree. The gap that mattered was the pop-up, fixed on its own.
 (3) One function for "stop or target hit". The four copies answer different questions (live price, stored bars, plan history, recorder). What kept failing was a copy that forgot splits, so one test now covers all four.
 Trap: to find stops stamped on the wrong price scale, match them to a split or bonus date. Comparing with `stock_ohlcv` over-counts (83 against 60), because those bars are rescaled later and old, correct stops then look wrong.
+
+## 2026-12-31 (Claude) - the Shortlist is built (AF-20261231-03, AF-20261231-07)
+
+Merged first: PR 319 (by its own session, all four checks green).
+
+**What changed for a reader.** The home page, Alpha and Best Picks show the same list of at most 10 stocks, and so do the evening message and the morning brief. New stocks stand apart from running ones, each with its rank, session number,
+move since joining, stop and target, and any warning. Same-day calls sit below it, marked "today only". Alpha keeps the full ranking behind one click. No page says "Strong Buy"; stored labels are unchanged.
+
+**How it works.** Right after `unified_ranker.py`, `updateShortlist()` hands the "do not enter" stocks to `shortlist.py --persist`, which decides joins and exits and stores the list, the day's qualifying stocks and the protocol in `app_settings`.
+`shortlist.py --grade --persist` runs in the late-night extras. `fetchShortlist()` reads all of it for every surface. The evening message waits up to 10 minutes for the list and otherwise says which night's list it shows.
+A list is made once per session. A ranking made after 09:15 adds nobody, and gives the random lists nothing to pick from either.
+
+**Removed.** Best Picks' "validated trade setup" lane and its endpoint `getCapitulationSignal`: `measurement.md` records that the setup is no longer an edge. The stock page's `V1PeadConcallWidget`, which showed invented figures (AF-20261231-07).
+
+**Traps.** (1) `python shortlist.py --persist` against production starts the test: use it without the flag to look. (2) Telegram stop and target alerts follow each evening's ranking row, so their levels can differ from the plan a stock joined with. (3) `jobRegistryGraceMinutesConsistency.test.ts` finds a worker's
+`lockDuration` within 4,000 characters of its name; the ranker worker is 3 characters under that, so its next added line must remove one.

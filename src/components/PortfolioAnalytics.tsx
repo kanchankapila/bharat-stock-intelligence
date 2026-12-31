@@ -7,6 +7,7 @@ import { TabBar, type TabItem } from './TabBar';
 import { MetricTile } from './MetricTile';
 import { QueryError } from './IntelligenceQueryError';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 const TABS: TabItem[] = [
   { id: 'risk', label: 'Risk & Correlation', icon: BarChart2 },
@@ -82,7 +83,7 @@ export function FactorRadar({ symbol }: { symbol: string }) {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <MetricTile label="Screener composite (non-canonical)" value={typeof score?.score === 'number' ? score.score.toFixed(1) : '—'} />
-            <MetricTile label="Classification" value={score?.classification ?? '—'} />
+            <MetricTile label="Classification" value={plainRating(score?.classification) ?? '—'} />
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">

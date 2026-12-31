@@ -8,6 +8,7 @@ import { useStockList } from '../data/lazyStockData';
 import { MCStockInfoPanel } from './MCStockInfoPanel';
 import { SignalPortfolioImpact } from './SignalPortfolioImpact';
 import { TermText } from './TermText';
+import { plainRating } from '../lib/shortlist';
 
 interface SlideOutDrawerProps {
   symbol: string | null;
@@ -180,7 +181,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                     <Award className="w-3.5 h-3.5" /> AlphaQuant Core Rating
                   </span>
                   <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border font-display sentence", scoreColors.bg)}>
-                    {scoreClass}
+                    {plainRating(scoreClass)}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-3">
