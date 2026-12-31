@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import 'dotenv/config';
-import { planDeploy, isNoop } from './lib/deployPlan.mjs';
+import { planDeploy, isNoop, unknownArgs } from './lib/deployPlan.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isWin = process.platform === 'win32';
@@ -25,6 +25,11 @@ const STATE = path.join(ROOT, 'logs', 'deploy-state.json');
 const LOCK = path.join(ROOT, 'logs', 'deploy.lock');
 const NOTES_REF = 'refs/notes/deploy';
 const args = new Set(process.argv.slice(2));
+const unknown = unknownArgs([...args]);
+if (unknown.length) {
+  console.error(`[deploy] unknown option ${unknown.join(' ')}. Nothing was done. Use --dry-run to see the plan, --pull to pull first, --force to repeat a deployment.`);
+  process.exit(2);
+}
 const log = (m) => console.log(`[deploy] ${m}`);
 
 function run(cmd, a, opts = {}) {

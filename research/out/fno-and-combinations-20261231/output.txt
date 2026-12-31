@@ -1,0 +1,47 @@
+F&O names 307 | not found in the price panel 0 []
+                                      test  dates  independent    mean       t      p   half1   half2 years  least     net    net_t  net_p     own    held              verdict
+                   S1 options turn bullish    922          184 -0.0151 -4.4915 0.0005 -0.0139 -0.0162   0/6 0.0121 -0.0051 -10.4996 0.0002 -0.0053 34.0000                 FAIL
+                S2 rollover with the trend     67           67  0.0188  1.9710 0.0667  0.0338  0.0043   4/6 0.0344 -0.0030  -2.6471 0.0170  0.0105 37.0000                 FAIL
+            S3 F&O inputs added to a model    244          244  0.0289  4.0150 0.0002  0.0325  0.0254   5/5 0.0260 -0.0012  -2.9418 0.0047  0.0004 39.0000 ORDERS, DOES NOT PAY
+           S4 popular long build-up recipe    479           96 -0.0011 -1.1713 0.3247 -0.0001 -0.0020   2/6 0.0032 -0.0062  -2.8566 0.0072 -0.0051  6.0000                 FAIL
+M1 option price tells the size of the move   1338          268  0.1016 21.2365 0.0002  0.0911  0.1120   6/6 0.0172     NaN      NaN    NaN     NaN     NaN     PASS (size only)
+                         C1 trend template    182          182  0.0071  3.4587 0.0007  0.0062  0.0081 13/15 0.0074  0.0049   2.3432 0.0212  0.0142 81.0000                 PASS
+              C2 growth leaders (CAN SLIM)     88           88  0.0146  5.0457 0.0002  0.0175  0.0116 10/10 0.0104  0.0122   4.2409 0.0002  0.0233 43.0000                 PASS
+                 I1 Nifty futures build-up   1325         1325  0.0151  0.4868 0.6158  0.0491 -0.0188   3/6 0.1116 -0.0005  -2.0250 0.0442 -0.0005  1.0000                 FAIL
+    I2 Nifty fear premium (VIX above real)   1381           69  0.0275  0.3720 0.7703  0.0410  0.0140   4/6 0.2663  0.0011   0.1986 0.8448  0.0020  1.0000                 FAIL
+
+S3 inputs 27 price, volume and delivery + 14 futures and options | rank IC without +0.0266, with +0.0556 | net book without them -0.230%
+C1 trend template: plain 12-1 momentum, best 30%, same dates: net +0.358%; periods held 182 of 184
+C2 growth leaders (CAN SLIM): plain 12-1 momentum, best 30%, same dates: net +0.622%; periods held 88 of 130
+
+STOCKS: average daily rank correlation of each change with the share's return
+                                   5 days before  same day  overnight gap  next day, open to close  next open to day 5  size of same-day move
+futures open interest, change             -0.068    -0.130          0.048                   -0.024              -0.017                  0.077
+futures premium next/near, change          0.028    -0.117          0.015                    0.013               0.007                 -0.013
+option fear (ATM IV), change               0.013    -0.048          0.043                   -0.015              -0.009                  0.086
+calls dearer than puts, change             0.003    -0.014          0.030                   -0.013              -0.011                  0.012
+put/call open interest, change             0.019     0.303         -0.022                    0.018               0.008                  0.042
+
+                                      share of days  same-day move
+price up, OI up (long build-up)              0.2460         0.0150
+price down, OI up (short build-up)           0.2782        -0.0144
+price up, OI down (short covering)           0.2580         0.0141
+price down, OI down (long unwinding)         0.2131        -0.0129
+
+NIFTY (near future, close to close): correlation over 1477 sessions
+                                  5 days before  same day  next day  next 5 days  size of same-day move
+futures open interest, change            -0.073    -0.107     0.026        0.025                  0.054
+option fear (ATM IV), change              0.088    -0.354     0.027        0.020                  0.150
+put/call open interest, change           -0.279     0.752     0.045        0.045                  0.108
+India VIX, % change                       0.100    -0.512     0.002        0.005                  0.150
+build-up (OI change x direction)          0.194     0.217    -0.013        0.019                 -0.105
+  a correlation beyond about +-0.052 differs from zero
+
+BANKNIFTY (near future, close to close): correlation over 1475 sessions
+                                  5 days before  same day  next day  next 5 days  size of same-day move
+futures open interest, change            -0.029    -0.157     0.034        0.014                  0.128
+option fear (ATM IV), change              0.065    -0.314     0.035        0.013                  0.133
+put/call open interest, change           -0.229     0.708     0.021        0.041                  0.110
+India VIX, % change                       0.080    -0.451     0.015        0.005                  0.124
+build-up (OI change x direction)          0.185     0.175     0.036        0.028                 -0.133
+  a correlation beyond about +-0.052 differs from zero

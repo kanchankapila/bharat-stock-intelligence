@@ -4,7 +4,7 @@
  "grain": "(symbol, screener_id, entry_date, source): one membership episode per stock per screener per entry day",
  "category": "screener",
  "status": "live",
- "producers": ["src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts"],
+ "producers": ["src/server/screenerMembership.ts", "src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts"],
  "source": "Trendlyne and MoneyControl screener result lists (membership diff between syncs)",
  "training_use": "caution",
  "scoring": {"verdict": "already_used", "reason": "screener_features_fetcher.py derives screener_streak_days from it, a screener feature stamped onto technical_signals; it duplicates screener_appearances for two providers."},

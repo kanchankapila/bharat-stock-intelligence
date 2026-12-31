@@ -40,14 +40,15 @@ External data providers
   -> Express/tRPC APIs and WebSocket -> the React application, Telegram, and chatbot surfaces
 ```
 
-Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21, 16:40 and 16:55 on 2026-12-28; crons in `jobRegistry.ts` are UTC and win
+Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21, 16:40 and 16:55 on 2026-12-28; crons in `jobSchedules.ts` are UTC and win
 over this summary):
 
 - **08:30-16:00 `technical-scan`, every 30 min.** It reads stored daily bars only, so an in-session scan
   re-scans the last completed session. Rows are dated by the bar they were computed from
   (`resolveScanDate`), never the wall clock (AF-20261112-01).
 - **16:00** `stock-refresh` (`refresh-all-daily`) writes the day's EOD bar (Yahoo); **16:40**
-  `ohlcv-official-close` replaces those closes with NSE's official ones (AF-20261228-09); **16:55** `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time).
+  `ohlcv-official-close` replaces those closes with NSE's official ones (AF-20261228-09); **16:55** `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time);
+  same-day exits stay provisional until `intraday_day_check.py` settles them on the checked bars at about 19:30.
 - **18:50 `ml-daily-ops` (the core run):** everything a score, a model or the ranking reads: pattern scan on the day's final bar, then the full technical grid
   (recomputes any same-date row built on an older bar), enrichers, 19:48 bhavcopy reconcile, ~21:30 ML
   scoring, high-flyer retrospective + Signal Accuracy digest.
@@ -69,7 +70,7 @@ over this summary):
   ranker) and, after it, the plan guard (`planGuard.ts` / `planGuardAlerts.ts`, AF-20261119-21): each
   published TOP Buy is checked against the session it was published for (gap below stop, stop/target
   touched, opened above the entry zone and never came back) plus high-impact bearish news since
-  publication; shown on Best Picks and sent once per day per state to Telegram. Display and alerts only;
+  publication; shown on Alpha's full ranking and sent once per day per state to Telegram. Display and alerts only;
   nothing re-ranks in session. Live quotes refresh every 5 min (`liveQuotes.ts` is the one reader).
 - **Inside `ml-daily-ops`, after the bhavcopy step:** exchange F&O files (`nse_fo_bhav_history_fetcher.py
   --days-back 10`, participant-wise OI/volume and the F&O ban list via `nse_fo_market_positioning_fetcher.py`,
@@ -100,11 +101,17 @@ The served table covers a **core universe of about 950 names** (`src/server/core
 AF-20261220-01): median traded value of Rs 5 cr a day or more, price of Rs 15 or more, not on ASM or GSM,
 plus held names. `unified_recommendations_history` keeps every ranked name and is the table to grade on.
 
+**Shortlist** (AF-20261231-03): at most 10 swing and positional Buys taken from the canonical ranking, the same on the home page,
+Alpha, Best Picks, the evening message and the morning brief. It is a selection, not another score. `shortlist.py` decides who joins and
+leaves, once per session, right after `unified_ranker.py`; `shortlist.ts` `fetchShortlist` is the only reader. A stock stays until its stop,
+its target or its last session. Nightly it is graded beside the average stock and 1,000 random lists under a frozen protocol
+(`docs/audits/2026-12-31-shortlist-preregistration.md`): change no rule before the halfway check.
+
 Outcome resolution, backtests, model evaluation, and monitoring provide feedback for research and
 operations. Do not assume every source follows this exact path or that a feedback loop is
 autonomous; inspect the relevant writer, consumer, and job before changing one.
 
-This checkout currently has 101 Python `*_fetcher.py` modules and 79 `JOB_REGISTRY` entries
+This checkout currently has 101 Python `*_fetcher.py` modules and 78 `JOB_REGISTRY` entries
 (checked by `npm run doc:numbers:check`). These are inventory snapshots, not targets or enduring truths; rerun
 `npm run doc:numbers` and `npm run doc:numbers:check` before quoting or updating them.
 
@@ -179,7 +186,7 @@ against its own session's universe, every miss gets one cause (`call_attribution
   (`as_of.logical_trading_date()`, never `date.today()` — post-close jobs routinely finish after IST
   midnight), respect exchange calendars and source availability, and prevent future information from
   leaking into historical features or evaluations. A missing or stale value is not automatically zero.
-  Cron expressions in `queues.ts` / `jobRegistry.ts` are **UTC** (IST = UTC+5:30).
+  Cron expressions in `jobSchedules.ts` are **UTC** (IST = UTC+5:30).
 - **Do not re-merge deliberately separated jobs, or revive retired ones without evidence:** the DL
   retrain (`dl-retrain-weekly`) ran on a different day from `ml-weekly-retrain` because together they
   exhausted host memory. DL inference and retraining were retired on 2026-11-11 (AF-20261111-01):
@@ -211,7 +218,7 @@ against its own session's universe, every miss gets one cause (`call_attribution
 | Repository rules and definition of done | `CLAUDE.md`, `AGENTS.md` |
 | Current UI routes and pages | `src/v1/V1Routes.tsx`, `src/App.tsx` |
 | Current API surface | `src/server/router.ts`, `src/server/routers/` |
-| Job schedules and runtime behavior | `src/server/queues.ts`, `src/server/jobs/`, `src/server/jobRegistry.ts` |
+| Job schedules and runtime behavior | `src/server/jobSchedules.ts` (every job's time), `src/server/queues.ts`, `src/server/jobs/`, `src/server/jobRegistry.ts` |
 | Database schema and drift | `db/schema.postgres.sql`, `npm run schema:drift` |
 | Stock identity and provider mapping | `nse_stocks` and `stock_master` production readbacks alongside `src/data/stocklist.ts` and `src/server/stockMapping.ts`; verify the specific mapping |
 | Canonical scoring and signal contracts | `.claude/rules/scoring-authority.md`, `src/server/unified_ranker.py` |

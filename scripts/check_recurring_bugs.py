@@ -461,7 +461,8 @@ _SKIP_GUARD_RE = re.compile(
 )
 _BARE_RETURN_RE = re.compile(r"\breturn\s*(undefined\s*)?;")
 _OBJECT_RETURN_RE = re.compile(r"\breturn\s*\{")
-_STAMP_SUCCESS_RE = re.compile(r"(?:recordHeartbeat|updateMonitorState)\s*\([^)]*['\"]success['\"]")
+# recordCompletedRun() (jobs/registerJob.ts) stamps success on an empty result, so a bare-return skip still counts as one.
+_STAMP_SUCCESS_RE = re.compile(r"(?:recordHeartbeat|updateMonitorState)\s*\([^)]*['\"]success['\"]|recordCompletedRun\s*\(")
 _RESULT_SKIP_CHECK_RE = re.compile(r"\bresult\b.*\bskip", re.IGNORECASE | re.DOTALL)
 
 

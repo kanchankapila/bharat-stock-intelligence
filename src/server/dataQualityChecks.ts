@@ -2310,12 +2310,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   // instead of 5 near-identical hand-rolled blocks.
   ...([
     { modelName: 'ensemble', label: 'Ensemble' },
-    { modelName: 'exit_policy', label: 'Exit Policy' },
     { modelName: 'confluence_ml', label: 'Confluence ML' },
     // cs_ranker / online_sgd removed 2026-08-31: both models deactivated and their training
     // jobs unscheduled (cs_ranker: 0.176 is a rank correlation misread as an AUC, retest AF-20261227-23; online_sgd 0.5017 — coin
     // flip; see unified_ranker.py's REGIME_WEIGHTS note). A freshness check on a model that
-    // is deliberately never trained again can only ever fail.
+    // is deliberately never trained again can only ever fail. exit_policy removed likewise 2026-12-31 (AF-20261230-35).
   ] as const).map(({ modelName, label }): DataQualityCheck => ({
     id: `model-registry-active-${modelName}`,
     label: `Active ${label} model exists and was retrained recently`,
@@ -2522,6 +2521,27 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       if (stale > 6) return { status: 'fail', detail: `plan_ledger snapshot is ${fmtDays(stale)} old - published picks are no longer being closed` };
       if (stale > 3) return { status: 'warn', detail: `plan_ledger snapshot is ${fmtDays(stale)} old` };
       return { status: 'pass', detail: `plan_ledger snapshot ${fmtDays(stale)} old` };
+    },
+  },
+  {
+    id: 'shortlist-freshness',
+    label: 'Shortlist (at most 10 stocks, made from the nightly ranking and graded nightly)',
+    category: 'scoring',
+    critical: false,
+    sql: `SELECT (SELECT value::jsonb->>'session' FROM app_settings WHERE key = 'shortlist') AS list_for,
+                 (SELECT "updatedAt" FROM app_settings WHERE key = 'shortlist_record') AS last_date,
+                 substring(max(computed_at), 1, 10) AS ranked_for,
+                 max(generated_at) < now() - interval '2 hours' AS settled
+            FROM unified_recommendations WHERE computed_at = (SELECT max(computed_at) FROM unified_recommendations)`,
+    evaluate: (row, now) => {
+      if (!row?.ranked_for) return { status: 'warn', detail: 'No ranking to make a Shortlist from' };
+      if (!row.list_for) return { status: 'warn', detail: 'No Shortlist yet - shortlist.py --persist runs after unified_ranker.py' };
+      if (row.list_for < row.ranked_for && row.settled) {
+        return { status: 'fail', detail: `Shortlist is for ${row.list_for}, the ranking is for ${row.ranked_for}: the pages and the evening message show an old list` };
+      }
+      const stale = tradingDaysStale(row.last_date, now);
+      if (stale != null && stale > 3) return { status: 'warn', detail: `Shortlist for ${row.list_for}; its result is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `Shortlist for ${row.list_for}` };
     },
   },
   {

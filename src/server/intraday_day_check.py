@@ -34,6 +34,7 @@ from concurrent.futures import ThreadPoolExecutor
 import intraday_fetcher as F
 from db_compat import connect, executemany_batched
 from hypertable_safe_write import _in_transaction
+from signal_lifecycle import settle_same_day_exits
 
 LOOKBACK_SESSIONS = 5
 WORKERS = 4
@@ -327,14 +328,18 @@ def main() -> int:
     try:
         today = dt.datetime.now(IST).date().isoformat()
         if a.lo:
-            result = run(conn, a.lo, a.hi or today, a.symbols, a.apply, a.dir, unchecked_only=a.apply)
+            lo, hi = a.lo, a.hi or today
+            result = run(conn, lo, hi, a.symbols, a.apply, a.dir, unchecked_only=a.apply)
         else:
             days = [str(r[0]) for r in conn.execute("SELECT DISTINCT date FROM nse_universe_history WHERE date <= ? "
                                                     "ORDER BY date DESC LIMIT ?", (today, LOOKBACK_SESSIONS)).fetchall()]
             if not days:
                 print("[intraday_day_check] no exchange file stored", file=sys.stderr)
                 return 1
-            result = run(conn, min(days), max(days), a.symbols)
+            lo, hi = min(days), max(days)
+            result = run(conn, lo, hi, a.symbols)
+        if a.apply or not a.lo:
+            result["same_day_exits_settled"] = settle_same_day_exits(conn, lo, hi)
     finally:
         conn.close()
     print(f"[intraday_day_check] {json.dumps(result)}")

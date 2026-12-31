@@ -1,0 +1,54 @@
+F&O names 307 | not found in the price panel 0 []
+
+C1
+  as registered                                                                  net +0.49%  t +2.34  own +1.42%  periods 182  held 81
+  left-out overnight moves put back                                              net +0.39%  t +1.72  own +1.29%  periods 182  held 81
+  bought at the next CLOSE instead of the open                                   net +0.56%  t +2.74  own +1.76%  periods 182  held 81
+  best and worst 2% of trades each day capped                                    net +0.40%  t +2.10  own +1.26%  periods 182  held 81
+  all 20 possible starting days: net mean +0.45%, lowest +0.26%, highest +0.64%, median t +2.41
+  after removing market exposure: net +0.57% (t +2.75), extra market exposure -0.09; when the market fell +1.04% (70), rose +0.14%
+  single trades 14706: beat the average share 48.0%, made money after costs 49.3% (any share 48.0%), median against the average -0.47%
+  net by year: {'2012': '+0.8%', '2013': '+0.5%', '2014': '+0.8%', '2015': '-0.0%', '2016': '-1.4%', '2017': '+0.9%', '2018': '+0.8%', '2019': '+0.9%', '2020': '+1.5%', '2021': '+1.2%', '2022': '-0.1%', '2023': '+0.8%', '2024': '+0.2%', '2025': '-0.9%', '2026': '+1.2%'}
+  list on its own: +16.5% a year of time held, deepest fall -28%; average share, no cost: +9.7%
+
+C2
+  as registered                                                                  net +1.22%  t +4.24  own +2.33%  periods 88  held 43
+  left-out overnight moves put back                                              net +1.22%  t +4.24  own +2.33%  periods 88  held 43
+  bought at the next CLOSE instead of the open                                   net +1.31%  t +4.68  own +2.48%  periods 88  held 43
+  best and worst 2% of trades each day capped                                    net +1.05%  t +3.91  own +2.06%  periods 88  held 43
+  all 20 possible starting days: net mean +1.13%, lowest +0.77%, highest +1.35%, median t +3.42
+  after removing market exposure: net +1.19% (t +3.80), extra market exposure +0.02; when the market fell +1.01% (36), rose +1.36%
+  single trades 3825: beat the average share 50.0%, made money after costs 51.5% (any share 48.1%), median against the average +0.02%
+  net by year: {'2017': '+2.0%', '2018': '+0.8%', '2019': '+2.1%', '2020': '+1.2%', '2021': '+1.6%', '2022': '+0.5%', '2023': '+1.0%', '2024': '+1.4%', '2025': '+0.5%', '2026': '+0.6%'}
+  list on its own: +29.3% a year of time held, deepest fall -35%; average share, no cost: +11.9%
+
+Is C2 made by its data or by its rule? (all from 2016-06, market up, same dates unless said)
+  average share with profit data +1.12%, without +0.51% per 20 sessions
+  trend template, shares WITH profit data, against each other                    net +0.94%  t +4.06  own +2.06%  periods 88  held 73
+  trend template, shares WITHOUT profit data, against each other                 net +0.39%  t +1.35  own +0.92%  periods 96  held 48
+  trend template, all shares, market up                                          net +0.60%  t +2.66  own +1.50%  periods 96  held 115
+  trend template and profit growth under 25%                                     net +0.53%  t +1.48  own +1.66%  periods 83  held 30
+  trend template and profit growth 25% or more, no volume rule                   net +1.22%  t +4.32  own +2.34%  periods 88  held 45
+  profit growth 25% or more alone                                                net +0.17%  t +1.49  own +1.28%  periods 88  held 154
+  C2 against ALL liquid shares                                                   net +1.42%  t +5.10  own +2.33%  periods 88  held 43
+  C2 rule in a falling market (left out by the rule)                             net -0.47%  t -0.56  own +0.82%  periods 26  held 19
+  C2, 2021 on                                                                    net +1.00%  t +3.74  own +2.23%  periods 61  held 56
+
+C2 rule with the second vendor's profits, from 2013-06-01: 338 shares a day with them, 113 liquid shares without
+  C2 rule, second vendor                                                         net +1.01%  t +3.26  own +2.21%  periods 116  held 42
+  C2 rule, second vendor, against ALL liquid shares                              net +1.07%  t +3.11  own +2.21%  periods 116  held 42
+  trend template alone, same shares, market up                                   net +0.85%  t +3.96  own +2.06%  periods 116  held 76
+  C2 rule, second vendor, only shares the first vendor lacks                     net +0.75%  t +1.75  own +1.64%  periods 115  held 14
+
+C2 rule with the second vendor's profits, from 2016-06-01: 412 shares a day with them, 102 liquid shares without
+  C2 rule, second vendor                                                         net +0.94%  t +2.80  own +1.90%  periods 95  held 50
+  C2 rule, second vendor, against ALL liquid shares                              net +0.93%  t +2.75  own +1.90%  periods 95  held 50
+  trend template alone, same shares, market up                                   net +0.61%  t +2.81  own +1.51%  periods 96  held 89
+  C2 rule, second vendor, only shares the first vendor lacks                     net +0.62%  t +1.24  own +0.95%  periods 92  held 15
+
+C2 rule with the second vendor's profits, from 2021-01-01: 585 shares a day with them, 78 liquid shares without
+  C2 rule, second vendor                                                         net +0.80%  t +3.92  own +1.81%  periods 61  held 67
+  C2 rule, second vendor, against ALL liquid shares                              net +0.75%  t +3.98  own +1.81%  periods 61  held 67
+  trend template alone, same shares, market up                                   net +0.84%  t +4.62  own +1.85%  periods 61  held 119
+  C2 rule, second vendor, only shares the first vendor lacks                     net +0.58%  t +1.16  own +0.97%  periods 61  held 17
+  C2 rule, second vendor, 2013-06 to 2016-05 (years the registered test did not use) net +1.07%  t +1.70  own +2.39%  periods 24  held 10

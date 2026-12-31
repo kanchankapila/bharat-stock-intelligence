@@ -14,7 +14,7 @@
   "reason": "Operations log."
  },
  "caveats": [
-  "duration_ms is summed from tracked steps, not wall-clock runtime."
+  "duration_ms was summed from tracked steps until 2026-11-12; since then it is the wall-clock runtime."
  ],
  "columns": {
   "id": {
@@ -53,7 +53,7 @@
    "caveat": null
   },
   "duration_ms": {
-   "meaning": "Duration of tracked steps.",
+   "meaning": "Wall-clock runtime of the run.",
    "unit": "ms",
    "terminology": "duration",
    "reference": null,

@@ -3,55 +3,43 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * AF-20261120-06: screener_appearances is keyed (screener_id, symbol, appeared_date) with no source,
- * and ETnow and MoneyControl issue overlapping screener ids (20 shared on 2026-11-20). An exit UPDATE
- * matched on screener_id alone closes the OTHER provider's open episode for the same symbol.
- * Every writer's exit must name its own source.
+ * AF-20261231-06: four vendor syncs each held a copy of the step that records a stock joining or leaving a list,
+ * and two faults were fixed in one copy and missed in another (AF-20261203-17, AF-20261224-62). There is one step
+ * now, screenerMembership.ts; screenerMembership.test.ts checks the rows it writes. This fails when a copy returns.
+ *
+ * AF-20261120-06: vendors issue overlapping list ids, so every statement of that step must name the source, or it
+ * closes the OTHER vendor's open episode for the same stock.
  */
-const dir = join(__dirname, '..');
-const sites = readdirSync(dir)
-  .filter(f => f.endsWith('.ts'))
-  .flatMap(f => readFileSync(join(dir, f), 'utf8').split('\n')
-    .filter(l => /UPDATE screener_appearances SET exited_date/.test(l))
-    .map(line => ({ f, line })));
-const snapshots = readdirSync(dir)
-  .filter(f => f.endsWith('.ts'))
-  .flatMap(f => readFileSync(join(dir, f), 'utf8').split('\n')
-    .filter(l => /SELECT symbol FROM screener_appearances WHERE/.test(l))
-    .map(line => ({ f, line })));
+const root = join(__dirname, '..');
+const lines = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  .map(f => f.replace(/\\/g, '/'))
+  .filter(f => f.endsWith('.ts') && !f.includes('__tests__/'))
+  .flatMap(file => readFileSync(join(root, file), 'utf8').split('\n').map(line => ({ file, line })));
+const filesWith = (re: RegExp) => lines.filter(l => re.test(l.line)).map(l => l.file);
+const STEP = 'screenerMembership.ts';
 
-describe('screener_appearances exits are scoped to the writing provider (AF-20261120-06)', () => {
-  it('finds the four provider writers (non-vacuity)', () => {
-    expect(sites.map(s => s.f).sort()).toEqual(
-      ['etMarketstatsSync.ts', 'etnowScreenerSync.ts', 'moneycontrolScreener.ts', 'trendlyneScreener.ts']);
+describe('one step records who joined and left a list (AF-20261231-06)', () => {
+  it.each([
+    ['opens an episode', /INSERT\b.*\bINTO screener_appearances\b/],
+    ['closes an episode', /UPDATE screener_appearances SET exited_date/],
+    ['opens a history row', /INSERT\b.*\bINTO screener_history_log\b/],
+    ['closes a history row', /UPDATE screener_history_log SET exit_date/],
+    ['reads the open members', /SELECT symbol FROM screener_appearances WHERE screener_id = \? AND exited_date IS NULL/],
+  ])('only screenerMembership.ts %s', (_what, re) => {
+    expect(filesWith(re)).toEqual([STEP]);
   });
 
-  it.each(sites)('$f closes only its own episodes', ({ line }) => {
-    expect(line).toMatch(/AND source = '[a-z_]+'/);
+  it('each vendor sync calls it once, under its own source', () => {
+    const calls = lines.flatMap(({ file, line }) =>
+      [...line.matchAll(/await recordScreenerMembership\('(\w+)'/g)].map(m => `${file} ${m[1]}`));
+    expect(calls.sort()).toEqual([
+      'etMarketstatsSync.ts et_marketstats', 'etnowScreenerSync.ts etnow',
+      'moneycontrolScreener.ts moneycontrol', 'trendlyneScreener.ts trendlyne']);
   });
 
-  it('finds the four provider snapshots (non-vacuity)', () => {
-    expect(snapshots.map(s => s.f).sort()).toEqual(
-      ['etMarketstatsSync.ts', 'etnowScreenerSync.ts', 'moneycontrolScreener.ts', 'trendlyneScreener.ts']);
-  });
-
-  it.each(snapshots)('$f compares only its own active episodes', ({ line }) => {
-    expect(line).toMatch(/AND source = '[a-z_]+'/);
-  });
-
-  // 2026-12-03: screener_history_log carries `source` but its PK is (symbol, screener_id,
-  // entry_date), and the AF-20261120-06 fix scoped only the sibling screener_appearances exit.
-  const logExits = readdirSync(dir)
-    .filter(f => f.endsWith('.ts'))
-    .flatMap(f => readFileSync(join(dir, f), 'utf8').split('\n')
-      .filter(l => /UPDATE screener_history_log SET exit_date/.test(l))
-      .map(line => ({ f, line })));
-
-  it('finds the two screener_history_log writers (non-vacuity)', () => {
-    expect(logExits.map(s => s.f).sort()).toEqual(['moneycontrolScreener.ts', 'trendlyneScreener.ts']);
-  });
-
-  it.each(logExits)('$f closes only its own screener_history_log episodes', ({ line }) => {
-    expect(line).toMatch(/AND source = '[a-z_]+'/);
+  it('every read and exit in it names the source (AF-20261120-06)', () => {
+    const statements = lines.filter(l => l.file === STEP && /(SELECT symbol FROM|UPDATE) screener_/.test(l.line));
+    expect(statements).toHaveLength(3);
+    for (const { line } of statements) expect(line).toContain('AND source = ?');
   });
 });

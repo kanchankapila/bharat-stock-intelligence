@@ -16,6 +16,7 @@ import { telegramService } from '../telegramService';
 import { registerRepeatableJob } from './registerJob';
 import { dbGet, dbRun } from '../dbAsync';
 import { isTradingHolidayToday } from '../marketStatusService';
+import { CRON } from '../jobSchedules';
 
 export const QUEUE_JOB_DIGEST = 'job-digest';
 export const QUEUE_JOB_DIGEST_MORNING = 'job-digest-morning';
@@ -91,6 +92,15 @@ async function unifiedRankingIsFresh(): Promise<boolean> {
 // the same 14:24 ranking (AF-20261002-01). Sending identical content again carries no information.
 const DIGEST_LAST_SENT_KEY = 'recommendations_digest_last_sent_ranking';
 
+async function shortlistReady(): Promise<boolean> {
+  try {
+    return await (await import('../shortlist')).shortlistIsUpToDate();
+  } catch (e) {
+    console.warn('[QUEUE] recommendations-digest: Shortlist check errored, sending anyway:', (e as Error).message);
+    return true;
+  }
+}
+
 export async function processRecommendationsDigest(job?: { data?: { force?: boolean } }): Promise<DigestJobResult> {
   // 2026-09-22: the 17:10 UTC cron races unified-ranker's own 17:00 UTC slot BY DESIGN —
   // measured completions 17:11 / 17:21 / 17:39 / 17:42, and after a failed attempt the
@@ -124,6 +134,10 @@ export async function processRecommendationsDigest(job?: { data?: { force?: bool
     // surface AF-20260910-03 gave company-profiles-sync.
     return { success: false, failedSteps: [msg] };
   }
+  // The ranking is committed about a minute before the Shortlist made from it. Wait a little for the list; if it does not
+  // come, the message goes out and says the list is old.
+  const listBy = Math.min(giveUpAt, Date.now() + 10 * 60_000);
+  while (!(await shortlistReady()) && Date.now() < listBy) await new Promise((resolve) => setTimeout(resolve, 30_000));
   const ranking = await dbGet<{ g: string | null }>(`SELECT MAX(generated_at)::text AS g FROM unified_recommendations`);
   const rankingKey = ranking?.g ?? null;
   if (rankingKey && !job?.data?.force) {
@@ -269,7 +283,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_JOB_DIGEST,
     jobName: 'job-digest-daily',
-    repeat: { pattern: '20 17 * * *' }, // 10:50 PM IST (17:20 UTC), covers daily post-market jobs
+    repeat: { pattern: CRON['job-digest'] },
     jobId: 'job-digest-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -294,7 +308,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_JOB_DIGEST_MORNING,
     jobName: 'job-digest-morning',
-    repeat: { pattern: '45 2 * * *' }, // 08:15 IST (02:45 UTC)
+    repeat: { pattern: CRON['job-digest-morning'] },
     jobId: 'job-digest-morning-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -311,7 +325,7 @@ export async function registerDigestJobs(connection: any) {
     jobName: 'recommendations-digest-daily',
     // 10:40 PM IST (17:10 UTC), Mon-Fri -- scheduled after unified-ranker
     // ('0 17 * * 1-5' = 22:30 IST) so it reads that day's freshly-built ranking
-    repeat: { pattern: '10 17 * * 1-5' },
+    repeat: { pattern: CRON['recommendations-digest'] },
     jobId: 'recommendations-digest-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -335,7 +349,7 @@ export async function registerDigestJobs(connection: any) {
     connection,
     queueName: QUEUE_MORNING_BRIEF,
     jobName: 'morning-brief-daily',
-    repeat: { pattern: '50 2 * * 1-5' },
+    repeat: { pattern: CRON['morning-brief'] },
     jobId: 'morning-brief-daily-repeatable',
     removeOnComplete: 3,
     removeOnFail: 3,

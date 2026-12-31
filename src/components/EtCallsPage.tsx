@@ -160,7 +160,7 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
             ET Calls
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time Economic Times stock recommendations cross-referenced with master stock inventory
+            Calls published by the Economic Times. This is an outside opinion, not our Shortlist. In our test, buying after a call was published gave no advantage.
           </p>
         </div>
 

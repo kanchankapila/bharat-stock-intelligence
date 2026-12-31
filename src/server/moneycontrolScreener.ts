@@ -2,9 +2,10 @@ import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
 import { getStockMapping, getSymbolFromMcsymbol } from './stockMapping';
 import { mcFetchJson } from './mcApiService';
 import { parseMcScannerDetailResponse } from './contracts/marketFeeds';
-import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
+import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
+import { recordScreenerMembership } from './screenerMembership';
 import fs from 'fs';
 import path from 'path';
 import { isIntradayScreener } from './trendlyneScreener';
@@ -275,13 +276,6 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       const stocks = response.data.list?.scannerDetails || [];
       console.log(`✅ Fetched ${stocks.length} stocks for MC: ${screenerName}`);
 
-      // Snapshot previous active symbols BEFORE delete
-      const prevSymbols = new Set<string>(
-        (await dbAll<{ symbol: string }>(`SELECT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = 'moneycontrol'`,
-          [config.scanId]))
-          .map(r => r.symbol).filter(Boolean)
-      );
-
       const STOCK_COLS = 7;
       const buildStockUpsertSql = (n: number) => `
         INSERT INTO moneycontrol_screener_stocks (scan_id, mcsymbol, stock_name, symbol, first_seen, last_seen, observed_session)
@@ -334,34 +328,7 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       await dbRun(`UPDATE screener_master SET last_updated = ?, stocks_synced_at = ? WHERE scan_id = ? AND source = 'MoneyControl'`,
         [today, today, config.scanId]);
 
-      // Diff patch
-      const entered = Array.from(currentSymbols).filter(s => !prevSymbols.has(s));
-      const exited  = Array.from(prevSymbols).filter(s => !currentSymbols.has(s));
-
-      if (entered.length > 0) {
-        // appeared_at records WHEN the sync saw it -- appeared_date is date-only and is the
-        // dedup key, so it cannot carry a time. See the migration for why this is separate.
-        const appearedAt = new Date().toISOString();
-        // Literals stay in the SQL: screenerAppearedAt.test.ts pins the source literal on
-        // the screener_appearances INSERT line. Counts below are bind params per row.
-        const buildAppSql = (n: number) =>
-          `INSERT OR IGNORE INTO screener_appearances (screener_id, source, symbol, appeared_date, appeared_at) VALUES ${rowGroupsWith(n, "(?, 'moneycontrol', ?, ?, ?)")}`;
-        const buildLogSql = (n: number) =>
-          `INSERT OR IGNORE INTO screener_history_log (symbol, screener_id, entry_date, source) VALUES ${rowGroupsWith(n, "(?, ?, ?, 'moneycontrol')")}`;
-        await dbTransaction(async (tx) => {
-          await bulkUpsert(tx, entered.map(s => [config.scanId, s, today, appearedAt]), 4, buildAppSql);
-          await bulkUpsert(tx, entered.map(s => [s, config.scanId, today]), 3, buildLogSql);
-        });
-      }
-      if (exited.length > 0) {
-        // One transaction, for the reason given in trendlyneScreener.ts (AF-20261224-62).
-        await dbTransaction(async (tx) => {
-          await tx.run(`UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'moneycontrol'`,
-            [today, config.scanId, ...exited]);
-          await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exit_date IS NULL AND source = 'moneycontrol'`,
-            [today, config.scanId, ...exited]);
-        });
-      }
+      await recordScreenerMembership('moneycontrol', config.scanId, currentSymbols);
     }
 
     // Small delay to avoid rate limits

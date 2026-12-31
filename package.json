@@ -8,8 +8,8 @@
   },
   "overrides": {
     "follow-redirects": "^1.16.2",
-    "glob": "^14.0.3",
-    "js-yaml": "^4.3.1",
+    "glob": "^15.0.5",
+    "js-yaml": "^4.3.3",
     "minimatch": "^11.0.4",
     "protobufjs": "^7.6.6",
     "rimraf": "^6.1.4",
@@ -108,7 +108,7 @@
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
     "write-excel-file": "^4.1.1",
-    "ws": "^8.18.0",
+    "ws": "^8.23.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
