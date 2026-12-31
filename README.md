@@ -276,8 +276,8 @@ Starts both Express tRPC server (port 3000) and Vite dev server.
 | Route | Page |
 |---|---|
 | `/dashboard` | Live market overview, indices, global markets |
-| `/trade-cockpit` | Trade Decision Cockpit — signal confluence, entry/target/SL |
-| `/top-rated` | Top-rated stocks by AI composite score |
+| `/alpha` | The Shortlist of at most 10 stocks, then every ranked plan |
+| `/signal-report-card` | Track Record: how each list did against random stocks |
 | `/indices` | Nifty 50, Bank Nifty, Sensex detail pages |
 | `/market-map` | Sector heatmap |
 | `/screener` | NSE stock screener + discovery |
@@ -288,10 +288,9 @@ Starts both Express tRPC server (port 3000) and Vite dev server.
 | `/backtest` | Backtesting strategies |
 | `/portfolio` | Portfolio analytics |
 | `/watchlist` | Personal watchlist |
-| `/signals` | Signal history and accuracy metrics |
+| `/signals` | Technical scan: today's indicator signals |
 | `/sentiment` | News sentiment, sector sentiment |
 | `/economics` | Global macro indicators |
-| `/strategy` | Strategy builder |
 | `/monitor` | System Monitor — pipeline script status + manual triggers |
 | `/todo` | Task list |
 

@@ -7,14 +7,12 @@ import { DataHealthChip } from './DataHealthChip';
 import { MetricTile } from './MetricTile';
 import { DataTable, type Column } from './DataTable';
 import { ModelRocPanel } from './ModelRocPanel';
-import { LiveHitRates } from './LiveHitRates';
 import { ScreenerSurfacingSignalsPanel } from './ScreenerSurfacingSignalsPanel';
 import { percent } from '../lib/intelligenceDisplay';
 
 const TABS: TabItem[] = [
   { id: 'status', label: 'Scoring Status' },
   { id: 'roc', label: 'ROC Diagnostics' },
-  { id: 'hits', label: 'Live Hit Rates' },
   { id: 'surfacing', label: 'Surfacing Monitor' },
   { id: 'dl', label: 'DL Performance' },
 ];
@@ -118,7 +116,6 @@ export default function ModelStudioPage() {
       <section role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} className="bsi-intel-panel min-w-0">
         {tab === 'status' && <ScoringStatus />}
         {tab === 'roc' && <ModelRocPanel />}
-        {tab === 'hits' && <LiveHitRates />}
         {tab === 'surfacing' && <ScreenerSurfacingSignalsPanel />}
         {tab === 'dl' && <DlPerformance />}
       </section>

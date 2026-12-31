@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import { PageFallback } from './PageFallback';
 import { TermText } from './TermText';
@@ -12,7 +13,7 @@ function StudyBanner() {
   return (
     <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-[12.5px] text-amber-200 leading-relaxed">
       This page lists daily swing setups on the latest stored bar. <b>None is a recommendation.</b> The historical
-      studies below are LOCAL-PANEL results on today's surviving active symbols, not Windows production qualification.
+      studies are LOCAL-PANEL results on today's surviving active symbols, not Windows production qualification.
       Their next-day entry, costs and benchmark differ from simply observing a setup. Treat it as a chart description,
       not a reason to trade; the adjustment basis of stored prices is not certified by this page.
     </div>
@@ -66,16 +67,13 @@ function ScanTable({ onSelectStock, verdictOf }: {
   );
 }
 
-export function SwingLabPage({ onSelectStock }: { onSelectStock?: (s: string) => void }) {
+/** Past-price tests of chart setups, shown on the Track Record page. */
+export function SetupStudies() {
   const v = trpc.getResearchVerdicts.useQuery(undefined, { staleTime: 60 * 60_000 });
-  const verdictOf = useMemo(() => new Map((v.data?.swing?.rows ?? []).map(r => [r.setup, r])), [v.data]);
   const swing = v.data?.swing;
   const pyne = v.data?.pyne;
   return (
-    <div className="space-y-8 text-slate-300">
-      <StudyBanner />
-      <ScanTable onSelectStock={onSelectStock} verdictOf={verdictOf} />
-
+    <div className="space-y-6 text-slate-300">
       <section>
         <h3 className="text-[12.5px] text-slate-400 mb-2 sentence">Measured result per setup (pre-registered, h = 10 days)</h3>
         {v.isError ? <p className="text-xs text-rose-400">Study could not be loaded: {v.error.message}</p>
@@ -128,6 +126,19 @@ export function SwingLabPage({ onSelectStock }: { onSelectStock?: (s: string) =>
             </div>
           </div>)}
       </section>
+    </div>
+  );
+}
+
+export function SwingLabPage({ onSelectStock }: { onSelectStock?: (s: string) => void }) {
+  const v = trpc.getResearchVerdicts.useQuery(undefined, { staleTime: 60 * 60_000 });
+  const verdictOf = useMemo(() => new Map((v.data?.swing?.rows ?? []).map(r => [r.setup, r])), [v.data]);
+  return (
+    <div className="space-y-8 text-slate-300">
+      <StudyBanner />
+      <ScanTable onSelectStock={onSelectStock} verdictOf={verdictOf} />
+
+      <p className="text-[12.5px] text-slate-400">How each setup did on past prices is on the <Link to="/signal-report-card" className="text-indigo-400 hover:underline">Track Record</Link> page.</p>
     </div>
   );
 }
