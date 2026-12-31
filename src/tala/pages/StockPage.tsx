@@ -5,6 +5,7 @@ import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { DASH, ago, frac, n0, num, parseJson, pct, price, prob, rupees, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { debtToEquityRatio } from '../../lib/format';
+import { headlinePrice } from '../lib/headlinePrice';
 import {
   buildTradePlan,
   classifyAction,
@@ -193,8 +194,8 @@ function Header({
 }) {
   const action = classifyAction(pick?.classification);
   const tone = convictionTone(pick?.conviction_level);
-  const ltp = num(pick?.livePrice) ?? num(pick?.cmp);
-  const chg = num(pick?.changePercent) ?? num(pick?.change_pct);
+  const { data: quote } = trpc.getLiveStockQuote.useQuery({ symbol: sym }, { refetchInterval: 30_000, retry: false });
+  const { label, price: ltp, change: chg } = headlinePrice(quote, pick);
 
   return (
     <Panel dense>
@@ -231,7 +232,7 @@ function Header({
 
         <div className="ml-auto flex flex-wrap items-end gap-x-6 gap-y-2">
           <div>
-            <div className="text-[9px] tracking-[0.16em] text-mark-4 uppercase">LTP</div>
+            <div className="text-[9px] tracking-[0.16em] text-mark-4 uppercase">{label}</div>
             <div className="tnum font-mono text-[24px] leading-none font-bold text-mark">{price(ltp)}</div>
             <div className={cn('tnum font-mono text-[11px]', (chg ?? 0) >= 0 ? 'text-up' : 'text-down')}>{pct(chg)}</div>
           </div>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error plain .mjs module
-import { planDeploy, isNoop } from '../deployPlan.mjs';
+import { planDeploy, isNoop, unknownArgs } from '../deployPlan.mjs';
 
 describe('planDeploy', () => {
   it('restarts bharat-server for server .ts but not for tests or docs', () => {
@@ -41,5 +41,14 @@ describe('planDeploy', () => {
   it('normalizes Windows separators and flags ecosystem changes', () => {
     expect(planDeploy(['src\\server\\queues.ts']).restart).toEqual(['bharat-server']);
     expect(planDeploy(['ecosystem.config.cjs']).ecosystemReload).toBe(true);
+  });
+});
+
+describe('unknownArgs', () => {
+  it('names every option the deploy script does not know, so --help never starts a deployment', () => {
+    expect(unknownArgs(['--help'])).toEqual(['--help']);
+    expect(unknownArgs(['--dry-run', '--dryrun', 'x'])).toEqual(['--dryrun', 'x']);
+    expect(unknownArgs(['--pull', '--force', '--dry-run'])).toEqual([]);
+    expect(unknownArgs([])).toEqual([]);
   });
 });
