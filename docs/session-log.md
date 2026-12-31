@@ -13693,12 +13693,6 @@ any stock's misses look like (88% lag their sector, ours 88%). While testing, an
 The owner then asked whether our data is sound. Closes since 1 September match NSE. Fixed: blank sectors in ranking history (AF-20261230-22) and block deals copied onto later days
 (AF-20261230-23, 6,257 old rows wait for the owner). The multi-day summaries hide traded value for calls from 2026-12-28, because the frozen test AF-20261225-02 is about exactly that.
 
-## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
-
-Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
-frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
-Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
-
 ## 2026-12-30 (Claude) - Vendor data live, two repairs, open sessions closed (AF-20261229-12, -14, -16, -17, AF-20261230-40..-42)
 
 The owner asked for all open sessions to be answered, merged and closed. PRs 283, 285, 293, 294 and 296 went through one combined pull request (295), so CI ran once. The merge check compared every ledger row
@@ -13706,6 +13700,12 @@ with main and with each branch: PR 294 had silently dropped AF-20261229-08 in an
 Fund holdings: a rule on our own columns also catches real increases, so each suspect was put to the vendor, whose own total for the tripled stocks exceeds 100%. 3,425 rows of 86 stocks blanked from the first bad
 session; the earlier repair began three weeks later and the nightly fill copied the older bad values forward again. On an expiry day the option step now reads the next contract.
 The correction of 23,762 old earnings-surprise rows waits for the nightly backup. Trap: a script that ignores unknown options runs when you ask it for help; read it first.
+
+## 2026-12-30 (Claude) - five avoid rules as one filter on published Buys (AF-20261230-24)
+
+Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped Buys did 0.62% worse in 5 sessions (t 1.89), all of it in the second half of the period, and skipping them lifts the average Buy by 0.03%. A forward test is
+frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
+Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
 
 ## 2026-12-31 (Claude) - Leftovers of the sessions stopped by the usage limit (AF-20261229-14, -17, -19, AF-20261226-33, AF-20261230-23)
 
