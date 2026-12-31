@@ -17,6 +17,8 @@ EVENT_CLOCKS = ("days_to_next_results", "earnings_shocker_flag",
 NEWS = ("news_sentiment_score",)
 # AF-20261230-23: a block deal happens on one day. In December 1,906 of 1,932 stored values were copies of an old one.
 DEALS = ("block_deal_net_qty", "block_deal_value_cr")
+# AF-20261231-12: a one-day change. About 197 of 218 stocks held the previous session's value.
+OPTION_CHANGE = ("oi_net_change_pct",)
 
 
 def test_event_clock_columns_are_never_fill_candidates(pg_conn):
@@ -32,16 +34,17 @@ def test_event_clock_columns_are_never_fill_candidates(pg_conn):
             news_sentiment_score DOUBLE PRECISION,
             block_deal_net_qty BIGINT,
             block_deal_value_cr REAL,
+            oi_net_change_pct DOUBLE PRECISION,
             some_fundamental DOUBLE PRECISION
         )
     """)
     for sym in ("AAA", "BBB", "CCC", "DDD"):
-        conn.execute("INSERT INTO technical_signals VALUES (?, '2026-10-06', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", (sym,))
+        conn.execute("INSERT INTO technical_signals VALUES (?, '2026-10-06', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", (sym,))
     conn.commit()
 
     cols = densify.sparse_columns(conn, "2026-10-06")
 
     assert "some_fundamental" in cols, "control: an ordinary sparse column must still be fill-eligible"
-    for c in EVENT_CLOCKS + NEWS + DEALS:
+    for c in EVENT_CLOCKS + NEWS + DEALS + OPTION_CHANGE:
         assert c not in cols, f"{c} is a point-in-time reading and must never be forward-filled"
     assert not densify.CARRY & densify.NEVER_FILL

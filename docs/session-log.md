@@ -13803,3 +13803,11 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - The step was copied in four syncs; it is now `screenerMembership.ts`. Same rows as before: one test runs the four real syncs on the test database and passed on the old copies first. Needs a restart of `bharat-server`.
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
+
+## 2027-01-01 (Claude) - options and news steps run after their data (AF-20261231-12, AF-20261231-13)
+
+- In `ml-daily-ops` the option change, the sector ratio and the news count were each worked out minutes before their data was stored. The steps are moved, and `jobStepOrder.test.ts` has no known faults left.
+- Late September to December, the 20 stocks fetched early had right option changes; about 200 others held an old value copied forward. The order alone would not have fixed that: a filled-forward one-day change is wrong by definition, so the column is no longer filled.
+- The formula was wrong too: it compared two contracts on roll days and spanned missed sessions. Both are blank now.
+- Order of release matters: restart first, then the repair. The old fill step would refill the blanks the same night.
+- The live model gives the option change no weight, so ranks do not move. This repairs data; it is not an accuracy gain.
