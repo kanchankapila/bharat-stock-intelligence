@@ -352,6 +352,8 @@ def reset_throwaway_schema(cur, schema: str) -> None:
     sequence is restarted on its own, since a test that inserted then deleted leaves an empty
     table this skips, and the contract here has always been RESTART IDENTITY on everything.
     """
+    # A test that leaves its connection open holds a lock; without a limit the next test waits for ever (AF-20261228-09).
+    cur.execute("SET lock_timeout = '60s'")
     cur.execute(
         "SELECT format('%%I.%%I', schemaname, tablename) FROM pg_tables WHERE schemaname = %s",
         (schema,),

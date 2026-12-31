@@ -1,7 +1,7 @@
 # Score logic test: pre-registration (written 2026-12-31, before any return was read)
 
 Owner approved: scope (confluence and technical first), test before changing, price parts rebuilt from daily prices, one corrected
-version, technical with and without, top 50 after 0.50%, 5 and 10 sessions, and the two bars below. Ledger: AF-20261231-14.
+version, technical with and without, top 50 after 0.50%, 5 and 10 sessions, and the two bars below. Ledger: AF-20261231-16 (first numbered -14; `main` had taken that ID).
 Code: `research/out/score-logic-20261231/`. No live score changes in this pass.
 
 ## Arms (three, no others)
@@ -88,3 +88,23 @@ owner's decision.
   every year, is never missing, and gives the same up/not-up answer.
 - Control gate, stated before the controls are run: the planted effect counts as found if `FIXED - CURRENT` has t 2 or more at both 5
   and 10 sessions; shuffled returns must give t within 2 of zero for both differences. Otherwise the real run is not made.
+
+## Result (2027-01-01, one run, under the amendment): the fixes do NOT meet the bar. Live score unchanged.
+
+Controls first: planted 1% found (`FIXED - CURRENT` t 10.39 and 3.28); shuffled returns within 2 (t -0.02, +0.68, -1.74, +1.42).
+
+Deciding, top 50 after 0.50%, per period. 2011-10-04 to 2026-12-11 (5 sessions), to 2026-11-27 (10).
+
+| | 5 sessions, 751 periods | 10 sessions, 375 periods |
+|---|---|---|
+| `FIXED - CURRENT` (needed 0 or more at both) | **-0.003% (t -0.19)**, fails | +0.020% (t +0.71), passes |
+| `NO_TECH - CURRENT` (reported only) | -0.031% (t -1.12) | +0.012% (t +0.22) |
+| net: CURRENT / FIXED / average liquid share | -0.355 / -0.358 / -0.405% | +0.138 / +0.158 / -0.047% |
+| excess t: CURRENT / FIXED | 1.05 / 1.01 | 1.91 / 2.19 |
+| turnover: CURRENT / FIXED | 0.57 / 0.58 | 0.63 / 0.63 |
+
+Not deciding: top 10 `FIXED - CURRENT` +0.045% (t 0.97) and +0.050% (t 0.54). Halves (top 50) 2011-2018 -0.011% and +0.054%,
+2019-2026 +0.005% and -0.010%. Stored regime labels from 2023-11: -0.011% (t -0.34) and +0.020% (t 0.32).
+
+**Reading (judgement):** neither version is measurably different from the other. The miss at 5 sessions is tiny, and the bar is
+not moved for it. The excess figures are for a rebuilt score (no fundamentals, one regime's weights), not for the live ranking.

@@ -4,7 +4,7 @@
  "grain": "(screener_id, symbol, appeared_date) per source: one membership episode per stock per screener per start day",
  "category": "screener",
  "status": "live",
- "producers": ["src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts", "src/server/etMarketstatsSync.ts", "src/server/etnowScreenerSync.ts", "src/server/screener_performance.py"],
+ "producers": ["src/server/screenerMembership.ts", "src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts", "src/server/etMarketstatsSync.ts", "src/server/etnowScreenerSync.ts", "src/server/screener_performance.py"],
  "source": "Trendlyne / MoneyControl / ET Marketstats / ETnow screener result lists (membership); forward returns derived from stock_ohlcv and NIFTY closes",
  "training_use": "caution",
  "scoring": {"verdict": "already_used", "reason": "Membership episodes feed screener_performance (Bayesian screener scores), event_triggers.py and the screener membership replay; the ranker's screener features are built from current *_screener_stocks membership and screener_membership_snapshot, so this table is the historical twin rather than a direct ranker input. The return_* columns are labels."},

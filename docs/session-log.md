@@ -13707,6 +13707,11 @@ Registered and pushed first, then run once on past Buys: LOW-DATA. The skipped B
 frozen from 2026-12-31 to about January 2028 (`research/out/avoid-filter-20261230/run.py --forward`, counts only until then). `measurement.md` had -0.28% (t -7.85) against "no results in 20 sessions"; that figure is for all stocks up 3 points or more, corrected.
 Lesson: count what a filter removes first. The share removed times the gap is the most it can add, and here that was known to be under 0.1% before any return was read.
 
+## 2026-12-31 (Claude) - Leftovers of the sessions stopped by the usage limit (AF-20261229-14, -17, -19, AF-20261226-33, AF-20261230-23)
+
+Six sessions stopped before they could report. Their overnight checks were read and five findings closed. Two approved corrections ran on the backup of 30 December: index P/E history and old earnings surprises.
+Trap: a session's open question can be out of date. Check production before asking the owner again: the block-deal repair was asked for here after another session had done it.
+
 ## 2026-12-31 (Claude) - review decisions: untuned weekly training, no exit-policy training, frozen model test (AF-20261230-27, -33, -35)
 
 The owner left three open choices to me. (1) The weekly ensemble training no longer tunes: the tuned settings never reached the saved model, so tuning only made `test_auc` describe another model.
@@ -13742,6 +13747,13 @@ Over the 23 sessions from 2026-11-30, a fresh top 10 without same-day calls chan
 **Build notes.** Rebuild the list and its record each night from published plans, as `plan_ledger.py` does (`build_positions`, `random_picks`); no new table. Its protocol is frozen, so reuse its functions and do not edit it.
 `unified_recommendations_history` has no `timeframe` column; `unified_recommendations` has it (95 sessions on 2026-12-31). The browser's "New BUY signal" pop-up was not discussed; it is AF-20261231-02.
 Rejected: a fresh top 10 every day (too many changes to follow), no list at all, and filling empty places with weaker names.
+
+## 2026-12-31 (Claude) - same-day exits are settled in the evening; no second source for the 16:00 bars (AF-20261228-09)
+
+Decided with the owner. "Sold at the end of the day" means the last trade, or the auction price where the stock has a closing auction. It is a price that could be had, and past grades already use it, so they stay comparable. Rejected: the last normal trade before 15:30 for every stock, which would mean grading the past again.
+**Rejected, do not propose again without a reader that needs it:** taking the 16:00 bars from Upstox. The bars are wrong for 451 of 780 stocks without an auction, but the evening check replaces them at about 19:30, before every grader, and nothing shown or scored reads them earlier.
+Trap: judge a last 15-minute bar against the last trade, never against the official close. For a stock without an auction the official close averages the last half hour, and MoneyControl and Yahoo both hand out that average as if it were a trade.
+GitHub's Python tests hung on this pull request twice: a new test replaced the connection's close() and the clean-up ran before it was put back, so an open connection kept its lock and the next database test waited for ever. Fixed in the test; `reset_throwaway_schema` now gives up after 60 s, so the next such mistake is an error with a name.
 
 ## 2026-12-31 (Claude) - architecture review: what gets rebuilt and what does not (AF-20261231-01, -02, -04, -05, -06)
 
@@ -13786,8 +13798,15 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - The trend template and CAN SLIM passed as registered. Checked afterwards: one lead, momentum; CMOTS profits cover today's served universe, so a test on them needs a second source.
 - Corrected: the dictionary said the futures history starts in 2024; it starts in 2021. No score, label, page or job changed.
 
-## 2026-12-31 - Score logic test: decisions (AF-20261231-14)
+## 2026-12-31 (Claude) - one step records who joined and left a vendor list (AF-20261231-06)
+
+- The step was copied in four syncs; it is now `screenerMembership.ts`. Same rows as before: one test runs the four real syncs on the test database and passed on the old copies first. Needs a restart of `bharat-server`.
+- Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
+- Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
+
+## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
 
 - Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
 - Bars: fixes must do at least as well at 5 and 10 sessions; removing technical needs t 2 or more at both, because it has helped before (AF-20261026-50).
-- Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). No return read; a change to the rule waits on the owner.
+- Rebuild check: confluence passed (rank correlation 0.93 to 0.99), technical failed (overlap 0.37 against 0.50). Owner approved running anyway (2027-01-01), before any return was read.
+- Result: corrected minus current -0.003% at 5 sessions (t -0.19), +0.020% at 10 (t 0.71). Bar not met; live score unchanged.

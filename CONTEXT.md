@@ -47,7 +47,8 @@ over this summary):
   re-scans the last completed session. Rows are dated by the bar they were computed from
   (`resolveScanDate`), never the wall clock (AF-20261112-01).
 - **16:00** `stock-refresh` (`refresh-all-daily`) writes the day's EOD bar (Yahoo); **16:40**
-  `ohlcv-official-close` replaces those closes with NSE's official ones (AF-20261228-09); **16:55** `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time).
+  `ohlcv-official-close` replaces those closes with NSE's official ones (AF-20261228-09); **16:55** `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time);
+  same-day exits stay provisional until `intraday_day_check.py` settles them on the checked bars at about 19:30.
 - **18:50 `ml-daily-ops` (the core run):** everything a score, a model or the ranking reads: pattern scan on the day's final bar, then the full technical grid
   (recomputes any same-date row built on an older bar), enrichers, 19:48 bhavcopy reconcile, ~21:30 ML
   scoring, high-flyer retrospective + Signal Accuracy digest.
