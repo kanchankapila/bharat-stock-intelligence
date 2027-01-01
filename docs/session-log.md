@@ -13912,3 +13912,13 @@ Approved by the owner. The live folder moved to `59fdcb85` and `bharat-server` r
 
 Read back on the live pages: the home page, Alpha and Best Picks show the same ten in the same order with no page error; TCS dividend yield reads 2.62% + 1.83% special on both stock pages; the stock page shows one rating; "Accounts checklist (of 8)" is shown.
 `chatbot` stays stopped, as the owner chose, so its new prompt applies when it is next started. Still to be seen in tonight's run: no strategist message, and the index return in the audit report (AF-20270101-03, -04). Found on the way: TradeBrains refuses our server with a bot check on its stock pages (AF-20270101-09).
+
+## 2027-01-01 (Claude) - futures position limit test: no effect over a week (AF-20270101-07)
+
+One question round with the owner, yes to all three:
+
+- **Test the futures position limit first.** Done: rules pushed before any return was read, run once, all three tests FAIL (`docs/audits/2027-01-01-position-limit.md`). Nothing in the app changes.
+- **Close the Nifty 500 joining idea as a lead.** AF-20261230-21 was already closed on those terms, so nothing was edited.
+- **The owner records their own real trades from the next one.** `trade_journal.py` holds one trade date and grades open to close of that day, so a trade held for days can be written down but is not graded. Extending it was not agreed and is not built.
+
+Left alone: "wait a day before buying a newly banned share" showed up only in a reference line. It is a new idea and no test was started.

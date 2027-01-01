@@ -93,7 +93,7 @@ and the overnight part is gone before the next open. **An F&O change describes t
 |---|---|---|
 | Option volume per share since 2021 | option against share volume, the best-known untested option signal | yes: the NSE files our option history was built from carry it, and we kept only the put/call ratio of it; needs a re-download |
 | Profits as first filed, 2021 to September 2025 | every results-based test, on figures as the market saw them, dead companies included | yes: we hold about 71,000 filing links from before October 2025, and only later filings are read; four of four old links tried still open. It would not rescue the C2 profit rule, which has added nothing since 2021 |
-| F&O ban list before 2026-11-20 | what happens when a share enters or leaves the ban | to be checked |
+| F&O ban list before 2026-11-20 | what happens when a share enters or leaves the ban | NSE has it from October 2010; tested 2027-01-01, nothing over 5 sessions (AF-20270101-07) |
 | Balance sheets by year, as first published | Piotroski and magic formula | not worth it (AF-20261230-26) |
 
 ## Limits
