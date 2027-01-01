@@ -1,0 +1,16 @@
+raw exchange opens: own return -2.44% an event against -2.47% used; 4 of 97 events differ by more than 0.1:
+         s       m   own     rawown
+BAJAJFINSV 2012-09   9.1   9.600000
+ TATAPOWER 2014-03   7.5   6.900000
+   KTKBANK 2016-10 -20.4 -20.200001
+   OLAELEC 2026-10  -2.2  -1.400000
+as registered                                               97 ev  66 mo  -4.01% t -3.41 | per event -3.32%, middle -4.10%
+without those events                                        93 ev  63 mo  -4.08% t -3.33 | per event -3.33%, middle -4.10%
+without the 5 worst events                                  92 ev  64 mo  -2.96% t -2.60 | per event -2.36%, middle -3.57%
+without the 5 best events                                   92 ev  65 mo  -5.13% t -5.99 | per event -5.11%, middle -5.02%
+first event of a company only                               87 ev  61 mo  -3.71% t -2.70 | per event -3.36%, middle -4.62%
+to 2019, before rights were traded on the exchange          25 ev  20 mo  -2.64% t -2.52 | per event -2.73%, middle -2.41%
+from 2020                                                   72 ev  46 mo  -4.61% t -2.84 | per event -3.52%, middle -5.26%
+from 2024                                                   49 ev  29 mo  -3.50% t -1.52 | per event -1.97%, middle -4.62%
+half-years instead of months: 27, -3.54% t -3.71, below zero 74%
+years with a fall: 14 of 16

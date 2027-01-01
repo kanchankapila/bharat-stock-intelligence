@@ -1220,3 +1220,7 @@ Trap: a job that skips itself on purpose records nothing, so the digest calls it
 ## 2027-01-02 (Claude) - sector seasonality (AF-20270102-04)
 
 Both tests fail; do not rerun. Useful method: a fake calendar (month numbers dealt at random inside each year) removes only the season and keeps every other habit of a sector. Run the controls on the net rule, not only gross, and dry-run the final report on a fake calendar before committing the rules.
+
+## 2027-01-02 (Claude) - F&O additions and rights issues (AF-20270102-05)
+
+Joins fail, ex-rights passes as an avoid rule; do not rerun. Traps: match similar stocks on the evening BEFORE an ex-rights date (the previous close is raw that day), run the whole report on stand-in stocks before committing the rules, and drop an idea whose sample cannot prove a likely effect without reading its returns.

@@ -13961,3 +13961,9 @@ Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied
 Owner asked whether seasonality can name this month's sectors and stocks. Stocks had already failed (AF-20261221-03); sectors had never been tested, so the owner allowed one test in the January pause.
 Rules pushed first (3abb063e), run once: holding the sectors or industries that did best in the same month of earlier years loses 0.37% and 0.45% a month after costs and is about zero before them. Result and the January table: `docs/audits/2027-01-02-sector-seasonality.md`.
 Nothing in the app, the scores or stored data changed.
+
+## 2027-01-02 (Claude) - edge articles read; F&O additions and rights issues tested (AF-20270102-05)
+
+Owner asked whether two web articles show how to find an edge, then allowed the F&O additions test and anything else worth testing. Neither article supplies an edge; slicing a trade journal finds false ones.
+Joining the F&O list: no proven effect. Going ex-rights: 4.0% worse than similar shares over the next 20 sessions, a pass as an avoid rule. Result, checks and limits: `docs/audits/2027-01-02-fno-additions-and-rights.md`.
+Nothing in the app, the scores or stored data changed. Waiting for the owner: a forward test, or a caution on Buys.
