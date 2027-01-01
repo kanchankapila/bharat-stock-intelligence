@@ -17,7 +17,6 @@ import { StockTagRow } from './StockTagRow';
 import { StockSummary } from './StockSummary';
 import { AddToPortfolioButton } from './AddToPortfolioButton';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
-import { plainRating } from '../lib/shortlist';
 
 type TabId = 'overview' | 'technicals' | 'fundamentals' | 'ownership' | 'fno' | 'earnings' | 'news';
 
@@ -143,7 +142,7 @@ const SectorRotationBadge: React.FC<{ sector?: string | null }> = ({ sector }) =
 };
 
 // ─── Overview tab: unified score + reasoning (the "why", not shown anywhere else today) ──
-const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ symbol, sector }) => {
+export const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ symbol, sector }) => {
   const { data: scoreDetail } = trpc.getStockScoreDetail.useQuery({ symbol, timeframe: 'long_term' });
   const { data: quote } = trpc.getLiveStockQuote.useQuery({ symbol }, { enabled: !!symbol, retry: false });
   const score = scoreDetail?.score;
@@ -160,27 +159,8 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <Card title="Screener/news input score" icon={LayoutGrid} className="lg:col-span-1">
-        <div className="flex flex-col items-center py-2">
-          <span className={cn(
-            'text-4xl font-bold font-mono',
-            (score?.score ?? 0) >= 66 ? 'text-emerald-400' : (score?.score ?? 0) <= 34 ? 'text-rose-400' : 'text-amber-400'
-          )}>
-            {score?.score != null ? Math.round(score.score) : '—'}
-          </span>
-          <span className="text-[12px] text-slate-500 mt-1 sentence">
-            {plainRating(score?.classification) ?? 'No score yet'}
-          </span>
-          <span className="text-[12px] text-slate-500 mt-1 text-center">stock_scores, long-term; an input to the ranker, not the canonical rank. A rank, not a probability.</span>
-          {score?.confidence != null && (
-            // confidence is already a 5-95 integer (scoring_engine.py caps it there directly),
-            // not a 0-1 fraction. This is stock_scores' OWN calibrated confidence, which is a
-            // different field from unified_recommendations.unified_score -- TopRatedStocks.tsx
-            // used to render that score as a confidence % and stopped (AF-20260917-10), so do
-            // not restore a cross-reference to it as if the two were the same quantity.
-            <span className="text-[12px] text-slate-600 mt-0.5" title="A 5-95 heuristic cap from scoring_engine.py, not a probability or a measured hit rate">score certainty (heuristic) {Math.round(score.confidence)}/100</span>
-          )}
-        </div>
+      <Card title="Screener and news inputs" icon={LayoutGrid} className="lg:col-span-1">
+        <p className="text-[12px] text-slate-500">Each is an input to the ranker. The stock’s rating is at the top of the page.</p>
         {factors && (
           <div className="mt-3 space-y-2 border-t border-slate-800/60 pt-3">
             {(['technical', 'fundamental', 'momentum', 'valuation', 'delivery', 'news'] as const)
@@ -433,7 +413,7 @@ export function fundamentalRows(f: any): Record<'valuation' | 'profitability' | 
     valuation: [['Market Cap (Cr)', times(f?.market_cap, 1e-7)], ['P/E', f?.trailing_pe], ['P/B', f?.price_to_book],
       ['Earnings Yield %', f?.earnings_yield]],
     profitability: [['ROE %', times(f?.return_on_equity, 100)], ['Operating Margin %', times(f?.operating_margins, 100)],
-      ['Piotroski F-Score', f?.piotroski_f_score]],
+      ['Accounts checklist (of 8)', f?.piotroski_f_score]],
     growth: [['Revenue Growth %', times(f?.revenue_growth, 100)], ['Earnings Growth %', times(f?.earnings_growth, 100)]],
     leverage: [['Debt/Equity', debtToEquityRatio(f?.debt_to_equity)]],
   };
@@ -486,7 +466,7 @@ const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
           <MetricCategoryCard
             title="Profitability"
             rows={rows.profitability}
-            flagBad={(label, v) => label === 'Piotroski F-Score' && Number(v) < 4}
+            flagBad={(label, v) => label === 'Accounts checklist (of 8)' && Number(v) < 4}
           />
           <MetricCategoryCard
             title="Growth"

@@ -196,8 +196,8 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
               <div className="grid grid-cols-4 gap-2 border-t border-ink/[0.08] pt-3 mt-4">
                 {[
                   { label: 'Momentum', val: quantScore?.rank_momentum, suffix: '%' },
-                  { label: 'Value', val: quantScore?.rank_value, suffix: '%' },
-                  { label: 'Quality', val: quantScore?.rank_quality, suffix: '%' },
+                  { label: 'Business & P/E', val: quantScore?.rank_value, suffix: '%' },
+                  { label: 'Price record', val: quantScore?.rank_quality, suffix: '%' },
                   { label: 'Confluence', val: quantScore?.confluence_rank, suffix: '%' }
                 ].map((item, idx) => (
                   <div key={idx} className="text-center">
@@ -219,7 +219,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-400"><TermText>Piotroski F-Score</TermText></span>
+                    <span className="font-semibold text-slate-400"><TermText>Accounts checklist</TermText></span>
                     <span className={cn(
                       "font-bold tabular-nums px-2 py-0.5 rounded",
                       quantScore?.piotroski_f_score == null ? "bg-slate-700/30 text-slate-500" :
@@ -227,7 +227,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                       quantScore.piotroski_f_score >= 5 ? "bg-amber-500/10 text-amber-400" :
                       "bg-rose-500/10 text-rose-400"
                     )}>
-                      {quantScore?.piotroski_f_score ?? '—'} / 9
+                      {quantScore?.piotroski_f_score ?? '—'} / 8
                     </span>
                   </div>
 

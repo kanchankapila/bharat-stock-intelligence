@@ -13832,3 +13832,12 @@ The owner answered seven questions on the report "What happened to our Buys", ye
 
 Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
 (3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).
+
+## 2027-01-01 (Claude) - review of the other scoring processes; one answer per stock (AF-20270101-03 to -05)
+
+Owner approved: stop the nightly strategist Telegram alerts (picks still recorded and graded), drop the second rating from the stock page, rename
+"Piotroski" to "Accounts checklist (of 8)", "Quality" to "Price record", "Value" to "Business & P/E". No points or weights changed. Also fixed the
+grader's index symbol (`^NSEI` to `NIFTY50`). Not live until merge, a `bharat-server` restart and a web release.
+
+Checked and left alone: the factor-crowding penalty fires on 6 of 2,199 names; intraday signals are off by the loss gate and the page says so;
+breakout and ML carry no ranking weight. Not covered by a test: the ranker's post-blend penalties. The shortlist stays frozen.

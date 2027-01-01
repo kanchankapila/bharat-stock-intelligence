@@ -1195,3 +1195,8 @@ Three confluence logic fixes: no measurable difference, not adopted. A check tha
 
 Owner said yes to seven questions on the Buys report: same-day calls hidden but still recorded, each Buy graded over its own plan (5 or 15 sessions), money first and win rate second,
 no long-term picks, dividend yield from our own records. Detail: `docs/session-log.md` of the same date, AF-20270101-01 and AF-20261230-41.
+
+## 2027-01-01 (Claude) - one answer per stock (AF-20270101-03 to -05)
+
+Strategist Telegram alerts stopped, stock page shows only the main ranking's rating, three scores renamed, grader benchmark symbol fixed. Deploy-pending.
+Trap: the accounts checklist (`piotroski_f_score`) can never exceed 8.

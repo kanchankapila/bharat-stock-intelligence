@@ -31,6 +31,13 @@ def _get_price(conn, symbol: str, as_of: str | None = None) -> float | None:
     return float(row[0]) if row and row[0] else None
 
 
+def _benchmark_return(conn, since: str) -> float:
+    """NIFTY 50 close-to-close since `since`, in percent. stock_ohlcv holds it as NIFTY50, not ^NSEI."""
+    entry = _get_price(conn, "NIFTY50", since)
+    now = _get_price(conn, "NIFTY50")
+    return (now - entry) / entry * 100 if entry and now else 0.0
+
+
 def run() -> dict:
     # Runs at 00:45-02:10 IST, after the evening chain: "today" is the trading day whose close
     # was just processed, not the calendar date the clock has already rolled to (AF-20261217-11).
@@ -47,11 +54,7 @@ def run() -> dict:
             return {"skipped": True}
         audit_date = prev_row[0]
 
-        # Nifty benchmark close-to-close
-        nifty_entry = _get_price(conn, "^NSEI", audit_date)
-        nifty_now = _get_price(conn, "^NSEI")
-        nifty_return = ((nifty_now - nifty_entry) / nifty_entry * 100) \
-            if nifty_entry and nifty_now and nifty_entry > 0 else 0.0
+        nifty_return = _benchmark_return(conn, audit_date)
 
         picks = conn.execute(text(translate("""
             SELECT symbol, timeframe, conviction, entry_zone_low, entry_zone_high,
