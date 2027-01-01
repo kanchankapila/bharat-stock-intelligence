@@ -13879,3 +13879,29 @@ grader's index symbol (`^NSEI` to `NIFTY50`). Not live until merge, a `bharat-se
 
 Checked and left alone: the factor-crowding penalty fires on 6 of 2,199 names; intraday signals are off by the loss gate and the page says so;
 breakout and ML carry no ranking weight. Not covered by a test: the ranker's post-blend penalties. The shortlist stays frozen.
+
+## 2027-01-01 (Claude) - live closing alerts for the ten: the agreed plan (owner decisions, AF-20270101-08)
+
+The owner asked whether recommendations and every closure can be real-time. Two rounds of questions, yes to all eleven, then the whole plan confirmed. Nothing is built yet.
+
+Decided:
+
+- **One list each evening, fixed for the day.** It is already sent again at 08:20 and shown all day. Rejected: stocks joining during the day. The live same-day blend lost about 0.31% a trade after costs, the 09:30 live screen 0.59%, and a new joining rule would end the running test.
+- **The ten are checked every minute in market hours.** A hit is the first touch of the stop or target stored with the list, confirmed by a second reading. Telegram says it once with time and price; the pages mark it; the place stays empty until the evening list.
+- **A plain status beside each of the ten,** updated every minute: inside the buying range, above the range so wait, do not buy and why, stop hit, target hit. It compares the price with the plan and is not a new recommendation.
+- **The time limit is announced.** The morning brief names stocks on their last session; the evening message names those that left, why, and the result.
+- **Plan alerts on Telegram cover the ten only.** Opened above the range, bad news, split or bonus and the check after the open stay. Other stocks' warnings stay on Alpha.
+- **Silence is reported.** No fresh price for 5 minutes in market hours: one message, and one when prices are back. The second price source is tried first.
+- **Both levels touched in one day:** the message says which came first when that can be seen; the registered test still counts the day as a stop, and the page explains a difference.
+- **The message is a second check, not an exit order.** It can be a minute or two late and cannot be sent when the computer or its internet is off.
+
+It will not make the picks better: acting on stop and target alerts showed no proven gain (AF-20261222-62). It only tells sooner. The Shortlist's rules, scores, labels and the running test are not touched.
+
+Built in its own chat on the weekend of 2 January, after the clean-up; watched live on Monday 4 January. Merge, restart and web release need a separate yes. It is the second named exception to the January pause, after the futures position-limit test.
+
+Also decided on 1 January:
+
+- **`main` is locked on GitHub.** A change needs a pull request and four passing checks (build-test, smoke-test, python-tests, dependency-security), administrators included; no force push, no deletion. Reason: wrong work from a forgotten chat must not reach `main`.
+- **One chat merges** until the day's work is in; the others hand over their pull request number. Finished chats are archived.
+
+Correction: I first called the alert gap for the ten a fault. Measured at 14:39 IST, the existing 15-minute alerts followed all ten with the same levels. It was only a risk, because they follow the top 60 Buys and not the list itself.
