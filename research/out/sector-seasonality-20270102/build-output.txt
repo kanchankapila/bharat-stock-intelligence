@@ -1,0 +1,14 @@
+sessions 4017 2010-10-01 2027-01-01 | shares 3540 | months 2010-11 2026-12 194 | recorded splits used 1076 | chain restarted, liquid 57
+liquid and labelled shares by year
+ m         2010  2011  2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+liquid     288   211   191   173   252   274   283   348   363   289   348   589   592   680   904   889   986
+labelled   206   165   156   143   216   234   242   303   322   263   331   561   571   663   889   878   981
+liquid shares without a label 333 of 2304 | still trading in the last five sessions 56
+T1 candidates by year {'2016': 10, '2017': 11, '2018': 11, '2019': 10, '2020': 10, '2021': 11, '2022': 11, '2023': 11, '2024': 11, '2025': 11, '2026': 12} | months below 6 : 0
+T2 candidates by year {'2016': 14, '2017': 16, '2018': 18, '2019': 20, '2020': 23, '2021': 27, '2022': 32, '2023': 36, '2024': 42, '2025': 47, '2026': 54} | months below 10 : 0
+basket against index Information Technology NIFTYIT months 124 correlation of monthly excess 0.8
+basket against index Healthcare NIFTYPHARMA months 124 correlation of monthly excess 0.82
+basket against index Financials NIFTYFINANCE months 124 correlation of monthly excess 0.65
+basket against index Real Estate NIFTYREALTY months 124 correlation of monthly excess 0.85
+basket against index Materials BASMTR months 124 correlation of monthly excess 0.7
+basket against index Consumer Staples NIFTYFMCG months 124 correlation of monthly excess 0.59
