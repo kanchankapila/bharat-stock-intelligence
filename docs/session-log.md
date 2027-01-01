@@ -13819,3 +13819,10 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Order of release matters: restart first, then the repair. The old fill step would refill the blanks the same night.
 - The live model barely uses either input: the largest move in a probability is 0.004 and the 50 highest stay the same. This repairs data; it is not an accuracy gain.
 - Trap: a stored "0% change" can be the vendor serving the previous session again. Both totals identical is a repeat, not a quiet day.
+
+## 2027-01-01 (Claude) - three retired ET lists no longer count as bullish (AF-20261231-15)
+
+- "Negative Breakout First / Second / Third Support" were replaced on 2026-11-06 because their filter was reversed, but their last members were never closed. 300 memberships closed, 157 stored rows deleted, labels locked as neutral. Backup taken first.
+- No stock's ranking label changes: every stock with a deleted row is on another list.
+- The label had gone back to bullish once and the writer was not found, so it is held by the override triggers and not by a one-time update.
+- Trap: the test database is built from the schema snapshot, which has no triggers. A test that relies on one must load its migration.
