@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 633 rows, **136 open**, 497 closed. Source: `docs/audit-findings.md`.
+Ledger: 634 rows, **137 open**, 497 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 66 |
+| Calendar-blocked (waiting on elapsed time) | 67 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -73,7 +73,7 @@ Ledger: 633 rows, **136 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (66)
+### Calendar-blocked (waiting on elapsed time) (67)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -143,6 +143,7 @@ Ledger: 633 rows, **136 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, calendar-blocked until 2027-01-02 (one evening of list syncs and scoring). 2027-01-01 (Claude, approved by the owner): the rows are repaired in production. After a backup of the five tables (`backups/af-20261231-1… | 2027-01-02 |
 | AF-20270101-08 | 2027-01-01 | DECIDE | product / live-closing-alerts-for-the-ten | Decided by the owner, not built. Calendar-blocked: its own chat on 2027-01-02/03, after the Saturday clean-up; watched live on 2027-01-04. Checks to show failing first: one message per stock and level, none on a single… | 2027-01-04 |
 | AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Recommended: show our own figures where we hold them (ratios, shareholding, returns, pivots, sales and profit growth) and drop the rest with the call.… | 2027-01-09 |
+| AF-20270101-11 | 2027-01-01 | FIX | data-coverage / june-quarter-half-read | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Fix: run `nse_xbrl_fundamentals_fetcher.py --period-end 2026-06-30 --since 2026-07-01 --only-latest-per-symbol-period`, `--dry-run` first. It writes s… | 2027-01-09 |
 
 ### Depends on another row (8)
 
@@ -296,9 +297,11 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 
 Reference or narrative material with no tracked follow-up; if one holds an action, open a ledger row and link it.
 
+- [categorized_working_json_urls.md](./categorized_working_json_urls.md)
 - [data-source-parameters.md](./data-source-parameters.md)
 - [mover_study_report.md](./mover_study_report.md)
 - [technical-signals-lineage.md](./technical-signals-lineage.md)
+- [WORKING_JSON_URLS_2026_12_29.md](./WORKING_JSON_URLS_2026_12_29.md)
 - [audits/2026-12-21-orderflow-confirmation-preregistration.md](./audits/2026-12-21-orderflow-confirmation-preregistration.md)
 - [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
 - [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)

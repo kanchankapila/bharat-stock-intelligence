@@ -13927,3 +13927,10 @@ Left alone: "wait a day before buying a newly banned share" showed up only in a 
 
 The add form stores a note and `getPortfolioInsights` returns it, but no page ever showed it. `PortfolioTrackerPage.tsx` now prints it under the open holding; a holding without a note gets no extra row.
 Owner asked for the change, the merge and the website release. It is a browser file, so it goes live with `npm run web:release` and needs no restart. Test: `PortfolioTrackerPage.test.tsx`.
+
+## 2027-01-01 (Claude) - each holding's status is worked out on every load
+
+Owner: a dated note goes stale, "it should automatically get updated". `holdingFacts.ts` (new) builds the lines from stored data when `getPortfolioInsights` is read: latest results against a year ago on the same basis, next results date, rating and rank, price against its 50-day average and year range.
+Below them stand the existing rules that speak against adding (10% limit, tradeable list, rating, price band, recent bonus or split, results within 14 days) and whatever could not be checked. No score, table or job. A saved note is marked when results came out after it was last edited.
+Left out on purpose: news headlines (a 30-day sample was mostly price recaps). Found on the way: half of the June 2026 filings were never read (AF-20270101-11).
+Goes live with a `bharat-server` restart plus `npm run web:release`.

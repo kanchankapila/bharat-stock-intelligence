@@ -7,6 +7,7 @@ import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { cn } from '../lib/utils';
 import { TermText } from './TermText';
+import type { HoldingStatus } from '../server/holdingFacts';
 
 type AssetTab = 'stocks' | 'mf';
 
@@ -33,6 +34,30 @@ function pnlTone(n: number | null | undefined): 'up' | 'down' | 'neutral' {
   if (n == null || !Number.isFinite(n)) return 'neutral';
   return n >= 0 ? 'up' : 'down';
 }
+
+/** Worked out by the server on every load (holdingFacts.ts); only the saved note is fixed text. */
+const HoldingStatusText: React.FC<{ status: HoldingStatus | null | undefined; notes: string | null }> = ({ status, notes }) => (
+  <div className="sticky left-0 w-[min(48rem,calc(100vw-5rem))] space-y-1 text-[12.5px] leading-relaxed text-[var(--v6-muted)]">
+    {status ? (
+      <>
+        {status.facts.map((f) => <p key={f}>{f}</p>)}
+        {status.against.length > 0 ? (
+          <div>
+            <p className="font-bold text-[var(--v6-ink-soft)]">Against adding more now</p>
+            <ul className="list-disc pl-5">{status.against.map((a) => <li key={a}>{a}</li>)}</ul>
+          </div>
+        ) : <p>None of these checks stands against adding more. That is not a reason to buy.</p>}
+        {status.unchecked.length > 0 && <p>Could not check: {status.unchecked.join(', ')}.</p>}
+      </>
+    ) : <p>Automatic update unavailable.</p>}
+    {notes && (
+      <div>
+        <p className="font-bold text-[var(--v6-ink-soft)]">Saved note{status?.newResultsSinceNote && ': New results have come out since this note was written'}</p>
+        <p className="whitespace-pre-line">{notes}</p>
+      </div>
+    )}
+  </div>
+);
 
 // ─── Shared bits ────────────────────────────────────────────────────────────
 
@@ -303,13 +328,11 @@ const StocksTab: React.FC<{ onSelectStock?: (symbol: string) => void }> = ({ onS
                         </div>
                       </td>
                     </tr>
-                    {h.notes && (
-                      <tr>
-                        <td colSpan={8} className="py-2">
-                          <p className="max-w-3xl text-[12.5px] leading-relaxed text-[var(--v6-muted)] whitespace-pre-line">{h.notes}</p>
-                        </td>
-                      </tr>
-                    )}
+                    <tr>
+                      <td colSpan={8} className="py-2">
+                        <HoldingStatusText status={h.status} notes={h.notes} />
+                      </td>
+                    </tr>
                     {sellingId === h.id && (
                       <tr>
                         <td colSpan={8} className="pb-3">

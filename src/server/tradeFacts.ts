@@ -87,7 +87,7 @@ export async function fetchCircuitLocks(symbols: string[]): Promise<Map<string, 
   return out;
 }
 
-async function safe<T>(label: string, read: () => Promise<T[]>): Promise<T[]> {
+export async function safe<T>(label: string, read: () => Promise<T[]>): Promise<T[]> {
   try {
     return await read();
   } catch (e) {

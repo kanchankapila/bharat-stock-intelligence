@@ -2,16 +2,17 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-const holding = (id: number, symbol: string, notes: string | null) => ({
-  id, symbol, notes, quantity: 10, buyPrice: 100, buyDate: '2026-12-01', sellDate: null, sector: null,
+const holding = (id: number, symbol: string, notes: string | null, status: object | null = null) => ({
+  id, symbol, notes, status, quantity: 10, buyPrice: 100, buyDate: '2026-12-01', sellDate: null, sector: null,
   currentPrice: 110, currentValue: 1100, pnl: 100, pnlPct: 10,
 });
+const STATUS = vi.hoisted(() => ({ facts: ['Results to Sep 2026.'], against: ['Results are close.'], unchecked: ['price levels'], newResultsSinceNote: true }));
 vi.mock('../lib/trpc', () => {
   const mutation = { useMutation: () => ({ mutate: () => {} }) };
   return { trpc: {
     useContext: () => ({}),
     getPortfolioInsights: { useQuery: () => ({ isLoading: false, data: {
-      openHoldings: [holding(1, 'AAA', 'Hold until the results.'), holding(2, 'BBB', null)], closedHoldings: [], bySector: [], totals: null,
+      openHoldings: [holding(1, 'AAA', 'Hold until the results.', STATUS), holding(2, 'BBB', null)], closedHoldings: [], bySector: [], totals: null,
     } }) },
     deletePortfolioHolding: mutation, reopenPortfolioHolding: mutation,
   } };
@@ -19,10 +20,11 @@ vi.mock('../lib/trpc', () => {
 const { PortfolioTrackerPage } = await import('./PortfolioTrackerPage');
 
 describe('Portfolio page', () => {
-  it('shows the saved note under its holding, and no empty row without one', () => {
+  it('shows the automatic status and the saved note under each holding', () => {
     const html = renderToStaticMarkup(<PortfolioTrackerPage userId="u1" />);
     expect(html).toContain('BBB');
     expect(html).toContain('Hold until the results.');
-    expect(html.match(/<tr/g)).toHaveLength(4); // heading, two holdings, one note
+    for (const text of ['Results to Sep 2026.', 'Results are close.', 'Could not check: price levels', 'New results have come out since this note was written']) expect(html).toContain(text);
+    expect(html).toContain('Automatic update unavailable');
   });
 });
