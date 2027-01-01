@@ -13954,3 +13954,4 @@ Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied
 - **Chatbot re-ingest late:** false alarm, the owner keeps the chatbot stopped. The digest now says "switched off".
 - **Premarket Research late:** already closed as AF-20270101-06; that day's report is not rebuilt, next run Monday 08:30 IST.
 - **Morning data report:** the two stocks without 15-minute bars have them now. The filed corporate actions feed is nearly empty: a real gap, left open as AF-20270102-03. I first widened its limit and took that back after comparing it with our other two tables.
+- Merged as PR 350 and live at 00:33 IST on 2 January with the owner's yes: only `bharat-server` was restarted, no job was active, the chatbot stays off.
