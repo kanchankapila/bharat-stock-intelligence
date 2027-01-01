@@ -13941,3 +13941,4 @@ Cause: the vendor, not our code. It started with the 15:30 bar of 31 December an
 `intraday_fetcher.py` now takes such a volume from Yahoo during the session, otherwise stores it as unknown; `intraday_day_check.py` refuses a session with an unknown volume. Evidence, effect and what stays unrepaired are in the ledger row.
 The live test of `intraday_fetcher.py` had been failing since the day check was added (its stub did not know the new query); it runs again.
 Not deployed: merge and the live folder wait for the owner. No stored row was changed by hand.
+Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied with the owner's yes, backup kept. The evening check took the negative volumes from 2,713 to 9; those 9 stocks and the first session with the fix are looked at on 2027-01-04.
