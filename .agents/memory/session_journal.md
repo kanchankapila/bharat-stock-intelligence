@@ -1231,3 +1231,7 @@ Method: to tell a failed download from a real one, ask whether the same stocks a
 ## 2027-01-02 (Claude) - Peer Sympathy and Echo (AF-20270102-08)
 
 Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot show that the real signals are badly matched. Compare the signals' own inputs with their matches' before the run, and run the real signals once on shuffled returns so that every line of the report has been exercised.
+
+## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
+
+Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
