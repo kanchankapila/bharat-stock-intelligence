@@ -194,6 +194,18 @@ class TestSessionVwap:
         bars = itf.parse_bars(mid_session, "X", known_open_days={wrong_date})
         assert all(b["vwap"] is None for b in bars)
 
+    def test_a_negative_volume_is_unknown_and_so_is_the_vwap_after_it(self):
+        """AF-20270101-10: MoneyControl sent BEL's 09:15 bar of 2027-01-01 as -2,243,757 shares. The running total crossed
+        zero at 14:00 and stored a VWAP of 444.49 on a stock whose high was 405.75."""
+        next_day = SESSION_OPEN_TS + 86400
+        bars = itf.parse_bars({
+            "t": [SESSION_OPEN_TS, SESSION_OPEN_TS + 900, SESSION_OPEN_TS + 1800, next_day],
+            "o": [100.0] * 4, "h": [101.0] * 4, "l": [99.0] * 4, "c": [100.0, 101.0, 101.0, 100.0],
+            "v": [-500, 400, 200, 50],
+        }, "BEL", known_open_days={datetime.datetime.fromtimestamp(SESSION_OPEN_TS, itf._IST).date()})
+        assert [b["volume"] for b in bars] == [None, 400, 200, 50]
+        assert [b["vwap"] is None for b in bars] == [True, True, True, False]
+
     def test_vwap_resets_across_sessions(self):
         day1 = self._session(2, SESSION_OPEN_TS)
         day2 = self._session(2, SESSION_OPEN_TS + 86400)
@@ -481,6 +493,19 @@ class TestStoredBarsKeepTheirBasis:
         assert itf._upsert_bars([bar(None, 0)]) == 0
         assert self._closes(con) == pytest.approx([103.0])
 
+    def test_the_shared_upsert_never_stores_a_negative_volume_or_erases_a_good_one(self):
+        """AF-20270101-10: after the close MoneyControl's negative opening bars replaced the volumes Yahoo had given."""
+        con = _make_db([("INFY", "IT")])
+        bar = lambda v: {"symbol": "INFY", "datetime": datetime.datetime.now(itf._IST).replace(
+            hour=9, minute=15, second=0, microsecond=0).isoformat(), "open": 103.0, "high": 103.0, "low": 103.0,
+            "close": 103.0, "volume": v, "vwap": None, "interval": "15m"}
+        stored = lambda: con.execute("SELECT volume FROM intraday_ohlcv WHERE symbol='INFY'").fetchone()[0]
+        itf._upsert_bars([bar(-7)])
+        assert stored() is None
+        itf._upsert_bars([bar(500)])
+        itf._upsert_bars([bar(-7)])
+        assert stored() == 500
+
     def test_a_session_taken_out_by_the_exchange_check_is_not_refilled(self):
         con = _make_db([("INFY", "IT")])
         con.execute("INSERT INTO intraday_day_check (symbol, trade_date, status) VALUES ('INFY', ?, 'bad')",
@@ -606,6 +631,38 @@ class TestDualSourceFetch:
         assert len(mc_hits) + len(yahoo_hits) == 20
         assert len(mc_hits) > 0
         assert len(yahoo_hits) > 0
+
+    @pytest.mark.parametrize("days_ago, yahoo_volume, after_close, asked, stored", [
+        (0, 500, False, 1, 500),        # today's volume is negative: the other source has it
+        (0, None, False, 1, None),      # nobody else answers: unknown
+        (0, 0, False, 1, None),         # Yahoo sends 0 for a bar it has no volume for
+        (1, 500, False, 0, None),       # an earlier session's fault must not make the whole half ask Yahoo
+        (0, 500, True, 0, None),        # after the close the volume stored during the session stays (AF-20261228-09)
+    ])
+    def test_a_negative_volume_today_comes_from_yahoo_and_the_prices_do_not(
+            self, monkeypatch, days_ago, yahoo_volume, after_close, asked, stored):
+        """AF-20270101-10: dropping the opening bar alone still leaves the ranker's session VWAP wrong."""
+        con = _make_db([("BEL", None)])
+        today = TestKnownOpenDaysEndToEnd()._today_session_open()
+
+        def payload(close, volumes, back=0):
+            return {"t": [today - back * 86400, today + 900], "o": [close] * 2, "h": [close] * 2, "l": [close] * 2,
+                    "c": [close] * 2, "v": volumes}
+
+        monkeypatch.setattr(itf, "_fetch_live", lambda *a, **k: payload(100.0, [-500, 400], days_ago))
+        yahoo_calls = []
+
+        def fake_yahoo(*a, **k):
+            yahoo_calls.append(a)
+            return None if yahoo_volume is None else payload(200.0, [yahoo_volume, 999])
+
+        monkeypatch.setattr(itf, "_fetch_yahoo", fake_yahoo)
+        monkeypatch.setattr(itf, "_after_close", lambda: after_close)
+        itf.run(symbols=["BEL"])
+        rows = con.execute("SELECT close, volume FROM intraday_ohlcv WHERE symbol='BEL' ORDER BY datetime").fetchall()
+        assert [float(r[0]) for r in rows] == [100.0, 100.0]
+        assert [r[1] for r in rows] == [stored, 400]
+        assert len(yahoo_calls) == asked
 
     def test_after_the_close_every_symbol_is_asked_at_moneycontrol_first(self, monkeypatch):
         """2026-12-29: Yahoo's last bar was still changing at 16:00; 26 liquid stocks were stored up to 4.45% off the close."""

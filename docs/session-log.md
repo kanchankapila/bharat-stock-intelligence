@@ -13927,3 +13927,10 @@ Left alone: "wait a day before buying a newly banned share" showed up only in a 
 
 The add form stores a note and `getPortfolioInsights` returns it, but no page ever showed it. `PortfolioTrackerPage.tsx` now prints it under the open holding; a holding without a note gets no extra row.
 Owner asked for the change, the merge and the website release. It is a browser file, so it goes live with `npm run web:release` and needs no restart. Test: `PortfolioTrackerPage.test.tsx`.
+
+## 2027-01-01 (Claude) - MoneyControl sent negative 15-minute volumes (AF-20270101-10)
+
+Cause: the vendor, not our code. It started with the 15:30 bar of 31 December and reached every opening bar on 1 January. Yahoo and Upstox were clean.
+`intraday_fetcher.py` now takes such a volume from Yahoo during the session, otherwise stores it as unknown; `intraday_day_check.py` refuses a session with an unknown volume. Evidence, effect and what stays unrepaired are in the ledger row.
+The live test of `intraday_fetcher.py` had been failing since the day check was added (its stub did not know the new query); it runs again.
+Not deployed: merge and the live folder wait for the owner. No stored row was changed by hand.
