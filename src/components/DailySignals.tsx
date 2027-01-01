@@ -655,9 +655,9 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
           <div className="flex items-center justify-between flex-wrap gap-2">
             <p className="v1-title-section flex items-center gap-2">
               <Activity className="w-4 h-4" />
-              Sector Momentum — Sympathy Play Radar
+              Sector Momentum
             </p>
-            <p className="text-[12px] text-slate-400">Sectors with most technical setups today · use to find sympathy stocks before they move</p>
+            <p className="text-[12px] text-slate-400">Sectors with most technical setups today</p>
           </div>
 
           {(!sectorStats || sectorStats.length === 0) && (
@@ -746,10 +746,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               ))}
             </div>
           )}
-
-          <p className="text-[12px] text-slate-400">
-            When a sector peer reports strong earnings/order win, other stocks in the same sector often move in sympathy within 1-2 sessions. Use this panel to front-run that rotation.
-          </p>
         </div>
       )}
 
