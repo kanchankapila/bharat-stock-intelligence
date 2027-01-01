@@ -1811,6 +1811,52 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
 
   {
+    id: 'mc-pricefeed-daily-coverage',
+    label: 'MoneyControl gave a usable quote for the stocks that traded in the latest complete session',
+    category: 'reference',
+    critical: false,
+    // AF-20270102-08: vendor_check.py stores no row for a quote that is old or impossible, and a lost run stores none at
+    // all (2026-12-18: 0 of 2,573, unnoticed because the freshness check needs three days). A stock counts on the session
+    // it drops out, not on every one after: some never had a quote, and a frozen one stays frozen. That is a fail, since
+    // the nightly message leaves out warnings. Quotes are stored by about 14:15 UTC; judging the day's session from 17:00
+    // puts the result in that night's message (17:20).
+    sql: `WITH d AS (
+            SELECT date, ROW_NUMBER() OVER (ORDER BY date DESC) AS n FROM nse_universe_history
+            WHERE date >= current_date - 14 AND date <= (now() AT TIME ZONE 'UTC' - interval '17 hours')::date
+            GROUP BY date HAVING COUNT(DISTINCT symbol) >= 1500
+          ),
+          t AS (
+            SELECT DISTINCT h.symbol FROM nse_universe_history h
+            JOIN d ON h.date = d.date AND d.n = 1
+            JOIN nse_stocks m ON m.symbol = h.symbol AND m.mcsymbol <> ''
+          ),
+          q AS (
+            SELECT t.symbol,
+                   EXISTS (SELECT 1 FROM mc_pricefeed_daily p WHERE p.symbol = t.symbol
+                           AND p.date = (SELECT date FROM d WHERE n = 1)) AS has,
+                   EXISTS (SELECT 1 FROM mc_pricefeed_daily p WHERE p.symbol = t.symbol
+                           AND p.date = (SELECT date FROM d WHERE n = 2)) AS had
+            FROM t
+          )
+          SELECT (SELECT date::text FROM d WHERE n = 1) AS trade_date, COUNT(*) AS traded,
+                 COUNT(*) FILTER (WHERE NOT has) AS missing,
+                 COUNT(*) FILTER (WHERE NOT has AND had) AS newly,
+                 STRING_AGG(symbol, ' ' ORDER BY symbol) FILTER (WHERE NOT has AND had) AS symbols
+          FROM q`,
+    evaluate: (row) => {
+      const traded = Number(row?.traded) || 0;
+      const missing = Number(row?.missing) || 0;
+      const newly = Number(row?.newly) || 0;
+      if (!row?.trade_date || traded === 0) {
+        return { status: 'warn', detail: 'no complete bhavcopy in the last 14 days to judge coverage against' };
+      }
+      const detail = `${missing} of ${traded} stocks traded on ${row.trade_date} have no MoneyControl quote, ${newly} of them newly so` +
+        `${newly ? `: ${String(row?.symbols ?? '').slice(0, 300)} -- refused or not answered, so the last good quote stays` : ''}`;
+      return { status: newly > 0 || missing >= traded * 0.05 ? 'fail' : 'pass', detail };
+    },
+  },
+
+  {
     id: 'morning-brief-delivery',
     label: 'pre-open brief delivered for the latest due trading day, on a current ranking',
     category: 'infra',

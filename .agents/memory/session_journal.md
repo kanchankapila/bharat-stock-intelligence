@@ -1228,3 +1228,7 @@ Joins fail, ex-rights passes as an avoid rule; do not rerun. Traps: match simila
 ## 2027-01-02 (Claude) - MoneyControl empty downloads (AF-20270102-06)
 
 Method: to tell a failed download from a real one, ask whether the same stocks are back the next day, per vendor and list size (MoneyControl 10 or more: 99%; Trendlyne: 4 to 9%). Before giving a repaired row an older date, measure the reader at that date: here it would have lengthened the longest streak of 1,277 stocks beyond what it was before the fault.
+
+## 2027-01-02 (Claude) - shared vendor check (AF-20270102-08)
+
+Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
