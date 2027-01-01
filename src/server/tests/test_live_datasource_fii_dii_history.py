@@ -101,30 +101,31 @@ class TestFiiDiiHistoryLiveDataSource:
         # 21 "transitional" rows have both, and there dii_net is legitimately populated --
         # selecting on segments alone would pick one of those and assert the wrong invariant.
         r = con.execute(
-            "SELECT fii_net, fii_net_all_segments, fii_derivatives, mf_total, dii_net "
-            "FROM fii_dii_flow WHERE fii_derivatives IS NOT NULL AND fii_net IS NOT NULL "
+            "SELECT fii_equity, fii_net_all_segments, fii_derivatives, mf_total, dii_net, fii_net "
+            "FROM fii_dii_flow WHERE fii_derivatives IS NOT NULL AND fii_equity IS NOT NULL "
             "AND fii_buy IS NULL AND mf_total IS NOT NULL ORDER BY date DESC LIMIT 1"
         ).fetchone()
         assert r is not None, "no historical row stored"
-        fii_net, all_seg, deriv, mf_total, dii_net = r
-        assert_numeric_and_finite(fii_net, "fii_net")
+        equity, all_seg, deriv, mf_total, dii_net, fii_net = r
+        assert fii_net is None, "fii_net holds NSE's figure; NSDL's belongs in fii_equity (AF-20261228-04)"
+        assert_numeric_and_finite(equity, "fii_equity")
         assert_numeric_and_finite(all_seg, "fii_net_all_segments")
         assert_numeric_and_finite(deriv, "fii_derivatives")
         assert dii_net is None, "historical rows must leave the DII aggregate NULL (MF != DII)"
         assert_numeric_and_finite(mf_total, "mf_total")
 
-        # The precise invariant: in the historical era the stored fii_net must be the
-        # cash-equity component, so all_seg - fii_net has to equal debt + derivatives. If the
+        # The precise invariant: in the historical era the stored fii_equity must be the
+        # cash-equity component, so all_seg - equity has to equal debt + derivatives. If the
         # mapping ever collapses back to reading raw fii_net, this difference goes to zero
         # while derivatives are non-zero. (Note magnitude is NOT a valid check here --
         # segments routinely have opposite signs, so cash equity can exceed the segment sum.)
         stored_debt = con.execute(
-            "SELECT fii_debt FROM fii_dii_flow WHERE fii_net=? AND fii_derivatives=?",
-            (fii_net, deriv),
+            "SELECT fii_debt FROM fii_dii_flow WHERE fii_equity=? AND fii_derivatives=?",
+            (equity, deriv),
         ).fetchone()[0]
         assert stored_debt is not None
-        assert all_seg - fii_net == pytest.approx(stored_debt + deriv, abs=0.5), (
-            "stored fii_net is not the cash-equity component of the all-segment figure -- "
+        assert all_seg - equity == pytest.approx(stored_debt + deriv, abs=0.5), (
+            "stored fii_equity is not the cash-equity component of the all-segment figure -- "
             "check parse_row()'s era mapping"
         )
 
