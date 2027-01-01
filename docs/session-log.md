@@ -13906,6 +13906,13 @@ Also decided on 1 January:
 
 Correction: I first called the alert gap for the ten a fault. Measured at 14:39 IST, the existing 15-minute alerts followed all ten with the same levels. It was only a risk, because they follow the top 60 Buys and not the list itself.
 
+## 2027-01-01 (Claude) - afternoon release: live folder, restart and website
+
+Approved by the owner. The live folder moved to `59fdcb85` and `bharat-server` restarted at 15:36:32 IST with no job running; the website was released at 15:37. No unsaved file of another chat changed.
+
+Read back on the live pages: the home page, Alpha and Best Picks show the same ten in the same order with no page error; TCS dividend yield reads 2.62% + 1.83% special on both stock pages; the stock page shows one rating; "Accounts checklist (of 8)" is shown.
+`chatbot` stays stopped, as the owner chose, so its new prompt applies when it is next started. Still to be seen in tonight's run: no strategist message, and the index return in the audit report (AF-20270101-03, -04). Found on the way: TradeBrains refuses our server with a bot check on its stock pages (AF-20270101-09).
+
 ## 2027-01-01 (Claude) - futures position limit test: no effect over a week (AF-20270101-07)
 
 One question round with the owner, yes to all three:

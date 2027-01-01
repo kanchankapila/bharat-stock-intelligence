@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
+Ledger: 633 rows, **136 open**, 497 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 65 |
+| Calendar-blocked (waiting on elapsed time) | 66 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -70,10 +70,10 @@ Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-35 | 2026-12-30 | FIX | jobs / exit-policy-trained-unread | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). Step, registry entry and model-age check removed with the owner's yes (2026-12-31); its old heartbeat is ignored, so it does not read as stale. The file stays f… | 2027-01-04 |
 | AF-20261230-40 | 2026-12-30 | FIX | page-correctness / stored-close-shown-as-live-price | 2026-12-30 (Claude): fixed in code, DEPLOY-PENDING: merge, update the production folder, web release. The page asks `getLiveStockQuote` every 30 seconds and shows its own change; without a quote the stored price is labe… | 2027-01-05 |
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
-| AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | DEPLOY-PENDING. Recheck: 2027-01-08. After merge and with the owner's yes: update the live folder, restart `bharat-server` (alerts) and the `chatbot` service (its prompt), then `npm run web:release` (pages). Alerts remo… | 2027-01-08 |
+| AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (65)
+### Calendar-blocked (waiting on elapsed time) (66)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -142,6 +142,7 @@ Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order; `bharat-server` restarted 2027-01-01 13:12:39 IST on `dd4985aa`). 2027-01-01 (Claude), owner said yes to building it: the link step now ru… | 2027-01-02 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, calendar-blocked until 2027-01-02 (one evening of list syncs and scoring). 2027-01-01 (Claude, approved by the owner): the rows are repaired in production. After a backup of the five tables (`backups/af-20261231-1… | 2027-01-02 |
 | AF-20270101-08 | 2027-01-01 | DECIDE | product / live-closing-alerts-for-the-ten | Decided by the owner, not built. Calendar-blocked: its own chat on 2027-01-02/03, after the Saturday clean-up; watched live on 2027-01-04. Checks to show failing first: one message per stock and level, none on a single… | 2027-01-04 |
+| AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Recommended: show our own figures where we hold them (ratios, shareholding, returns, pivots, sales and profit growth) and drop the rest with the call.… | 2027-01-09 |
 
 ### Depends on another row (8)
 
@@ -215,7 +216,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 45 | AF-20260930-26, AF-20261111-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, AF-20261103-12, … |
-| [measurement-history.md](./measurement-history.md) | 163 | 24 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
+| [measurement-history.md](./measurement-history.md) | 164 | 24 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 8 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-17, AF-20261001-48, AF-20261021-03, … |
 | [datamap.md](./datamap.md) | 7 | 7 | AF-20261008-42, AF-20261229-10, AF-20261229-18, AF-20261204-07, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
@@ -231,7 +232,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-29-cash-backed-results-preregistration.md](./audits/2026-12-29-cash-backed-results-preregistration.md) | 2 | 2 | AF-20261229-10, AF-20261008-42 |
 | [audits/2026-12-30-what-happened-to-our-buys.md](./audits/2026-12-30-what-happened-to-our-buys.md) | 6 | 2 | AF-20261225-02, AF-20261204-07 |
 | [audits/2026-12-31-winners-vs-losers-preregistration.md](./audits/2026-12-31-winners-vs-losers-preregistration.md) | 2 | 2 | AF-20261225-02, AF-20261126-15 |
-| [data-source-options.md](./data-source-options.md) | 5 | 2 | AF-20261204-07, AF-20261111-02 |
+| [data-source-options.md](./data-source-options.md) | 6 | 2 | AF-20261204-07, AF-20261111-02 |
 | [market-semantic-layer.md](./market-semantic-layer.md) | 5 | 2 | AF-20261208-10, AF-20261208-04 |
 | [audits/2026-11-21-screener-membership-preregistration.md](./audits/2026-11-21-screener-membership-preregistration.md) | 5 | 1 | AF-20261120-06 |
 | [audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md](./audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md) | 6 | 1 | AF-20261120-06 |
@@ -283,8 +284,10 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-30-long-term-list-study.md](./audits/2026-12-30-long-term-list-study.md) | 1 | 0 |  |
 | [audits/2026-12-30-other-indices-and-all-data-results.md](./audits/2026-12-30-other-indices-and-all-data-results.md) | 2 | 0 |  |
 | [audits/2026-12-31-fno-and-combinations-preregistration.md](./audits/2026-12-31-fno-and-combinations-preregistration.md) | 1 | 0 |  |
-| [audits/2026-12-31-fno-and-combinations.md](./audits/2026-12-31-fno-and-combinations.md) | 2 | 0 |  |
+| [audits/2026-12-31-fno-and-combinations.md](./audits/2026-12-31-fno-and-combinations.md) | 3 | 0 |  |
 | [audits/2026-12-31-score-logic-test-preregistration.md](./audits/2026-12-31-score-logic-test-preregistration.md) | 1 | 0 |  |
+| [audits/2027-01-01-position-limit-preregistration.md](./audits/2027-01-01-position-limit-preregistration.md) | 2 | 0 |  |
+| [audits/2027-01-01-position-limit.md](./audits/2027-01-01-position-limit.md) | 1 | 0 |  |
 | [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |
 | [INGESTION_PIPELINE.md](./INGESTION_PIPELINE.md) | 3 | 0 |  |
 | [recurring-bugs-history.md](./recurring-bugs-history.md) | 2 | 0 |  |
