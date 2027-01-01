@@ -451,6 +451,10 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   seven readers left them out, so a pattern's win rate read up to 4.5 points high (AF-20261227-11). `recommendation_log` has no such
   value. Test: `stoppedOutTradesCounted.test.ts`.
 - **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** 1,767 15m bars priced 0 booked STOP_LOSS and a -100% excursion on about 6,000 graded outcomes while every freshness check stayed green. Filter at the SHARED upsert (a second writer calls it directly, skipping the parser) and in the reader that grades, because stored rows outlive the writer fix. **Tell:** `min(low) <= 0` on a price table, or an excursion column at -100. On a Sell signal the same zero reads as exactly +100% and a WIN, so check both directions (2,436 such rows).
+- **A vendor volume below 0 makes every running total after it wrong, and storing it as empty is not enough (2027-01-01, AF-20270101-10).** MoneyControl
+  sent every opening bar of the day negative (BEL -2,243,757). The running total crossed zero at 14:00 and a VWAP of 444.49 was stored under a day's high of
+  405.75. The ranker already skipped volumes of 0 or less, so an empty value would have left its score just as wrong: it needs the volume from another source.
+  The evening check would have passed the day too, since the other bars held 87% of the shares. Past sessions looked clean only because that check had replaced them.
 
 ## Price-derived factor tables and their cleanups (2026-11-15, AF-20261112-12)
 

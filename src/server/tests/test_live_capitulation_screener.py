@@ -119,3 +119,11 @@ def test_empty_input_returns_empty():
     cols = ["symbol", "day_open", "day_low", "day_high", "last_price", "prev_close",
             "adtv", "day_volume"]
     assert compute_matches(pd.DataFrame(columns=cols)) == []
+
+
+def test_a_match_whose_volume_is_unknown_does_not_stop_the_scan():
+    """A first bar with an unknown volume (AF-20270101-10) sums to NULL, which pandas reads as NaN."""
+    rows = [_row("CAPIT", day_open=358.2, day_low=358.2, day_high=374.1, last_price=360.0,
+                 prev_close=392.7, day_volume=None)] + _flat_universe()
+    out = compute_matches(pd.DataFrame(rows))
+    assert [(m["symbol"], m["volume"]) for m in out] == [("CAPIT", None)]

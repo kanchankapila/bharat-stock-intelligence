@@ -127,6 +127,7 @@ is in `docs/rules-history/bugs-data-layer.md`: grep that file for the first word
 
 - **`outcome IN ('WIN','LOSS','NEUTRAL')` on `signal_outcomes` drops every trade that hit its stop.**
 - **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** Tell: `min(low) <= 0` on a price table, or an excursion column at -100.
+- **A vendor volume below 0 makes every running total after it wrong, and storing it as empty is not enough (2027-01-01, AF-20270101-10).** Take it from another source or leave the VWAP empty. Tell: `volume < 0`, or a VWAP outside the day's range.
 
 ## Price-derived factor tables and their cleanups (2026-11-15, AF-20261112-12)
 
