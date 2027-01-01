@@ -13961,3 +13961,9 @@ Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied
 Owner asked whether seasonality can name this month's sectors and stocks. Stocks had already failed (AF-20261221-03); sectors had never been tested, so the owner allowed one test in the January pause.
 Rules pushed first (3abb063e), run once: holding the sectors or industries that did best in the same month of earlier years loses 0.37% and 0.45% a month after costs and is about zero before them. Result and the January table: `docs/audits/2027-01-02-sector-seasonality.md`.
 Nothing in the app, the scores or stored data changed.
+
+## 2027-01-02 (Claude) - MoneyControl served full lists as empty (AF-20270102-06, -07)
+
+Found while checking readiness for the weekend runs. On 30 December 82 full MoneyControl lists came back empty, on 1 January five; each time the list history recorded that every stock had left, and later that they had joined again.
+An empty answer for a MoneyControl list of ten or more stocks now records no exits. Trendlyne is unchanged: its emptied lists really change. The false rows were corrected at 01:49 IST after a backup, with the owner's yes.
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). First live proof: Monday 4 January, 18:20 IST.
