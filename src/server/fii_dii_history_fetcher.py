@@ -34,7 +34,8 @@ Verified live 2026-07-31 against 2,584 rows and cross-checked against the 589 ov
     tradebrains rows EXACTLY: 506 of 506 comparable overlap rows agree within 1 Cr
     (median absolute difference 0.03 Cr, i.e. pure rounding).
 
-So `fii_net` here is mapped era-aware: buy-minus-sell when available, else `fii_equity`.
+So `fii_net` here is mapped era-aware: buy-minus-sell when available, else blank. `fii_equity` is NSDL's figure, the same
+series as TradeBrains' but not NSE's, which is what `fii_net` holds, so it stays in its own column (AF-20261228-04).
 The all-segment figure is preserved separately in `fii_net_all_segments` -- it is real
 information, just not the same series.
 
@@ -159,8 +160,8 @@ def parse_row(raw: dict) -> dict | None:
         parts = [v for v in (fii_equity, fii_debt, fii_deriv) if v is not None]
         fii_net_all = sum(parts) if parts else None
     else:
-        # Historical era: raw_fii_net is the all-segment figure; cash equity is fii_equity.
-        fii_net = fii_equity
+        # Historical era: raw_fii_net is the all-segment figure and fii_equity is NSDL's, not NSE's.
+        fii_net = None
         fii_net_all = raw_fii_net
         if fii_net_all is None:
             parts = [v for v in (fii_equity, fii_debt, fii_deriv) if v is not None]

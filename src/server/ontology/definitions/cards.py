@@ -246,10 +246,9 @@ def cards() -> Tuple[DataCard, ...]:
            caveats=("Market-wide: one value per day, identical for every stock, so it is regime or "
                     "timing context with no cross-section to rank stocks on.",
                     "One row per date. `source` is the LAST writer while the nets are merged with "
-                    "COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), "
-                    "tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute "
-                    "`fii_net` by source runs from about 1,400 to 4,700, so the sources do not "
-                    "measure the same segment: never splice or difference across a source change.",
+                    "COALESCE. `fii_net` is NSE's figure where source is NSE, NSE_PROVISIONAL or trendlyne "
+                    "(history, AF-20261228-04). On a row still marked tradebrains or investsights it may be "
+                    "NSDL's, a different series that belongs in `fii_equity`: never splice the two.",
                     "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on "
                     "the day can differ from the same date read later.",
                     "Ungraded: no measurement of any flow input yet.")),

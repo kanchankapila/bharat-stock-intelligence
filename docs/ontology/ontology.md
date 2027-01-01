@@ -2973,7 +2973,7 @@ Market-wide net buy/sell value of foreign and domestic institutions per session,
 - **Writers**: `fii_dii_fetcher.py`, `fii_dii_history_fetcher.py`, `fii_dii_backfill.py`
 - **Training use**: **context**
 - **Caveat**: Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.
-- **Caveat**: One row per date. `source` is the LAST writer while the nets are merged with COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute `fii_net` by source runs from about 1,400 to 4,700, so the sources do not measure the same segment: never splice or difference across a source change.
+- **Caveat**: One row per date. `source` is the LAST writer while the nets are merged with COALESCE. `fii_net` is NSE's figure where source is NSE, NSE_PROVISIONAL or trendlyne (history, AF-20261228-04). On a row still marked tradebrains or investsights it may be NSDL's, a different series that belongs in `fii_equity`: never splice the two.
 - **Caveat**: `NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.
 - **Caveat**: Ungraded: no measurement of any flow input yet.
 
@@ -2982,7 +2982,7 @@ Market-wide net buy/sell value of foreign and domestic institutions per session,
 | `date` | `date` | timestamp | none | NO | — |
 | `fii_net` | `fii_net_flow` | measure | none | yes | Net of buy and sell, INR crore; the writer is `source`. |
 | `dii_net` | `dii_net_flow` | measure | none | yes | — |
-| `source` | `source` | dimension | none | yes | NSE, NSE_PROVISIONAL, investsights or tradebrains: one source per date. |
+| `source` | `source` | dimension | none | yes | NSE, NSE_PROVISIONAL, trendlyne (NSE's figures), investsights or tradebrains: one source per date. |
 | `fetched_at` | `fetched_at` | timestamp | none | NO | — |
 
 ### `earnings_calendar_snapshots` — Earnings calendar snapshots
