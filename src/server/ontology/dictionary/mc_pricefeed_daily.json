@@ -13,6 +13,7 @@
   "The feed returns '0' for missing values and the fetcher maps '0' to NULL, but computed distances can still be 0.",
   "Vendor moving averages and 52-week values are on MoneyControl's price basis, which can differ from stock_ohlcv's adjustment basis around corporate actions.",
   "date is logical_trading_date() at run time; the snapshot is taken in the evening (fetched_at about 14:30 UTC), after the close.",
+  "MoneyControl keeps answering with its last quote for a stock it stopped updating. Rows stored before the January 2027 check can carry one as the day's value (SHARDUL: a 2013 quote); since then vendor_check.py stores no row when the quote is older than the stock's last exchange session (AF-20270102-09).",
   "Large table (about 257k rows); depth query timed out, so filter by symbol or date."
  ],
  "columns": {

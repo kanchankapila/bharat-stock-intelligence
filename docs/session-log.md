@@ -13982,3 +13982,11 @@ Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a
 Owner asked why no edge is found and what other platforms do differently. Answer from our own record: the average gain of a Buy equals its cost, the ranking finds losers better than winners, and a 4% a year edge needs about 20 to 25 years to prove.
 Decided: the first new study after the pause compares a slow strong-trend list with a momentum index fund, after costs and tax (-10). No new short-term buy-signal tests.
 Owner: "none of the studies should be forgotten". Two running tests had no open row because AF-20261228-10 was closed when its code went live; each has one now (-11, -12). 28 running studies carry a plain name (`Study: "..."`) for the nightly message. The message itself is fixed in a separate pull request.
+
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
+
+## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
+
+Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
+Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
+Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
