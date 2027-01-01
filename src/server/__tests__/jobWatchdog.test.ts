@@ -684,4 +684,24 @@ describe('daily digest lists ledger rows due for recheck (AF-20261127-07)', () =
     expect(text).toContain('AF-20261001-01');
     expect(text).not.toContain('AF-20261001-02');
   });
+
+  it('names every due study in words, even behind ten older rows (owner, 2027-01-02)', async () => {
+    const row = (n: number, status: string) =>
+      `| AF-20261001-${n} | 2026-10-01 | c | f | EVIDENCE | Open: EVIDENCE. ${status} | | |`;
+    const older = Array.from({ length: 12 }, (_, i) => row(10 + i, 'Recheck: 2026-11-01.'));
+    const studies = Array.from({ length: 11 }, (_, i) => row(40 + i, `Recheck: 2026-11-27. Study: "test_number ${i}".`));
+    mockGetLateJobs.mockResolvedValue([]);
+    mockReadFileSync.mockImplementation((p: unknown) => {
+      if (String(p).includes('audit-findings.md')) {
+        return [ledger.split('\n').slice(0, 2).join('\n'), ...older, ...studies, row(60, 'Recheck: 2026-12-27. Study: "later one".')].join('\n');
+      }
+      throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+    });
+    const text = await buildDailyDigest(new Date('2026-11-28T03:00:00Z'));
+    expect(text).toContain('Studies due (11)');
+    for (let i = 0; i < 11; i++) expect(text).toContain(`test number ${i} (\`AF-20261001-${40 + i}\`, since 2026-11-27)`);
+    expect(text).not.toContain('later one');
+    expect(text).toContain('Ledger rows due for recheck (12)');
+    expect(text).toContain('and 2 more');
+  });
 });

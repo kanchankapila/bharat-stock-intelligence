@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 650 rows, **149 open**, 501 closed. Source: `docs/audit-findings.md`.
+Ledger: 651 rows, **150 open**, 501 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 18 |
+| Deploy-pending (restart / migration needed) | 19 |
 | Calendar-blocked (waiting on elapsed time) | 78 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -51,7 +51,7 @@ Ledger: 650 rows, **149 open**, 501 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 
-### Deploy-pending (restart / migration needed) (18)
+### Deploy-pending (restart / migration needed) (19)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -73,6 +73,7 @@ Ledger: 650 rows, **149 open**, 501 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 | AF-20270102-09 | 2027-01-02 | FIX | data-correctness / frozen-vendor-quotes-stored-as-today | Open, DEPLOY-PENDING (merge needs the owner's yes). `vendor_check.py` refuses a quote older than the stock's last exchange session, a price not above zero or a negative volume, before the first write, so nothing newer a… | 2027-01-05 |
+| AF-20270102-13 | 2027-01-02 | FIX | monitoring / study-reminders-cut-off-and-unnamed | DEPLOY-PENDING: studies now have their own section, by plain name and never cut off, and `findings:check` fails when a test under "Forward tests running now" has no open `Study:` row. Needs a `bharat-server` restart, ap… | 2027-01-04 |
 
 ### Calendar-blocked (waiting on elapsed time) (78)
 

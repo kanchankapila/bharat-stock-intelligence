@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 // @ts-expect-error -- plain .mjs module, no type declarations
-import { validate, validateDetailed, missingIds, goneRows, crossFileDuplicates, overdueRows, unscheduledRows } from '../checkFindingsLedger.mjs';
+import { validate, validateDetailed, missingIds, goneRows, crossFileDuplicates, overdueRows, unscheduledRows, forwardTestsWithoutRow } from '../checkFindingsLedger.mjs';
 
 const HDR = '| ID | Found | Class | Finding | Lane | Status | Immunized | Closed |\n|---|---|---|---|---|---|---|---|';
 const table = (...rows: string[]) => [HDR, ...rows].join('\n');
@@ -209,6 +209,24 @@ describe('recheck dates and the Closed cell (AF-20261127-07)', { timeout: 60_000
     expect(overdueRows(t, '2026-11-28')).toEqual([{ id: 'AF-20261001-01', recheck: '2026-11-27' }]);
     expect(unscheduledRows(table(open('AF-20261001-05', '2026-10-01', ''), open('AF-20261001-06', '2026-10-01', 'Recheck: 2027-01-01.'))))
       .toEqual(['AF-20261001-05']);
+  });
+
+  it('carries the plain name of a study beside its date', () => {
+    const t = table(open('AF-20261001-01', '2026-10-01', 'Recheck: 2026-11-27. Study: "20-session hold vs. the index fund". Earlier: x.'));
+    expect(overdueRows(t, '2026-11-28')).toEqual([
+      { id: 'AF-20261001-01', recheck: '2026-11-27', study: '20-session hold vs. the index fund' }]);
+  });
+
+  it('rejects a running forward test with no open study row: two were closed once their code was live', () => {
+    const rules = '## Forward tests running now\n\n| Test | Bar | Verdict |\n|---|---|---|\n| A (AF-20261001-01) | 1 | 2027 |\n| B (`b_shadow`) | 1 | 2027 |\n| C (same script) | 1 | 2027 |\n\n## Already tested\n| D (AF-20261001-09) | x | y |';
+    const a = open('AF-20261001-01', '2026-10-01', 'Recheck: 2027-01-01. Study: "a".');
+    const b = open('AF-20261001-02', '2026-10-01', 'Runs `b_shadow`. Recheck: 2027-01-01. Study: "b".');
+    expect(forwardTestsWithoutRow(table(a, b), rules)).toEqual([]);
+    expect(forwardTestsWithoutRow(table(a), rules)).toEqual(['b_shadow']);
+    expect(forwardTestsWithoutRow(table(a.replace('|  |', '| 2026-11-02 |'), b), rules)).toEqual(['AF-20261001-01']);
+    // another open row may carry a closed one's test, as long as it names it
+    expect(forwardTestsWithoutRow(table(b.replace('Runs', 'AF-20261001-01; runs')), rules)).toEqual([]);
+    expect(forwardTestsWithoutRow(table(a, b), 'no such section')).toEqual(['the "Forward tests running now" table']);
   });
 
   it('rejects a placeholder in the Closed cell, which hid 35 open rows from the open count', () => {

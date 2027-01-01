@@ -422,10 +422,17 @@ const dqIcon = (state: string) => state === 'pass' ? '✅' : state === 'warn' ? 
 function ledgerRecheckLines(now: Date): string[] {
   try {
     const ledger = String(fs.readFileSync(path.join(process.cwd(), 'docs/audit-findings.md'), 'utf8'));
-    const due: { id: string; recheck: string }[] = overdueRows(ledger, istDateStr(now.getTime()));
-    if (!due.length) return [];
-    return ['', `*Ledger rows due for recheck (${due.length}):*`,
-      ...due.slice(0, 10).map(r => `📌 \`${r.id}\` since ${r.recheck}`)];
+    const due: { id: string; recheck: string; study?: string }[] = overdueRows(ledger, istDateStr(now.getTime()));
+    // Studies are never cut off: behind ten older rows one could fall due unseen (owner, 2027-01-02).
+    const studies = due.filter(r => r.study);
+    const rest = due.filter(r => !r.study);
+    return [
+      ...(studies.length ? ['', `*Studies due (${studies.length}):*`,
+        ...studies.map(r => `🔬 ${sanitizeMarkdown(r.study!)} (\`${r.id}\`, since ${r.recheck})`)] : []),
+      ...(rest.length ? ['', `*Ledger rows due for recheck (${rest.length}):*`,
+        ...rest.slice(0, 10).map(r => `📌 \`${r.id}\` since ${r.recheck}`)] : []),
+      ...(rest.length > 10 ? [`and ${rest.length - 10} more`] : []),
+    ];
   } catch (err) {
     console.warn('[WATCHDOG] could not read the findings ledger:', (err as Error).message);
     return [];
