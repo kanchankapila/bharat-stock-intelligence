@@ -224,6 +224,101 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
+| [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 45 | AF-20260930-26, AF-20261111-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, AF-20261103-12, … |
+| [measurement-history.md](./measurement-history.md) | 168 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
+| [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 8 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-17, AF-20261001-48, AF-20261021-03, … |
+| [datamap.md](./datamap.md) | 7 | 7 | AF-20261008-42, AF-20261229-10, AF-20261229-18, AF-20261204-07, AF-20261008-17, AF-20261001-48, … |
+| [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
+| [audits/2026-12-30-combined-avoid-filter-preregistration.md](./audits/2026-12-30-combined-avoid-filter-preregistration.md) | 6 | 5 | AF-20261230-24, AF-20261220-19, AF-20261229-18, AF-20261229-10, AF-20261225-02 |
+| [audits/2026-11-08-strategy-research-audit.md](./audits/2026-11-08-strategy-research-audit.md) | 5 | 3 | AF-20261026-73, AF-20261008-27, AF-20261103-08 |
+| [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 3 | AF-20261117-16, AF-20261008-22, AF-20261008-39 |
+| [audits/2026-12-30-replacement-model-preregistration.md](./audits/2026-12-30-replacement-model-preregistration.md) | 3 | 3 | AF-20261230-27, AF-20261227-25, AF-20261103-12 |
+| [expert-review-2026-10-08.md](./expert-review-2026-10-08.md) | 11 | 3 | AF-20261008-05, AF-20261008-17, AF-20261008-27 |
+| [audits/2026-12-02-retest-preregistration.md](./audits/2026-12-02-retest-preregistration.md) | 8 | 2 | AF-20261126-15, AF-20261111-02 |
+| [audits/2026-12-03-unused-sources-preregistration.md](./audits/2026-12-03-unused-sources-preregistration.md) | 2 | 2 | AF-20261024-04, AF-20261203-03 |
+| [audits/2026-12-21-label-steadiness-preregistration.md](./audits/2026-12-21-label-steadiness-preregistration.md) | 2 | 2 | AF-20261030-05, AF-20261103-07 |
+| [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 2 | AF-20261227-23, AF-20261224-91 |
+| [audits/2026-12-29-cash-backed-results-preregistration.md](./audits/2026-12-29-cash-backed-results-preregistration.md) | 2 | 2 | AF-20261229-10, AF-20261008-42 |
+| [audits/2026-12-30-what-happened-to-our-buys.md](./audits/2026-12-30-what-happened-to-our-buys.md) | 6 | 2 | AF-20261225-02, AF-20261204-07 |
+| [audits/2026-12-31-winners-vs-losers-preregistration.md](./audits/2026-12-31-winners-vs-losers-preregistration.md) | 2 | 2 | AF-20261225-02, AF-20261126-15 |
+| [data-source-options.md](./data-source-options.md) | 6 | 2 | AF-20261204-07, AF-20261111-02 |
+| [market-semantic-layer.md](./market-semantic-layer.md) | 5 | 2 | AF-20261208-10, AF-20261208-04 |
+| [audits/2026-11-21-screener-membership-preregistration.md](./audits/2026-11-21-screener-membership-preregistration.md) | 5 | 1 | AF-20261120-06 |
+| [audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md](./audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md) | 6 | 1 | AF-20261120-06 |
+| [audits/2026-11-26-gap-up-delay-shadow-preregistration.md](./audits/2026-11-26-gap-up-delay-shadow-preregistration.md) | 1 | 1 | AF-20261126-15 |
+| [audits/2026-12-03-combo-reversal-shadow-preregistration.md](./audits/2026-12-03-combo-reversal-shadow-preregistration.md) | 1 | 1 | AF-20261203-01 |
+| [audits/2026-12-03-orderbook-depth-preregistration.md](./audits/2026-12-03-orderbook-depth-preregistration.md) | 1 | 1 | AF-20261203-10 |
+| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 2 | 1 | AF-20261217-12 |
+| [audits/2026-12-20-bonus-caution-forward-preregistration.md](./audits/2026-12-20-bonus-caution-forward-preregistration.md) | 3 | 1 | AF-20261220-19 |
+| [audits/2026-12-21-deep-history-strategies-preregistration.md](./audits/2026-12-21-deep-history-strategies-preregistration.md) | 1 | 1 | AF-20261217-12 |
+| [audits/2026-12-21-turn-of-month-forward-preregistration.md](./audits/2026-12-21-turn-of-month-forward-preregistration.md) | 1 | 1 | AF-20261221-02 |
+| [audits/2026-12-23-pcr-flow-input-repair-preregistration.md](./audits/2026-12-23-pcr-flow-input-repair-preregistration.md) | 2 | 1 | AF-20261208-13 |
+| [audits/2026-12-23-trendlyne-lookahead-preregistration.md](./audits/2026-12-23-trendlyne-lookahead-preregistration.md) | 1 | 1 | AF-20261223-42 |
+| [audits/2026-12-25-liquid-hold-shadow-preregistration.md](./audits/2026-12-25-liquid-hold-shadow-preregistration.md) | 1 | 1 | AF-20261225-02 |
+| [audits/2026-12-25-win-probability-live-record-preregistration.md](./audits/2026-12-25-win-probability-live-record-preregistration.md) | 1 | 1 | AF-20261223-42 |
+| [audits/2026-12-27-ml-mute-gate-preregistration.md](./audits/2026-12-27-ml-mute-gate-preregistration.md) | 1 | 1 | AF-20261227-25 |
+| [audits/2026-12-27-screener-direction-preregistration.md](./audits/2026-12-27-screener-direction-preregistration.md) | 1 | 1 | AF-20261227-04 |
+| [audits/2026-12-27-two-day-probability-preregistration.md](./audits/2026-12-27-two-day-probability-preregistration.md) | 1 | 1 | AF-20261103-17 |
+| [audits/2026-12-29-ipo-lockin-and-combination-preregistration.md](./audits/2026-12-29-ipo-lockin-and-combination-preregistration.md) | 2 | 1 | AF-20261229-18 |
+| [audits/2026-12-31-replacement-model-forward-preregistration.md](./audits/2026-12-31-replacement-model-forward-preregistration.md) | 1 | 1 | AF-20261230-27 |
+| [audits/2026-12-31-shortlist-preregistration.md](./audits/2026-12-31-shortlist-preregistration.md) | 2 | 1 | AF-20261231-03 |
+| [audits/2026-12-31-six-month-lockin-preregistration.md](./audits/2026-12-31-six-month-lockin-preregistration.md) | 1 | 1 | AF-20261229-18 |
+| [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
+| [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
+| [agent-operations.md](./agent-operations.md) | 5 | 0 |  |
+| [audits/2026-11-19-moneycontrol-endpoint-evaluation.md](./audits/2026-11-19-moneycontrol-endpoint-evaluation.md) | 2 | 0 |  |
+| [audits/2026-11-19-oi-and-index-contribution-preregistration.md](./audits/2026-11-19-oi-and-index-contribution-preregistration.md) | 2 | 0 |  |
+| [audits/2026-11-26-intraday-blend-arms-preregistration.md](./audits/2026-11-26-intraday-blend-arms-preregistration.md) | 1 | 0 |  |
+| [audits/2026-11-26-intraday-open-signals-preregistration.md](./audits/2026-11-26-intraday-open-signals-preregistration.md) | 2 | 0 |  |
+| [audits/2026-11-26-rerun-and-opportunities-preregistration.md](./audits/2026-11-26-rerun-and-opportunities-preregistration.md) | 3 | 0 |  |
+| [audits/2026-11-26-screener-bias-pins-preregistration.md](./audits/2026-11-26-screener-bias-pins-preregistration.md) | 2 | 0 |  |
+| [audits/2026-12-03-participant-positions-preregistration.md](./audits/2026-12-03-participant-positions-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-13-screener-oscillator-policy-preregistration.md](./audits/2026-12-13-screener-oscillator-policy-preregistration.md) | 3 | 0 |  |
+| [audits/2026-12-17-market-lab-agreement-shadow-preregistration.md](./audits/2026-12-17-market-lab-agreement-shadow-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-17-niftytrader-early-movement-preregistration.md](./audits/2026-12-17-niftytrader-early-movement-preregistration.md) | 3 | 0 |  |
+| [audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md](./audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-20-bonus-announcement-older-data-preregistration.md](./audits/2026-12-20-bonus-announcement-older-data-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-20-new-strategy-tests-preregistration.md](./audits/2026-12-20-new-strategy-tests-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-21-instagram-strategies-preregistration.md](./audits/2026-12-21-instagram-strategies-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-24-nightly-steps.md](./audits/2026-12-24-nightly-steps.md) | 1 | 0 |  |
+| [audits/2026-12-24-technical-score-replay-preregistration.md](./audits/2026-12-24-technical-score-replay-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-25-technical-score-replay-2-preregistration.md](./audits/2026-12-25-technical-score-replay-2-preregistration.md) | 4 | 0 |  |
+| [audits/2026-12-27-all-memberships-preregistration.md](./audits/2026-12-27-all-memberships-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-28-fast-filings-preregistration.md](./audits/2026-12-28-fast-filings-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-28-news-leads-shadow-preregistration.md](./audits/2026-12-28-news-leads-shadow-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-29-share-issuance-preregistration.md](./audits/2026-12-29-share-issuance-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-30-index-changes-preregistration.md](./audits/2026-12-30-index-changes-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-30-live-screener-early-edge-preregistration.md](./audits/2026-12-30-live-screener-early-edge-preregistration.md) | 3 | 0 |  |
+| [audits/2026-12-30-long-term-list-study.md](./audits/2026-12-30-long-term-list-study.md) | 1 | 0 |  |
+| [audits/2026-12-30-other-indices-and-all-data-results.md](./audits/2026-12-30-other-indices-and-all-data-results.md) | 2 | 0 |  |
+| [audits/2026-12-31-fno-and-combinations-preregistration.md](./audits/2026-12-31-fno-and-combinations-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-31-fno-and-combinations.md](./audits/2026-12-31-fno-and-combinations.md) | 3 | 0 |  |
+| [audits/2026-12-31-score-logic-test-preregistration.md](./audits/2026-12-31-score-logic-test-preregistration.md) | 1 | 0 |  |
+| [audits/2027-01-01-position-limit-preregistration.md](./audits/2027-01-01-position-limit-preregistration.md) | 2 | 0 |  |
+| [audits/2027-01-01-position-limit.md](./audits/2027-01-01-position-limit.md) | 1 | 0 |  |
+| [audits/2027-01-02-sector-seasonality-preregistration.md](./audits/2027-01-02-sector-seasonality-preregistration.md) | 1 | 0 |  |
+| [audits/2027-01-02-sector-seasonality.md](./audits/2027-01-02-sector-seasonality.md) | 1 | 0 |  |
+| [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |
+| [INGESTION_PIPELINE.md](./INGESTION_PIPELINE.md) | 3 | 0 |  |
+| [recurring-bugs-history.md](./recurring-bugs-history.md) | 2 | 0 |  |
+
+### Documents citing no ledger ID
+
+Reference or narrative material with no tracked follow-up; if one holds an action, open a ledger row and link it.
+
+- [data-source-parameters.md](./data-source-parameters.md)
+- [mover_study_report.md](./mover_study_report.md)
+- [technical-signals-lineage.md](./technical-signals-lineage.md)
+- [audits/2026-12-21-orderflow-confirmation-preregistration.md](./audits/2026-12-21-orderflow-confirmation-preregistration.md)
+- [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
+- [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)
+- [audits/2026-12-25-unread-tables-preregistration.md](./audits/2026-12-25-unread-tables-preregistration.md)
+- [audits/2026-12-28-stock-futures-long-short-preregistration.md](./audits/2026-12-28-stock-futures-long-short-preregistration.md)
+- [audits/2026-12-31-hold-20-sessions-preregistration.md](./audits/2026-12-31-hold-20-sessions-preregistration.md)
+- [audits/2026-12-31-hold-20-sessions.md](./audits/2026-12-31-hold-20-sessions.md)
+- [audits/2026-12-31-six-month-lockin.md](./audits/2026-12-31-six-month-lockin.md)
+- [audits/2026-12-31-winners-vs-losers.md](./audits/2026-12-31-winners-vs-losers.md)
 
 ## Document digests
 
