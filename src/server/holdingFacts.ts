@@ -18,7 +18,8 @@ interface Levels { avg50: number; low: number; high: number; sessions?: number }
 /** Null means not known, which is reported as such, never as a pass. `rankedFor` null: the ranking could not be read. */
 export interface HoldingFacts {
   core: boolean | null; rating: string | null; rank: number | null; of: number | null; rankedFor: string | null;
-  results: Results | null; newestFiled: string | null; nextResultDate: string | null; levels: Levels | null; block: string | null;
+  /** The newest quarter in NSE's list of filings, which can be ahead of the figures read from them. */
+  results: Results | null; newestFiled: string | null; newestFiledAt: string | Date | null; barDate: string | null; nextResultDate: string | null; levels: Levels | null; block: string | null;
 }
 export interface HoldingStatus { facts: string[]; against: string[]; unchecked: string[]; newResultsSinceNote: boolean }
 
@@ -36,7 +37,7 @@ export function holdingStatus(
   const r = f.results, unread = f.newestFiled != null && (!r || f.newestFiled > r.periodEnd);
 
   if (c.weightPct == null) unchecked.push('share of holdings');
-  else if (c.weightPct > MAX_WEIGHT_PCT) against.push(`It is ${Math.round(c.weightPct)}% of these holdings; our limit for one stock is ${MAX_WEIGHT_PCT}%.`);
+  else if (c.weightPct > MAX_WEIGHT_PCT) against.push(`It is ${Math.round(c.weightPct)}% of these holdings (cash not counted); our limit for one stock is ${MAX_WEIGHT_PCT}% of all your capital.`);
 
   const results: string[] = [];
   if (unread) results.push(`Results to ${quarter(f.newestFiled!)} are out; their figures are not read yet.`);
@@ -56,6 +57,8 @@ export function holdingStatus(
     else if (rating !== 'Buy') against.push(rating ? `Our system rates it ${rating}, not Buy.` : 'Our system has no rating for it.');
   }
   if (f.block) against.push(`${f.block}.`);
+  // Known limit: fetchEntryBlocks logs a failed read of bonus and split announcements but does not report it here.
+  else if (!f.barDate) unchecked.push('price band');
   if (!f.nextResultDate) unchecked.push('next results date');
   else if (Date.parse(f.nextResultDate) - Date.parse(c.today) <= RESULTS_SOON_DAYS * 864e5) {
     against.push(`Results are expected on ${date(f.nextResultDate)}, and a stop-loss does not protect against a gap.`);
@@ -68,7 +71,8 @@ export function holdingStatus(
     const gap = (v: number) => `${Math.abs(Math.round((c.price! / v - 1) * 100))}% ${c.price! >= v ? 'above' : 'below'} its`;
     facts.push(`Price is ${c.price >= l.avg50 ? 'above' : 'below'} its 50-day average (${rs(l.avg50)}), ${gap(l.low)} ${span} low (${rs(l.low)}) and ${gap(l.high)} high (${rs(l.high)}).`);
   }
-  return { facts, against, unchecked, newResultsSinceNote: unread || (r != null && new Date(r.filedAt) > new Date(c.notedAt)) };
+  const filedAt = f.newestFiledAt ?? r?.filedAt;
+  return { facts, against, unchecked, newResultsSinceNote: filedAt != null && new Date(filedAt) > new Date(c.notedAt) };
 }
 
 export async function fetchHoldingFacts(symbols: string[]): Promise<Map<string, HoldingFacts>> {
@@ -89,14 +93,15 @@ export async function fetchHoldingFacts(symbols: string[]): Promise<Map<string, 
     // A year ago on the same statement basis only: consolidated against standalone is not growth.
     read('results', `
       SELECT s.symbol, CAST(f.period_end AS TEXT) AS period_end, f.broadcast_ts AS filed_at, f.revenue, f.pat,
-             p.revenue AS revenue_ago, p.pat AS pat_ago,
-             (SELECT CAST(max(period_end) AS TEXT) FROM nse_results_filings WHERE symbol = s.symbol) AS newest_filed
+             p.revenue AS revenue_ago, p.pat AS pat_ago, CAST(n.period_end AS TEXT) AS newest_filed, n.broadcast_ts AS newest_filed_at
         FROM unnest(?::text[]) AS s(symbol)
         LEFT JOIN LATERAL (SELECT * FROM nse_filing_financials WHERE symbol = s.symbol AND revenue IS NOT NULL AND pat IS NOT NULL
                             ORDER BY period_end DESC, consolidated DESC, broadcast_ts DESC LIMIT 1) f ON true
         LEFT JOIN LATERAL (SELECT revenue, pat FROM nse_filing_financials WHERE symbol = s.symbol AND consolidated = f.consolidated
                               AND period_end = (f.period_end - interval '1 year')::date
-                            ORDER BY broadcast_ts DESC LIMIT 1) p ON true`, [symbols]),
+                            ORDER BY broadcast_ts DESC LIMIT 1) p ON true
+        LEFT JOIN LATERAL (SELECT period_end, broadcast_ts FROM nse_results_filings WHERE symbol = s.symbol AND period_end IS NOT NULL
+                            ORDER BY period_end DESC, broadcast_ts DESC NULLS LAST LIMIT 1) n ON true`, [symbols]),
     read('price levels', `
       SELECT symbol, avg(close) FILTER (WHERE rn <= 50) AS avg50, min(low) AS low, max(high) AS high, count(*)::int AS sessions
         FROM (SELECT symbol, close, low, high, row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
@@ -110,7 +115,7 @@ export async function fetchHoldingFacts(symbols: string[]): Promise<Map<string, 
     return [s, {
       core: a?.core ?? null, rating: a?.rating ?? null, rank: a?.rank ?? null, of: a?.of ?? null, rankedFor: a?.ranked_for ?? null,
       results: r?.period_end ? { periodEnd: r.period_end, filedAt: r.filed_at, revenue: r.revenue, pat: r.pat, revenueAgo: r.revenue_ago, patAgo: r.pat_ago } : null,
-      newestFiled: r?.newest_filed ?? null, nextResultDate: trade.get(s)?.nextResultDate ?? null,
+      newestFiled: r?.newest_filed ?? null, newestFiledAt: r?.newest_filed_at ?? null, barDate: trade.get(s)?.lastBarDate ?? null, nextResultDate: trade.get(s)?.nextResultDate ?? null,
       levels: l ? { avg50: l.avg50, low: l.low, high: l.high, sessions: l.sessions } : null, block: blocks.get(s)?.label ?? null,
     }];
   }));

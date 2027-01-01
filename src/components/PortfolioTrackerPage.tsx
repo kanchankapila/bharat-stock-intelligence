@@ -46,7 +46,7 @@ const HoldingStatusText: React.FC<{ status: HoldingStatus | null | undefined; no
             <p className="font-bold text-[var(--v6-ink-soft)]">Against adding more now</p>
             <ul className="list-disc pl-5">{status.against.map((a) => <li key={a}>{a}</li>)}</ul>
           </div>
-        ) : <p>None of these checks stands against adding more. That is not a reason to buy.</p>}
+        ) : status.unchecked.length === 0 && <p>None of these checks stands against adding more. That is not a reason to buy.</p>}
         {status.unchecked.length > 0 && <p>Could not check: {status.unchecked.join(', ')}.</p>}
       </>
     ) : <p>Automatic update unavailable.</p>}

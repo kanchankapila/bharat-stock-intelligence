@@ -12,7 +12,7 @@ vi.mock('../lib/trpc', () => {
   return { trpc: {
     useContext: () => ({}),
     getPortfolioInsights: { useQuery: () => ({ isLoading: false, data: {
-      openHoldings: [holding(1, 'AAA', 'Hold until the results.', STATUS), holding(2, 'BBB', null)], closedHoldings: [], bySector: [], totals: null,
+      openHoldings: [holding(1, 'AAA', 'Hold until the results.', STATUS), holding(2, 'BBB', null), holding(3, 'CCC', null, { ...STATUS, against: [] }), holding(4, 'DDD', null, { ...STATUS, against: [], unchecked: [] })], closedHoldings: [], bySector: [], totals: null,
     } }) },
     deletePortfolioHolding: mutation, reopenPortfolioHolding: mutation,
   } };
@@ -26,5 +26,6 @@ describe('Portfolio page', () => {
     expect(html).toContain('Hold until the results.');
     for (const text of ['Results to Sep 2026.', 'Results are close.', 'Could not check: price levels', 'New results have come out since this note was written']) expect(html).toContain(text);
     expect(html).toContain('Automatic update unavailable');
+    expect(html.match(/None of these checks stands against/g)).toHaveLength(1); // DDD only: CCC has a check that could not run
   });
 });
