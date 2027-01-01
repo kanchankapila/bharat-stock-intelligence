@@ -57,3 +57,9 @@ describe('Dashboard layout and Stock Intelligence labels', () => {
     expect(s).toMatch(/does not set the rating/); // stock_scores reaches the blend at weight 0
   });
 });
+
+describe('Signals page', () => {
+  it('does not tell users to buy a share because another in its sector moved', () => {
+    expect(src('src/components/DailySignals.tsx')).not.toMatch(/sympathy|front-run|before they move/i);
+  });
+});
