@@ -4,7 +4,7 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 646 rows, **146 open**, 500 closed. Source: `docs/audit-findings.md`.
+Ledger: 647 rows, **146 open**, 501 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
@@ -226,7 +226,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 45 | AF-20260930-26, AF-20261111-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, AF-20261103-12, … |
-| [measurement-history.md](./measurement-history.md) | 169 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
+| [measurement-history.md](./measurement-history.md) | 170 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 8 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-17, AF-20261001-48, AF-20261021-03, … |
 | [datamap.md](./datamap.md) | 7 | 7 | AF-20261008-42, AF-20261229-10, AF-20261229-18, AF-20261204-07, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
@@ -300,6 +300,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2027-01-01-position-limit.md](./audits/2027-01-01-position-limit.md) | 1 | 0 |  |
 | [audits/2027-01-02-fno-additions-and-rights.md](./audits/2027-01-02-fno-additions-and-rights.md) | 1 | 0 |  |
 | [audits/2027-01-02-fno-additions-preregistration.md](./audits/2027-01-02-fno-additions-preregistration.md) | 1 | 0 |  |
+| [audits/2027-01-02-peer-sympathy-and-echo.md](./audits/2027-01-02-peer-sympathy-and-echo.md) | 1 | 0 |  |
 | [audits/2027-01-02-sector-seasonality-preregistration.md](./audits/2027-01-02-sector-seasonality-preregistration.md) | 1 | 0 |  |
 | [audits/2027-01-02-sector-seasonality.md](./audits/2027-01-02-sector-seasonality.md) | 1 | 0 |  |
 | [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |
@@ -322,6 +323,7 @@ Reference or narrative material with no tracked follow-up; if one holds an actio
 - [audits/2026-12-31-hold-20-sessions.md](./audits/2026-12-31-hold-20-sessions.md)
 - [audits/2026-12-31-six-month-lockin.md](./audits/2026-12-31-six-month-lockin.md)
 - [audits/2026-12-31-winners-vs-losers.md](./audits/2026-12-31-winners-vs-losers.md)
+- [audits/2027-01-02-peer-sympathy-echo-preregistration.md](./audits/2027-01-02-peer-sympathy-echo-preregistration.md)
 
 ## Document digests
 

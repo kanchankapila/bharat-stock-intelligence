@@ -1228,6 +1228,9 @@ Joins fail, ex-rights passes as an avoid rule; do not rerun. Traps: match simila
 ## 2027-01-02 (Claude) - MoneyControl empty downloads (AF-20270102-06)
 
 Method: to tell a failed download from a real one, ask whether the same stocks are back the next day, per vendor and list size (MoneyControl 10 or more: 99%; Trendlyne: 4 to 9%). Before giving a repaired row an older date, measure the reader at that date: here it would have lengthened the longest streak of 1,277 stocks beyond what it was before the fault.
+## 2027-01-02 (Claude) - Peer Sympathy and Echo (AF-20270102-08)
+
+Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot show that the real signals are badly matched. Compare the signals' own inputs with their matches' before the run, and run the real signals once on shuffled returns so that every line of the report has been exercised.
 
 ## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
 

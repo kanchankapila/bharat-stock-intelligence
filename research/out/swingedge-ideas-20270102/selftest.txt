@@ -1,0 +1,4 @@
+2014-10-20 laggards 20 of 205 | echo shares with a forecast 253 | ok
+2021-04-16 laggards 70 of 429 | echo shares with a forecast 461 | ok
+2025-09-19 laggards 50 of 814 | echo shares with a forecast 766 | ok
+laggards a day, every 20th day: median 20.0 days with 3 or more 0.83 max 416

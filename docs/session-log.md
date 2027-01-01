@@ -13972,6 +13972,12 @@ Nothing in the app, the scores or stored data changed. Waiting for the owner: a 
 
 Found while checking readiness for the weekend runs. On 30 December 82 full MoneyControl lists came back empty, on 1 January five; each time the list history recorded that every stock had left, and later that they had joined again.
 An empty answer for a MoneyControl list of ten or more stocks now records no exits. Trendlyne is unchanged: its emptied lists really change. The false rows were corrected at 01:49 IST after a backup, with the owner's yes.
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). First live proof: Monday 4 January, 18:20 IST.
+## 2027-01-02 (Claude) - swingedge.info reviewed; Peer Sympathy and Echo tested (AF-20270102-08)
+
+Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
+Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a 0.50% cost. Result: `docs/audits/2027-01-02-peer-sympathy-and-echo.md`. The Signals page told users to act on sector sympathy; PR 355 removes that and waits for the owner's yes and a website release.
+
 Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
 
 ## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
