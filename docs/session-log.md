@@ -13968,6 +13968,11 @@ Owner asked whether two web articles show how to find an edge, then allowed the 
 Joining the F&O list: no proven effect. Going ex-rights: 4.0% worse than similar shares over the next 20 sessions, a pass as an avoid rule. Result, checks and limits: `docs/audits/2027-01-02-fno-additions-and-rights.md`.
 Nothing in the app, the scores or stored data changed. Waiting for the owner: a forward test, or a caution on Buys.
 
+## 2027-01-02 (Claude) - MoneyControl served full lists as empty (AF-20270102-06, -07)
+
+Found while checking readiness for the weekend runs. On 30 December 82 full MoneyControl lists came back empty, on 1 January five; each time the list history recorded that every stock had left, and later that they had joined again.
+An empty answer for a MoneyControl list of ten or more stocks now records no exits. Trendlyne is unchanged: its emptied lists really change. The false rows were corrected at 01:49 IST after a backup, with the owner's yes.
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). First live proof: Monday 4 January, 18:20 IST.
 ## 2027-01-02 (Claude) - swingedge.info reviewed; Peer Sympathy and Echo tested (AF-20270102-08)
 
 Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
