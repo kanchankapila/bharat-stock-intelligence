@@ -303,6 +303,13 @@ const StocksTab: React.FC<{ onSelectStock?: (symbol: string) => void }> = ({ onS
                         </div>
                       </td>
                     </tr>
+                    {h.notes && (
+                      <tr>
+                        <td colSpan={8} className="py-2">
+                          <p className="max-w-3xl text-[12.5px] leading-relaxed text-[var(--v6-muted)] whitespace-pre-line">{h.notes}</p>
+                        </td>
+                      </tr>
+                    )}
                     {sellingId === h.id && (
                       <tr>
                         <td colSpan={8} className="pb-3">
