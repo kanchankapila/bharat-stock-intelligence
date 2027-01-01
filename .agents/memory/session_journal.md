@@ -1212,3 +1212,7 @@ MoneyControl sent them; fix in a pull request, deploy-pending. Trap: a clean pas
 ## 2027-01-01 (Claude) - early gainers and 20% circuit stocks (AF-20270101-12)
 
 Buying the 09:30 gainers loses inside and outside the screen; do not rerun. Trap: `intraday_ohlcv` is as traded, `stock_ohlcv` is adjusted for later splits, so a move across the two reads +900%; look for impossible values in a ranked list before reading its return. Take previous close and series from NSE's daily file.
+
+## 2027-01-02 (Claude) - Telegram digest repairs (AF-20270102-01 to -03)
+
+Trap: a job that skips itself on purpose records nothing, so the digest calls it late every day. Freshness limits in `dataQualityChecks.ts` count trading days, not calendar days, unless `tradingDayAware: false`.

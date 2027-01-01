@@ -2328,3 +2328,13 @@ describe('Tickertape scorecard freshness', () => {
     expect(check.evaluate({ last_date: '2026-08-29' }, now).status).toBe('fail');
   });
 });
+
+describe('filed corporate actions freshness', () => {
+  it('stays quiet between results seasons and still fails when nothing has landed for months', () => {
+    const check = DATA_QUALITY_CHECKS.find(c => c.id === 'nse-filed-corporate-actions-freshness')!;
+    const now = new Date('2027-01-02T20:00:00Z');
+    expect(check.evaluate({ last_date: '2026-12-28T14:11:42Z' }, now).status).toBe('pass');
+    expect(check.evaluate({ last_date: '2026-12-10T14:11:42Z' }, now).status).toBe('warn');
+    expect(check.evaluate({ last_date: '2026-10-15T14:11:42Z' }, now).status).toBe('fail');
+  });
+});

@@ -1086,10 +1086,10 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // reported DEGRADED (19 ok, 1 failed) and Telegram got the red alert. The kill was vendor
   // throttling in the evening window, not a workload change: two standalone re-runs off-peak
   // finished in 189.5s and 233.1s (exit 0, 120 recs, 18 symbols updated). Sized from the
-  // script's own bounds rather than guessed: retry_get is 3 attempts x 30s timeout + 1+2s
-  // backoff (~93s worst case for ONE throttled page) and fetch_recos() pages up to
+  // script's own bounds rather than guessed: retry_get is 3 attempts x 60s timeout + 15+30s
+  // backoff (~4 min worst case for ONE throttled page, 2027-01-02) and fetch_recos() pages up to
   // MAX_PAGES=15, so a throttled night is legitimately several minutes longer than an
-  // off-peak one. 900s = ~3.9x the slower standalone measurement and ~9 throttled pages of
+  // off-peak one. 900s = ~3.9x the slower standalone measurement and ~2 throttled pages of
   // room, the same "size at ~2x measured, then leave headroom" rule as mf_sector_allocation
   // below; still a rounding error inside this job's 3.9h withJobTimeout.
   await runPython('mc_broker_reco_fetcher.py', ['--days', '7'], 15 * 60_000)

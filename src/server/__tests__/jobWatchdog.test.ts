@@ -6,8 +6,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockSend, mockGetLateJobs, mockGetLostSessionJobs, mockWasAlreadyAlerted, mockMarkAlerted, mockGetSystemStatus,
   mockDbGet, mockDbRun, mockDbAll, mockRunDataQualityChecks, mockGetLatestDataQualityResults,
-  mockReadFileSync, mockIsDeliberatelyIdleOccurrence,
+  mockReadFileSync, mockIsDeliberatelyIdleOccurrence, mockChatbotPm2Status,
 } = vi.hoisted(() => ({
+  mockChatbotPm2Status: vi.fn(async (): Promise<string | null> => 'online'),
   mockSend: vi.fn(async (_text: string) => true),
   mockGetLateJobs: vi.fn(),
   mockGetLostSessionJobs: vi.fn(),
@@ -48,10 +49,13 @@ vi.mock('../jobHeartbeat', async () => {
   };
 });
 
+vi.mock('../chatbotPm2Status', () => ({ chatbotPm2Status: mockChatbotPm2Status }));
+
 vi.mock('../jobRegistry', () => ({
   JOB_REGISTRY: [
     { jobName: 'critical-job', label: 'Critical Job', cronPattern: '0 10 * * 1-5', graceMinutes: 45, critical: true },
     { jobName: 'noncritical-job', label: 'Noncritical Job', cronPattern: '0 11 * * 1-5', graceMinutes: 45, critical: false },
+    { jobName: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', cronPattern: '0 20 * * *', graceMinutes: 90, critical: false },
     { jobName: 'saturday-job', label: 'Saturday Job', cronPattern: '0 2 * * 6', graceMinutes: 120, critical: false },
   ],
   HOLIDAY_ACTIVE_JOB_NAMES: new Set(['closed-day-early-batch']),
@@ -326,6 +330,30 @@ describe('buildDailyDigest', () => {
     expect(digest).not.toContain('Trading holiday');
   });
 
+  describe('chatbot re-ingest while the chatbot is switched off', () => {
+    const now = new Date('2026-07-02T17:20:00Z');
+    beforeEach(() => {
+      mockGetLateJobs.mockResolvedValue([
+        { job: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', expectedAt: new Date('2026-07-01T20:00:00Z'), hoursLate: 21.3, lastError: null },
+      ]);
+    });
+
+    it('says it is switched off, not late, when the owner stopped the chatbot', async () => {
+      mockChatbotPm2Status.mockResolvedValue('stopped');
+      const digest = await buildDailyDigest(now);
+      expect(digest).toContain('⏸️ Chatbot RAG Re-ingest — switched off');
+      expect(digest).not.toContain('Needs attention');
+      expect(digest).not.toContain('late/missed');
+    });
+
+    it.each(['online', 'errored', null])('still reports it late when pm2 says %s', async (status) => {
+      mockChatbotPm2Status.mockResolvedValue(status);
+      const digest = await buildDailyDigest(now);
+      expect(digest).toContain('❌ Chatbot RAG Re-ingest — late/missed (21.3h late)');
+      expect(digest).toContain('Needs attention (1)');
+    });
+  });
+
   it('lists a late registry job and a stale script under "Needs attention"', async () => {
     mockGetLateJobs.mockResolvedValue([
       { job: 'critical-job', label: 'Critical Job', expectedAt: new Date('2026-07-02T10:00:00Z'), hoursLate: 2, lastError: null },
@@ -370,7 +398,7 @@ describe('buildDailyDigest', () => {
     });
 
     const digest = await buildDailyDigest(new Date('2026-07-02T10:30:00Z'));
-    expect(digest).toContain('Today’s scheduled jobs (2)');
+    expect(digest).toContain('Today’s scheduled jobs (3)');
     expect(digest).toContain('Critical Job — recovered (1 failed, 1 succeeded)');
     expect(digest).toContain('Noncritical Job — pending (scheduled later today)');
     expect(digest).toContain('2026-07-02 IST');
