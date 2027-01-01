@@ -2,7 +2,7 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 350 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1016 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1018 `.py` files including tests).
 
 **Goal (owner, 2026-12-30):** work as a market analyst and a quant analyst. Understand all the data we collect, then use it, alone and in combination,
 to recommend NSE/BSE stocks for three horizons: **intraday, short term (days to weeks) and long term (months)**, as accurately as the evidence allows.
@@ -54,7 +54,8 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 
 1. When a datasource does not work properly, **look for an alternate source** (other tables, `market_endpoint_registry`, `--find-alternates`, the market-data atlas at `127.0.0.1:8090` (often not running; start steps in `data-sources.md`), vendors already wired in) before accepting the gap.
    **Wrong data counts as not working** (2026-12-28): settle who is right with a third source, correct the stored rows, and when the other source is better, **move to it permanently** so the fault cannot return.
-2. **Fix the issue in the same pass as reporting it, and before moving on** (2026-12-28): an error noticed along the way is fixed first, never worked around or left for the end.
+2. **Fix at once only what matters now** (2027-01-01, replaces the 2026-12-28 rule): a fault that shows a wrong number or recommendation, loses data or stops a job is fixed before moving on.
+   Any other fault gets one row in `docs/audit-findings.md`, marked "calendar-blocked: clean-up of <Saturday's date>" with that `Recheck:` date, and waits. Never work around a fault without a row.
 3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
 4. **Look the data up before deciding how to use it, or which source to use** (2026-12-30). In this order: `python -m ontology use "<SQL or file>"` from `src/server`
    (meaning, unit, grain, traps); the column or JSON key in `docs/datamap.md` or the local `docs/data_dictionary.csv`; the vendor address's verdict in
@@ -105,10 +106,13 @@ npm run findings:check                              # any session that touched d
 
 **Do not run the full Python suite locally for an ordinary change** (owner, 2026-12-28: about 15 minutes each time, on a machine short of
 memory). Find the files with `grep -rlw <module> src/server/__tests__ src/server/tests tests/chatbot`; the Stop hook names any you missed.
-A change is done when CI's `python-tests` is green on its pull request. The weekend audit keeps one full local run (Windows, Python 3.11).
+A change is done when CI's `python-tests` is green on its pull request. The monthly health check keeps one full local run (Windows, Python 3.11).
 
 **Finish by shipping** (owner, 2026-12-28): when the work is finished, commit your own hunks by explicit path, push a branch and open a
-pull request, without being asked. CI does not run on a branch without one. Merging and restarting still need the owner's yes.
+pull request, without being asked. CI does not run on a branch without one. Merging and restarting still need the owner's yes, with one exception (2027-01-01, overrides the
+`ship-to-main` skill): a chat may merge its own pull request when it changes **only records** (`docs/audit-findings.md` and its archive, `docs/session-log.md`,
+`docs/master-tracker.md`, `.agents/memory/`, study write-ups and outputs) and all four checks pass. Code, rule files (`CLAUDE.md`, `.claude/`), stored data, scoring and website
+releases always need a yes. The live folder is updated only together with an approved code change.
 
 `/verify-gate-runner` runs the first three. Run pytest with `backend-python/venv` (production, Python 3.11);
 CI runs 3.12. For anything touching signal, scoring or model logic, also: **negative-control your tests**
@@ -126,6 +130,15 @@ record it as pending.
 runs, no `deny`/`ask` rule applies, no plugin loads. So there, run the checks above yourself, read the rule file and matching
 `.claude/commands/` review for what you touch, and before code work run `bash .claude/hooks/session-start.sh` once (under two minutes:
 npm and Python packages, the knowledge graph).
+
+## One chat at a time (owner, 2027-01-01)
+
+The aim is that every chat can be closed: none running, nothing unsaved in the live folder, no pull request waiting. Open findings are normal.
+
+- **Only one chat may change files.** Others only answer questions. Before the first edit run `git status --short` and `gh pr list`; if another chat's work is there, say so and ask.
+- **No new study, page or whole-system review until 2027-01-31**, repairs only. The owner can allow one named idea.
+- **Saturday: one clean-up chat**, at most ten existing findings, wrong visible numbers first, no hunting for new ones. From February 2027 one full health check a month (`weekend-audit`).
+- **Every night the Telegram job report is the only regular check.** A "Needs attention" item earns a chat when it is still there the next night; a missing evening list, or no message at all, the same day.
 
 ## Keep sessions small (owner, 2026-12-30)
 
