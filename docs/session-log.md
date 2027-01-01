@@ -13804,6 +13804,13 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
 
+## 2027-01-01 (Claude) - open findings checked for a fix that is already in place
+
+The owner asked which open findings a later fix has already solved, and to close those. Fourteen rows closed: nine on production readings taken 01:29 to 01:41 IST
+(AF-20260905-15, AF-20261004-07, AF-20261222-60, AF-20261222-70, AF-20261224-40, -41, -92, AF-20261230-30, -31), three overtaken by later work
+(AF-20261003-08, AF-20261108-02, AF-20261222-25) and two repeats (AF-20261028-07 into AF-20261103-13, AF-20261210-05 into AF-20261226-34). No code, score or stored row changed.
+Nine more rows carry the same night's readings and stay open.
+
 ## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
 
 - Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
@@ -13832,6 +13839,13 @@ The owner answered seven questions on the report "What happened to our Buys", ye
 
 Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
 (3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).
+
+## 2027-01-01 (Claude) - three retired ET lists no longer count as bullish (AF-20261231-15)
+
+- "Negative Breakout First / Second / Third Support" were replaced on 2026-11-06 because their filter was reversed, but their last members were never closed. 300 memberships closed, 157 stored rows deleted, labels locked as neutral. Backup taken first.
+- No stock's ranking label changes: every stock with a deleted row is on another list.
+- The label had gone back to bullish once and the writer was not found, so it is held by the override triggers and not by a one-time update.
+- Trap: the test database is built from the schema snapshot, which has no triggers. A test that relies on one must load its migration.
 
 ## 2027-01-01 (Claude) - how every chat gets closed, and the rules that keep it so (owner decisions)
 
