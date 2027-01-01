@@ -13985,3 +13985,9 @@ Left open: the list features of 31 December and 1 January were computed from the
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - the first full evening on the new job order (AF-20261231-01, -06, -12, -13, -15 closed)
+
+- Every due job on 2027-01-01 has its expected record and none was recorded twice; the list syncs, option changes, sector ratio, news count and the three locked lists all read back right.
+- `research-premarket` was missed on 2027-01-01: page code saved in the live folder at 01:55 did not match the server started at 01:17. A change that server code imports needs its restart before the next job that loads it.
+- Trap: `scripts/sql.py` prints at most 200 rows. A comparison built on its output called 40 jobs missing; group in SQL or query from Python.
