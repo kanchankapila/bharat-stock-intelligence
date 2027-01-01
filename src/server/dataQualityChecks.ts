@@ -1815,7 +1815,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'MoneyControl gave a usable quote for the stocks that traded in the latest complete session',
     category: 'reference',
     critical: false,
-    // AF-20270102-08: vendor_check.py stores no row for a quote that is old or impossible, and a lost run stores none at
+    // AF-20270102-09: vendor_check.py stores no row for a quote that is old or impossible, and a lost run stores none at
     // all (2026-12-18: 0 of 2,573, unnoticed because the freshness check needs three days). A stock counts on the session
     // it drops out, not on every one after: some never had a quote, and a frozen one stays frozen. That is a fail, since
     // the nightly message leaves out warnings. Quotes are stored by about 14:15 UTC; judging the day's session from 17:00

@@ -1,7 +1,7 @@
 """Refuse a vendor's answer before it is stored: too old for what the stock did, or impossible.
 
 Used by a per-stock downloader between parsing an answer and its first write, so one refusal skips every table the
-answer feeds and the last good row stays. Wired into mc_pricefeed_fetcher.py (AF-20270102-08); a refusal leaves no row
+answer feeds and the last good row stays. Wired into mc_pricefeed_fetcher.py (AF-20270102-09); a refusal leaves no row
 for the session, which the `mc-pricefeed-daily-coverage` data-quality check reports in the nightly message.
 """
 from datetime import date

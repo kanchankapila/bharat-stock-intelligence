@@ -13974,7 +13974,7 @@ Found while checking readiness for the weekend runs. On 30 December 82 full Mone
 An empty answer for a MoneyControl list of ten or more stocks now records no exits. Trendlyne is unchanged: its emptied lists really change. The false rows were corrected at 01:49 IST after a backup, with the owner's yes.
 Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). First live proof: Monday 4 January, 18:20 IST.
 
-## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-08)
+## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
 
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused and the last good row stays. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.

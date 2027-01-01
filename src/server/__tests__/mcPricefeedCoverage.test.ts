@@ -12,7 +12,7 @@ const status = (row: Record<string, unknown>) =>
 
 const sql = DATA_QUALITY_CHECKS.find(c => c.id === 'mc-pricefeed-daily-coverage')!.sql;
 
-describe('mc-pricefeed-daily-coverage (AF-20270102-08)', () => {
+describe('mc-pricefeed-daily-coverage (AF-20270102-09)', () => {
   it('fails on the lost run of 18 December', () => {
     expect(status({ trade_date: '2026-12-18', traded: 2573, missing: 2573, newly: 2546 })).toBe('fail');
   });

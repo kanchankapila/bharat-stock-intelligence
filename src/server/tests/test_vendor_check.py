@@ -1,4 +1,4 @@
-"""AF-20270102-08: a vendor answer that is old or impossible is not stored, in any of the tables the download feeds."""
+"""AF-20270102-09: a vendor answer that is old or impossible is not stored, in any of the tables the download feeds."""
 import os
 import sys
 
