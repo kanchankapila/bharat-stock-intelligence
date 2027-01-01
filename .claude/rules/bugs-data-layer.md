@@ -67,6 +67,7 @@ is in `docs/rules-history/bugs-data-layer.md`: grep that file for the first word
 - **A one-shot script calling `openRun` must seed its own `job_definition` row first**
 - **Any table written as "today's full recomputation" needs a purge of rows the run did not produce**
 - **A backfill loop that gates re-selection on one of several columns it fills**
+- **A guard that keeps the stored rows on a bad download but lets the same download into the history table.** An empty answer for a full list is a vendor fault or a real change depending on the vendor: measure whether the same members are back the next day, per vendor and list size (AF-20270102-06).
 - **A provider-issued id needs the provider in the PK.** (4 recurrences — see `data-sources.md`.)
 - **`CASE WHEN date >= floor THEN <new value> ELSE NULL END` re-nulls every historical row on every run, because the floor advances daily.** Use `ELSE col`, inside a bounded WHERE. Tell: repeated `success` in `job_run_history` while only the newest date is populated.
 - 🤖 **A job whose skip path falls through to the same "completed/success" handler as a real run will erase that day's failures.**

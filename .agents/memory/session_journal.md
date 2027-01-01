@@ -1224,3 +1224,7 @@ Both tests fail; do not rerun. Useful method: a fake calendar (month numbers dea
 ## 2027-01-02 (Claude) - F&O additions and rights issues (AF-20270102-05)
 
 Joins fail, ex-rights passes as an avoid rule; do not rerun. Traps: match similar stocks on the evening BEFORE an ex-rights date (the previous close is raw that day), run the whole report on stand-in stocks before committing the rules, and drop an idea whose sample cannot prove a likely effect without reading its returns.
+
+## 2027-01-02 (Claude) - MoneyControl empty downloads (AF-20270102-06)
+
+Method: to tell a failed download from a real one, ask whether the same stocks are back the next day, per vendor and list size (MoneyControl 10 or more: 99%; Trendlyne: 4 to 9%). Before giving a repaired row an older date, measure the reader at that date: here it would have lengthened the longest streak of 1,277 stocks beyond what it was before the fault.
