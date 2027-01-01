@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
+Ledger: 632 rows, **136 open**, 496 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 65 |
+| Calendar-blocked (waiting on elapsed time) | 66 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -70,10 +70,10 @@ Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-35 | 2026-12-30 | FIX | jobs / exit-policy-trained-unread | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). Step, registry entry and model-age check removed with the owner's yes (2026-12-31); its old heartbeat is ignored, so it does not read as stale. The file stays f… | 2027-01-04 |
 | AF-20261230-40 | 2026-12-30 | FIX | page-correctness / stored-close-shown-as-live-price | 2026-12-30 (Claude): fixed in code, DEPLOY-PENDING: merge, update the production folder, web release. The page asks `getLiveStockQuote` every 30 seconds and shows its own change; without a quote the stored price is labe… | 2027-01-05 |
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
-| AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | DEPLOY-PENDING. Recheck: 2027-01-08. After merge and with the owner's yes: update the live folder, restart `bharat-server` (alerts) and the `chatbot` service (its prompt), then `npm run web:release` (pages). Alerts remo… | 2027-01-08 |
+| AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (65)
+### Calendar-blocked (waiting on elapsed time) (66)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -142,6 +142,7 @@ Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order; `bharat-server` restarted 2027-01-01 13:12:39 IST on `dd4985aa`). 2027-01-01 (Claude), owner said yes to building it: the link step now ru… | 2027-01-02 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, calendar-blocked until 2027-01-02 (one evening of list syncs and scoring). 2027-01-01 (Claude, approved by the owner): the rows are repaired in production. After a backup of the five tables (`backups/af-20261231-1… | 2027-01-02 |
 | AF-20270101-08 | 2027-01-01 | DECIDE | product / live-closing-alerts-for-the-ten | Decided by the owner, not built. Calendar-blocked: its own chat on 2027-01-02/03, after the Saturday clean-up; watched live on 2027-01-04. Checks to show failing first: one message per stock and level, none on a single… | 2027-01-04 |
+| AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-moved-to-a-new-address | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Look first at whether our own tables already hold these figures (then remove the call), else whether the new address allows the same read. | 2027-01-09 |
 
 ### Depends on another row (8)
 
