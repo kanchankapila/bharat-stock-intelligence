@@ -12,7 +12,7 @@ import { dbAll } from './dbAsync';
 import { lastTuesdayExpiry } from './fnoService';
 
 const IST_MS = 19_800_000;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ACTION_LABEL: Record<string, string> = {
   dividend: 'Ex-dividend', bonus: 'Bonus ex-date', split: 'Split ex-date', rights: 'Rights ex-date',
 };
