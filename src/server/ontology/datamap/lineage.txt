@@ -457,7 +457,6 @@ signals.ts | ai-signals
 sizing_shadow_arm.py | ml-nightly-extras
 so_option_chain_fetcher.py | ml-daily-ops
 stock_option_chain_fetcher.py | ml-daily-ops
-stockedge_high_delivery_fetcher.py | ml-daily-ops
 strategist_agent.py | agent-strategist
 syncAllStockMappings.ts | nse-sync
 sync_mc_index_map.py | ml-weekly-data

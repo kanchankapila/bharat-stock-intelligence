@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import sys
+from pathlib import Path
 
 SERVER_DIR = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, SERVER_DIR)
@@ -172,7 +173,7 @@ def test_fetchable_registry_keeps_current_parser_ready_pipeline(tmp_path):
     rendered = {endpoint.name: render_endpoint_url(endpoint, stock) for endpoint in stock_endpoints}
 
     assert len(stock_endpoints) == 20
-    assert len(market_endpoints) == 14
+    assert len(market_endpoints) == 13
     assert rendered["marketservices_shareholding"].endswith("companyid=123")
     assert "sid=456" in rendered["trading80_header_info"]
     assert "sid=456" in rendered["marketsmojo_header_info"]
@@ -257,3 +258,11 @@ def test_stocklist_cocode_is_complete_unique_and_mirrored_in_the_ts_copy():
         ts = f.read()
     array = re.search(r"const stockData: StockMapping\[\] = (\[.*?\n\]);", ts, re.S).group(1)
     assert {r["symbol"]: r["cocode"] for r in json.loads(array)} == {r["symbol"]: r["cocode"] for r in rows}
+
+
+def test_nothing_scheduled_calls_stockedge():
+    """Its terms forbid automated access; the owner switched the download off on 2027-01-02 (AF-20270102-14)."""
+    fetchable = [e for group in get_fetchable_endpoints(list(CURATED_EXTRA_ENDPOINTS)) for e in group]
+    assert not [e.name for e in fetchable if "stockedge" in e.url_template.lower()]
+    queues = (Path(__file__).resolve().parents[1] / "queues.ts").read_text(encoding="utf-8")
+    assert "stockedge_high_delivery_fetcher" not in queues

@@ -2,6 +2,9 @@
 """
 StockEdge "Higher Delivery Quantity" alert list.
 
+SWITCHED OFF 2027-01-02 (owner): no job runs this. StockEdge's terms forbid automated access, and
+nse_universe_history.deliv_qty holds the same figure for every stock. Do not schedule it again.
+
 WHY THIS EXISTS
 ----------------
 Promoted from `endpoint_registry.py`'s `CURATED_EXTRA_ENDPOINTS` (`stockedge_high_delivery_qty`,

@@ -999,10 +999,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     // AI-generated earnings-call tone/takeaway (2026-08-06 urls.txt analysis) → concall_takeaways.
     runPython('investsights_concall_fetcher.py', [], 2 * 60_000)
       .catch(e => T.fail('investsights_concall_fetcher', e)),
-    // StockEdge's "Higher Delivery Quantity" top-5 alert list (2026-08-15, promoted from
-    // endpoint_registry.py's stockedge_high_delivery_qty, archived-only until now) → stockedge_high_delivery_alerts.
-    runPython('stockedge_high_delivery_fetcher.py', [], 60_000)
-      .catch(e => T.fail('stockedge_high_delivery_fetcher', e)),
     // Trading80's own buy/sell call list, third-party vendor calls not this platform's own
     // (2026-08-15, promoted from endpoint_registry.py's trading80_call_alerts) → trading80_call_alerts.
     runPython('trading80_call_alerts_fetcher.py', [], 60_000)
