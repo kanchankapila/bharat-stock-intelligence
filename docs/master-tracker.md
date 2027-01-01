@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 630 rows, **134 open**, 496 closed. Source: `docs/audit-findings.md`.
+Ledger: 631 rows, **135 open**, 496 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 64 |
+| Calendar-blocked (waiting on elapsed time) | 65 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -42,7 +42,7 @@ Ledger: 630 rows, **134 open**, 496 closed. Source: `docs/audit-findings.md`.
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
-| AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | Open, needs a user decision. 2027-01-01 01:37 IST, 12.6 hours after a boot: 1.8 of 23.0 GB free, commit 42.7 of 46.0 GB (93%). Largest: WSL 10.7 GB, `llama-server` 4.6 GB, 22 Claude processes 4.2 GB, 19 VS Code processe… | 2027-01-09 |
+| AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | Decided 2027-01-01, calendar-blocked: measure again once the finished chats are closed. The owner agreed to unload the local model when idle; it already does (loads on request for four nightly jobs, unloads after 60 idl… | 2027-01-09 |
 | AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2027-01-01: an encrypted copy on an external USB drive once a week, the last two kept, a restore tested every three months. Rejected: a cloud account. Needs the user: the drive is not there yet. Recheck: 2… | 2027-01-15 |
 | AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | Owner decided 2027-01-01 which devices need access. The change is small and goes live with the next approved restart, which still needs the user's yes. Details stay out of this public file. Recheck: 2027-01-09. Earlier:… | 2027-01-09 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Owner decided 2027-01-01: yes. Waits for the owner to create the two free checks, so it still needs a user step. Recheck: 2027-01-11. Earlier: 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`.… | 2027-01-11 |
@@ -73,7 +73,7 @@ Ledger: 630 rows, **134 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | DEPLOY-PENDING. Recheck: 2027-01-08. After merge and with the owner's yes: update the live folder, restart `bharat-server` (alerts) and the `chatbot` service (its prompt), then `npm run web:release` (pages). Alerts remo… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (64)
+### Calendar-blocked (waiting on elapsed time) (65)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -141,6 +141,7 @@ Ledger: 630 rows, **134 open**, 496 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-12 | 2026-12-31 | FIX | data-correctness / option-features-run-before-their-da… | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order). 2027-01-01, live and repaired: `bharat-server` restarted 13:12:39 IST on `dd4985aa`; the repair below was applied at 13:18 after a backup… | 2027-01-02 |
 | AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order; `bharat-server` restarted 2027-01-01 13:12:39 IST on `dd4985aa`). 2027-01-01 (Claude), owner said yes to building it: the link step now ru… | 2027-01-02 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, calendar-blocked until 2027-01-02 (one evening of list syncs and scoring). 2027-01-01 (Claude, approved by the owner): the rows are repaired in production. After a backup of the five tables (`backups/af-20261231-1… | 2027-01-02 |
+| AF-20270101-08 | 2027-01-01 | DECIDE | product / live-closing-alerts-for-the-ten | Decided by the owner, not built. Calendar-blocked: its own chat on 2027-01-02/03, after the Saturday clean-up; watched live on 2027-01-04. Checks to show failing first: one message per stock and level, none on a single… | 2027-01-04 |
 
 ### Depends on another row (8)
 

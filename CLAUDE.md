@@ -136,7 +136,7 @@ npm and Python packages, the knowledge graph).
 The aim is that every chat can be closed: none running, nothing unsaved in the live folder, no pull request waiting. Open findings are normal.
 
 - **Only one chat may change files.** Others only answer questions. Before the first edit run `git status --short` and `gh pr list`; if another chat's work is there, say so and ask.
-- **No new study, page or whole-system review until 2027-01-31**, repairs only. The owner can allow one named idea.
+- **No new study, page or whole-system review until 2027-01-31**, repairs only. The owner can allow a named idea; allowed so far: the futures position-limit test and live closing alerts for the ten (AF-20270101-08).
 - **Saturday: one clean-up chat**, at most ten existing findings, wrong visible numbers first, no hunting for new ones. From February 2027 one full health check a month (`weekend-audit`).
 - **Every night the Telegram job report is the only regular check.** A "Needs attention" item earns a chat when it is still there the next night; a missing evening list, or no message at all, the same day.
 
