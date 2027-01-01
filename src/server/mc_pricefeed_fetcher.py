@@ -44,6 +44,7 @@ from curl_cffi import requests
 
 from db_compat import connect
 from as_of import logical_trading_date, logical_write_floor
+from vendor_check import as_day, last_traded_sessions, refusal
 import sys
 
 PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{scid}"
@@ -539,8 +540,11 @@ def main() -> None:
     # is the logical calendar date, not the last session: upsert_row/append_pe_pb_history key a
     # per-day snapshot, and LOGICAL_TRADING_DATE pins it for a re-run of a lost session.
     ts_floor = logical_write_floor(fallback=today)
+    last_traded = last_traded_sessions(con, today)
     ok = 0
     done = 0
+    undated = 0
+    held: list[str] = []
 
     def _fetch_one(args):
         symbol, mcsymbol = args
@@ -558,6 +562,11 @@ def main() -> None:
                     print(f"  [{done}/{len(stocks)}] {symbol}: no data")
                     continue
                 f = extract_features(data)
+                undated += as_day(data.get("lastupd")) is None
+                reason = refusal(data.get("lastupd"), last_traded.get(symbol), price=f["price"], volume=f["vol_today"])
+                if reason:
+                    held.append(f"{symbol} ({reason})")
+                    continue
                 upsert_row(symbol, today, f, con)
                 backfill_technical_signals(symbol, ts_floor, f, con)
                 append_pe_pb_history(symbol, today, f.get("pe"), f.get("pb"), con)
@@ -569,6 +578,8 @@ def main() -> None:
         time.sleep(BATCH_GAP_SEC)
 
     print(f"[MCPricefeed] Done. {ok}/{len(stocks)} stocks.")
+    print(f"[MCPricefeed] {len(held)} of {done} answers held back: {', '.join(sorted(held)) or 'none'}. "
+          f"Not date-checked: {undated} without a readable vendor date, {sum(s not in last_traded for s, _ in stocks)} not in the exchange file.")
     con.close()
 
 

@@ -71,6 +71,19 @@ def test_limits_reach_the_price_table_and_the_signal_copy(pg_db_conn, tmp_path):
     assert m.plan_limits(tmp_path)(pg_db_conn)[0] == []
 
 
+def test_a_signal_copy_from_another_session_follows_the_price_table(pg_db_conn, tmp_path):
+    """5,199 copies were still wrong after the first run: their price row was right, or had been blank."""
+    write(tmp_path, DAY, [(s, 100, 100, 105, 95, 100, 10) for s in ("GOOD", "BLANK", "SAME")])
+    for s, u, lo, cd, copy in (("GOOD", 120, 80, 20.0, 9.5), ("BLANK", None, None, None, 9.5), ("SAME", 120, 80, 20.0, 20.01)):
+        pg_db_conn.execute("INSERT INTO mc_pricefeed_daily (symbol, date, upper_circuit, lower_circuit, circuit_dist_pct) VALUES (?, ?, ?, ?, ?)", (s, DAY, u, lo, cd))
+        pg_db_conn.execute("INSERT INTO technical_signals (symbol, date, mc_circuit_dist_pct) VALUES (?, ?, ?)", (s, DAY, copy))
+    pg_db_conn.commit()
+    apply(m.plan_limits(tmp_path), pg_db_conn)
+    got = {r[0]: round(r[1], 2) for r in pg_db_conn.execute("SELECT symbol, mc_circuit_dist_pct FROM technical_signals").fetchall()}
+    assert got == {"GOOD": 20, "BLANK": 20, "SAME": 20.01}
+    assert m.plan_limits(tmp_path)(pg_db_conn)[0] == []
+
+
 def test_the_diwali_session_is_stored_on_the_basis_of_its_neighbours(pg_db_conn, tmp_path):
     names = [f"S{i}" for i in range(20)]
     for day, close in ((m.BEFORE, 100), (m.DIWALI, 110), (m.AFTER, 120)):

@@ -95,21 +95,27 @@ def plan_limits(files: Path):
             if not (files / "sec" / f"{day}.csv").exists() or not (files / "bhav" / f"{day}.zip").exists():
                 short.append(day)
                 continue
-            b, pct, todo = bars(files, day), bands(files, day), {}
-            for s, u, lo in conn.execute("SELECT symbol, upper_circuit, lower_circuit FROM mc_pricefeed_daily WHERE date = CAST(? AS date)", (day,)).fetchall():
+            b, pct, todo, copies = bars(files, day), bands(files, day), {}, []
+            for s, u, lo, dist, copy in conn.execute(
+                    "SELECT p.symbol, p.upper_circuit, p.lower_circuit, p.circuit_dist_pct, t.mc_circuit_dist_pct FROM mc_pricefeed_daily p "
+                    "LEFT JOIN technical_signals t ON t.symbol = p.symbol AND t.date = p.date WHERE p.date = CAST(? AS date)", (day,)).fetchall():
                 if s not in b or b[s][1] <= 0 or b[s][5] <= 0:
                     continue
-                what, up, low = decide(b[s], pct.get((s, b[s][0])), (s, day) in ex, u, lo)
+                band, moved = pct.get((s, b[s][0])), (s, day) in ex
+                what, up, low = decide(b[s], band, moved, u, lo)
                 if what != "keep":
-                    todo.setdefault(what, []).append((s, up, low, None if up is None else round((up - b[s][5]) / b[s][5] * 100, 2)))
+                    dist = None if up is None else round((up - b[s][5]) / b[s][5] * 100, 2)
+                    todo.setdefault(what, []).append((s, up, low, dist))
+                # The signal row holds a copy, sometimes another session's, so it can be wrong where the price row is right.
+                if copy is not None and (what == "empty" or (band and not moved and dist is not None and abs(copy - dist) > 0.02)):
+                    copies.append((s, up, low, dist))
             for what, rows in todo.items():
                 params = (*map(list, zip(*rows)), day)
                 ops.append(Op(f"limit {what} {day[:7]}", "update", f"SELECT count(*) FROM mc_pricefeed_daily t, {_SET[5:]}",
                               f"UPDATE mc_pricefeed_daily t SET upper_circuit = v.u, lower_circuit = v.l, circuit_dist_pct = v.d {_SET}", params))
-                if what != "fill":  # the signal row holds a copy of the wrong distance
-                    ops.append(Op(f"signal copy {what} {day[:7]}", "update",
-                                  f"SELECT count(*) FROM technical_signals t, {_SET[5:]} AND t.mc_circuit_dist_pct IS NOT NULL",
-                                  f"UPDATE technical_signals t SET mc_circuit_dist_pct = v.d {_SET} AND t.mc_circuit_dist_pct IS NOT NULL", params))
+            if copies:
+                ops.append(Op(f"signal copy {day[:7]}", "update", f"SELECT count(*) FROM technical_signals t, {_SET[5:]}",
+                              f"UPDATE technical_signals t SET mc_circuit_dist_pct = v.d {_SET}", (*map(list, zip(*copies)), day)))
         return ops, [f"{len(short)} stored days without an NSE session, left alone: {', '.join(short)}"] if short else []
     return plan
 
