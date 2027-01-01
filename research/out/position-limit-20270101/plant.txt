@@ -8,3 +8,14 @@ DECIDES
   T3 nearest the limit, not banned              13278 ev  193 mo | less average  -0.96% t -26.39 | less similar  -1.00% t -26.21 | own  +0.22% | middle -1.15%, below average 63%
       halves -0.99% / -0.93%, years with that sign 100%, p 0.0000, after Holm 0.0000, after 0.5% cost -1.46% (t -40.16), 95% range -1.03% to -0.89%  -> PASS (avoid)
 
+
+RANDOM FUTURES STOCKS IN PLACE OF THE REAL ONES (no result here), planted fall 0.2% | open to open, 5 sessions, before costs
+
+DECIDES
+  T1 ban starts                                  1071 ev  181 mo | less average  -0.31% t -2.35 | less similar  -0.38% t -2.87 | own  -0.07% | middle -0.35%, below average 55%
+      halves -0.57% / -0.11%, years with that sign 88%, p 0.0196, after Holm 0.0392, after 0.5% cost -0.81% (t -6.15), 95% range -0.57% to -0.05%  -> PASS (avoid)
+  T2 ban ends                                    1775 ev  187 mo | less average  -0.06% t -0.64 | less similar  -0.08% t -0.72 | own  +0.63% | middle -0.39%, below average 55%
+      halves +0.05% / -0.16%, years with that sign 59%, p 0.5247, after Holm 0.5247, after 0.5% cost -0.56% (t -5.72), 95% range -0.26% to +0.13%  -> FAIL
+  T3 nearest the limit, not banned              13278 ev  193 mo | less average  -0.16% t -4.37 | less similar  -0.20% t -5.17 | own  +0.22% | middle -0.35%, below average 54%
+      halves -0.19% / -0.13%, years with that sign 88%, p 0.0000, after Holm 0.0001, after 0.5% cost -0.66% (t -18.13), 95% range -0.23% to -0.09%  -> FALLS, TOO LITTLE TO MATTER
+

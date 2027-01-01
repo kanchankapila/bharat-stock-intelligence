@@ -18,6 +18,7 @@ T1 ban starts
   sessions 6 to 10 after                         1070 ev  178 mo | less average  -0.13% t -0.98 | less similar  -0.18% t -1.25 | own  +0.37% | middle -0.35%, below average 55%
   Rs 50 crore a day or more                       801 ev  166 mo | less average  +0.07% t +0.47 | less similar  -0.02% t -0.16 | own  +0.17% | middle -0.01%, below average 50%
   from 2025-10 (new way of counting)               25 ev   13 mo | less average  +0.03% t +0.07 | less similar  -0.29% t -0.39 | own  -0.51% | middle +0.33%, below average 40%
+  without the 0 events over a crash in CRASH     1071 ev  181 mo | less average  -0.11% t -0.84 | less similar  -0.18% t -1.35 | own  -0.07% | middle -0.15%, below average 51%
    by year {2010: -2.81, 2011: -0.0, 2012: -0.27, 2013: -0.8, 2014: -0.52, 2015: -0.22, 2016: -0.15, 2017: -0.06, 2018: -1.2, 2019: 1.1, 2020: -0.12, 2021: -0.18, 2022: 0.61, 2023: -0.19, 2024: 0.13, 2025: -0.15, 2026: 0.01}
 T2 ban ends
   1 sessions                                     1775 ev  187 mo | less average  -0.03% t -0.72 | less similar  +0.01% t +0.11 | own  +0.09% | middle -0.14%, below average 54%
@@ -28,6 +29,7 @@ T2 ban ends
   sessions 6 to 10 after                         1774 ev  189 mo | less average  +0.16% t +1.47 | less similar  +0.10% t +0.94 | own  +0.58% | middle -0.26%, below average 53%
   Rs 50 crore a day or more                      1324 ev  178 mo | less average  +0.18% t +1.69 | less similar  +0.21% t +1.68 | own  +0.72% | middle -0.14%, below average 52%
   from 2025-10 (new way of counting)               46 ev   15 mo | less average  -0.37% t -1.10 | less similar  -0.46% t -1.50 | own  -0.10% | middle -0.76%, below average 59%
+  without the 0 events over a crash in CRASH     1775 ev  187 mo | less average  +0.14% t +1.39 | less similar  +0.12% t +1.10 | own  +0.63% | middle -0.19%, below average 53%
    by year {2010: -1.54, 2011: -0.7, 2012: 0.09, 2013: -0.36, 2014: 0.29, 2015: 1.26, 2016: 0.05, 2017: 0.07, 2018: 0.97, 2019: -0.29, 2020: 0.2, 2021: 0.39, 2022: -0.36, 2023: 0.46, 2024: -0.24, 2025: 0.22, 2026: -0.53}
 T3 nearest the limit, not banned
   1 sessions                                    13278 ev  193 mo | less average  -0.02% t -1.30 | less similar  -0.04% t -2.10 | own  +0.02% | middle -0.12%, below average 53%
@@ -38,6 +40,7 @@ T3 nearest the limit, not banned
   sessions 6 to 10 after                        13257 ev  192 mo | less average  +0.02% t +0.57 | less similar  -0.00% t -0.12 | own  +0.18% | middle -0.14%, below average 52%
   Rs 50 crore a day or more                      9411 ev  193 mo | less average  +0.08% t +1.65 | less similar  +0.05% t +1.09 | own  +0.29% | middle -0.15%, below average 52%
   from 2025-10 (new way of counting)             1212 ev   15 mo | less average  +0.08% t +0.78 | less similar  +0.02% t +0.16 | own  +0.18% | middle -0.19%, below average 53%
+  without the 0 events over a crash in CRASH    13278 ev  193 mo | less average  +0.04% t +1.14 | less similar  +0.00% t +0.10 | own  +0.22% | middle -0.15%, below average 52%
    by year {2010: -1.59, 2011: -0.05, 2012: -0.11, 2013: 0.48, 2014: 0.01, 2015: -0.04, 2016: 0.06, 2017: -0.07, 2018: -0.04, 2019: 0.22, 2020: 0.15, 2021: -0.04, 2022: 0.1, 2023: 0.0, 2024: -0.03, 2025: 0.07, 2026: 0.09}
 1000 random draws, T1 ban starts: average -0.016%, spread 0.13%, |t| over 1.96 in 5.7%
 1000 random draws, T2 ban ends: average -0.020%, spread 0.10%, |t| over 1.96 in 5.6%

@@ -191,6 +191,9 @@ for k, e in TESTS:
     show("sessions 6 to 10 after", table(e, LENGTH, LENGTH, fake=not real))
     show("Rs 50 crore a day or more", Z[k][Z[k].adv >= 5e8])
     show("from 2025-10 (new way of counting)", Z[k][Z[k].day >= "2025-10-01"])
+    spot = D.get_indexer(Z[k].day)
+    hit = np.any([(Z[k].symbol == s).values & (spot <= D.get_loc(pd.Timestamp(d))) & (D.get_loc(pd.Timestamp(d)) <= spot + LENGTH) for s, d in CRASH], axis=0)
+    show(f"without the {int(hit.sum())} events over a crash in CRASH", Z[k][~hit])
     print("   by year", Z[k].groupby(Z[k].day.dt.year).r.mean().round(2).to_dict())
 if not real and not plant:
     w = W[LENGTH]

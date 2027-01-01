@@ -44,11 +44,11 @@ A test is **good** when it passes Holm, both halves (before and from January 201
 A pass earns a forward test, not a warning on a page or a change of score. No other length, level or group is tried afterwards to rescue a fail.
 
 ## Printed, but cannot pass
-1, 3, 10 and 20 sessions; the 5 sessions before and sessions 6 to 10 after; Rs 50 crore a day or more; from October 2025; by year.
+1, 3, 10 and 20 sessions; the 5 sessions before and sessions 6 to 10 after; Rs 50 crore a day or more; from October 2025; without the events that run over one of the 8 kept crashes; by year.
 
 ## Checks done before the real run (`placebo.txt`, `plant.txt`)
 - Random futures stocks in place of the real ones: all three FAIL. In 1,000 draws a false |t| over 1.96 comes up in 5.7% (T1) and 5.6% (T2).
-- A planted fall of 1% gives PASS (avoid) in all three.
+- A planted fall of 1% gives PASS (avoid) in all three. A planted 0.2% gives FALLS, TOO LITTLE TO MATTER in T3, so the size bar works.
 - Random stocks are calmer than banned ones, so the real error is larger than the 0.13% seen there. A fall of about 0.5% to 1% is the least T1 can show.
 
 ## Known limits
