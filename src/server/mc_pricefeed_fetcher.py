@@ -274,7 +274,11 @@ def extract_features(d: dict) -> dict:
     pe_fwd_discount = round(consensus_pe / pe - 1, 4) \
                       if consensus_pe and pe and pe > 0 else None
 
-    ucirc = _sf(d.get("upper_circuit_limit"))
+    ucirc, lcirc, prev = (_sf(d.get(k)) for k in ("upper_circuit_limit", "lower_circuit_limit", "priceprevclose"))
+    # A price band lies around the previous close. MoneyControl keeps sending an old one for a few names
+    # (DCMFINSERV, AF-20270101-14); 5% leaves room for the dividend it takes off on an ex-date.
+    if ucirc and lcirc and prev and abs((ucirc + lcirc) / 2 / prev - 1) > 0.05:
+        ucirc = lcirc = None
     circuit_dist = round((ucirc - price) / price * 100, 2) if ucirc and price and price > 0 else None
 
     return {
@@ -317,7 +321,7 @@ def extract_features(d: dict) -> dict:
         "vol_avg_20d":          vol_avg,
         "vol_ratio":            vol_ratio,
         "upper_circuit":        ucirc,
-        "lower_circuit":        _sf(d.get("lower_circuit_limit")),
+        "lower_circuit":        lcirc,
         "circuit_dist_pct":     circuit_dist,
         "mktcap_cr":            _sf(d.get("MKTCAP")),
         "fno_lot_size":         _si(d.get("MKT_LOT")),
