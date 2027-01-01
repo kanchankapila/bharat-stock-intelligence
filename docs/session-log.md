@@ -13839,6 +13839,7 @@ The owner answered seven questions on the report "What happened to our Buys", ye
 
 Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
 (3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).
+(4) Edits left in the live folder overnight broke the 08:30 pre-market job (AF-20270101-06).
 
 ## 2027-01-01 (Claude) - three retired ET lists no longer count as bullish (AF-20261231-15)
 

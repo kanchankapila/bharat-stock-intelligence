@@ -107,10 +107,11 @@ export async function getAllNSEStocksFromDB(): Promise<NSEStockRow[]> {
         n.status, 
         COALESCE(f.market_cap, n.market_cap) as market_cap, 
         COALESCE(f.trailing_pe, n.pe_ratio) as pe_ratio, 
-        COALESCE(f.dividend_yield, n.dividend_yield) as dividend_yield, 
+        dy.regular_pct as dividend_yield, 
         n.last_updated
       FROM nse_stocks n
       LEFT JOIN stock_fundamentals f ON n.symbol = f.symbol
+      LEFT JOIN v_dividend_yield dy ON dy.symbol = n.symbol
       WHERE n.status = 'ACTIVE'
       ORDER BY n.symbol ASC
     `);
@@ -137,10 +138,11 @@ export async function getNSEStockFromDB(symbol: string): Promise<NSEStockRow | u
         n.status, 
         COALESCE(f.market_cap, n.market_cap) as market_cap, 
         COALESCE(f.trailing_pe, n.pe_ratio) as pe_ratio, 
-        COALESCE(f.dividend_yield, n.dividend_yield) as dividend_yield, 
+        dy.regular_pct as dividend_yield, 
         n.last_updated
       FROM nse_stocks n
       LEFT JOIN stock_fundamentals f ON n.symbol = f.symbol
+      LEFT JOIN v_dividend_yield dy ON dy.symbol = n.symbol
       WHERE n.symbol = ? AND n.status = 'ACTIVE'
     `, [symbol]);
     return row;
@@ -171,10 +173,11 @@ export async function searchNSEStocksFromDB(query: string): Promise<NSEStockRow[
         n.status,
         COALESCE(f.market_cap, n.market_cap) as market_cap,
         COALESCE(f.trailing_pe, n.pe_ratio) as pe_ratio,
-        COALESCE(f.dividend_yield, n.dividend_yield) as dividend_yield,
+        dy.regular_pct as dividend_yield,
         n.last_updated
       FROM nse_stocks n
       LEFT JOIN stock_fundamentals f ON n.symbol = f.symbol
+      LEFT JOIN v_dividend_yield dy ON dy.symbol = n.symbol
       WHERE n.status = 'ACTIVE' AND (
         LOWER(n.symbol) LIKE ? OR
         LOWER(n.name) LIKE ? OR
@@ -209,10 +212,11 @@ export async function getNSEStocksBySectorFromDB(sector: string): Promise<NSESto
         n.status, 
         COALESCE(f.market_cap, n.market_cap) as market_cap, 
         COALESCE(f.trailing_pe, n.pe_ratio) as pe_ratio, 
-        COALESCE(f.dividend_yield, n.dividend_yield) as dividend_yield, 
+        dy.regular_pct as dividend_yield, 
         n.last_updated
       FROM nse_stocks n
       LEFT JOIN stock_fundamentals f ON n.symbol = f.symbol
+      LEFT JOIN v_dividend_yield dy ON dy.symbol = n.symbol
       WHERE n.status = 'ACTIVE' AND n.sector = ?
       ORDER BY market_cap DESC
     `, [sector]);
@@ -239,10 +243,11 @@ export async function getNSEStocksByIndustryFromDB(industry: string): Promise<NS
         n.status, 
         COALESCE(f.market_cap, n.market_cap) as market_cap, 
         COALESCE(f.trailing_pe, n.pe_ratio) as pe_ratio, 
-        COALESCE(f.dividend_yield, n.dividend_yield) as dividend_yield, 
+        dy.regular_pct as dividend_yield, 
         n.last_updated
       FROM nse_stocks n
       LEFT JOIN stock_fundamentals f ON n.symbol = f.symbol
+      LEFT JOIN v_dividend_yield dy ON dy.symbol = n.symbol
       WHERE n.status = 'ACTIVE' AND n.industry = ?
       ORDER BY market_cap DESC
     `, [industry]);
