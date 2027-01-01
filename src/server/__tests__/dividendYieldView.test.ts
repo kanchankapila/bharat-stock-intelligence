@@ -6,7 +6,7 @@ if (!process.env.VITEST_PG_SCHEMA) throw new Error('dividendYieldView.test.ts wr
 const db = new pg.Client({ connectionString: process.env.VITEST_PG_URL, options: `-c search_path="${process.env.VITEST_PG_SCHEMA}",public` });
 vi.mock('../dbAsync', () => ({
   dbGet: async (sql: string, params: unknown[]) => (await db.query(sql.replace('?', '$1'), params)).rows[0],
-  dbAll: vi.fn(), dbRun: vi.fn(), dbTransaction: vi.fn(),
+  dbAll: async (sql: string, params: unknown[] = []) => (await db.query(sql.replace('?', '$1'), params)).rows, dbRun: vi.fn(), dbTransaction: vi.fn(),
 }));
 
 const dividend = (symbol: string, daysAgo: number, amount: number, type = 'Interim') => db.query(
@@ -22,6 +22,8 @@ beforeAll(async () => {
     await db.query(`INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) VALUES ($1, CURRENT_DATE - 1, 100, 100, 100, 100, 1)`, [symbol]);
     await db.query(`INSERT INTO stock_fundamentals (symbol, dividend_yield) VALUES ($1, $2)`, [symbol, yahoo]);
   }
+  await db.query(`INSERT INTO nse_stocks (symbol, name, sector, status, dividend_yield) VALUES ('DYPLAIN', 'Plain', 'DYSECTOR', 'ACTIVE', 9)`);
+  await db.query(`INSERT INTO quant_scores (symbol) VALUES ('DYPLAIN')`);
   await dividend('DYPLAIN', 30, 2);
   await dividend('DYPLAIN', 60, 1.5, 'Special');
   await dividend('DYPLAIN', 400, 50);                                   // older than 12 months
@@ -46,5 +48,13 @@ describe('v_dividend_yield (AF-20261230-41)', () => {
     const { getStoredFundamentals } = await import('../fundamentalsSyncService');
     expect(await getStoredFundamentals('DYPLAIN')).toMatchObject({ symbol: 'DYPLAIN', dividend_yield: 2, dividend_special: 1.5 });
     expect((await getStoredFundamentals('DYNONE')).dividend_yield).toBeNull();      // no action history: unknown, not Yahoo's 3
+  });
+
+  it('reaches the TALA stock page and the sector-peers table too', async () => {
+    const { getQuantScore } = await import('../quantScoringService');
+    expect(await getQuantScore('DYPLAIN')).toMatchObject({ dividend_yield: 2, dividend_special: 1.5 });
+    const nse = await import('../nseService');
+    expect((await nse.getNSEStocksBySectorFromDB('DYSECTOR'))[0]).toMatchObject({ symbol: 'DYPLAIN', dividend_yield: 2 });
+    expect((await nse.getNSEStockFromDB('DYPLAIN'))?.dividend_yield).toBe(2);
   });
 });
