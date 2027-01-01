@@ -13934,3 +13934,10 @@ Owner: a dated note goes stale, "it should automatically get updated". `holdingF
 Below them stand the existing rules that speak against adding (10% limit, tradeable list, rating, price band, recent bonus or split, results within 14 days) and whatever could not be checked. No score, table or job. A saved note is marked when results came out after it was last edited.
 Left out on purpose: news headlines (a 30-day sample was mostly price recaps). Found on the way: half of the June 2026 filings were never read (AF-20270101-11).
 Goes live with a `bharat-server` restart plus `npm run web:release`.
+
+## 2027-01-01 (Claude) - MoneyControl sent negative 15-minute volumes (AF-20270101-10)
+
+Cause: the vendor, not our code. It started with the 15:30 bar of 31 December and reached every opening bar on 1 January. Yahoo and Upstox were clean.
+`intraday_fetcher.py` now takes such a volume from Yahoo during the session, otherwise stores it as unknown; `intraday_day_check.py` refuses a session with an unknown volume. Evidence, effect and what stays unrepaired are in the ledger row.
+The live test of `intraday_fetcher.py` had been failing since the day check was added (its stub did not know the new query); it runs again.
+Not deployed: merge and the live folder wait for the owner. No stored row was changed by hand.

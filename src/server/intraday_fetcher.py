@@ -138,7 +138,7 @@ _UPSERT = """
         high   = excluded.high,
         low    = excluded.low,
         close  = excluded.close,
-        volume = excluded.volume,
+        volume = COALESCE(excluded.volume, intraday_ohlcv.volume),
         vwap   = COALESCE(excluded.vwap, intraday_ohlcv.vwap)
     WHERE (intraday_ohlcv.datetime::timestamptz AT TIME ZONE 'Asia/Kolkata')::date
           >= (now() AT TIME ZONE 'Asia/Kolkata')::date
@@ -178,6 +178,24 @@ def _zero_priced(*prices):
     return any(x is not None and float(x) <= 0 for x in prices)
 
 
+def _known_volume(v):
+    """A volume below 0 is a vendor fault, so the volume is unknown, not 0 (AF-20270101-10)."""
+    return None if v is not None and v < 0 else v
+
+
+def _negative_volume_today(data) -> bool:
+    """Only today's bars count: the payload also carries the session before, which is not rewritten."""
+    midnight = datetime.datetime.now(_IST).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    return any(t >= midnight and v is not None and v < 0 for t, v in zip(data["t"], data.get("v") or []))
+
+
+def _fill_negative_volumes(data, other) -> dict:
+    """`data` with each negative volume taken from the same bar of `other`. One `other` lacks stays negative, and
+    parse_bars then stores it as unknown. The prices stay: Yahoo had no opening bar for 32 of 150 thin stocks."""
+    theirs = dict(zip(other["t"], other.get("v") or [])) if other else {}
+    return {**data, "v": [(theirs.get(t) or v) if v is not None and v < 0 else v for t, v in zip(data["t"], data["v"])]}
+
+
 def _upsert_bars(bars):
     """One symbol's bars in one transaction and one round trip (plain executemany is one per row).
     Returns the number of bars sent after the stored-session filter."""
@@ -188,7 +206,7 @@ def _upsert_bars(bars):
     with get_engine().begin() as conn:
         executemany_batched(conn, _UPSERT, [
             (b["symbol"], b["datetime"], b["open"], b["high"], b["low"],
-             b["close"], b["volume"], b["vwap"], b["interval"]) for b in bars])
+             b["close"], _known_volume(b["volume"]), b["vwap"], b["interval"]) for b in bars])
     return len(bars)
 
 # Minutes per bar, keyed by the `interval` label written to intraday_ohlcv. Used to reject
@@ -339,17 +357,19 @@ def parse_bars(data: Optional[dict], symbol: str, interval: str = "15m",
                       if (b["dt"].hour, b["dt"].minute) <= _SESSION_OPEN_IST}
     if known_open_days:
         days_with_open |= known_open_days
-    cum_pv, cum_v, cur_day = 0.0, 0.0, None
+    cum_pv, cum_v, cur_day, volume_missing = 0.0, 0.0, None, False
     for b in raw:
         day = b["dt"].date()
         if day != cur_day:
-            cum_pv, cum_v, cur_day = 0.0, 0.0, day
+            cum_pv, cum_v, cur_day, volume_missing = 0.0, 0.0, day, False
+        if (b["volume"] or 0) < 0:
+            b["volume"], volume_missing = None, True     # every later total of this session is short too
         h, l, c, v = b["high"], b["low"], b["close"], b["volume"]
         if None not in (h, l, c) and v:
             cum_pv += ((h + l + c) / 3.0) * v
             cum_v  += v
         b["vwap"] = (round(cum_pv / cum_v, 4)
-                     if cum_v > 0 and day in days_with_open else None)
+                     if cum_v > 0 and day in days_with_open and not volume_missing else None)
         del b["dt"]
     return raw
 
@@ -482,12 +502,17 @@ def run(
         """Alternate which source is primary per symbol so load splits ~evenly across
         both, and fall back to the other source on a miss -- MC and Yahoo don't agree on
         which illiquid names have recent data (verified live: MC had zero data for
-        ABANSENT, Yahoo had 157 bars), so the fallback also recovers real coverage."""
+        ABANSENT, Yahoo had 157 bars), so the fallback also recovers real coverage.
+
+        During the session a negative MC volume today is replaced by Yahoo's: without that bar the ranker's session
+        VWAP is wrong (AF-20270101-10). After the close the volumes already stored are kept (see _UPSERT)."""
         errors = []
         mc_first = mc_first_for_all or idx % 2 == 0
         if mc_first:
             data = _fetch_live(symbol, from_ts, to_ts, countback, errors=errors)
             if data:
+                if not mc_first_for_all and _negative_volume_today(data):
+                    data = _fill_negative_volumes(data, _fetch_yahoo(symbol, from_ts, to_ts, countback, errors=errors))
                 return data, "mc"
             data = _fetch_yahoo(symbol, from_ts, to_ts, countback, errors=errors)
         else:

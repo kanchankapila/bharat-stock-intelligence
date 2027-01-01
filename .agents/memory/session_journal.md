@@ -1204,3 +1204,7 @@ Trap: the accounts checklist (`piotroski_f_score`) can never exceed 8.
 ## 2027-01-01 (Claude) - futures position limit test (AF-20270101-07)
 
 Ban starts, ban ends, nearest the limit: all FAIL over 5 sessions, 2010-2026 (`docs/audits/2027-01-01-position-limit.md`). NSE `combineoi` files go back to October 2010. Shared documents were edited from `origin/main` copies in the scratchpad, because the live folder was behind.
+
+## 2027-01-01 (Claude) - negative 15-minute volumes (AF-20270101-10)
+
+MoneyControl sent them; fix in a pull request, deploy-pending. Trap: a clean past session in `intraday_ohlcv` does not show the live feed was clean, because the evening check replaces the bars. Ask the vendor again.

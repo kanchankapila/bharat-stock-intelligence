@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 634 rows, **137 open**, 497 closed. Source: `docs/audit-findings.md`.
+Ledger: 635 rows, **138 open**, 497 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 17 |
+| Deploy-pending (restart / migration needed) | 18 |
 | Calendar-blocked (waiting on elapsed time) | 67 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -51,7 +51,7 @@ Ledger: 634 rows, **137 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 
-### Deploy-pending (restart / migration needed) (17)
+### Deploy-pending (restart / migration needed) (18)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -72,6 +72,7 @@ Ledger: 634 rows, **137 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
+| AF-20270101-10 | 2027-01-01 | FIX | data-correctness / vendor-negative-volume | DEPLOY-PENDING 2027-01-01 (Claude): code in the pull request; it needs the owner's yes, then the live folder, no restart. During the session a negative MoneyControl volume is taken from Yahoo's bar, prices stay MoneyCon… | 2027-01-04 |
 
 ### Calendar-blocked (waiting on elapsed time) (67)
 
@@ -297,11 +298,9 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 
 Reference or narrative material with no tracked follow-up; if one holds an action, open a ledger row and link it.
 
-- [categorized_working_json_urls.md](./categorized_working_json_urls.md)
 - [data-source-parameters.md](./data-source-parameters.md)
 - [mover_study_report.md](./mover_study_report.md)
 - [technical-signals-lineage.md](./technical-signals-lineage.md)
-- [WORKING_JSON_URLS_2026_12_29.md](./WORKING_JSON_URLS_2026_12_29.md)
 - [audits/2026-12-21-orderflow-confirmation-preregistration.md](./audits/2026-12-21-orderflow-confirmation-preregistration.md)
 - [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
 - [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)
