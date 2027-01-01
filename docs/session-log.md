@@ -13953,4 +13953,4 @@ Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied
 - **ML Daily Ops failed:** one step, MoneyControl's broker calls, timed out. Run again at 00:03 IST (17 calls stored); the fetcher now waits longer between tries.
 - **Chatbot re-ingest late:** false alarm, the owner keeps the chatbot stopped. The digest now says "switched off".
 - **Premarket Research late:** already closed as AF-20270101-06; that day's report is not rebuilt, next run Monday 08:30 IST.
-- **Morning data report:** the two stocks without 15-minute bars have them now. One freshness limit was too tight for a sparse table and is wider.
+- **Morning data report:** the two stocks without 15-minute bars have them now. The filed corporate actions feed is nearly empty: a real gap, left open as AF-20270102-03. I first widened its limit and took that back after comparing it with our other two tables.

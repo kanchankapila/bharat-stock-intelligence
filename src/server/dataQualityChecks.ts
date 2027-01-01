@@ -686,10 +686,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     category: 'fundamentals', critical: false, table: 'mc_quarterly_estimates', dateColumn: 'fetched_at',
     nativeDateColumn: true, warnDays: 10, failDays: 16, writerJob: 'trendlyne-ratios-monthly' },
   { id: 'nse-filed-corporate-actions-freshness', label: 'nse_filed_corporate_actions (InvestSights, sourced from real NSE filings)',
-    category: 'fundamentals', critical: false, table: 'nse_filed_corporate_actions', dateColumn: 'fetched_at',
-    // Trading days. A row is stored only when the vendor lists a filing for a stock in nse_stocks, and between results
-    // seasons it may list none (2027-01-01: 7 filings, all others). A dead vendor fails the ml-daily-ops step that night.
-    warnDays: 14, failDays: 45 },
+    category: 'fundamentals', critical: false, table: 'nse_filed_corporate_actions', dateColumn: 'fetched_at', warnDays: 3, failDays: 5 },
   { id: 'earnings-calendar-snapshots-freshness', label: 'earnings_calendar_snapshots (InvestSights forward earnings calendar, one view per day)',
     category: 'fundamentals', critical: false, table: 'earnings_calendar_snapshots', dateColumn: 'snapshot_date', warnDays: 3, failDays: 5 },
   // onboard-data-source batch, 2026-08-13 -- 4 new InvestSights per-stock/screener endpoints.

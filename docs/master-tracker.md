@@ -9,8 +9,8 @@ Ledger: 641 rows, **143 open**, 498 closed. Source: `docs/audit-findings.md`.
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 20 |
-| Calendar-blocked (waiting on elapsed time) | 70 |
+| Deploy-pending (restart / migration needed) | 19 |
+| Calendar-blocked (waiting on elapsed time) | 71 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -51,7 +51,7 @@ Ledger: 641 rows, **143 open**, 498 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 
-### Deploy-pending (restart / migration needed) (20)
+### Deploy-pending (restart / migration needed) (19)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -74,9 +74,8 @@ Ledger: 641 rows, **143 open**, 498 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 | AF-20270102-01 | 2027-01-02 | FIX | ops / one-slow-vendor-spell-fails-ml-daily-ops | DEPLOY-PENDING (code is in a pull request; the script is read fresh on every run once it is in the live folder). Tries are now 60 s long and spread over about four minutes. The missed fetch was run again at 00:03 IST on… | 2027-01-04 |
 | AF-20270102-02 | 2027-01-02 | FIX | monitoring / switched-off-chatbot-reported-late | DEPLOY-PENDING (`bharat-server` restart). The digest now says "switched off" on its own line. Only the pm2 state `stopped` counts; a crashed or unreadable chatbot is still late. Recheck: 2027-01-04 | 2027-01-04 |
-| AF-20270102-03 | 2027-01-02 | FIX | monitoring / sparse-filings-table-would-turn-red | DEPLOY-PENDING (`bharat-server` restart). Limits are now 14 and 45 trading days; a vendor that stops answering still fails the `ml-daily-ops` step the same night. Recheck: 2027-01-04 | 2027-01-04 |
 
-### Calendar-blocked (waiting on elapsed time) (70)
+### Calendar-blocked (waiting on elapsed time) (71)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -150,6 +149,7 @@ Ledger: 641 rows, **143 open**, 498 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Recommended: show our own figures where we hold them (ratios, shareholding, returns, pivots, sales and profit growth) and drop the rest with the call.… | 2027-01-09 |
 | AF-20270101-11 | 2027-01-01 | FIX | data-coverage / june-quarter-half-read | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Fix: run `nse_xbrl_fundamentals_fetcher.py --period-end 2026-06-30 --since 2026-07-01 --only-latest-per-symbol-period`, `--dry-run` first. It writes s… | 2027-01-09 |
 | AF-20270101-10 | 2027-01-01 | FIX | data-correctness / vendor-negative-volume | Calendar-blocked to 2027-01-04 (Claude): live, waiting for the first session with the fix. Merged as e05b3884 (PR 345), in the live folder 2027-01-01 17:37 IST, no restart needed. Read-back 2027-01-01 20:24 IST: `intrad… | 2027-01-04 |
+| AF-20270102-03 | 2027-01-02 | INVESTIGATE | data-coverage / filed-actions-feed-nearly-empty | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Then decide whether to retire this feed and read the two fuller tables instead; first list what else reads it (`fundamentals.router.ts`, `preopen_fetc… | 2027-01-09 |
 
 ### Depends on another row (8)
 

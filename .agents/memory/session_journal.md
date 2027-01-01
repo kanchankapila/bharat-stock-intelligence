@@ -1215,4 +1215,4 @@ Buying the 09:30 gainers loses inside and outside the screen; do not rerun. Trap
 
 ## 2027-01-02 (Claude) - Telegram digest repairs (AF-20270102-01 to -03)
 
-Trap: a job that skips itself on purpose records nothing, so the digest calls it late every day. Freshness limits in `dataQualityChecks.ts` count trading days, not calendar days, unless `tradingDayAware: false`.
+Trap: a job that skips itself on purpose records nothing, so the digest calls it late every day. Freshness limits in `dataQualityChecks.ts` count trading days, not calendar days, unless `tradingDayAware: false`. Before widening a freshness limit as "sparse by nature", count the same events in the other tables: here the feed had lost its coverage.
