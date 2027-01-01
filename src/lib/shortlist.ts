@@ -2,6 +2,12 @@
 
 export const SHORTLIST_NAME = 'Shortlist: stocks to look into';
 
+/** Said wherever our picks are listed (owner, 2027-01-01). */
+export const NO_OTHER_PICKS = 'We have no long-term picks. Every plan here is for days or weeks.';
+
+/** Same-day calls are recorded and graded (plan_ledger.py) but never listed: they lost more than random stocks (AF-20270101-01). */
+export const NOT_SAME_DAY_SQL = `upper(COALESCE(timeframe, '')) <> 'INTRADAY'`;
+
 export function ordinal(n: number): string {
   const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
   return `${n.toLocaleString('en-IN')}${suffix}`;

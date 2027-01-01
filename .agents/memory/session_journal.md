@@ -1190,3 +1190,8 @@ Weekly ensemble training without `--tune`; exit-policy training unscheduled; rep
 
 ## 2027-01-01 (Claude) - score logic test (AF-20261231-16, PR 329)
 Three confluence logic fixes: no measurable difference, not adopted. A check that compares a value with one the harness derived from it cannot fail; check against the raw source. Details: `docs/session-log.md`.
+
+## 2027-01-01 (Claude) - decisions on what we show and how a Buy is judged
+
+Owner said yes to seven questions on the Buys report: same-day calls hidden but still recorded, each Buy graded over its own plan (5 or 15 sessions), money first and win rate second,
+no long-term picks, dividend yield from our own records. Detail: `docs/session-log.md` of the same date, AF-20270101-01 and AF-20261230-41.

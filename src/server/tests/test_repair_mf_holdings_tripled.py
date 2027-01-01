@@ -42,6 +42,16 @@ def test_rest_covers_the_other_stocks(pg_db_conn):
     assert _left(c) == {("LUPIN", "2026-10-29"), ("LUPIN", "2026-10-30"), ("LUPIN", "2026-12-29"), ("LUPIN", "2026-12-30"), ("LICI", "2026-12-29")}
 
 
+def test_a_stock_without_a_vendor_row_keeps_its_later_correct_reading(pg_db_conn):
+    import repair_mf_holdings_tripled as m
+    c = pg_db_conn
+    for date, held in (("2026-12-30", 28.89), ("2026-12-31", 9.63)):
+        c.execute("INSERT INTO technical_signals (symbol, date, mf_holding_pct) VALUES ('GUJTHEM', ?, ?)", (date, held))
+    (op,), _ = m.plan(c, rest=True)
+    c.execute(op.apply_sql, op.params)
+    assert _left(c) == {("GUJTHEM", "2026-12-31")}
+
+
 def test_the_two_lists_do_not_overlap():
     import repair_mf_holdings_tripled as m
-    assert not set(m.FIRST) & set(m.REST) and len(m.FIRST) + len(m.REST) == 86
+    assert not set(m.FIRST) & set(m.REST) and len(m.FIRST) + len(m.REST) == 87

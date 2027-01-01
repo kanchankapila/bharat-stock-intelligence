@@ -9,7 +9,7 @@
  *
  * Reads the canonical ranking tables rather than individual signals:
  *   - the Shortlist (shortlist.ts, decided after unified_ranker.py) -> swing / positional picks
- *   - intraday_recommendations (intraday_ranker.py, every 15m) -> intraday picks
+ * Same-day calls are recorded and graded but never sent (owner, 2027-01-01): they lost more than random stocks.
  *
  * Every pick carries its horizon, the reason it was selected, and the screeners it appears in.
  */
@@ -17,11 +17,9 @@ import { dbAll } from './dbAsync';
 import { telegramService, sanitizeMarkdown } from './telegramService';
 import { normaliseHorizon, type CanonicalHorizon } from './horizon';
 import { parsePythonJson } from './parsePythonJson';
-import { fetchEntryBlocks } from './planGuard';
-import { loadLiveQuotes } from './liveQuotes';
 import { fetchShortlist, type Shortlist } from './shortlist';
 import { deriveCallState, type ForwardTestReport } from '../lib/callState';
-import { SHORTLIST_NAME, plainRating, rankLabel, recordLine } from '../lib/shortlist';
+import { NOT_SAME_DAY_SQL, NO_OTHER_PICKS, SHORTLIST_NAME, plainRating, rankLabel, recordLine } from '../lib/shortlist';
 export { normaliseHorizon } from './horizon';
 
 /** Picks shown per horizon. Telegram caps a message at 4096 chars; see splitForTelegram. */
@@ -56,7 +54,7 @@ export interface Pick {
   executionWarning?: string | null;
   /** Ex-dates / F&O expiry scheduled before the plan expires (AF-20261117-14). */
   planEvents?: string[];
-  source: 'unified' | 'intraday';
+  source: 'unified';
 }
 
 export interface DigestData {
@@ -66,9 +64,6 @@ export interface DigestData {
   longTerm: Pick[];
   shortlistNote?: string | null;
   shortlistRecord?: string;
-  intraday: Pick[];
-  intradayGated: boolean;
-  intradayGateReason: string | null;
   totalBuys: number;
   call: ReturnType<typeof deriveCallState>;
 }
@@ -195,116 +190,6 @@ export function shortlistNote(list: { session: string | null; rankedFor: string 
     : 'The Shortlist has not been made yet.';
 }
 
-/**
- * Intraday-horizon picks from the unified ranker (`timeframe = 'INTRADAY'`, inherited from
- * whichever source supplied the levels). A separate engine from intraday_ranker.py, so its
- * emission gate does not apply -- but they are labelled by source in the digest so the two
- * are never conflated. Without this they would be dropped entirely: excluded from the
- * multi-day section for being intraday, and invisible to the intraday-engine query.
- */
-export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
-  const rows = await dbAll<any>(
-    `SELECT * FROM (
-       SELECT symbol, unified_score, conviction_level, classification, timeframe, valid_until,
-              entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
-              trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count,
-              (row_number() OVER (ORDER BY NULLIF(unified_score, 'NaN'::float8) DESC NULLS LAST, symbol))::int AS rank, (count(*) OVER ())::int AS of
-         FROM unified_recommendations
-        WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)) r
-      WHERE classification IN (?, ?)
-        AND valid_until > CURRENT_TIMESTAMP
-        AND upper(timeframe) = 'INTRADAY'
-      ORDER BY unified_score DESC
-      LIMIT ?`,
-    [...BUY_CLASSIFICATIONS, limit],
-  );
-  const blocks = await fetchEntryBlocks(rows.map((r) => r.symbol), await loadLiveQuotes());
-  return rows.map((r) => {
-    const scr = parseScreeners(r.screener_names_json);
-    return {
-      symbol: r.symbol,
-      horizon: 'INTRADAY' as const,
-      action: r.classification,
-      rank: r.rank ?? null,
-      of: r.of ?? null,
-      score: r.unified_score,
-      conviction: r.conviction_level,
-      entry: r.entry_zone_low,
-      entryHigh: r.entry_zone_high,
-      stopLoss: r.stop_loss,
-      target: r.target_1,
-      riskReward: r.risk_reward,
-      sector: r.sector,
-      reason: r.trade_reasoning,
-      screeners: scr.names,
-      screenerCount: r.bullish_screener_count ?? scr.count,
-      engineCoverage: r.engine_coverage_count,
-      executionWarning: blocks.get(r.symbol)?.label ?? null,
-      source: 'unified' as const,
-    };
-  });
-}
-
-/**
- * Intraday picks come from the dedicated intraday engine. That engine downgrades every Buy to
- * Hold while its emission gate is closed (its own trailing realised PnL is not positive), so
- * filtering on Buy here inherits the gate rather than re-deriving it -- there is no way for
- * this digest to publish an intraday call the engine itself has suppressed.
- */
-export async function fetchIntradayPicks(
-  limit = MAX_PICKS_PER_HORIZON,
-  onlyDate?: string,
-): Promise<Pick[]> {
-  const rows = await dbAll<any>(
-    `SELECT symbol, intraday_score, conviction_level, classification, cmp, entry_price,
-            stop_loss, target_1, risk_reward, reasoning, bullish_count
-       FROM intraday_recommendations
-      WHERE substring(computed_at, 1, 10) = ${onlyDate ? '?' : `(
-              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)`}
-        AND classification IN (?, ?)
-      ORDER BY intraday_score DESC
-      LIMIT ?`,
-    [...(onlyDate ? [onlyDate] : []), ...BUY_CLASSIFICATIONS, limit],
-  );
-  return rows.map((r) => ({
-    symbol: r.symbol,
-    horizon: 'INTRADAY' as const,
-    action: r.classification,
-    score: r.intraday_score,
-    conviction: r.conviction_level,
-    entry: r.entry_price ?? r.cmp,
-    stopLoss: r.stop_loss,
-    target: r.target_1,
-    riskReward: r.risk_reward,
-    sector: null,
-    reason: r.reasoning,
-    screeners: [],
-    screenerCount: r.bullish_count ?? 0,
-    engineCoverage: null,
-    source: 'intraday' as const,
-  }));
-}
-
-/**
- * Detect the closed gate from what the engine already writes, rather than recomputing the
- * trailing-PnL check here (two implementations of the same rule would drift).
- */
-export async function fetchIntradayGateState(onlyDate?: string): Promise<{ gated: boolean; reason: string | null }> {
-  const row = await dbAll<any>(
-    `SELECT reasoning FROM intraday_recommendations
-      WHERE substring(computed_at, 1, 10) = ${onlyDate ? '?' : `(
-              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)`}
-        AND reasoning LIKE ?
-      LIMIT 1`,
-    [...(onlyDate ? [onlyDate] : []), '%EMISSION GATED%'],
-  );
-  if (row.length === 0) return { gated: false, reason: null };
-  return {
-    gated: true,
-    reason: "the intraday engine's trailing realised edge is not positive",
-  };
-}
-
 /** The web page's verdict rule. An honesty read must not stop the send, and unread means unproven. */
 export async function fetchCallState(): Promise<DigestData['call']> {
   try {
@@ -316,54 +201,13 @@ export async function fetchCallState(): Promise<DigestData['call']> {
   }
 }
 
-/**
- * Which rows of the dedicated intraday engine a send may carry. The engine's rows are only
- * actionable on the session they were ranked for, so:
- *   'today'  -- the pre-open send: only the run the 07:50 IST intraday-preopen job wrote today.
- *   'none'   -- the post-close digest: every engine row is from a session that has already ended.
- *   'latest' -- legacy/preview behaviour (most recent session, whatever it was).
- */
-export type EngineIntradayMode = 'today' | 'none' | 'latest';
-
-function istDate(now = Date.now()): string {
-  return new Date(now + 5.5 * 3600_000).toISOString().slice(0, 10);
-}
-
-export async function buildRecommendationsDigest(
-  opts: { engineIntraday?: EngineIntradayMode } = {},
-): Promise<DigestData> {
-  const mode = opts.engineIntraday ?? 'latest';
-  const onlyDate = mode === 'today' ? istDate() : undefined;
-  const [shortlist, engineIntraday, unifiedIntraday, engineGate, call] = await Promise.all([
-    fetchShortlist(),
-    mode === 'none' ? Promise.resolve([] as Pick[]) : fetchIntradayPicks(MAX_PICKS_PER_HORIZON, onlyDate),
-    fetchUnifiedIntradayPicks(),
-    mode === 'none' ? Promise.resolve({ gated: false, reason: null }) : fetchIntradayGateState(onlyDate),
-    fetchCallState(),
-  ]);
-  let gate = engineGate;
-  if (mode === 'today' && engineIntraday.length === 0 && !engineGate.gated) {
-    const ran = await dbAll<any>(
-      `SELECT 1 FROM intraday_recommendations WHERE substring(computed_at, 1, 10) = ? LIMIT 1`, [onlyDate],
-    );
-    if (ran.length === 0) {
-      gate = { gated: true, reason: "today's pre-open intraday ranking did not run" };
-    }
-  }
-
-  // Dedicated intraday engine first, then top up from the unified ranker's intraday-horizon
-  // rows (skipping any symbol already present) so the section is never silently empty while
-  // real intraday-tagged picks exist.
-  const seen = new Set(engineIntraday.map((p) => p.symbol));
-  const intraday = [
-    ...engineIntraday,
-    ...unifiedIntraday.filter((p) => !seen.has(p.symbol)),
-  ].slice(0, MAX_PICKS_PER_HORIZON);
+export async function buildRecommendationsDigest(): Promise<DigestData> {
+  const [shortlist, call] = await Promise.all([fetchShortlist(), fetchCallState()]);
 
   const meta = await dbAll<any>(
     `SELECT max(substring(computed_at, 1, 10)) AS d,
             max(regime) AS regime,
-            count(*) FILTER (WHERE classification IN ('Strong Buy', 'Buy')) AS buys
+            count(*) FILTER (WHERE classification IN ('Strong Buy', 'Buy') AND ${NOT_SAME_DAY_SQL}) AS buys
        FROM unified_recommendations
       WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)`,
   );
@@ -374,9 +218,6 @@ export async function buildRecommendationsDigest(
     longTerm: shortlistPicks(shortlist),
     shortlistNote: shortlistNote(shortlist),
     shortlistRecord: recordLine(shortlist.record),
-    intraday,
-    intradayGated: gate.gated,
-    intradayGateReason: gate.reason,
     totalBuys: Number(meta[0]?.buys ?? 0),
     call,
   };
@@ -455,29 +296,10 @@ export function renderDigest(d: DigestData): string {
   running.forEach((p) => out.push(renderRunning(p)));
   if (d.shortlistRecord) out.push(`_${sanitizeMarkdown(d.shortlistRecord)}_`);
 
-  out.push('\n━━━━━━━━━━━━━━━━━━━━\n*⚡ TODAY ONLY (same-day calls)*');
-  if (d.intraday.length > 0) {
-    if (d.intradayGated) {
-      // Be explicit about provenance: the dedicated intraday engine is suppressed, so these
-      // are the unified ranker's intraday-horizon picks — a different engine, not a bypass.
-      // Their entry levels come from confluence_signals, which only computes pre-open and
-      // in the evening (gated off during market hours since 2026-08-05) and is never
-      // refreshed once trading starts — so "Entry" here can be a stale pre-market price by
-      // the time this is read mid-session. Say so rather than let it look like a live quote.
-      out.push(`_Dedicated intraday engine is paused (${d.intradayGateReason}). Below are the unified ranker's intraday-horizon picks — their entry levels are anchored on the previous session's close and do not update once trading begins; check a live quote before acting._`);
-    }
-    d.intraday.forEach((p, i) => out.push(renderPick(p, i + 1)));
-  } else if (d.intradayGated) {
-    // Say why, rather than showing an unexplained empty section. Publishing intraday calls
-    // the engine has measured as negative-expectancy would be worse than publishing none.
-    out.push(`_No intraday calls published — ${d.intradayGateReason}, so the engine is holding fire._`);
-  } else {
-    out.push('_No qualifying intraday picks in the latest scan._');
-  }
-
   out.push('\n━━━━━━━━━━━━━━━━━━━━');
   out.push(`_${d.totalBuys} buy-rated stocks in today's full ranking._`);
   out.push('_The Buy rating is a relative rank, not a calibrated win probability._');
+  out.push(`_${NO_OTHER_PICKS}_`);
   out.push('_Research output, not investment advice. Verify before trading._');
   return out.join('\n\n');
 }
@@ -503,17 +325,11 @@ export function splitForTelegram(text: string, limit = 3900): string[] {
   return chunks;
 }
 
-export async function sendRecommendationsDigest(
-  opts: { engineIntraday?: EngineIntradayMode } = {},
-): Promise<{ sent: boolean; picks: number }> {
-  const data = await buildRecommendationsDigest(opts);
-  const picks = data.longTerm.length + data.intraday.length;
-
-  if (picks === 0 && !data.intradayGated) {
-    // Nothing to say and no gate to explain -- stay quiet rather than send an empty digest.
-    console.log('[TelegramRecs] No picks and no gate to report; skipping send.');
-    return { sent: false, picks: 0 };
-  }
+export async function sendRecommendationsDigest(): Promise<{ sent: boolean; picks: number }> {
+  const data = await buildRecommendationsDigest();
+  const picks = data.longTerm.length;
+  // Nothing to say: stay quiet rather than send an empty message.
+  if (picks === 0 && !data.shortlistNote) return { sent: false, picks: 0 };
 
   const chunks = splitForTelegram(renderDigest(data));
   let allOk = true;

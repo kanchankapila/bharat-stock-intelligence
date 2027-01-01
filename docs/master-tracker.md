@@ -4,11 +4,11 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 624 rows, **146 open**, 478 closed. Source: `docs/audit-findings.md`.
+Ledger: 626 rows, **145 open**, 481 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 8 |
+| Needs a user decision | 7 |
 | Deploy-pending (restart / migration needed) | 19 |
 | Calendar-blocked (waiting on elapsed time) | 70 |
 | Depends on another row | 9 |
@@ -38,7 +38,7 @@ Ledger: 624 rows, **146 open**, 478 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (8)
+### Needs a user decision (7)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -48,7 +48,6 @@ Ledger: 624 rows, **146 open**, 478 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`. Needs a user decision (two free checks to create). Recheck: 2027-01-11. Earlier: Needs a user decision: the owner creates two free checks and p… | 2027-01-11 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 | AF-20261230-27 | 2026-12-30 | EVIDENCE | measurement / replacement-model-against-todays-score | Open, needs a user decision. Frozen verdict NO REPLACEMENT: the model ranks better (IC +0.072 against +0.011, t 6.2, 177 periods) but its top 50 earn +0.04% over the average stock after costs (t 0.4). Nothing built, no… | 2027-08-20 |
-| AF-20261230-41 | 2026-12-30 | EVIDENCE | data-correctness / dividend-yield-disagrees-with-divid… | Open, needs a user decision: show the yield from dividends actually paid (`div_yield_ttm`) in place of the Yahoo figure; recommended. Not yet checked: the 61 stocks against NSE's dividend list, and special dividends, wh… | 2027-01-06 |
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Open, needs a user decision: it changes list counts and the confluence score. Proposed: compare a download with the members open at the previous sync instead of the stored total, delete the leftovers after a backup, and… | 2027-01-09 |
 
 ### Deploy-pending (restart / migration needed) (19)
@@ -67,7 +66,7 @@ Ledger: 624 rows, **146 open**, 478 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | DEPLOY-PENDING (laptop update; the job starts the script fresh, no restart): writer half fixed 2026-12-24, after AF-20261126-10 was graded. `preopen_fetcher.py` leaves the gap empty on a split or bonus ex-date from the… | 2027-01-08 |
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | 2026-12-30: the Vedanta fix works in the list of 30 December, but BSE was credited with "BSE : Tender Offer (Buyback) of Equity Shares of Kama Holdings Limited", where BSE is only the exchange. Fixed in the list: the le… | 2027-01-05 |
 | AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | 2026-12-25 ~03:37 IST: 24 December is checked (run by hand by another session, 03:29): `intraday-day-check` passes, 4,731 of 4,765 core stock-days verified, 34 bad and taken out, 0 unchecked. Still to see: the nightly s… | 2026-12-30 |
-| AF-20261229-12 | 2026-12-29 | FIX | data-correctness / fields-used-against-their-meaning | 2026-12-31: every check passed but one; calendar-blocked until the monthly expiry of 2027-01-25. After the fill of 30 December both fund-holding trials give 0, and `iv_hv_ratio` is filled for 222 stocks (median 1.20: im… | 2027-01-26 |
+| AF-20261229-12 | 2026-12-29 | FIX | data-correctness / fields-used-against-their-meaning | 2027-01-01 (Claude): one more fund-holding stock. GUJTHEM read three times its real fund holding in 42 stored rows; blanked with the owner's yes at 01:25 IST and read back (`repair_mf_holdings_tripled.py`). The expiry c… | 2027-01-26 |
 | AF-20261230-33 | 2026-12-30 | FIX | ml / tuned-settings-not-in-the-saved-model | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). The owner left the choice to Claude on 2026-12-31. The weekly job no longer tunes, so `test_auc` describes the saved model. Passing the tuned settings on was re… | 2027-01-04 |
 | AF-20261230-35 | 2026-12-30 | FIX | jobs / exit-policy-trained-unread | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). Step, registry entry and model-age check removed with the owner's yes (2026-12-31); its old heartbeat is ignored, so it does not read as stale. The file stays f… | 2027-01-04 |
 | AF-20261230-40 | 2026-12-30 | FIX | page-correctness / stored-close-shown-as-live-price | 2026-12-30 (Claude): fixed in code, DEPLOY-PENDING: merge, update the production folder, web release. The page asks `getLiveStockQuote` every 30 seconds and shows its own change; without a quote the stored price is labe… | 2027-01-05 |
@@ -240,7 +239,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-21-label-steadiness-preregistration.md](./audits/2026-12-21-label-steadiness-preregistration.md) | 2 | 2 | AF-20261030-05, AF-20261103-07 |
 | [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 2 | AF-20261227-23, AF-20261224-91 |
 | [audits/2026-12-29-cash-backed-results-preregistration.md](./audits/2026-12-29-cash-backed-results-preregistration.md) | 2 | 2 | AF-20261229-10, AF-20261008-42 |
-| [audits/2026-12-30-what-happened-to-our-buys.md](./audits/2026-12-30-what-happened-to-our-buys.md) | 5 | 2 | AF-20261225-02, AF-20261204-07 |
+| [audits/2026-12-30-what-happened-to-our-buys.md](./audits/2026-12-30-what-happened-to-our-buys.md) | 6 | 2 | AF-20261225-02, AF-20261204-07 |
 | [audits/2026-12-31-winners-vs-losers-preregistration.md](./audits/2026-12-31-winners-vs-losers-preregistration.md) | 2 | 2 | AF-20261225-02, AF-20261126-15 |
 | [data-source-options.md](./data-source-options.md) | 5 | 2 | AF-20261204-07, AF-20261111-02 |
 | [market-semantic-layer.md](./market-semantic-layer.md) | 5 | 2 | AF-20261208-10, AF-20261208-04 |

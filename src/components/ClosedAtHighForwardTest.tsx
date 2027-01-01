@@ -215,7 +215,7 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead><tr><Th>Liquidity</Th><Th right>Events</Th><Th right>Event-days</Th><Th right>Gross vs universe</Th><Th right>Net vs NIFTY</Th><Th right>Hit rate after cost</Th><Th>By year (gross vs universe)</Th></tr></thead>
+                  <thead><tr><Th>Liquidity</Th><Th right>Events</Th><Th right>Event-days</Th><Th right>Gross vs universe</Th><Th right>Net vs NIFTY</Th><Th right>Ahead after cost</Th><Th>By year (gross vs universe)</Th></tr></thead>
                   <tbody className="divide-y divide-slate-800/70">
                     {(['25', '5'] as const).map(k => {
                       const r = inSample.tiers?.[k] as Row | undefined;

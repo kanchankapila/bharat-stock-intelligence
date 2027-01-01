@@ -13,7 +13,7 @@ const draw = (props = {}) => renderToStaticMarkup(<MemoryRouter><ShortlistPanel 
 const place = (symbol: string, over = {}) => ({ symbol, sector: 'IT', timeframe: 'SWING', joined: '2026-12-31', isNew: true, day: 1, days: 5, stop: 95, target: 110,
   rank: 3, of: 946, livePrice: 100, changePct: 1, sinceJoinedPct: null, notes: [], planEvents: [], reason: null, entryLow: 99, entryHigh: 101,
   screenersJson: null, screenerCount: null, engineCoverage: null, score: 80, tradeFacts: null, ...over });
-const data = (over = {}) => ({ session: '2026-12-31', rankedFor: '2026-12-31', upToDate: true, record: null, sameDay: [], places: [
+const data = (over = {}) => ({ session: '2026-12-31', rankedFor: '2026-12-31', upToDate: true, record: null, places: [
   place('OLDONE', { isNew: false, day: 3, sinceJoinedPct: -2.5, rank: 40, notes: ['No longer ranked a Buy (40th of 946)'] }), place('NEWONE')], ...over });
 
 describe('ShortlistPanel', () => {
@@ -41,11 +41,10 @@ describe('ShortlistPanel', () => {
     expect(draw({ detailed: true })).toContain('Entry between ₹99.00 and ₹101.00');
   });
 
-  it('keeps same-day calls apart', () => {
-    api.list = { data: data({ sameDay: [{ symbol: 'DAYCALL', rank: 7, of: 946, entry: 10, stopLoss: 9, target: 12, executionWarning: null }] }) };
-    const html = draw();
-    expect(html.indexOf('OLDONE')).toBeLessThan(html.indexOf('Today only'));
-    expect(html.indexOf('Today only')).toBeLessThan(html.indexOf('DAYCALL'));
+  it('never lists same-day calls and says there are no long-term picks', () => {
+    api.list = { data: data({ sameDay: [{ symbol: 'DAYCALL', rank: 7, of: 946, entry: 10, stopLoss: 9, target: 12 }] }) };
+    expect(draw()).not.toMatch(/DAYCALL|Today only/);
+    expect(draw()).toContain('We have no long-term picks.');
   });
 
   it('says when the list is old, missing, empty or did not load', () => {

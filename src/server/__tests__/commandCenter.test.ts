@@ -171,10 +171,16 @@ describe('getCommandCenter', () => {
       expect(symbols).toEqual(['SWING_STOCK']);
     });
 
-    it("'intraday' returns only intraday rows", async () => {
-      const result = await caller.getCommandCenter({ horizon: 'intraday' });
-      const symbols = result.eodPicks.map((p: any) => p.symbol);
-      expect(symbols).toEqual(['INTRADAY_STOCK']);
+    it('lists no same-day call under any filter, and still lists rows without a plan (AF-20270101-01)', async () => {
+      await dbRun(`INSERT INTO unified_recommendations
+        (symbol, computed_at, regime, unified_score, conviction_level, classification, timeframe)
+        VALUES ('NO_PLAN', ?, 'BULL', 10.0, 'A_HIGH', 'Sell', NULL)`, [ts]);
+      const all = (await caller.getCommandCenter({})).eodPicks.map((p: any) => p.symbol);
+      expect(all).toEqual(expect.arrayContaining(['SWING_STOCK', 'POS_STOCK', 'NO_PLAN']));
+      expect(all).not.toContain('INTRADAY_STOCK');
+      const buys = (await caller.getBuyRecommendations({ conviction: 'ALL' })).picks.map((p: any) => p.symbol);
+      expect(buys).toContain('SWING_STOCK');
+      expect(buys).not.toContain('INTRADAY_STOCK');
     });
   });
 });

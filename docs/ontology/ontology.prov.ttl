@@ -457,7 +457,7 @@ bsi:job_recplanalerts-ts     rdf:type prov:Activity, prov:Activity ;
     rdfs:label "recPlanAlerts.ts", "recPlanAlerts.ts" .
 
 bsis:call_attribution     rdf:type prov:Entity ;
-    dct:title "Why each published Buy hit or missed" ;
+    dct:title "How each published Buy did, and why the misses missed" ;
     bsis:cadence "daily" ;
     prov:wasGeneratedBy bsi:job_call-attribution-py .
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import type { ForwardTestReport, PlanLedger } from '../lib/callState';
-import { recordLine, type ShortlistRecord } from '../lib/shortlist';
+import { NO_OTHER_PICKS, recordLine, type ShortlistRecord } from '../lib/shortlist';
 import { trackHeadline, trackRows, VERDICT_TEXT, type TrackVerdict } from '../lib/trackRecord';
 import { ForwardTestPanel, PlanLedgerPanel, ReliabilityPanel } from './EdgeEvidence';
 import { SetupStudies } from './SwingLabPage';
@@ -12,6 +12,7 @@ import { V1PageFrame } from './v1/V1PageFrame';
 
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
 const pct = (v: number | null) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`);
+const share = (v: number | null) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`);
 const TONE: Record<TrackVerdict, string> = {
   BETTER: 'text-emerald-400', BETTER_BUT_LOST: 'text-amber-300', NO_BETTER: 'text-ink', WORSE: 'text-rose-400', TOO_EARLY: 'text-slate-500',
 };
@@ -61,8 +62,8 @@ export function SignalReportCard() {
               <table className="w-full text-[14px] tabular-nums">
                 <thead>
                   <tr className="text-left text-[12.5px] text-slate-500">
-                    {['Place', 'List', 'Our average trade', 'Random stocks', 'Difference', 'Verdict', 'Trades', 'Separate periods'].map((h, i) =>
-                      <th key={h} scope="col" className={cn('px-3 py-2.5 font-normal whitespace-nowrap', [2, 3, 4, 6, 7].includes(i) && 'text-right', h === 'Verdict' && 'hidden md:table-cell')}>{h}</th>)}
+                    {['Place', 'List', 'Our average trade', 'Random stocks', 'Difference', 'Made money', 'Random made money', 'Verdict', 'Trades', 'Separate periods'].map((h, i) =>
+                      <th key={h} scope="col" className={cn('px-3 py-2.5 font-normal whitespace-nowrap', [2, 3, 4, 5, 6, 8, 9].includes(i) && 'text-right', h === 'Verdict' && 'hidden md:table-cell')}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -73,6 +74,8 @@ export function SignalReportCard() {
                       <td className="px-3 py-3 text-right">{pct(r.own)}</td>
                       <td className="px-3 py-3 text-right">{pct(r.random)}</td>
                       <td className="px-3 py-3 text-right font-semibold">{pct(r.gap)}</td>
+                      <td className="px-3 py-3 text-right">{share(r.winRate)}</td>
+                      <td className="px-3 py-3 text-right">{share(r.randomWinRate)}</td>
                       <td className={cn('hidden px-3 py-3 min-w-36 md:table-cell', TONE[r.verdict])}>{VERDICT_TEXT[r.verdict]}</td>
                       <td className="px-3 py-3 text-right">{r.trades.toLocaleString('en-IN')}</td>
                       <td className="px-3 py-3 text-right">{r.periods.toFixed(r.periods < 20 ? 1 : 0)}</td>
@@ -82,6 +85,7 @@ export function SignalReportCard() {
               </table>
             </div>
             <ul className="mt-3 space-y-1 text-[13px] text-slate-400 max-w-[75ch]">
+              <li>{NO_OTHER_PICKS} We stopped showing Buys for one day on 1 January 2027, and still record them.</li>
               <li>Results are per trade, after costs. They use recorded prices, not your broker’s fills.</li>
               <li>We judge a list after 20 separate periods. Trades that overlap in time rise and fall together, so a 5-session trade needs 5 new sessions to add one period.</li>
               <li>“Better” means it won more often than random stocks by more than luck explains, and made money.</li>

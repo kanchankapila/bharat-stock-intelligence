@@ -586,11 +586,11 @@
    "caveat": null
   },
   "div_yield_ttm": {
-   "meaning": "Trailing dividend yield.",
+   "meaning": "Trailing dividend yield as Trendlyne reports it.",
    "unit": "percent",
    "terminology": "dividend yield",
    "reference": null,
-   "caveat": null
+   "caveat": "The vendor's own figure, not our sum of declared dividends, and not adjusted for splits (TCS 5.41 against 4.45 from our records, special included). For the yield from declared dividends use v_dividend_yield."
   },
   "ma_bull_frac": {
    "meaning": "Share of moving averages that are bullish (Trendlyne).",

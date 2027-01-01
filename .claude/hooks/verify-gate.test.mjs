@@ -390,13 +390,16 @@ describe('which files a session changed', () => {
   });
 });
 
+// An exported GIT_DIR or GIT_WORK_TREE sends these commits to the caller's repository (AF-20270101-02).
+const ownRepo = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+
 describe('the hook as Claude Code runs it, in a real repository', { timeout: 30_000 }, () => {
   const HOOK = resolve('.claude/hooks/verify-gate.mjs');
   const FILE = 'src/server/factor_backtest.py';
 
   function gate(act, pick = o => o.decision) {
     const dir = mkdtempSync(join(tmpdir(), 'verify-gate-'));
-    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'pipe' });
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'pipe', env: ownRepo });
     const put = (f, body) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), body); };
     try {
       git('init', '-q');
@@ -407,7 +410,7 @@ describe('the hook as Claude Code runs it, in a real repository', { timeout: 30_
       const start = line({ type: 'user', timestamp: new Date(Date.now() - 60_000).toISOString() });
       const transcript = join(tmpdir(), `${dir.split(/[\\/]/).pop()}.jsonl`);
       writeFileSync(transcript, [start, ...act({ git, put, abs: f => join(dir, f) })].join('\n'));
-      const out = execFileSync('node', [HOOK], { input: JSON.stringify({ transcript_path: transcript }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+      const out = execFileSync('node', [HOOK], { input: JSON.stringify({ transcript_path: transcript }), encoding: 'utf8', env: { ...ownRepo, CLAUDE_PROJECT_DIR: dir } });
       rmSync(transcript);
       return out ? pick(JSON.parse(out)) : 'allow';
     } finally { rmSync(dir, { recursive: true, force: true }); }

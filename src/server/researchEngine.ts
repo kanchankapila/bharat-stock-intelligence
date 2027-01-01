@@ -1,3 +1,4 @@
+import { NOT_SAME_DAY_SQL } from '../lib/shortlist';
 import { dbAll, dbGet, dbRun } from './dbAsync';
 
 export interface StockPick {
@@ -129,7 +130,7 @@ export async function loadCanonicalStockResearch(): Promise<{
       SELECT rsi, adx FROM technical_signals t
       WHERE t.symbol = u.symbol ORDER BY t.date DESC LIMIT 1
     ) ts ON TRUE
-    WHERE u.generated_at = (SELECT MAX(generated_at) FROM unified_recommendations)
+    WHERE u.generated_at = (SELECT MAX(generated_at) FROM unified_recommendations) AND ${NOT_SAME_DAY_SQL}
     ORDER BY u.unified_score DESC
   `);
   if (!rows.length) throw new Error('Canonical recommendations unavailable; research report not generated');

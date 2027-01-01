@@ -62,16 +62,18 @@ export interface PlanLedger {
 const dayMonth = (iso: string) =>
   new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-/** Dashboard tile: published Buys from a start date fixed in advance, each call once, beside random stocks. */
+const signed = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+
+/** Dashboard tile, money before win rate (owner, 2027-01-01): published Buys from a start date fixed in advance, each call once, beside random stocks. */
 export function buyRecordTile(led: PlanLedger | null | undefined): { label: string; value: string; lines: string[] } {
   const s = led?.summary?.ALL;
-  if (!led || !s || s.win_rate == null || !s.trades) return { label: 'Buy win rate', value: '—', lines: ['No closed Buys to grade yet'] };
+  if (!led || !s || s.avg_net_pct == null || !s.trades) return { label: 'Average Buy', value: '—', lines: ['No closed Buys to grade yet'] };
   return {
-    label: `Buy win rate since ${dayMonth(led.since)}`,
-    value: `${(s.win_rate * 100).toFixed(1)}%`,
+    label: `Average Buy since ${dayMonth(led.since)}`,
+    value: signed(s.avg_net_pct),
     lines: [
-      ...(s.base_win_rate == null ? [] : [`Random stocks ${(s.base_win_rate * 100).toFixed(1)}%`]),
-      ...(s.avg_net_pct == null ? [] : [`Average trade ${s.avg_net_pct > 0 ? '+' : ''}${s.avg_net_pct.toFixed(2)}% after costs`]),
+      s.base_avg_net_pct == null ? 'after costs' : `after costs; random stocks ${signed(s.base_avg_net_pct)}`,
+      ...(s.win_rate == null ? [] : [`Made money ${(s.win_rate * 100).toFixed(1)}% of the time${s.base_win_rate == null ? '' : `, random ${(s.base_win_rate * 100).toFixed(1)}%`}`]),
       `${s.trades.toLocaleString('en-IN')} closed Buys${led.prices_through ? `, prices to ${dayMonth(led.prices_through)}` : ''}`,
       ...(s.low_data ? ['Too little data to judge'] : []),
     ],
@@ -105,7 +107,7 @@ export function deriveCallState(
   }
   return {
     state: 'EDGE', verdict,
-    message: 'The published list beat the universe after costs in the frozen forward test (5-day horizon). Scores are still '
+    message: 'The published list beat the average stock after costs in the frozen forward test (5-day horizon). Scores are still '
       + 'ranks, not probabilities of a win.',
   };
 }

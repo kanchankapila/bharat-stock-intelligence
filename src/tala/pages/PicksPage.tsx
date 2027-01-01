@@ -18,9 +18,8 @@ const CONVICTIONS = [
 
 const HORIZONS = [
   ['ALL', 'All horizons'],
-  ['intraday', 'Intraday'],
-  ['swing', 'Swing'],
-  ['long_term', 'Long term'],
+  ['swing', 'Days'],
+  ['long_term', 'Weeks'],
 ] as const;
 
 /**

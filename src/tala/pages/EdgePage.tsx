@@ -131,7 +131,7 @@ function TopSignalsCard() {
   const rows: any[] = (data as any)?.topSignals ?? [];
 
   return (
-    <Panel dense eyebrow="BEST" title="Highest hit-rate signal types">
+    <Panel dense eyebrow="BEST" title="Highest win-rate signal types">
       <DataTable
         rows={rows}
         getKey={(r: any) => r.strategy_name}

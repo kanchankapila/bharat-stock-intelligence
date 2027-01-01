@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlanLedgerSummary, TradeProfitability } from './callState';
 import { trackHeadline, trackRows, verdictOf } from './trackRecord';
 
-const ledger = (o: Partial<PlanLedgerSummary>) => ({ trades: 500, avg_net_pct: -0.5, base_avg_net_pct: -0.6, win_rate_lift: 0, win_rate_lift_ci95: 0.05, eff_dates: 30, low_data: false, ...o }) as PlanLedgerSummary;
+const ledger = (o: Partial<PlanLedgerSummary>) => ({ trades: 500, avg_net_pct: -0.5, base_avg_net_pct: -0.6, win_rate: 0.38, base_win_rate: 0.34, win_rate_lift: 0, win_rate_lift_ci95: 0.05, eff_dates: 30, low_data: false, ...o }) as PlanLedgerSummary;
 const input = (summary: Record<string, PlanLedgerSummary>, trades: Record<string, TradeProfitability> = {}, closedAtHigh: any = null) => ({
   planLedger: { summary } as any, forwardTest: { blocks: { forward: { trade_profitability: trades } } } as any, closedAtHigh,
 });
@@ -31,6 +31,7 @@ describe('trackRows', () => {
       ['short_intraday', 1, 'NO_BETTER'], ['INTRADAY', 2, 'NO_BETTER'], ['SWING', null, 'TOO_EARLY'],
     ]);
     expect(rows[1].gap).toBeCloseTo(-0.10);
+    expect(rows[1]).toMatchObject({ winRate: 0.38, randomWinRate: 0.34, list: 'Buys for one day, no longer shown' });
   });
   it('applies the 20-period floor itself, so a missing flag cannot promote a thin row', () => {
     expect(trackRows(input({ SWING: ledger({ eff_dates: 19.9 }) }))[0].verdict).toBe('TOO_EARLY');

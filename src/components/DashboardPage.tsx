@@ -548,8 +548,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* ── Top Picks entry point ────────────────────────────────────────
           One canonical Buy-classified page (S_ELITE/A_HIGH conviction mirrors the
           classification and is not a graded accuracy scale, AF-20261008-05) instead of navigating through the many screener/scanner
-          pages to find what's actually worth acting on. Also surfaces same-day intraday
-          picks with an honest gate-open/closed status, previously not shown anywhere. */}
+          pages to find what's actually worth acting on. */}
       <button
         onClick={() => navigate('/alpha')}
         style={{
@@ -567,7 +566,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
               View Top Picks — Buy-rated names (conviction mirrors the rating)
             </div>
             <div style={{ fontSize: 12, color: '#4a5a65', marginTop: 1 }}>
-              S/A-tier Buy calls plus gated intraday picks, instead of scanning every screener page
+              S/A-tier Buy calls, instead of scanning every screener page
             </div>
           </div>
         </div>
