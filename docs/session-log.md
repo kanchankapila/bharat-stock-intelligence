@@ -13947,3 +13947,10 @@ Cause: the vendor, not our code. It started with the 15:30 bar of 31 December an
 The live test of `intraday_fetcher.py` had been failing since the day check was added (its stub did not know the new query); it runs again.
 Not deployed: merge and the live folder wait for the owner. No stored row was changed by hand.
 Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied with the owner's yes, backup kept. The evening check took the negative volumes from 2,713 to 9; of those, 8 stocks did not trade that day and TCIEXP had been renamed TCIEXG on 30 December, so the check never looked at them. Their negative values were emptied at 22:19 IST with the owner's yes, backup kept. The 9 it marked bad are other stocks. The first session with the fix is looked at on 2027-01-04.
+
+## 2027-01-02 (Claude) - what the Telegram job digest of 1 January reported (AF-20270102-01 to -03)
+
+- **ML Daily Ops failed:** one step, MoneyControl's broker calls, timed out. Run again at 00:03 IST (17 calls stored); the fetcher now waits longer between tries.
+- **Chatbot re-ingest late:** false alarm, the owner keeps the chatbot stopped. The digest now says "switched off".
+- **Premarket Research late:** already closed as AF-20270101-06; that day's report is not rebuilt, next run Monday 08:30 IST.
+- **Morning data report:** the two stocks without 15-minute bars have them now. The filed corporate actions feed is nearly empty: a real gap, left open as AF-20270102-03. I first widened its limit and took that back after comparing it with our other two tables.

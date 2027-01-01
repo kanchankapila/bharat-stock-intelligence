@@ -127,3 +127,29 @@ class TestOwnCalls:
              patch("mc_broker_reco_fetcher.executemany", side_effect=lambda sql, rows: written.extend(rows)):
             mbr.backfill_technical_signals(7)
         assert written[0][0] == 1
+
+
+class TestSlowVendorSpell:
+    def test_a_two_minute_outage_does_not_lose_the_night(self, monkeypatch):
+        """2027-01-01 19:42 IST: page 0 timed out three times in 95 seconds and ml-daily-ops was
+        reported failed; the same request answered later that night. Runs the real retry_get on a fake
+        clock: the vendor sends nothing for two minutes, then answers."""
+        import fetch_utils
+
+        clock = {"t": 0.0}
+        monkeypatch.setattr(fetch_utils.time, "sleep", lambda s: clock.__setitem__("t", clock["t"] + s))
+        now = real_datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        class Vendor:
+            @staticmethod
+            def get(url, timeout, **_kw):
+                if clock["t"] < 120:
+                    clock["t"] += timeout
+                    raise TimeoutError("0 bytes received")
+                resp = MagicMock()
+                rows = [_make_row(now)] if "start=0&" in url else []
+                resp.json.return_value = {"success": 1, "data": {"reco_data": rows}}
+                return resp
+
+        monkeypatch.setattr(mbr, "cffi_req", Vendor)
+        assert len(mbr.fetch_recos()) == 1

@@ -140,7 +140,10 @@ def fetch_recos(lookback_days: int = FETCH_LOOKBACK_DAYS) -> list[dict]:
         start = page * PAGE_SIZE
         url = BASE_URL.format(start=start)
         try:
-            resp = retry_get(cffi_req, url, headers=HEADERS, impersonate="chrome120", timeout=30)
+            # A page normally takes 12-20 s. Three 30 s tries inside 95 s lost the night of 2027-01-01 to one
+            # slow spell, so the tries are longer and spread over about four minutes.
+            resp = retry_get(cffi_req, url, headers=HEADERS, impersonate="chrome120", timeout=60,
+                             backoff_base=15)
             payload = resp.json()
         except Exception as exc:
             print(f"[BrokerReco] WARN: page {page} fetch failed after retries: {exc}", file=sys.stderr)
