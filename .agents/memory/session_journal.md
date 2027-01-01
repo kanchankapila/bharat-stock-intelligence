@@ -1216,3 +1216,7 @@ Buying the 09:30 gainers loses inside and outside the screen; do not rerun. Trap
 ## 2027-01-02 (Claude) - Telegram digest repairs (AF-20270102-01 to -03)
 
 Trap: a job that skips itself on purpose records nothing, so the digest calls it late every day. Freshness limits in `dataQualityChecks.ts` count trading days, not calendar days, unless `tradingDayAware: false`. Before widening a freshness limit as "sparse by nature", count the same events in the other tables: here the feed had lost its coverage.
+
+## 2027-01-02 (Claude) - sector seasonality (AF-20270102-04)
+
+Both tests fail; do not rerun. Useful method: a fake calendar (month numbers dealt at random inside each year) removes only the season and keeps every other habit of a sector. Run the controls on the net rule, not only gross, and dry-run the final report on a fake calendar before committing the rules.
