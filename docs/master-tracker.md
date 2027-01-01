@@ -31,10 +31,10 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 | 2027-01-02 | AF-20261231-12 | FIX | data-correctness / option-features-run-before-their-data |
 | 2027-01-02 | AF-20261231-13 | FIX | data-correctness / news-count-one-run-behind |
 | 2027-01-02 | AF-20261231-06 | FIX | screeners / membership-step-copied-four-times |
+| 2027-01-02 | AF-20261231-14 | FIX | data-correctness / left-stocks-never-removed-from-lists |
 | 2027-01-02 | AF-20261231-15 | FIX | data-correctness / retired-lists-still-counted-as-bullish |
 | 2027-01-03 | AF-20261224-99 | INVESTIGATE | ops / windows-kernel-pool-growth |
 | 2027-01-04 | AF-20261202-02 | EVIDENCE | measurement / forward-test-low-data |
-| 2027-01-04 | AF-20261203-01 | EVIDENCE | measurement / combo-reversal-forward-arm |
 
 ## Open items by what blocks them
 
@@ -43,12 +43,12 @@ Ledger: 626 rows, **131 open**, 495 closed. Source: `docs/audit-findings.md`.
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | Open, needs a user decision. 2027-01-01 01:37 IST, 12.6 hours after a boot: 1.8 of 23.0 GB free, commit 42.7 of 46.0 GB (93%). Largest: WSL 10.7 GB, `llama-server` 4.6 GB, 22 Claude processes 4.2 GB, 19 VS Code processe… | 2027-01-09 |
-| AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. First scheduled copy verified 2026-12-23 23:27 IST (6,297,282,685 bytes on both drives,… | 2027-01-15 |
-| AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | 2026-12-26 (Claude, overdue pass): needs a user decision. Unchanged; details stay out of this public file and were given to the owner directly. Recheck: 2027-01-09. Earlier: 2026-12-08 (Copilot, log review): the Mac dev… | 2027-01-09 |
-| AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`. Needs a user decision (two free checks to create). Recheck: 2027-01-11. Earlier: Needs a user decision: the owner creates two free checks and p… | 2027-01-11 |
-| AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
+| AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2027-01-01: an encrypted copy on an external USB drive once a week, the last two kept, a restore tested every three months. Rejected: a cloud account. Needs the user: the drive is not there yet. Recheck: 2… | 2027-01-15 |
+| AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | Owner decided 2027-01-01 which devices need access. The change is small and goes live with the next approved restart, which still needs the user's yes. Details stay out of this public file. Recheck: 2027-01-09. Earlier:… | 2027-01-09 |
+| AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Owner decided 2027-01-01: yes. Waits for the owner to create the two free checks, so it still needs a user step. Recheck: 2027-01-11. Earlier: 2026-12-28 (Claude): still waiting for the owner: neither URL is in `.env`.… | 2027-01-11 |
+| AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | Owner decided 2027-01-01: the history stays as it is, and 2026-09-17 is marked as a boundary so training does not mix the two definitions. Rejected: putting the NSE values back, which only moves the change to about Apri… | 2027-01-09 |
 | AF-20261230-27 | 2026-12-30 | EVIDENCE | measurement / replacement-model-against-todays-score | Open, calendar-blocked; no decision is waiting (2027-01-01, Claude: the owner agreed on 2026-12-31 to follow the model on paper). One look when 150 sessions from 2026-12-31 can be graded. Recheck: 2027-08-20. Earlier: O… | 2027-08-20 |
-| AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Open, needs a user decision: it changes list counts and the confluence score. Proposed: compare a download with the members open at the previous sync instead of the stored total, delete the leftovers after a backup, and… | 2027-01-09 |
+| AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 
 ### Deploy-pending (restart / migration needed) (15)
 

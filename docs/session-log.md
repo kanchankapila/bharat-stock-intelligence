@@ -13846,3 +13846,26 @@ Traps. (1) The summary averages each day first; averaging rows gives a lower fig
 - No stock's ranking label changes: every stock with a deleted row is on another list.
 - The label had gone back to bullish once and the writer was not found, so it is held by the override triggers and not by a one-time update.
 - Trap: the test database is built from the schema snapshot, which has no triggers. A test that relies on one must load its migration.
+
+## 2027-01-01 (Claude) - how every chat gets closed, and the rules that keep it so (owner decisions)
+
+The owner asked "will I ever be able to close all sessions?". Three rounds of questions, yes to all seventeen. Finished means: no chat running, nothing unsaved in the live folder, no pull request waiting. Findings may stay open.
+
+Rules, now in `CLAUDE.md` and the `weekend-audit` skill:
+
+- **Fix at once only** what shows a wrong number or recommendation, loses data or stops a job. The rest gets a row and waits for a Saturday. Reason: the 28 December rule (fix everything before moving on) turned every repair into several more.
+- **One chat at a time changes files.** Reason: about 60 unsaved files from several chats made every restart unsafe.
+- **No new study, page or whole-system review until 31 January.** Repairs only.
+- **Saturday clean-up of at most ten findings; a full health check once a month from February.** Rejected: the weekly full sweep, which finds more than one person can decide on.
+- **Records-only pull requests may be merged by the chat** when all four checks pass. Everything else still needs a yes.
+- **The nightly Telegram job report is the only regular check.**
+
+The eight decisions that had been waiting:
+
+- Stocks that left a list but are still counted (AF-20261231-14): fix in the clean-up of 2 January, with a before and after first.
+- Three retired lists (AF-20261231-15) and the dividend yield (AF-20261230-41): carried out by other chats the same day.
+- Foreign investor flows (AF-20261228-04): history stays, 17 September 2026 marked as a training boundary.
+- Outside alert (AF-20261222-83), backup on a USB drive (AF-20261017-11), who can reach the site (AF-20261103-05): agreed; each waits for a step by the owner.
+- Memory (AF-20260930-26): unload the local AI model when it is idle. Checked afterwards: four nightly jobs do need it (10 to 16 requests a day, 29 December to 1 January). It loads on request and already unloads after 60 idle minutes, so only a shorter idle time is left to gain.
+
+Correction: the question on dividend yield said TCS paid 5.41%. That is Trendlyne's figure. Our own records give 2.62% regular plus 1.83% special.
