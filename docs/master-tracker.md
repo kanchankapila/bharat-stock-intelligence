@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 635 rows, **138 open**, 497 closed. Source: `docs/audit-findings.md`.
+Ledger: 638 rows, **140 open**, 498 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 68 |
+| Calendar-blocked (waiting on elapsed time) | 70 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -73,7 +73,7 @@ Ledger: 635 rows, **138 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (68)
+### Calendar-blocked (waiting on elapsed time) (70)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -141,6 +141,8 @@ Ledger: 635 rows, **138 open**, 497 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-12 | 2026-12-31 | FIX | data-correctness / option-features-run-before-their-da… | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order). 2027-01-01, live and repaired: `bharat-server` restarted 13:12:39 IST on `dd4985aa`; the repair below was applied at 13:18 after a backup… | 2027-01-02 |
 | AF-20261231-13 | 2026-12-31 | FIX | data-correctness / news-count-one-run-behind | Open, calendar-blocked until 2027-01-02 (the first evening run on the new order; `bharat-server` restarted 2027-01-01 13:12:39 IST on `dd4985aa`). 2027-01-01 (Claude), owner said yes to building it: the link step now ru… | 2027-01-02 |
 | AF-20261231-15 | 2026-12-31 | FIX | data-correctness / retired-lists-still-counted-as-bull… | Open, calendar-blocked until 2027-01-02 (one evening of list syncs and scoring). 2027-01-01 (Claude, approved by the owner): the rows are repaired in production. After a backup of the five tables (`backups/af-20261231-1… | 2027-01-02 |
+| AF-20270101-13 | 2027-01-01 | FIX | data-coverage / diwali-session-not-held | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Fix: load the whole session from NSE's file (`BhavCopy_NSE_CM_0_0_0_20261108_F_0000.csv.zip`, read 2027-01-01: 2,965 stocks traded, and every close eq… | 2027-01-09 |
+| AF-20270101-14 | 2027-01-01 | FIX | data-correctness / stored-circuit-limit-wrong | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Fix: ask the vendor for DCMFINSERV again and check its code against the ISIN; empty the older limits that do not fit NSE's previous close (backup firs… | 2027-01-09 |
 | AF-20270101-08 | 2027-01-01 | DECIDE | product / live-closing-alerts-for-the-ten | Decided by the owner, not built. Calendar-blocked: its own chat on 2027-01-02/03, after the Saturday clean-up; watched live on 2027-01-04. Checks to show failing first: one message per stock and level, none on a single… | 2027-01-04 |
 | AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Recommended: show our own figures where we hold them (ratios, shareholding, returns, pivots, sales and profit growth) and drop the rest with the call.… | 2027-01-09 |
 | AF-20270101-11 | 2027-01-01 | FIX | data-coverage / june-quarter-half-read | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Fix: run `nse_xbrl_fundamentals_fetcher.py --period-end 2026-06-30 --since 2026-07-01 --only-latest-per-symbol-period`, `--dry-run` first. It writes s… | 2027-01-09 |
@@ -218,7 +220,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 45 | AF-20260930-26, AF-20261111-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, AF-20261103-12, … |
-| [measurement-history.md](./measurement-history.md) | 164 | 24 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
+| [measurement-history.md](./measurement-history.md) | 167 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 8 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-17, AF-20261001-48, AF-20261021-03, … |
 | [datamap.md](./datamap.md) | 7 | 7 | AF-20261008-42, AF-20261229-10, AF-20261229-18, AF-20261204-07, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |

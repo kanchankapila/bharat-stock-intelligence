@@ -13935,6 +13935,11 @@ Below them stand the existing rules that speak against adding (10% limit, tradea
 Left out on purpose: news headlines (a 30-day sample was mostly price recaps). Found on the way: half of the June 2026 filings were never read (AF-20270101-11).
 Goes live with a `bharat-server` restart plus `npm run web:release`.
 
+## 2027-01-01 (Claude) - early gainers and 20% circuit stocks tested (AF-20270101-12)
+
+Owner asked whether to rely on stocks that are moving that day instead of our ten. Three looks, each wider: last 10 sessions, then outside the 09:30 screen, the 20% circuit and all 148 sessions with 15-minute bars. Every early list loses after costs; figures in `docs/measurement-history.md`.
+On the owner's word our data was checked against the web (NSE daily files, Yahoo). That found the missing Diwali session (AF-20270101-13) and wrong stored circuit limits, nearly all before December (AF-20270101-14). Both are logged for the clean-up of 9 January; nothing stored was changed.
+
 ## 2027-01-01 (Claude) - MoneyControl sent negative 15-minute volumes (AF-20270101-10)
 
 Cause: the vendor, not our code. It started with the 15:30 bar of 31 December and reached every opening bar on 1 January. Yahoo and Upstox were clean.
