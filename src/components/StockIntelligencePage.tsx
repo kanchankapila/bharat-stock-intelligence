@@ -160,7 +160,7 @@ export const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> =
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <Card title="Screener and news inputs" icon={LayoutGrid} className="lg:col-span-1">
-        <p className="text-[12px] text-slate-500">Each is an input to the ranker. The stock’s rating is at the top of the page.</p>
+        <p className="text-[12px] text-slate-500">Background from screeners and news. This card does not set the rating at the top of the page.</p>
         {factors && (
           <div className="mt-3 space-y-2 border-t border-slate-800/60 pt-3">
             {(['technical', 'fundamental', 'momentum', 'valuation', 'delivery', 'news'] as const)
