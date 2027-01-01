@@ -13962,6 +13962,12 @@ Owner asked whether seasonality can name this month's sectors and stocks. Stocks
 Rules pushed first (3abb063e), run once: holding the sectors or industries that did best in the same month of earlier years loses 0.37% and 0.45% a month after costs and is about zero before them. Result and the January table: `docs/audits/2027-01-02-sector-seasonality.md`.
 Nothing in the app, the scores or stored data changed.
 
+## 2027-01-02 (Claude) - edge articles read; F&O additions and rights issues tested (AF-20270102-05)
+
+Owner asked whether two web articles show how to find an edge, then allowed the F&O additions test and anything else worth testing. Neither article supplies an edge; slicing a trade journal finds false ones.
+Joining the F&O list: no proven effect. Going ex-rights: 4.0% worse than similar shares over the next 20 sessions, a pass as an avoid rule. Result, checks and limits: `docs/audits/2027-01-02-fno-additions-and-rights.md`.
+Nothing in the app, the scores or stored data changed. Waiting for the owner: a forward test, or a caution on Buys.
+
 ## 2027-01-02 (Claude) - MoneyControl served full lists as empty (AF-20270102-06, -07)
 
 Found while checking readiness for the weekend runs. On 30 December 82 full MoneyControl lists came back empty, on 1 January five; each time the list history recorded that every stock had left, and later that they had joined again.
