@@ -13977,3 +13977,11 @@ Left open: the list features of 31 December and 1 January were computed from the
 
 Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
 Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a 0.50% cost. Result: `docs/audits/2027-01-02-peer-sympathy-and-echo.md`. The Signals page told users to act on sector sympathy; PR 355 removes that and waits for the owner's yes and a website release.
+
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
+
+## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
+
+Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
+Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
+Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
