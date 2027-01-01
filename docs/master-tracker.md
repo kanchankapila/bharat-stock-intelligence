@@ -9,8 +9,8 @@ Ledger: 646 rows, **146 open**, 500 closed. Source: `docs/audit-findings.md`.
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 19 |
-| Calendar-blocked (waiting on elapsed time) | 74 |
+| Deploy-pending (restart / migration needed) | 18 |
+| Calendar-blocked (waiting on elapsed time) | 75 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -51,7 +51,7 @@ Ledger: 646 rows, **146 open**, 500 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 
-### Deploy-pending (restart / migration needed) (19)
+### Deploy-pending (restart / migration needed) (18)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -72,10 +72,9 @@ Ledger: 646 rows, **146 open**, 500 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
-| AF-20270102-06 | 2027-01-02 | FIX | data-correctness / full-lists-served-empty-recorded-as… | Open, DEPLOY-PENDING (restart of `bharat-server`), then calendar-blocked: the first live proof is the sync of Monday 2027-01-04, 18:20 IST; close when lists 519, 520, 521, 522 and 525 show ordinary exits. An empty downl… | 2027-01-05 |
 | AF-20270102-09 | 2027-01-02 | FIX | data-correctness / frozen-vendor-quotes-stored-as-today | Open, DEPLOY-PENDING (merge needs the owner's yes). `vendor_check.py` refuses a quote older than the stock's last exchange session, a price not above zero or a negative volume, before the first write, so nothing newer a… | 2027-01-05 |
 
-### Calendar-blocked (waiting on elapsed time) (74)
+### Calendar-blocked (waiting on elapsed time) (75)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -152,6 +151,7 @@ Ledger: 646 rows, **146 open**, 500 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-01 | 2027-01-02 | FIX | ops / one-slow-vendor-spell-fails-ml-daily-ops | Open, calendar-blocked: merged (PR 350) and in the live folder since 2027-01-02 00:33 IST; the next run is Monday evening. Tries are now 60 s long and spread over about four minutes. The missed fetch was run again at 00… | 2027-01-04 |
 | AF-20270102-02 | 2027-01-02 | FIX | monitoring / switched-off-chatbot-reported-late | Open, calendar-blocked: merged (PR 350), `bharat-server` restarted 2027-01-02 00:33 IST; waits for the first digest sent with it (08:15 IST). The digest now says "switched off" on its own line. Only the pm2 state `stopp… | 2027-01-04 |
 | AF-20270102-03 | 2027-01-02 | INVESTIGATE | data-coverage / filed-actions-feed-nearly-empty | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Then decide whether to retire this feed and read the two fuller tables instead; first list what else reads it (`fundamentals.router.ts`, `preopen_fetc… | 2027-01-09 |
+| AF-20270102-06 | 2027-01-02 | FIX | data-correctness / full-lists-served-empty-recorded-as… | Open, calendar-blocked: merged as PR 354 and live since 2027-01-02 03:03 IST (`getLiveVersion` reports `bharat-server` on ba738679; no job was active). The first live proof is the sync of Monday 2027-01-04, 18:20 IST; c… | 2027-01-05 |
 | AF-20270102-07 | 2027-01-02 | INVESTIGATE | data-coverage / memberships-missing-from-history-log | Open, calendar-blocked: clean-up of 2027-01-09. Decide whether the streak should use these dates at all. Recheck: 2027-01-09 | 2027-01-09 |
 
 ### Depends on another row (8)
