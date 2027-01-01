@@ -38,6 +38,8 @@ const isSep = line => /^\|[-: |]+\|$/.test(line);
 const isDate = s => /^\*{0,2}\d{4}-\d{2}-\d{2}/.test(s);
 // First match only: history is appended after the current state in a status cell.
 const RECHECK = /Recheck: (\d{4}-\d{2}-\d{2})/;
+// Plain name of a study, for the owner's nightly message.
+const STUDY = /Study: "([^"]+)"/;
 const istToday = () => new Date(Date.now() + 19_800_000).toISOString().slice(0, 10);
 
 /** Open rows nothing will bring back: no Recheck date, so they never reach the overdue list. */
@@ -52,9 +54,23 @@ export function overdueRows(text, today = istToday()) {
     .filter(l => l.startsWith('| AF-'))
     .map(cells)
     .filter(c => c.length === 8 && !isDate(c[7]))
-    .map(c => ({ id: c[0], recheck: c[5].match(RECHECK)?.[1] }))
+    .map(c => {
+      const study = c[5].match(STUDY)?.[1];
+      return { id: c[0], recheck: c[5].match(RECHECK)?.[1], ...(study && { study }) };
+    })
     .filter(r => r.recheck && r.recheck <= today)
     .sort((a, b) => a.recheck.localeCompare(b.recheck));
+}
+
+/** Tests listed as running in measurement.md that no open "Study:" row names, so no reminder would ever come. */
+export function forwardTestsWithoutRow(text, rules) {
+  const section = rules.replace(/\r\n/g, '\n').split('## Forward tests running now\n')[1]?.split('\n## ')[0];
+  const names = (section ?? '').split('\n').filter(l => l.startsWith('| ')).slice(1).map(l => cells(l)[0]);
+  if (!names.length) return ['the "Forward tests running now" table'];
+  const studies = text.split(/\r?\n/).filter(l => l.startsWith('| AF-'))
+    .filter(l => { const c = cells(l); return c.length === 8 && !isDate(c[7]) && STUDY.test(c[5]); });
+  return names.map(n => n.match(/AF-\d{8}-\d+/)?.[0] ?? n.match(/`([^`]+)`/)?.[1])
+    .filter(key => key && !studies.some(l => l.includes(key)));
 }
 
 // Every directory a test or check can live in; both lookups below read this one list.
@@ -188,6 +204,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const archive = existsSync(resolve(ROOT, ARCHIVE)) ? readFileSync(resolve(ROOT, ARCHIVE), 'utf8') : '';
     const archived = validateDetailed(archive, { archive: true });
     problems.push(...archived.problems.map(p => `archive ${p}`));
+    const rules = readFileSync(resolve(ROOT, '.claude/rules/measurement.md'), 'utf8');
+    problems.push(...forwardTestsWithoutRow(current, rules).map(k => `${k}: a forward test is running but no open row with Study: "..." names it, so the owner gets no reminder`));
     problems.push(...crossFileDuplicates(current, archive).map(id => `${id}: used in both the ledger and the archive`));
     const atHead = path => {
       try {
