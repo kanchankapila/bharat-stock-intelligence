@@ -225,7 +225,7 @@ const UPSERT_HISTORICAL_PHASE2_SQL = `
     updated_at        = CURRENT_TIMESTAMP
 `;
 
-// ─── Piotroski F-Score (9-point) ─────────────────────────────────────────────
+// ─── Accounts checklist (stored as piotroski_f_score; NOT the Piotroski F-score: no year-on-year test) ───
 
 function computePiotroski(fd: any): number {
   let score = 0;

@@ -101,3 +101,6 @@ trendlyne,week-williams-r-crossed-80-from-above,Week Williams %R crossed -80 fro
 trendlyne,white-marubozu-candlestick-(bullish),White Marubozu Candlestick (Bullish),bullish,The screen explicitly describes a bullish technical condition.
 trendlyne,williams-r-crossed-20-from-below,Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
 trendlyne,williams-r-crossed-80-from-above,Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+et_marketstats,negative-breakout-first-support-e1d50602,Negative Breakout First Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).
+et_marketstats,negative-breakout-second-support-c36e0e85,Negative Breakout Second Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).
+et_marketstats,negative-breakout-third-support-c98059b4,Negative Breakout Third Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).

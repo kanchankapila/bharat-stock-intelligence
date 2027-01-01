@@ -1,6 +1,6 @@
 ---
 name: weekend-audit
-description: Weekly whole-system health sweep across repo/build, services, jobs, Postgres, the ML layer and the frontend — runs existing checks, adds checks for coverage gaps, rotates through deep audit commands, then hands findings to audit-loop for authorized remediation. Use on a weekend, when asked to audit the whole system or check everything is running correctly, or when scheduling a recurring health check.
+description: Saturday clean-up of at most ten existing findings and, once a month from February 2027, a whole-system health check across repo/build, services, jobs, Postgres, the ML layer and the frontend — runs existing checks, adds checks for coverage gaps, rotates through deep audit commands, then hands findings to audit-loop for authorized remediation. Use on a weekend, when asked to audit the whole system or check everything is running correctly, or when scheduling a recurring health check.
 ---
 
 # Weekend audit
@@ -9,6 +9,14 @@ Internal project skill; shared contract/replay requirements live in the audit-lo
 For shared-skill handoffs use the same installation/staging set, never a staged caller with
 an older live checklist. A review-only request runs discovery and reports the remediation
 handoff; Lane 8's fix/deploy obligations apply only when the request authorizes implementation.
+
+## Which run is this (owner, 2027-01-01)
+
+- **Most Saturdays: clean-up only.** Take at most ten open rows from `docs/audit-findings.md`: first those that show a wrong number on a page or in a message,
+  then those whose `Recheck:` date has arrived. Run them through `audit-loop`, close them, stop. Do not run Lanes 0-7 and do not look for new faults.
+  A new fault that shows a wrong number or recommendation, loses data or stops a job is fixed; any other gets one row for the next clean-up.
+- **First Saturday of the month, from February 2027: the full check**, all lanes below. A fix that is not urgent waits for a later clean-up (`CLAUDE.md`, standing owner rule 2).
+- Deleting stored rows, restarting, releasing the website and changing live scoring each need the owner's yes, in both runs.
 
 Nothing here is a new monitoring engine. The configured `jobWatchdog`, the current checks in
 `dataQualityChecks.ts`, and the `.claude/commands/*.md` review files already cover most
@@ -304,7 +312,8 @@ test, verify against live production via `deploy-and-verify`, immunize with a st
 
 **Report-only is not an outcome of this skill (user, 2026-09-30).** Lanes 0-7 say "do not fix as
 you go" only so the sweep stays comparable — Lane 8 is not optional and the run is not finished
-until every FIX-lane finding is fixed, has a regression test that failed before the fix, and
+until every urgent FIX-lane finding (wrong number or recommendation, lost data, stopped job) is fixed
+and every other one has a row dated for a clean-up (owner, 2027-01-01). Each fix has a regression test that failed before the fix, and
 `npm run findings:check` exits 0 for this run's rows. For a dead/NULL/frozen column or an
 "unavailable" field, run `data-sources.md` RULE ZERO (other sources for the SAME field) before
 recording it as by-design.
@@ -318,7 +327,7 @@ in on a green test suite — the single most repeated failure in this repo's his
 
 Two options, both external to this skill:
 
-- `/schedule` — a cloud cron agent running `/weekend-audit`, e.g. Saturdays 09:00 IST.
+- `/schedule` — a cloud cron agent running `/weekend-audit`, e.g. Saturdays 09:00 IST; the run type follows "Which run is this".
 - `/loop` — for a one-off supervised run in the current session.
 
 Do not add a BullMQ job for this. It needs a model in the loop to read the results and drive

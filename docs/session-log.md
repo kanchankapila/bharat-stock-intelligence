@@ -13804,6 +13804,13 @@ Still separate: the agents' "STRATEGY ALERT" and "MORNING ALPHA" Telegram messag
 - Found on the way, both waiting for the owner: MoneyControl lists keep stocks that left, because the failed-download guard compares with a stored total it stops from shrinking (AF-20261231-14); three ET lists retired on 2026-11-06 still count as bullish (AF-20261231-15).
 - Test trap: Vitest 5 keeps compiled files on disk, so a run that swaps one module for an altered copy can silently reuse the previous copy. Set `experimental.fsModuleCache: false` for such a run, and prove the altered copy loads with one that throws.
 
+## 2027-01-01 (Claude) - open findings checked for a fix that is already in place
+
+The owner asked which open findings a later fix has already solved, and to close those. Fourteen rows closed: nine on production readings taken 01:29 to 01:41 IST
+(AF-20260905-15, AF-20261004-07, AF-20261222-60, AF-20261222-70, AF-20261224-40, -41, -92, AF-20261230-30, -31), three overtaken by later work
+(AF-20261003-08, AF-20261108-02, AF-20261222-25) and two repeats (AF-20261028-07 into AF-20261103-13, AF-20261210-05 into AF-20261226-34). No code, score or stored row changed.
+Nine more rows carry the same night's readings and stay open.
+
 ## 2026-12-31 - Score logic test: decisions and result (AF-20261231-16)
 
 - Owner decided: confluence and technical are reviewed first; a logic fault is fixed in the live score only after a registered test on past prices. Why: a fix can sound right and still pick worse stocks.
@@ -13833,3 +13840,42 @@ The owner answered seven questions on the report "What happened to our Buys", ye
 Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
 (3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).
 (4) Edits left in the live folder overnight broke the 08:30 pre-market job (AF-20270101-06).
+
+## 2027-01-01 (Claude) - three retired ET lists no longer count as bullish (AF-20261231-15)
+
+- "Negative Breakout First / Second / Third Support" were replaced on 2026-11-06 because their filter was reversed, but their last members were never closed. 300 memberships closed, 157 stored rows deleted, labels locked as neutral. Backup taken first.
+- No stock's ranking label changes: every stock with a deleted row is on another list.
+- The label had gone back to bullish once and the writer was not found, so it is held by the override triggers and not by a one-time update.
+- Trap: the test database is built from the schema snapshot, which has no triggers. A test that relies on one must load its migration.
+
+## 2027-01-01 (Claude) - how every chat gets closed, and the rules that keep it so (owner decisions)
+
+The owner asked "will I ever be able to close all sessions?". Three rounds of questions, yes to all seventeen. Finished means: no chat running, nothing unsaved in the live folder, no pull request waiting. Findings may stay open.
+
+Rules, now in `CLAUDE.md` and the `weekend-audit` skill:
+
+- **Fix at once only** what shows a wrong number or recommendation, loses data or stops a job. The rest gets a row and waits for a Saturday. Reason: the 28 December rule (fix everything before moving on) turned every repair into several more.
+- **One chat at a time changes files.** Reason: about 60 unsaved files from several chats made every restart unsafe.
+- **No new study, page or whole-system review until 31 January.** Repairs only.
+- **Saturday clean-up of at most ten findings; a full health check once a month from February.** Rejected: the weekly full sweep, which finds more than one person can decide on.
+- **Records-only pull requests may be merged by the chat** when all four checks pass. Everything else still needs a yes.
+- **The nightly Telegram job report is the only regular check.**
+
+The eight decisions that had been waiting:
+
+- Stocks that left a list but are still counted (AF-20261231-14): fix in the clean-up of 2 January, with a before and after first.
+- Three retired lists (AF-20261231-15) and the dividend yield (AF-20261230-41): carried out by other chats the same day.
+- Foreign investor flows (AF-20261228-04): history stays, 17 September 2026 marked as a training boundary.
+- Outside alert (AF-20261222-83), backup on a USB drive (AF-20261017-11), who can reach the site (AF-20261103-05): agreed; each waits for a step by the owner.
+- Memory (AF-20260930-26): unload the local AI model when it is idle. Checked afterwards: four nightly jobs do need it (10 to 16 requests a day, 29 December to 1 January). It loads on request and already unloads after 60 idle minutes, so only a shorter idle time is left to gain.
+
+Correction: the question on dividend yield said TCS paid 5.41%. That is Trendlyne's figure. Our own records give 2.62% regular plus 1.83% special.
+
+## 2027-01-01 (Claude) - review of the other scoring processes; one answer per stock (AF-20270101-03 to -05)
+
+Owner approved: stop the nightly strategist Telegram alerts (picks still recorded and graded), drop the second rating from the stock page, rename
+"Piotroski" to "Accounts checklist (of 8)", "Quality" to "Price record", "Value" to "Business & P/E". No points or weights changed. Also fixed the
+grader's index symbol (`^NSEI` to `NIFTY50`). Not live until merge, a `bharat-server` restart and a web release.
+
+Checked and left alone: the factor-crowding penalty fires on 6 of 2,199 names; intraday signals are off by the loss gate and the page says so;
+breakout and ML carry no ranking weight. Not covered by a test: the ranker's post-blend penalties. The shortlist stays frozen.

@@ -522,7 +522,7 @@ function TechnicalsTab({ q, sym, series }: { q: any; sym: string; series: { date
           <Panel dense><Stat label="Value" value={s(q?.mf_value_score)} size="lg" /></Panel>
           <Panel dense><Stat label="Risk-adj" value={s(q?.mf_risk_adj_score)} size="lg" /></Panel>
           <Panel dense><Stat label="Macro" value={s(q?.mf_macro_score)} size="lg" /></Panel>
-          <Panel dense><Stat label="Piotroski F" value={num(q?.piotroski_f_score) === null ? DASH : String(q.piotroski_f_score)} size="lg" tone={(num(q?.piotroski_f_score) ?? 0) >= 7 ? 'text-up' : 'text-warn'} /></Panel>
+          <Panel dense><Stat label="Accounts checklist (of 8)" value={num(q?.piotroski_f_score) === null ? DASH : String(q.piotroski_f_score)} size="lg" tone={(num(q?.piotroski_f_score) ?? 0) >= 7 ? 'text-up' : 'text-warn'} /></Panel>
         </div>
 
         <Panel dense eyebrow="SIGNALS" title="Latest feature snapshot">
