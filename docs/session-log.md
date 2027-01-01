@@ -13922,3 +13922,8 @@ One question round with the owner, yes to all three:
 - **The owner records their own real trades from the next one.** `trade_journal.py` holds one trade date and grades open to close of that day, so a trade held for days can be written down but is not graded. Extending it was not agreed and is not built.
 
 Left alone: "wait a day before buying a newly banned share" showed up only in a reference line. It is a new idea and no test was started.
+
+## 2027-01-01 (Claude) - portfolio page shows the note saved on each holding
+
+The add form stores a note and `getPortfolioInsights` returns it, but no page ever showed it. `PortfolioTrackerPage.tsx` now prints it under the open holding; a holding without a note gets no extra row.
+Owner asked for the change, the merge and the website release. It is a browser file, so it goes live with `npm run web:release` and needs no restart. Test: `PortfolioTrackerPage.test.tsx`.
