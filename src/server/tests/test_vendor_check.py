@@ -36,8 +36,6 @@ def run(pg_db_conn, monkeypatch):
     for s, d in [(s, DAY) for s in ("FRESH", "FROZEN", "ONEOLD", "NODATE", "BADDATE", "ZERO", "MINUS")] + [("QUIET", "2026-12-29")]:
         c.execute("INSERT INTO nse_universe_history (symbol, date, series, close) VALUES (?, ?, 'EQ', 100)", (s, d))
     c.commit()
-    monkeypatch.setattr(mpf, "connect", lambda: c)
-    monkeypatch.setattr(c, "close", lambda: None, raising=False)
     monkeypatch.setattr(mpf, "ensure_schema", lambda con: None)
     monkeypatch.setattr(mpf, "logical_trading_date", lambda: DAY)
     monkeypatch.setattr(mpf, "logical_write_floor", lambda **k: DAY)
