@@ -1,7 +1,7 @@
 """Refuse a vendor's answer before it is stored: too old for what the stock did, or impossible.
 
 Used by a per-stock downloader between parsing an answer and its first write, so one refusal skips every table the
-answer feeds and the last good row stays. Wired into mc_pricefeed_fetcher.py (AF-20270102-09); a refusal leaves no row
+answer feeds and the stored row stays. Wired into mc_pricefeed_fetcher.py (AF-20270102-09); a refusal leaves no row
 for the session, which the `mc-pricefeed-daily-coverage` data-quality check reports in the nightly message.
 """
 from datetime import date
@@ -13,10 +13,10 @@ def last_traded_sessions(con, today: str) -> dict[str, date]:
     rows = con.execute(
         "SELECT symbol, MAX(date) FROM nse_universe_history WHERE date <= CAST(? AS date) GROUP BY symbol",
         (today,)).fetchall()
-    return {r[0]: _day(r[1]) for r in rows}
+    return {r[0]: as_day(r[1]) for r in rows}
 
 
-def _day(value) -> date | None:
+def as_day(value) -> date | None:
     try:
         return date.fromisoformat(str(value)[:10])
     except ValueError:
@@ -31,7 +31,7 @@ def refusal(answer_date, last_traded: date | None, *, price: float | None = None
         return f"price {price}"
     if volume is not None and volume < 0:
         return f"volume {volume}"
-    answered = _day(answer_date)
+    answered = as_day(answer_date)
     if answered and last_traded and answered < last_traded:
         return f"dated {answered}, traded {last_traded}"
     return None

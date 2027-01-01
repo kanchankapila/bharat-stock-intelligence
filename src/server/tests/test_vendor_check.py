@@ -21,6 +21,7 @@ QUOTES = {
     "QUIET": _quote("2026-12-29 15:41:00"),           # last traded on the 29th: its quote is right
     "UNKNOWN": _quote("2026-05-14 15:56:22"),         # the exchange file has no row to compare with
     "NODATE": _quote(None),
+    "BADDATE": _quote("31 Dec 2026"),
     "ZERO": _quote("2026-12-31 15:59:00", price="0.00"),
     "MINUS": _quote("2026-12-31 15:59:00", vol="-500"),
 }
@@ -32,7 +33,7 @@ def run(pg_db_conn, monkeypatch):
     for s in QUOTES:
         c.execute("INSERT INTO nse_stocks (symbol, name, mcsymbol) VALUES (?, ?, ?)", (s, s, "MC" + s))
         c.execute("INSERT INTO technical_signals (symbol, date) VALUES (?, ?)", (s, DAY))
-    for s, d in [(s, DAY) for s in ("FRESH", "FROZEN", "ONEOLD", "NODATE", "ZERO", "MINUS")] + [("QUIET", "2026-12-29")]:
+    for s, d in [(s, DAY) for s in ("FRESH", "FROZEN", "ONEOLD", "NODATE", "BADDATE", "ZERO", "MINUS")] + [("QUIET", "2026-12-29")]:
         c.execute("INSERT INTO nse_universe_history (symbol, date, series, close) VALUES (?, ?, 'EQ', 100)", (s, d))
     c.commit()
     monkeypatch.setattr(mpf, "connect", lambda: c)
@@ -57,6 +58,7 @@ def test_old_and_impossible_quotes_reach_no_table(run, capsys):
     for table, symbols in stored.items():
         assert not symbols & {"FROZEN", "ONEOLD", "ZERO", "MINUS"}, table
         assert "FRESH" in symbols, table
-    assert stored["mc_pricefeed_daily"] == {"FRESH", "QUIET", "UNKNOWN", "NODATE"}
+    assert stored["mc_pricefeed_daily"] == {"FRESH", "QUIET", "UNKNOWN", "NODATE", "BADDATE"}
     out = capsys.readouterr().out
-    assert "4 of 8 answers held back" in out and "FROZEN" in out
+    assert "4 of 9 answers held back" in out and "FROZEN" in out
+    assert "2 without a readable vendor date, 1 not in the exchange file" in out

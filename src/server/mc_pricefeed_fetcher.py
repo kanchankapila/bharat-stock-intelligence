@@ -44,7 +44,7 @@ from curl_cffi import requests
 
 from db_compat import connect
 from as_of import logical_trading_date, logical_write_floor
-from vendor_check import last_traded_sessions, refusal
+from vendor_check import as_day, last_traded_sessions, refusal
 import sys
 
 PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{scid}"
@@ -558,7 +558,7 @@ def main() -> None:
                     print(f"  [{done}/{len(stocks)}] {symbol}: no data")
                     continue
                 f = extract_features(data)
-                undated += not data.get("lastupd")
+                undated += as_day(data.get("lastupd")) is None
                 reason = refusal(data.get("lastupd"), last_traded.get(symbol), price=f["price"], volume=f["vol_today"])
                 if reason:
                     held.append(f"{symbol} ({reason})")
@@ -575,7 +575,7 @@ def main() -> None:
 
     print(f"[MCPricefeed] Done. {ok}/{len(stocks)} stocks.")
     print(f"[MCPricefeed] {len(held)} of {done} answers held back: {', '.join(sorted(held)) or 'none'}. "
-          f"Not date-checked: {undated} without a vendor date, {sum(s not in last_traded for s, _ in stocks)} not in the exchange file.")
+          f"Not date-checked: {undated} without a readable vendor date, {sum(s not in last_traded for s, _ in stocks)} not in the exchange file.")
     con.close()
 
 
