@@ -13990,3 +13990,9 @@ Left open: the list features of 31 December and 1 January were computed from the
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - delivery beside the ten stocks, StockEdge download off, delivery-jump test (AF-20270102-14, -15)
+
+Owner said yes to three things: show delivery as information beside the ten, stop the StockEdge download and use NSE's file, and test whether a delivery jump means something different by price direction.
+Test: rules pushed first (d6412945), run once, all three groups fail; `docs/audits/2027-01-02-delivery-jump.md`. The line therefore stays neutral information.
+StockEdge was called from two places, the nightly job and the endpoint registry; both are off. Its table and script are kept. Left open: merge, restart and website release (-14).
