@@ -1,0 +1,34 @@
+SIMILAR STOCKS IN PLACE OF THE REAL ONES (no result here), planted fall 2.0% | open to open, 20 sessions, before costs; one observation a month
+
+DECIDES
+  F joins F&O                                  275 ev  29 mo | less similar  -2.73% t -4.41 | less average  -2.72% t -4.44 | own  -2.51% | middle event -3.68%, below similar 70%
+      to 2018 -3.10% (12 mo) / from 2019 -2.47% (17 mo), p 0.0001, after Holm 0.0003, after 0.5% cost -3.23% (t -5.21), after 0.3% -3.03%, returns not limited -2.79% (t -4.41), 95% range -3.95 to -1.52%
+      random draws of similar stocks: average -0.17%, spread 0.74%, as good in 0.0%, |t| over 1.96 in 6.9%; smallest effect with t 2.4: 1.5%  -> PASS (avoid)
+  R goes ex-rights                              97 ev  66 mo | less similar  -3.52% t -3.29 | less average  -3.81% t -3.36 | own  -3.22% | middle event -3.91%, below similar 73%
+      to 2018 -5.19% (18 mo) / from 2019 -2.90% (48 mo), p 0.0016, after Holm 0.0016, after 0.5% cost -4.02% (t -3.75), after 0.3% -3.82%, returns not limited -3.49% (t -3.26), 95% range -5.62 to -1.42%
+      random draws of similar stocks: average +0.03%, spread 1.14%, as good in 0.0%, |t| over 1.96 in 6.0%; smallest effect with t 2.4: 2.6%  -> PASS (avoid)
+
+REFERENCE ONLY, cannot pass
+F joins F&O
+  1 sessions                                   276 ev  29 mo | less similar  +0.08% t +0.43 | less average  -0.01% t -0.09 | own  +0.49% | middle event -0.36%, below similar 59%
+  5 sessions                                   276 ev  29 mo | less similar  +0.37% t +0.90 | less average  +0.44% t +1.07 | own  +2.48% | middle event -0.15%, below similar 50%
+  10 sessions                                  276 ev  29 mo | less similar  +0.89% t +1.54 | less average  +0.95% t +1.70 | own  +2.28% | middle event -0.58%, below similar 52%
+  40 sessions                                  268 ev  29 mo | less similar  +0.41% t +0.32 | less average  +0.74% t +0.56 | own  +1.49% | middle event -0.99%, below similar 53%
+  60 sessions                                  265 ev  28 mo | less similar  +0.78% t +0.60 | less average  +1.01% t +0.78 | own  +3.78% | middle event -2.37%, below similar 55%
+  the 20 sessions before                       276 ev  28 mo | less similar  +1.67% t +1.93 | less average  -0.13% t -0.15 | own  +2.40% | middle event +0.28%, below similar 48%
+  sessions 21 to 40                            268 ev  31 mo | less similar  -0.48% t -0.55 | less average  -0.43% t -0.45 | own  +0.62% | middle event -1.60%, below similar 60%
+  Rs 50 crore a day or more                    163 ev  36 mo | less similar  -1.45% t -1.31 | less average  -1.34% t -1.19 | own  -0.75% | middle event -3.08%, below similar 67%
+  every month, however few events              275 ev  42 mo | less similar  -2.32% t -2.97 | less average  -2.09% t -2.65 | own  -1.11% | middle event -3.68%, below similar 70%
+   by year {2011: -2.8, 2012: -5.4, 2013: -4.4, 2014: -3.3, 2015: -3.0, 2016: -2.2, 2017: -3.4, 2020: -2.6, 2021: -2.5, 2022: -6.5, 2024: -1.3, 2025: -3.6, 2026: -0.6}
+R goes ex-rights
+  1 sessions                                    97 ev  66 mo | less similar  +0.55% t +1.88 | less average  +0.47% t +1.67 | own  +0.47% | middle event -0.29%, below similar 58%
+  5 sessions                                    97 ev  66 mo | less similar  -0.60% t -1.11 | less average  -0.55% t -1.06 | own  -0.28% | middle event -0.46%, below similar 55%
+  10 sessions                                   97 ev  66 mo | less similar  +0.16% t +0.26 | less average  +0.32% t +0.51 | own  +0.60% | middle event -0.81%, below similar 56%
+  40 sessions                                   95 ev  65 mo | less similar  -1.08% t -0.72 | less average  +0.04% t +0.03 | own  +1.68% | middle event -2.91%, below similar 58%
+  60 sessions                                   93 ev  64 mo | less similar  -2.40% t -1.37 | less average  -1.62% t -0.89 | own  +0.74% | middle event -3.34%, below similar 57%
+  sessions 21 to 40                             93 ev  64 mo | less similar  -0.25% t -0.19 | less average  +0.40% t +0.31 | own  +1.28% | middle event +0.23%, below similar 48%
+  Rs 50 crore a day or more                     29 ev  25 mo | less similar  -0.99% t -0.72 | less average  -1.14% t -0.67 | own  +0.79% | middle event -2.39%, below similar 66%
+  every month, however few events               97 ev  66 mo | less similar  -3.52% t -3.29 | less average  -3.81% t -3.36 | own  -3.22% | middle event -3.91%, below similar 73%
+   by year {2011: -12.9, 2012: -2.2, 2013: -8.1, 2014: -0.3, 2015: -10.0, 2016: -14.8, 2017: -1.0, 2018: -0.6, 2019: 3.9, 2020: -4.7, 2021: -10.6, 2022: 1.1, 2023: -2.9, 2024: -0.9, 2025: -3.0, 2026: -4.5}
+  F without 29 November 2024                   231 ev  28 mo | less similar  -2.79% t -4.35 | less average  -2.77% t -4.38 | own  -2.50% | middle event -3.84%, below similar 70%
+  leaves F&O (after its last futures day)      202 ev  79 mo | less similar  -0.70% t -0.77 | less average  -1.09% t -1.18 | own  -0.47% | middle event +0.24%, below similar 49%
