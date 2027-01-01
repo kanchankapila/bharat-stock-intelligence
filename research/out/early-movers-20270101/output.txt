@@ -1,0 +1,66 @@
+sessions 148 2026-06-01 2027-01-01 | dropped []
+NSE matched 98.6 % | previous close changed >0.5%: 2203 top dates {'2026-11-09': 2097, '2026-08-17': 4, '2026-09-15': 4, '2026-09-07': 3}
+rows 375466 | corporate-action rows dropped 234
+split-basis mismatch rows dropped before ranking 4466
+09:30 move vs screen's own: rows 64326 median abs gap 0.136 within 0.5 85.6 %
+series known 77.6 % {'EQ': 287719, 'SM': 91}
+20% highs without a 20 band: 1
+
+===== ALL 148 sessions
+outside: all tradeable   n= 50239 hi5= 11.7% c20= 0.28% at0930=+0.11 locked=471 nobar=2 mis=5 lowexit=284 priced=49761 fell=57%
+           gross=-0.117 clip=-0.116 cost=0.18 NET=-0.299 (t -5.11, 148d, halves -0.33/-0.27) net@.50=-0.617 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+outside: TOP20 (MAIN)    n=  2960 hi5= 67.5% c20= 3.30% at0930=+4.17 locked=196 nobar=0 mis=5 lowexit=8 priced=2759 fell=59%
+           gross=-0.375 clip=-0.369 cost=0.18 NET=-0.557 (t -6.33, 148d, halves -0.59/-0.53) net@.50=-0.875 vsAvg=-0.258 (t -4.26, halves -0.25/-0.26)
+inside: all tradeable    n=119818 hi5=  6.3% c20= 0.14% at0930=+0.05 locked=96 nobar=0 mis=0 lowexit=99 priced=119722 fell=56%
+           gross=-0.078 clip=-0.078 cost=0.18 NET=-0.260 (t -5.22, 148d, halves -0.26/-0.26) net@.50=-0.578 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+inside: top20            n=  2960 hi5= 71.6% c20= 3.02% at0930=+4.49 locked=49 nobar=0 mis=0 lowexit=2 priced=2911 fell=57%
+           gross=-0.102 clip=-0.102 cost=0.18 NET=-0.284 (t -3.83, 148d, halves -0.32/-0.25) net@.50=-0.602 vsAvg=-0.024 (t -0.42, halves -0.06/+0.01)
+20-band up>=10%, both    n=   173 hi5=100.0% c20=29.48% at0930=+12.46 locked=9 nobar=0 mis=1 lowexit=0 priced=163 fell=65%
+           gross=-1.375 clip=-1.375 cost=0.18 NET=-1.558 (t -4.04, 100d, halves -1.67/-1.45) net@.50=-1.875 vsAvg=-1.243 (t -3.29, halves -1.31/-1.18)
+  of which outside       n=    67 hi5=100.0% c20=29.85% at0930=+12.40 locked=2 nobar=0 mis=1 lowexit=0 priced=64 fell=70%
+           gross=-1.724 clip=-1.724 cost=0.18 NET=-1.907 (t -3.42, 55d, halves -2.57/-1.27) net@.50=-2.224 vsAvg=-1.616 (t -3.08, halves -2.21/-1.04)
+
+===== JUNE ONLY 21 sessions
+outside: all tradeable   n=  6309 hi5= 15.0% c20= 0.30% at0930=+0.48 locked=59 nobar=0 mis=1 lowexit=45 priced=6249 fell=58%
+           gross=-0.217 clip=-0.216 cost=0.18 NET=-0.400 (t -2.45, 21d, halves -0.48/-0.33) net@.50=-0.717 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+outside: TOP20 (MAIN)    n=   420 hi5= 76.5% c20= 4.66% at0930=+4.61 locked=41 nobar=0 mis=1 lowexit=2 priced=378 fell=59%
+           gross=-0.503 clip=-0.489 cost=0.18 NET=-0.686 (t -3.05, 21d, halves -1.08/-0.32) net@.50=-1.003 vsAvg=-0.286 (t -2.02, halves -0.61/+0.00)
+inside: all tradeable    n= 17010 hi5=  8.3% c20= 0.12% at0930=+0.23 locked=25 nobar=0 mis=0 lowexit=13 priced=16985 fell=56%
+           gross=-0.110 clip=-0.110 cost=0.18 NET=-0.293 (t -1.87, 21d, halves -0.29/-0.29) net@.50=-0.610 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+inside: top20            n=   420 hi5= 80.8% c20= 2.12% at0930=+4.69 locked=15 nobar=0 mis=0 lowexit=0 priced=405 fell=58%
+           gross=-0.222 clip=-0.222 cost=0.18 NET=-0.405 (t -1.62, 21d, halves -0.27/-0.52) net@.50=-0.722 vsAvg=-0.113 (t -0.76, halves +0.02/-0.23)
+20-band up>=10%, both    n=    22 hi5=100.0% c20=27.27% at0930=+12.57 locked=1 nobar=0 mis=0 lowexit=0 priced=21 fell=67%
+           gross=-1.888 clip=-1.888 cost=0.18 NET=-2.071 (t -1.87, 13d, halves -2.26/-1.91) net@.50=-2.388 vsAvg=-1.599 (t -1.46, halves -1.84/-1.39)
+  of which outside       n=     8 hi5=100.0% c20=37.50% at0930=+13.45 locked=0 nobar=0 mis=0 lowexit=0 priced=8 fell=62%
+           gross=-0.517 clip=-0.517 cost=0.18 NET=-0.699 (t -0.46, 7d, halves -1.41/-0.17) net@.50=-1.017 vsAvg=-0.381 (t -0.26, halves -0.99/+0.07)
+
+===== FROM JULY 127 sessions
+outside: all tradeable   n= 43930 hi5= 11.3% c20= 0.28% at0930=+0.06 locked=412 nobar=2 mis=4 lowexit=239 priced=43512 fell=57%
+           gross=-0.100 clip=-0.100 cost=0.18 NET=-0.283 (t -4.50, 127d, halves -0.29/-0.28) net@.50=-0.600 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+outside: TOP20 (MAIN)    n=  2540 hi5= 66.2% c20= 3.10% at0930=+4.09 locked=155 nobar=0 mis=4 lowexit=6 priced=2381 fell=59%
+           gross=-0.353 clip=-0.349 cost=0.18 NET=-0.536 (t -5.60, 127d, halves -0.51/-0.56) net@.50=-0.853 vsAvg=-0.253 (t -3.80, halves -0.22/-0.28)
+inside: all tradeable    n=102808 hi5=  6.0% c20= 0.14% at0930=+0.01 locked=71 nobar=0 mis=0 lowexit=86 priced=102737 fell=56%
+           gross=-0.072 clip=-0.072 cost=0.18 NET=-0.255 (t -4.88, 127d, halves -0.25/-0.26) net@.50=-0.572 vsAvg=+0.000 (t +0.00, halves +0.00/+0.00)
+inside: top20            n=  2540 hi5= 70.1% c20= 3.17% at0930=+4.46 locked=34 nobar=0 mis=0 lowexit=2 priced=2506 fell=57%
+           gross=-0.082 clip=-0.082 cost=0.18 NET=-0.264 (t -3.46, 127d, halves -0.27/-0.25) net@.50=-0.582 vsAvg=-0.009 (t -0.15, halves -0.03/+0.01)
+20-band up>=10%, both    n=   151 hi5=100.0% c20=29.80% at0930=+12.45 locked=8 nobar=0 mis=1 lowexit=0 priced=142 fell=65%
+           gross=-1.299 clip=-1.299 cost=0.18 NET=-1.481 (t -3.59, 87d, halves -1.70/-1.27) net@.50=-1.799 vsAvg=-1.190 (t -2.94, halves -1.38/-1.01)
+  of which outside       n=    59 hi5=100.0% c20=28.81% at0930=+12.26 locked=2 nobar=0 mis=1 lowexit=0 priced=56 fell=71%
+           gross=-1.900 clip=-1.900 cost=0.18 NET=-2.083 (t -3.47, 48d, halves -2.95/-1.22) net@.50=-2.400 vsAvg=-1.796 (t -3.19, halves -2.66/-0.94)
+
+== 5% highs (band>=10 or F&O)
+outside stock-days 23492 stocks 1531 | tradeable 5562 | on top20 1761 | down at 0930 935 | all tradeable rows 50239 | band5 share of group 16.6 | avg stocks tradeable/day 339
+inside stock-days 9603 stocks 998 | tradeable 7513 | on top20 2065 | down at 0930 951 | all tradeable rows 119818 | band5 share of group 2.4 | avg stocks tradeable/day 810
+5%-band stocks at own circuit: stock-days 6361 tradeable 846
+
+== 20% circuit
+outside hits 850 stocks 558 closed there 344 | tradeable 118 closed there 35 | on a top20 74 | on top20 AND buyable at 0945 70 | locked at 0945 3 | buyable 114
+   move at 0930: [16, 20, 26, 36, 19, 1] [<0,0-2,2-5,5-10,10-19.5,19.5+] hindsight r mean 9.87
+inside hits 191 stocks 153 closed there 77 | tradeable 124 closed there 49 | on a top20 74 | on top20 AND buyable at 0945 65 | locked at 0945 9 | buyable 115
+   move at 0930: [13, 26, 24, 30, 28, 3] [<0,0-2,2-5,5-10,10-19.5,19.5+] hindsight r mean 9.97
+both hits 1041 stocks 711 closed there 421 | tradeable 242 closed there 84 | on a top20 148 | on top20 AND buyable at 0945 135 | locked at 0945 12 | buyable 229
+   move at 0930: [29, 46, 50, 66, 47, 4] [<0,0-2,2-5,5-10,10-19.5,19.5+] hindsight r mean 9.92
+20-band list members 4498 hit 20% 148 | 20-band tradeable 124972 hit 242
+
+by month main net: {'2026-06': -0.69, '2026-07': -1.05, '2026-08': -0.22, '2026-09': -0.18, '2026-10': -0.95, '2026-11': -0.71, '2026-12': -0.25, '2027-01': 2.38}
+check last10 inside top20 from screen's own pct overlap: 100.0
