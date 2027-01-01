@@ -54,11 +54,11 @@ export const RESULT_COLUMNS: Column<Row>[] = [
   { key: 'debt_to_equity', label: 'D/E', sortable: true, align: 'right', render: r => debtToEquityRatio(r.debt_to_equity as number | null)?.toFixed(2) ?? '—' },
   { key: 'return_on_equity', label: 'ROE', sortable: true, align: 'right', render: r => percent(r.return_on_equity, 2) },
   { key: 'momentum_score', label: 'Momentum', sortable: true, align: 'right', render: r => percentPoint(r.momentum_score) },
-  { key: 'valuation_score', label: 'Value', sortable: true, align: 'right', render: r => percentPoint(r.valuation_score) },
-  { key: 'rank_quality', label: 'Quality', sortable: true, align: 'right', render: r => percentPoint(r.rank_quality) },
+  { key: 'valuation_score', label: 'Business & P/E', sortable: true, align: 'right', render: r => percentPoint(r.valuation_score) },
+  { key: 'rank_quality', label: 'Price record', sortable: true, align: 'right', render: r => percentPoint(r.rank_quality) },
   { key: 'rank_composite', label: 'Composite', sortable: true, align: 'right', render: r => percentPoint(r.rank_composite) },
   { key: 'sharpe_ratio', label: 'Sharpe', sortable: true, align: 'right', render: r => (typeof r.sharpe_ratio === 'number' ? r.sharpe_ratio.toFixed(2) : '—') },
-  { key: 'piotroski_f_score', label: 'Piotroski', sortable: true, align: 'right', render: r => (typeof r.piotroski_f_score === 'number' ? r.piotroski_f_score.toFixed(0) : '—') },
+  { key: 'piotroski_f_score', label: 'Checklist (of 8)', sortable: true, align: 'right', render: r => (typeof r.piotroski_f_score === 'number' ? r.piotroski_f_score.toFixed(0) : '—') },
 ];
 
 function ResultView({ data, isLoading, onSymbolClick }: { data: Row[] | null; isLoading?: boolean; onSymbolClick?: (symbol: string) => void }) {

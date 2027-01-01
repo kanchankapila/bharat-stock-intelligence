@@ -33,36 +33,10 @@ async function processAgentDataScientist(_job: Job): Promise<{ success: boolean;
   return { success: true, grade: row?.quality_grade };
 }
 
+// No Telegram send (owner, 2027-01-01): the alerts were a second buy list beside unified_recommendations.
+// The picks are still written to agent_strategy_picks and graded by the auditor.
 async function processAgentStrategist(_job: Job): Promise<{ success: boolean; skipped?: boolean }> {
   await runPython('agents/strategist_agent.py', [], 15 * 60_000);
-
-  const highPicks = await dbAll<any>(`
-    SELECT symbol, timeframe, entry_zone_low, entry_zone_high,
-           stop_loss, target_1, target_2, target_3, composite_score, narrative
-    FROM agent_strategy_picks
-    WHERE run_date = (SELECT MAX(run_date) FROM agent_strategy_picks)
-      AND created_at > now() - interval '3 hours' AND conviction = 'HIGH'
-    ORDER BY composite_score DESC
-  `);
-
-  if (highPicks.length > 0) {
-    try {
-      const { TelegramNotificationService } = await import('../telegramService');
-      const tg = new TelegramNotificationService();
-      for (const p of highPicks) {
-        const firstSentence = sanitizeMarkdown((p.narrative as string || '').split('.')[0]);
-        await tg.sendMarkdownMessage(
-          `🎯 *STRATEGY ALERT — ${(p.timeframe as string).toUpperCase()}*\n` +
-          `*${sanitizeMarkdown(p.symbol)}* | Entry: ₹${p.entry_zone_low}–${p.entry_zone_high} | SL: ₹${p.stop_loss}\n` +
-          `T1: ₹${p.target_1} | T2: ₹${p.target_2} | T3: ₹${p.target_3}\n` +
-          `Conviction: HIGH | Score: ${Number(p.composite_score).toFixed(0)}\n` +
-          `${firstSentence}.`
-        );
-      }
-    } catch (err: unknown) {
-      console.warn('[QUEUE] Strategist Telegram alert failed:', (err as Error).message);
-    }
-  }
   return { success: true };
 }
 

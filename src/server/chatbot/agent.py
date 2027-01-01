@@ -44,7 +44,7 @@ SYSTEM_PROMPT = """You are Bharat Stock AI, an expert Indian stock market analys
 
 Available data (all from local DB unless noted):
 - Live signals: unified_signals (today), confluence_signals (30-min updates), technical_signals (RSI/MACD/SMA, daily)
-- Fundamentals: PE, P/B, ROE, revenue growth, debt/equity, Piotroski F-score
+- Fundamentals: PE, P/B, ROE, revenue growth, debt/equity, accounts checklist (out of 8, our own; not the Piotroski F-score)
 - AI composite scores (0–100): Strong Buy / Buy / Hold / Sell / Strong Sell
 - Unified multi-engine recommendations: unified_score (0–100), conviction_level, ML/DL/confluence/technical sub-scores, entry/target/SL zones, risk_reward — updated daily
 - Quant scores: 1W/1M/3M/6M returns, momentum rank, Sharpe ratio, max drawdown

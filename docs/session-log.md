@@ -13869,3 +13869,12 @@ The eight decisions that had been waiting:
 - Memory (AF-20260930-26): unload the local AI model when it is idle. Checked afterwards: four nightly jobs do need it (10 to 16 requests a day, 29 December to 1 January). It loads on request and already unloads after 60 idle minutes, so only a shorter idle time is left to gain.
 
 Correction: the question on dividend yield said TCS paid 5.41%. That is Trendlyne's figure. Our own records give 2.62% regular plus 1.83% special.
+
+## 2027-01-01 (Claude) - review of the other scoring processes; one answer per stock (AF-20270101-03 to -05)
+
+Owner approved: stop the nightly strategist Telegram alerts (picks still recorded and graded), drop the second rating from the stock page, rename
+"Piotroski" to "Accounts checklist (of 8)", "Quality" to "Price record", "Value" to "Business & P/E". No points or weights changed. Also fixed the
+grader's index symbol (`^NSEI` to `NIFTY50`). Not live until merge, a `bharat-server` restart and a web release.
+
+Checked and left alone: the factor-crowding penalty fires on 6 of 2,199 names; intraday signals are off by the loss gate and the page says so;
+breakout and ML carry no ranking weight. Not covered by a test: the ranker's post-blend penalties. The shortlist stays frozen.

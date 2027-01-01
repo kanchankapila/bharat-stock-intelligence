@@ -473,11 +473,24 @@
       "signals": []
     },
     {
+      "id": "accounts_checklist",
+      "label": "Accounts checklist",
+      "match": "accounts checklist",
+      "meaning": "Our own yes-or-no checks on a company's latest accounts, out of 8. It does not compare with the year before, so it is not the Piotroski F-score.",
+      "role": "Marks down a weak company in the main ranking and adds points to the screener score.",
+      "status": "untested",
+      "evidence": "Never tested. A ninth check, cash flow above profit, cannot be passed because our source does not send the profit figure it reads.",
+      "modules": [
+        "src/server/fundamentalsSyncService.ts"
+      ],
+      "signals": []
+    },
+    {
       "id": "piotroski",
       "label": "Piotroski F-score",
       "match": "piotroski( f)?([- ]?score)?",
       "meaning": "Nine yes-or-no checks on a company's accounts. 8 or 9 is healthy, 0 to 2 is weak.",
-      "role": "One input to the quality score.",
+      "role": "Our accounts checklist is not this score: see that term.",
       "status": "untested",
       "evidence": "Cannot be tested fairly yet: the dated filings we hold lack most of the nine inputs.",
       "modules": [

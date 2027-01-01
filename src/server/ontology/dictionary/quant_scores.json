@@ -167,10 +167,10 @@
    "caveat": "Fraction (0.176 = 17.6%)."
   },
   "piotroski_f_score": {
-   "meaning": "Piotroski F-score from stock_fundamentals.",
+   "meaning": "Accounts checklist from stock_fundamentals; NOT the Piotroski F-score (no year-on-year test).",
    "unit": "count",
-   "terminology": "Piotroski F-score: 0-9 count of passed accounting tests (profitability, leverage/liquidity, efficiency)",
-   "reference": "https://en.wikipedia.org/wiki/Piotroski_F-score",
+   "terminology": "our own checklist; at most 8, because the cash-flow-above-profit point is never awarded (AF-20270101-05)",
+   "reference": null,
    "caveat": null
   },
   "valuation_score": {
