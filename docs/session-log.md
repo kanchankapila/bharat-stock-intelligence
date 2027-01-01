@@ -13977,3 +13977,8 @@ Left open: the list features of 31 December and 1 January were computed from the
 
 Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
 Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a 0.50% cost. Result: `docs/audits/2027-01-02-peer-sympathy-and-echo.md`. The Signals page told users to act on sector sympathy; PR 355 removes that and waits for the owner's yes and a website release.
+## 2027-01-02 (Claude) - why nothing has an edge; every study now reminds the owner (AF-20270102-10 to -12)
+
+Owner asked why no edge is found and what other platforms do differently. Answer from our own record: the average gain of a Buy equals its cost, the ranking finds losers better than winners, and a 4% a year edge needs about 20 to 25 years to prove.
+Decided: the first new study after the pause compares a slow strong-trend list with a momentum index fund, after costs and tax (-10). No new short-term buy-signal tests.
+Owner: "none of the studies should be forgotten". Two running tests had no open row because AF-20261228-10 was closed when its code went live; each has one now (-11, -12). 28 running studies carry a plain name (`Study: "..."`) for the nightly message. The message itself is fixed in a separate pull request.
