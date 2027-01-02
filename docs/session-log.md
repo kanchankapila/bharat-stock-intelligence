@@ -14052,7 +14052,7 @@ Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rul
 
 The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Merged as PR 366 and live since 12:28 IST.
 
-The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
+The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; it ran on production at 22:24 IST with the owner's yes (432 rows deleted, 998 blanked) and a second run finds nothing.
 Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.
 
 ## 2027-01-02 (Claude) - Saturday clean-up: six more findings repaired in code, five waiting pull requests joined

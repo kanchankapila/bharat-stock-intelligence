@@ -4,11 +4,11 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
+Ledger: 669 rows, **149 open**, 520 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 13 |
+| Needs a user decision | 12 |
 | Deploy-pending (restart / migration needed) | 21 |
 | Calendar-blocked (waiting on elapsed time) | 74 |
 | Depends on another row | 6 |
@@ -21,7 +21,6 @@ Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
 | Recheck | ID | Lane | Item |
 |---|---|---|---|
 | 2027-01-03 | AF-20261224-99 | INVESTIGATE | ops / windows-kernel-pool-growth |
-| 2027-01-03 | AF-20270102-21 | FIX | data-correctness / vendor-days-stored-under-the-wrong-date |
 | 2027-01-04 | AF-20261202-02 | EVIDENCE | measurement / forward-test-low-data |
 | 2027-01-04 | AF-20261203-01 | EVIDENCE | measurement / combo-reversal-forward-arm |
 | 2027-01-04 | AF-20261107-06 | INVESTIGATE | ml / native-exit-crash |
@@ -35,10 +34,11 @@ Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
 | 2027-01-04 | AF-20270102-01 | FIX | ops / one-slow-vendor-spell-fails-ml-daily-ops |
 | 2027-01-04 | AF-20270102-02 | FIX | monitoring / switched-off-chatbot-reported-late |
 | 2027-01-04 | AF-20270101-08 | DECIDE | product / live-closing-alerts-for-the-ten |
+| 2027-01-04 | AF-20270101-10 | FIX | data-correctness / vendor-negative-volume |
 
 ## Open items by what blocks them
 
-### Needs a user decision (13)
+### Needs a user decision (12)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -53,7 +53,6 @@ Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-03 | 2027-01-02 | INVESTIGATE | data-coverage / filed-actions-feed-nearly-empty | 2027-01-02 (Claude): open, needs a user decision: retire this feed or keep it. Evidence: `corporate_actions` already gets the same events from NSE's own list every day (source `NSE_BULK`), and NSE's files hold every spl… | 2027-01-09 |
 | AF-20270102-16 | 2027-01-02 | INVESTIGATE | scoring / results-date-cut-never-fires | Open, needs a user decision: test the cut on past signals with NSE's board-meeting notices (from 2011) and then connect it, or remove it. It changes live scores while forward tests run. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-17 | 2027-01-02 | INVESTIGATE | scoring / pattern-multiplier-is-a-constant | Open, needs a user decision: compare each pattern with the average rate of all stocks on the same days instead of with 45%, tested on stored signals first, or remove the step. Recheck: 2027-01-31 | 2027-01-31 |
-| AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, needs a user decision: run `scripts/repair/repair_option_rows_of_the_next_session.py --apply` on production (backup of 2027-01-01 23:15), before the retraining of 3 January 10:30 IST. Recheck: 2027-01-03. Moved up… | 2027-01-03 |
 | AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. (1), 2027-01-02: proposed: 417 becomes a red flag, 430 stays bearish and no red flag; the write changes live scores and waits f… | 2027-01-09 |
 
 ### Deploy-pending (restart / migration needed) (21)
