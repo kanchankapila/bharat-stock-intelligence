@@ -1242,3 +1242,15 @@ All three fail; do not rerun. Traps: sharp movers find few fair matches within o
 ## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
 
 Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order; a dry run that only counts does not show that the update itself is allowed, so test a repair on a compressed table when production's is compressed, and name the stock and dates in each update.
+
+## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
+
+Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.
+
+## 2027-01-02 (Claude) - screener directions (AF-20270102-30)
+
+Method: read what the vendor says a list means (MoneyControl `scanner-detail` returns a description and often the formula) before labelling it from its name. Traps: provider list numbers overlap, so check a stored name against the provider's own table before correcting or locking a label; `apply_screener_bias_overrides.py --rollback` undoes every lock, not only the latest; to see what a label does, run the confluence score with both label sets without storing, then follow the label to every reader. "The ranker drops the list part" was true and still misleading: labels also reach it through entry plans, `quant_scores.rank_composite` and the ML model's screener features.
+
+## 2027-01-02 (Claude) - clean-up of left list members (AF-20261231-14)
+
+Method: a repair script and the live rule must agree on every case, so run the script against the cases the rule keeps on purpose (here an empty download). Back up before the restart when the new code deletes the same rows itself. After a deletion, sort every remaining row by the reason it is still there; that explained "Bold Bears" holding 134 rows for 42 members (92 have no NSE symbol). To update a live folder that already holds the merged files uncommitted, `git add` the byte-identical ones by path, then `git merge --ff-only`: nothing is deleted.

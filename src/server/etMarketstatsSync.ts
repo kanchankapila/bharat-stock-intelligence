@@ -1,8 +1,8 @@
 import { dbAll, dbRun, dbTransaction } from './dbAsync';
 import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
-import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
-import { recordScreenerMembership } from './screenerMembership';
+import { observedSession } from './screenerSyncGuard';
+import { keepsStoredMembers, recordScreenerMembership } from './screenerMembership';
 import {
   initEtMarketstatsScreeners, getEtMarketstatsScreenerDefs,
   fetchEtMarketstatsAllPages, getFieldValue, cleanNseSymbol, extractMetricRows, isBseListing,
@@ -154,12 +154,9 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
       await dbTransaction(async (tx) => {
         const existing = await tx.all<{ symbol: string }>(
           `SELECT symbol FROM et_marketstats_screener_stocks WHERE screener_key = ?`, [def.screenerKey]);
-        const toRemove = looksLikeFailedScrape(existing.length, incomingSymbols.size)
+        const toRemove = await keepsStoredMembers('et_marketstats', def.screenerKey, existing.length, incomingSymbols.size)
           ? []
           : existing.filter(r => !incomingSymbols.has(r.symbol));
-        if (existing.length && looksLikeFailedScrape(existing.length, incomingSymbols.size)) {
-          console.warn(`[ET_MARKETSTATS] ${def.screenerKey}: ${incomingSymbols.size} incoming vs ${existing.length} stored looks like a failed scrape; keeping stored rows`);
-        }
         if (toRemove.length) {
           await tx.run(
             `DELETE FROM et_marketstats_screener_stocks WHERE screener_key = ? AND symbol IN (${toRemove.map(() => '?').join(',')})`,
@@ -195,19 +192,20 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 }
 
 export async function findEtMarketstatsScreenersByStock(symbol: string): Promise<Array<{
-  id: string; name: string; source: string; description: string;
+  id: string; name: string; sentiment: 'bullish' | 'bearish' | 'neutral'; source: string; description: string;
 }>> {
   try {
     if (!symbol) return [];
-    const matches = await dbAll<{ screener_key: string; label: string }>(`
-      SELECT es.screener_key, es.label
+    const matches = await dbAll<{ screener_key: string; label: string; inferred_sentiment: 'bullish' | 'bearish' | 'neutral' | null }>(`
+      SELECT es.screener_key, es.label, m.inferred_sentiment
       FROM et_marketstats_screeners es
       JOIN et_marketstats_screener_stocks ess ON es.screener_key = ess.screener_key
+      LEFT JOIN screener_master m ON m.scan_id = es.screener_key AND m.source = 'et_marketstats'
       WHERE ess.symbol = ?
     `, [symbol]);
 
     return matches.map(m => ({
-      id: m.screener_key, name: m.label, source: 'et_marketstats',
+      id: m.screener_key, name: m.label, sentiment: m.inferred_sentiment || 'neutral', source: 'et_marketstats',
       description: 'ET Marketstats/Technicals Screener',
     }));
   } catch (error) {

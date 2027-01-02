@@ -14008,3 +14008,41 @@ The percentiles and the model's price-to-book calculated from the removed quotes
 
 The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
 Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.
+
+## 2027-01-02 (Claude) - free past data loaded: FII/DII, dividends, Diwali session, price limits, June quarter (PR 357)
+
+Origin: the owner asked which data we wait for is free through website addresses, then approved loading all of it.
+
+| What | Source | Result, read back from production |
+|---|---|---|
+| NSE's FII/DII figure, buy and sell (AF-20261228-04) | Trendlyne's monthly pages | 2,637 sessions, 2015-12-30 to 2026-09-03; NSDL's figures kept in `fii_equity`; 4 to 16 September 2026 wait for 2027-01-15 |
+| Dividends since 2021 | NSE corporate actions | 27 were missing and are in; GRINFRA 2022-11-17 has no amount in NSE's text |
+| Diwali session 2026-11-08 (AF-20270101-13) | NSE daily file | 2,555 stocks; the NIFTY50 row is left out until the tests that count its dates end on 2027-06-30 |
+| Price limits since July (AF-20270101-14) | NSE band times previous close | traded outside the stored limit: 8,250 rows before, 9 now |
+| BRENT and USDINR five-day change (AF-20261008-39) | stored closes | 131 of 136 rows each |
+| June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
+
+Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.
+
+## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-17, -24 to -27)
+
+Owner asked whether the scoring, signal and feature processes were built when less data existed, and what to upgrade. Read-only review; no return test was run.
+Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, about 28 independent periods). The large upgrade, a model on long history, was already built: it ranks better and earns nothing after costs (AF-20261230-27, one look about August 2027). More data alone is not the gap.
+Five faults found: four new rows, and evidence added to AF-20270102-17, which another chat had already logged. Three change the live list; -24 and -27 wait until the running tests end, -17 needs the owner's decision (31 January).
+The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, live since 11:07 IST on 2 January (`bharat-server` restarted, no job active). First scheduled run without it: that evening from 17:00 IST.
+Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.
+
+## 2027-01-02 (Claude) - screener lists get their right direction, in the database and on the page (AF-20270102-30, -31)
+
+Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
+42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
+Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking leaves that part of the score out, but labels still reach it in small ways: entry plans (one Hold would become a Buy, 31 of 205 Buys get other stop and target levels, none in the list of ten), `rank_composite`, and 3.7% of the ML model's importance.
+Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).
+
+## 2027-01-02 (Claude) - Saturday clean-up: stocks that left a vendor list are gone (AF-20261231-14)
+
+Owner approved the merge, one restart, the deletion and the change of live scores.
+PR 372 (list directions) and PR 340 (this fault) merged; `bharat-server` restarted once for both at 14:05 IST, no job active. 13,542 stored rows deleted after a backup; a second run finds none, and no current member lost its row.
+What changes at the next scoring runs, measured before: bullish list counts 33,362 to 30,710 and bearish 27,991 to 24,610 on 947 stocks; 7 of 205 Buy plans, none in the list of ten; 395 of 3,804 confluence scores; 572 long-term labels. Scores from before and after this date are not comparable. It corrects inputs and is no evidence of better picks.
+Found before the deletion: the repair script would also have removed 1,096 rows of lists whose last download was empty, which the live rule keeps. Corrected, with a test that fails on the first version.
+Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rule: -14 and AF-20270102-30. Waiting for the owner: MoneyControl list 417 as a red flag (AF-20270102-31).

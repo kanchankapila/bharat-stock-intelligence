@@ -8,7 +8,8 @@ export function observedSession(now: number = Date.now()): string {
 
 /**
  * True when a scrape looks failed rather than real: nothing came back for a screener that had
- * members, or far fewer than before. The caller must keep the prior rows and skip the delete.
+ * members, or far fewer than the last download had (count its members, not the stored rows:
+ * keepsStoredMembers). The caller must keep the prior rows and skip the delete.
  * Kept rows carry their old observed_session, so intraday scoring (which reads only today's
  * session) ignores them while long-horizon scoring still sees them.
  */

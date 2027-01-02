@@ -4,8 +4,8 @@ import { mcFetchJson } from './mcApiService';
 import { parseMcScannerDetailResponse } from './contracts/marketFeeds';
 import { rowGroups, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
-import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
-import { recordScreenerMembership } from './screenerMembership';
+import { observedSession } from './screenerSyncGuard';
+import { keepsStoredMembers, recordScreenerMembership } from './screenerMembership';
 import fs from 'fs';
 import path from 'path';
 import { isIntradayScreener } from './trendlyneScreener';
@@ -262,15 +262,18 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       // in screener_master before gets no row at all — confluenceEngine.ts's classifyScreener()
       // still scores it (it falls back to a keyword match on the name, then a generic
       // neutral/weight-5 default), but silently loses the precise inferred_sentiment/category
-      // screenerClassifier.ts would otherwise assign. ON CONFLICT DO NOTHING so this never
-      // clobbers classification work already done for an existing scan_id.
+      // screenerClassifier.ts would otherwise assign. An existing row is touched only when the
+      // vendor's name differs: a stale name had kept 13 lists under another provider's label
+      // (AF-20270102-30). Clearing subcategory makes screenerClassifier.ts classify it again.
       // screener_master's PK is (source, scan_id), not scan_id alone -- MC and ETnow scan_ids
       // collide (see the 2026-08-04 screener_master memory), so both providers can now own a
       // row for the same numeric scan_id without clobbering each other.
       await dbRun(`
         INSERT INTO screener_master (scan_id, name, source, inferred_sentiment)
         VALUES (?, ?, 'MoneyControl', ?)
-        ON CONFLICT(source, scan_id) DO NOTHING
+        ON CONFLICT(source, scan_id) DO UPDATE SET name = excluded.name, subcategory = NULL
+        WHERE lower(btrim(screener_master.name)) <> lower(btrim(excluded.name))
+          AND excluded.name NOT LIKE 'MC Screener %'
       `, [config.scanId, screenerName, config.is_positive ? 'bullish' : 'bearish']);
 
       const stocks = response.data.list?.scannerDetails || [];
@@ -311,12 +314,9 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       // Remove stocks no longer in screener — one statement; the diff is bounded by one screener's membership
       const existingRows = await dbAll<{ mcsymbol: string }>(`SELECT mcsymbol FROM moneycontrol_screener_stocks WHERE scan_id = ?`,
         [config.scanId]);
-      const toDelete = looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)
+      const toDelete = await keepsStoredMembers('moneycontrol', config.scanId, existingRows.length, incomingMcSymbols.size)
         ? []
         : existingRows.filter(r => !incomingMcSymbols.has(r.mcsymbol));
-      if (existingRows.length && looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)) {
-        console.warn(`[MC screener] ${config.scanId}: ${incomingMcSymbols.size} incoming vs ${existingRows.length} stored looks like a failed scrape; keeping stored rows`);
-      }
       if (toDelete.length) {
         await dbRun(
           `DELETE FROM moneycontrol_screener_stocks WHERE scan_id = ? AND mcsymbol IN (${toDelete.map(() => '?').join(',')})`,

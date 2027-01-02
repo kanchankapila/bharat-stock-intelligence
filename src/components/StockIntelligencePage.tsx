@@ -965,8 +965,6 @@ const ScreenerChips: React.FC<{ symbol: string }> = ({ symbol }) => {
     <div className="flex flex-wrap items-center gap-1.5">
       <Tags className="w-3 h-3 text-slate-500 shrink-0" />
       {visible.map((s, i) => {
-        // et_marketstats' finder doesn't carry a sentiment field (source data has no bull/bear
-        // signal, just membership) -- default those to neutral styling rather than erroring.
         const sentiment = (s as { sentiment?: string }).sentiment ?? 'neutral';
         return (
           <span
