@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 // ml-promotion-gate-review, 2026-08-19: cs_ranker.py/exit_policy.py/online_learner.py each write
@@ -50,6 +50,15 @@ describe('nightly model chain does no redundant or retired work', () => {
 
   it('does not train exit_policy.py, whose output has no reader (AF-20261230-35)', () => {
     expect(calls("runPython('exit_policy.py'")).toBe(0);
+  });
+
+  // Its only page was removed on 2026-12-31 (AF-20261231-08).
+  it('no job or engine runs confluence_ml_engine.py, whose output has no reader', () => {
+    const server = join(__dirname, '..');
+    const files = ['queues.ts', 'confluenceEngine.ts', ...readdirSync(join(server, 'jobs')).filter(f => f.endsWith('.ts')).map(f => `jobs/${f}`)];
+    expect(files).toContain('jobs/confluence.jobs.ts');
+    const callers = files.filter(f => readFileSync(join(server, f), 'utf8').includes("runPython('confluence_ml_engine.py'"));
+    expect(callers).toEqual([]);
   });
 
   // AF-20261230-33: the promotion gate compares cv_auc, which tuning would score on the rows it tuned on.

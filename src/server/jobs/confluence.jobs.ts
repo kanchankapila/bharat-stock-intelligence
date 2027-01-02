@@ -163,28 +163,22 @@ export async function processConfluenceCompute(job: Job): Promise<{ computed: nu
   if ((job?.data as any)?.force === true && !isConfluenceComputeWindow()) {
     console.log('[QUEUE] confluence-compute FORCED outside its window — catch-up for a missed window');
   }
-  const { computeConfluenceSignals, runMLProbabilityOverlay } = await import('../confluenceEngine');
-  const result = await computeConfluenceSignals();
-  runMLProbabilityOverlay().catch((err: any) =>
-    console.warn('[CONFLUENCE] ML overlay failed (non-blocking):', err?.message ?? err)
-  );
-  return result;
+  const { computeConfluenceSignals } = await import('../confluenceEngine');
+  return await computeConfluenceSignals();
 }
 
 async function processConfluenceOutcomes(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean } | void> {
   // 2026-08-06: skip entirely on a trading holiday, no morning replacement -- confluence
   // outcomes/reliability are graded against price action that didn't happen (exchange never
-  // opened), and confluence_ml_engine --train would just refit on an unchanged dataset.
+  // opened).
   // Deliberately does NOT return { skipped: true } (unlike processConfluenceCompute above):
   // getLateJobs() is not holiday-aware, so see HOLIDAY_SKIP_NOTE at the foot of this file.
   if (await shouldSkipOnTradingHoliday(job)) {
     console.log('[QUEUE] confluence-outcomes skipped — trading holiday, nothing new to grade');
     return { success: true, skipped: true };
   }
-  // Sequential, not Promise.all: confluence_ml_engine --train is CPU-heavy (multiprocessing)
-  // and the old concurrent 120s budget both starved the tracker AND timeout-killed the
-  // trainer (its real runtime is several minutes) — 10 of its last 11 runs failed this way.
-  // Per-step .catch keeps a failure in one from aborting the other.
+  // confluence_ml_engine.py --train ran here until 2027-01-02. The only page that showed its
+  // output was removed on 2026-12-31 (AF-20261231-08), so nothing read it.
   // Was 5 min -- job-runtime-audit (2026-08-14) found this budget had been blown every single
   // scheduled run for 11 consecutive days as stock_ohlcv's unbounded full-table OHLCV load grew
   // past what any fixed budget survives. Fixed the query to bound by date (confluence_outcome_
@@ -192,9 +186,7 @@ async function processConfluenceOutcomes(job: Job): Promise<{ success: boolean; 
   // (652,679 outcomes tracked) -- bumped to 20 min for real headroom against a normal day's
   // incremental volume plus margin, matching the "give real headroom" precedent already used for
   // alphaQuant's own daily scoring job (see alphaQuantClient.ts).
-  // Per-step .catch keeps a failure in one from aborting the other -- but it used to end in
-  // console.warn, so both could fail and this job still reported success. T.fail preserves the
-  // don't-abort-the-sibling property and degrades the job verdict.
+  // T.fail, not console.warn: a failed step must degrade the job verdict.
   const T = new StepTracker('confluence-outcomes');
   // 20 -> 40 min (2026-10-02, measured). Killed at exactly its own 1200000ms cap on 2026-10-01
   // ("Timed out after 1200000ms"), and a standalone run measured **1144.2s = 19.1 min** to
@@ -207,8 +199,6 @@ async function processConfluenceOutcomes(job: Job): Promise<{ success: boolean; 
   // monotonically growing input, not a ceiling.
   await runPython('confluence_outcome_tracker.py', [], 40 * 60_000)
     .catch(e => T.fail('confluence_outcome_tracker', e));
-  await runPython('confluence_ml_engine.py', ['--train'], 15 * 60_000)
-    .catch(e => T.fail('confluence_ml_engine_train', e));
   const verdict = T.finish();
   return { success: verdict.ok, failedSteps: verdict.failedSteps,
     monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
