@@ -2356,11 +2356,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   // instead of 5 near-identical hand-rolled blocks.
   ...([
     { modelName: 'ensemble', label: 'Ensemble' },
-    { modelName: 'confluence_ml', label: 'Confluence ML' },
     // cs_ranker / online_sgd removed 2026-08-31: both models deactivated and their training
     // jobs unscheduled (cs_ranker: 0.176 is a rank correlation misread as an AUC, retest AF-20261227-23; online_sgd 0.5017 — coin
     // flip; see unified_ranker.py's REGIME_WEIGHTS note). A freshness check on a model that
-    // is deliberately never trained again can only ever fail. exit_policy removed likewise 2026-12-31 (AF-20261230-35).
+    // is deliberately never trained again can only ever fail. exit_policy removed likewise 2026-12-31 (AF-20261230-35),
+    // confluence_ml 2027-01-02 (its only page was removed, AF-20261231-08).
   ] as const).map(({ modelName, label }): DataQualityCheck => ({
     id: `model-registry-active-${modelName}`,
     label: `Active ${label} model exists and was retrained recently`,
