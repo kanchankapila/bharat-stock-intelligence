@@ -1133,7 +1133,7 @@
       <data key="grain">(symbol, computed_at)</data>
       <data key="cadence">every_15m</data>
       <data key="training_use">caution</data>
-      <data key="writers">confluence_ml_engine.py</data>
+      <data key="writers">confluenceEngine.ts</data>
       <data key="pk">symbol, computed_at</data>
       <data key="description">The multi-engine agreement score with the contributing screeners, their weights at scoring time, and the model probabilities that fed it.</data>
     </node>

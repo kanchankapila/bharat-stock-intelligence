@@ -1,6 +1,5 @@
 import { dbGet, dbAll, dbTransaction } from './dbAsync';
 import { rowGroups, bulkUpsert } from './dbBulk';
-import { runPython } from './pythonRunner';
 import { roundToTick, wilderATR } from './atrBarriers';
 import { analyzeScreener } from './screenerSemantics';
 
@@ -615,20 +614,6 @@ export async function computeConfluenceSignals(): Promise<{ computed: number; el
   }
   console.log(`[CONFLUENCE] Computed ${rows.length} signals — ${elite} ELITE, ${strong} STRONG`);
   return { computed: rows.length, elite, strong };
-}
-
-// ─── ML Probability Overlay (calls Python) ──────────────────────────────────
-
-export async function runMLProbabilityOverlay(): Promise<void> {
-  try {
-    // 120s was too tight under startup contention (5 concurrent Python slots all busy) —
-    // a clean run takes ~70s, but queued behind other scripts it blew the timeout and
-    // execFile killed it with SIGTERM before any stderr was written (logged as an opaque
-    // "Command failed" with no detail). This only needs to finish within the 30-min cycle.
-    await runPython('confluence_ml_engine.py', ['--update-probabilities'], 5 * 60_000);
-  } catch (err: any) {
-    console.error('[CONFLUENCE-ML] Python error:', err.message);
-  }
 }
 
 // ─── Latest signals query helper ─────────────────────────────────────────────
