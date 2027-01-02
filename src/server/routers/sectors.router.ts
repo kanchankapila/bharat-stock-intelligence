@@ -14,7 +14,7 @@ import { fetchIndexFullDetails, fetchIndexFundamentals, fetchIndexTechnicals } f
 import { fetchSectorTechnicalTrends } from '../sectorApiService';
 import { getOrRefreshAllStocks } from '../liveStockData';
 import { generateStockAnalysis } from '../../services/aiService';
-import { buildTlSectorMap, toTlRow } from '../tlSectorInsights';
+import { buildTlSectorMap, sectorMovers, toTlRow } from '../tlSectorInsights';
 
 // Standard mapping between Sector definitions, MoneyControl IDs, and Database Taxonomy
 export interface SectorDefinition {
@@ -855,10 +855,29 @@ export const sectorsRouter = router({
       if (dates.length === 0) return { empty: true as const };
       const [latest, previous] = dates;
       const load = (d: string) => dbAll<any>(`SELECT ${cols} FROM tl_sector_snapshots WHERE snapshot_date = ?::date`, [d]);
-      const [rows, prevRows, hist] = await Promise.all([
+      const [rows, prevRows, hist, members] = await Promise.all([
         load(latest.d),
         previous ? load(previous.d) : Promise.resolve([] as any[]),
         dbGet<any>(`SELECT COUNT(DISTINCT snapshot_date)::int AS n, MIN(snapshot_date)::text AS first FROM tl_sector_snapshots`),
+        // NSE's own daily file, not stock_ohlcv: it also prices REITs and listings younger than our 60-session rule (Jio
+        // Platforms is 45% of Telecom). Its prices are raw, so a stock with a split or bonus since its list date is left unpriced.
+        dbAll<any>(`
+          WITH list AS (
+            SELECT tl_id, MAX(snapshot_date) AS listed FROM tl_sector_members
+            WHERE level = 'sector' AND snapshot_date <= ?::date GROUP BY tl_id
+          )
+          SELECT m.tl_id, COALESCE(m.symbol, u.symbol) AS symbol, m.name, m.mcap_cr, m.price AS list_price, u.prev_close, u.close
+          FROM list JOIN tl_sector_members m ON m.level = 'sector' AND m.tl_id = list.tl_id AND m.snapshot_date = list.listed
+          LEFT JOIN LATERAL (
+            SELECT h.symbol, h.prev_close, h.close
+            FROM nse_symbol_isin i JOIN nse_universe_history h ON h.symbol = i.symbol AND h.date = ?::date
+              AND h.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST', 'SZ', 'RR', 'IV')
+            WHERE i.isin = m.isin AND NOT EXISTS (
+              SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = h.symbol AND f.factor <> 1
+                AND f.ex_date::date <= ?::date AND (f.ex_date::date > m.snapshot_date OR f.ex_date::date = ?::date))
+            ORDER BY h.turnover_lacs DESC NULLS LAST LIMIT 1
+          ) u ON TRUE
+        `, [latest.d, latest.d, latest.d, latest.d]),
       ]);
       const map = buildTlSectorMap(rows.map(toTlRow), previous ? prevRows.map(toTlRow) : null);
       return {
@@ -870,6 +889,7 @@ export const sectorsRouter = router({
         snapshots: Number(hist?.n ?? 1),
         firstSnapshotDate: (hist?.first ?? latest.d) as string,
         ...map,
+        sectors: map.sectors.map((s) => ({ ...s, movers: sectorMovers(members.filter((m) => Number(m.tl_id) === s.tlId), s.chg['1d']) })),
       };
     }, 600);
   }),
