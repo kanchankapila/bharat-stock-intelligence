@@ -31,16 +31,12 @@ export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) 
     });
     if (icRow && icRow.value !== undefined) return icRow.value;
 
-    // 2. Trade Brains key metrics, or our stored figures
-    const tbMetrics = keyMetrics((unifiedData as any)?.tradebrains, stored);
-    if (tbMetrics) {
-      // Direct match or include
-      const tbEntry = Object.entries(tbMetrics).find(([k, v]) => {
-        const key = k.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return allNames.some(an => key.includes(an) || an.includes(key));
-      });
-      if (tbEntry && tbEntry[1] !== undefined && tbEntry[1] !== null) return tbEntry[1];
-    }
+    // 2. Our stored figures
+    const entry = Object.entries(keyMetrics(stored)).find(([k]) => {
+      const key = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return allNames.some(an => key.includes(an) || an.includes(key));
+    });
+    if (entry && entry[1] !== undefined && entry[1] !== null) return entry[1];
 
     return 'N/A';
   };

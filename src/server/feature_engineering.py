@@ -178,6 +178,7 @@ _FEATURE_STORE_CONFLICT = (
 
 # FII/DII lag: published next morning
 FII_LAG_DAYS = 1
+FII_STALE_DAYS = 7  # covers a long holiday weekend; older flows read as missing
 
 
 
@@ -421,13 +422,13 @@ class FeatureEngineer:
     def _merge_fii(self, feat: pd.DataFrame) -> pd.DataFrame:
         """FII/DII flows — lagged 1 day (published next morning)."""
         fii = _read_global("SELECT date, fii_net, dii_net FROM fii_dii_flow ORDER BY date")
-        fii["date"] = pd.to_datetime(fii["date"])
-        fii = fii.set_index("date")
-        fii = fii[fii.index.notnull()]
-        fii = fii.shift(FII_LAG_DAYS)  # lag 1 day
-        feat["fii_3d_net"]  = fii["fii_net"].rolling(3).sum()
-        feat["fii_10d_net"] = fii["fii_net"].rolling(10).sum()
-        feat["dii_3d_net"]  = fii["dii_net"].rolling(3).sum()
+        fii["fii_3d_net"] = fii["fii_net"].rolling(3).sum()
+        fii["fii_10d_net"] = fii["fii_net"].rolling(10).sum()
+        fii["dii_3d_net"] = fii["dii_net"].rolling(3).sum()
+        cols = ["fii_3d_net", "fii_10d_net", "dii_3d_net"]
+        # As-of, not same-date: a day must not wait for its own flow row (AF-20270102-26).
+        feat[cols] = _asof_columns(feat.index, fii, "date", cols, lag_days=FII_LAG_DAYS,
+                                   tolerance_days=FII_STALE_DAYS)
         return feat
 
     def _merge_fundamentals(self, feat: pd.DataFrame, symbol: str) -> pd.DataFrame:

@@ -70,10 +70,11 @@ def wrong_rows(conn) -> list[dict]:
     return out
 
 
-def plan(conn):
-    keys = wrong_rows(conn)
+def plan(conn, keys=None):
+    """The writes that remove the quotes `keys` ({symbol, day} each) and their copies; the frozen ones when not given."""
+    keys = wrong_rows(conn) if keys is None else keys
     if not keys:
-        return [], ["no frozen quote is stored"]
+        return [], ["no such quote is stored"]
     p = (json.dumps(keys),)
     wrong = ("(SELECT q.* FROM mc_pricefeed_daily q JOIN jsonb_to_recordset(CAST(? AS jsonb)) AS k(symbol text, day text) "
              "ON k.symbol = q.symbol AND CAST(k.day AS date) = q.date::date) w")

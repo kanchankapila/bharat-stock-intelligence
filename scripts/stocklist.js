@@ -8205,7 +8205,7 @@ var stockData = [
         "tlid": "52914",
         "tlname": "tci-express-ltd",
         "isin": "INE586V01016",
-        "symbol": "TCIEXP",
+        "symbol": "TCIEXG",
         "stockid": "1002698",
         "companyid": "65069",
         "tickertape_sid": "TCIE",

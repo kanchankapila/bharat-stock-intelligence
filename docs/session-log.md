@@ -14044,6 +14044,27 @@ What changes at the next scoring runs, measured before: bullish list counts 33,3
 Found before the deletion: the repair script would also have removed 1,096 rows of lists whose last download was empty, which the live rule keeps. Corrected, with a test that fails on the first version.
 Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rule: -14 and AF-20270102-30. Waiting for the owner: MoneyControl list 417 as a red flag (AF-20270102-31).
 
+## 2027-01-02 (Claude) - the first full evening on the new job order (AF-20261231-01, -06, -12, -13, -15 closed)
+
+- Every due job on 2027-01-01 has its expected record and none was recorded twice; the list syncs, option changes, sector ratio, news count and the three locked lists all read back right.
+- `research-premarket` was missed on 2027-01-01: page code saved in the live folder at 01:55 did not match the server started at 01:17. A change that server code imports needs its restart before the next job that loads it.
+- Trap: `scripts/sql.py` prints at most 200 rows. A comparison built on its output called 40 jobs missing; group in SQL or query from Python.
+
+The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Merged as PR 366 and live since 12:28 IST.
+
+The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
+Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.
+
+## 2027-01-02 (Claude) - Saturday clean-up: six more findings repaired in code, five waiting pull requests joined
+
+Owner asked to close every open item that can be closed today, with subagents and little token use.
+Repaired, each with a test that failed first, all waiting for the merge: fund flows join the last earlier day (AF-20270102-26), the Rs 20 floor of the flyer report uses the prior close (AF-20261030-09), a closed market records no run (AF-20261231-10), ex-date stocks leave the live screener (AF-20261223-33), the refused TradeBrains page call is gone (AF-20270101-09), TCIEXP is TCIEXG (AF-20270102-22).
+Found already built: known-at times for three tables (AF-20261003-09). About 98 rows only wait for sessions, a retrain or the end of the January pause.
+
+## 2027-01-02 (Claude) - MoneyControl quotes of another company removed (AF-20270102-14)
+
+Origin: the owner's yes to clearing 7,484 rows, then to the whole stretches, the values worked out from them and the wrong codes. 9,253 quotes of 98 stocks (30 June 2026 to 1 January 2027) and their P/E, P/B and signal copies are gone; percentiles and price-to-book were worked out again; four codes corrected. Backup taken before: `bharat_intel_20270102_134639.dump`. The downloader now refuses a quote when MoneyControl's answer names another company; it goes live when this is merged and the live folder is updated, no restart needed (the script is read fresh). Numbers and read-back: the finding's row.
+
 ## 2027-01-02 (Claude) - Telegram alerts for the laptop's battery and for a site that stays down (AF-20270102-40)
 
 Origin: the site froze on 2026-12-31 from 10:30 to 13:00 IST and the battery ran out the same morning; the owner then asked to close the open items.

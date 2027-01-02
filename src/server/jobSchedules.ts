@@ -113,6 +113,8 @@ const MARKET_HOURS_15_MIN = ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5']
  */
 export const LATE_DEADLINES = {
   'market-hours-15-min': MARKET_HOURS_15_MIN,
+  // Last expected run 15:15 IST: the 15:30 slot may already find the market shut and then records nothing.
+  'regime-pipeline': MARKET_HOURS_15_MIN.slice(0, 2),
   'intraday-fetcher': [...MARKET_HOURS_15_MIN, '30 10 * * 1-5'], // plus the 16:00 IST pass for the closing bars
   'technical-signals': ['0,30 4-9 * * 1-5', '0 10 * * 1-5'],
   // the 06:00 to 07:30 and 17:00 to 23:30 IST window it works in, in half-hour slots

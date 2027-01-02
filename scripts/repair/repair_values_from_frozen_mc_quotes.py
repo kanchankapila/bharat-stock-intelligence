@@ -71,39 +71,42 @@ def _update(label, table, columns, rows):
             for symbol, own in by_symbol.items()]
 
 
-def plan(conn):
-    symbols = sorted(REMOVED)
+def plan(conn, removed=REMOVED, gone={}):
+    """`removed`: first and last removed day per stock. `gone`: {(symbol, day): (pe, pb)} of quotes the same run removes."""
+    symbols = sorted(removed)
     marks = ",".join("?" * len(symbols))
 
-    def history(table, column):
+    def history(table, column, at):
         out = {s: [] for s in symbols}
         for s, day, v in conn.execute(f"SELECT symbol, date, {column} FROM {table} WHERE symbol IN ({marks}) "
                                       f"AND {column} IS NOT NULL ORDER BY symbol, date", tuple(symbols)).fetchall():
-            out[s].append((str(day)[:10], v))
+            copied = gone.get((s, str(day)[:10]), (None, None))[at]
+            if copied is None or abs(float(v) - float(copied)) >= 0.001:
+                out[s].append((str(day)[:10], v))
         return out
 
-    pe, pb = history("trendlyne_pe_history", "pe_ttm"), history("trendlyne_pb_history", "pb_ratio")
+    pe, pb = history("trendlyne_pe_history", "pe_ttm", 0), history("trendlyne_pb_history", "pb_ratio", 1)
     quoted = {(r[0], str(r[1])[:10]) for r in conn.execute(
-        f"SELECT symbol, date FROM mc_pricefeed_daily WHERE symbol IN ({marks})", tuple(symbols)).fetchall()}
+        f"SELECT symbol, date FROM mc_pricefeed_daily WHERE symbol IN ({marks})", tuple(symbols)).fetchall()} - set(gone)
 
     def stored(table, columns):
         rows = conn.execute(f"SELECT symbol, date FROM {table} WHERE symbol IN ({marks}) AND date BETWEEN ? AND ? "
                             f"AND ({' OR '.join(c + ' IS NOT NULL' for c in columns)})",
-                            (*symbols, min(first for first, _ in REMOVED.values()), LAST_DAY)).fetchall()
-        return [(s, d) for s, d in ((r[0], str(r[1])[:10]) for r in rows) if d >= REMOVED[s][0]]
+                            (*symbols, min(first for first, _ in removed.values()), LAST_DAY)).fetchall()
+        return [(s, d) for s, d in ((r[0], str(r[1])[:10]) for r in rows) if d >= removed[s][0]]
 
     copies = [{"symbol": s, "day": d} for s, d in stored("technical_signals", QUOTE_COPIES)
-              if d <= REMOVED[s][1] and (s, d) not in quoted]
+              if d <= removed[s][1] and (s, d) not in quoted]
     ranks = []
     for s, d in stored("technical_signals", VALUATION):
-        first, last = REMOVED[s]
+        first, last = removed[s]
         if d > last and last < LATER(first, 21):
             continue  # a few bad days hardly move a rank over 253
         value, rank, distance = figure(pe[s], d, 7)
         ranks.append({"symbol": s, "day": d, "pe_ttm": value if value is None else round(value, 2), "pe_pct_rank_252d": rank,
                       "pe_vs_median_1yr": distance, "pb_pct_rank_252d": figure(pb[s], d, 7)[1]})
     books = [{"symbol": s, "day": d, "price_to_book": figure(pb[s], d, 5)[0]}
-             for s, d in stored("feature_store", ("price_to_book",)) if d <= LATER(REMOVED[s][1], 5)]
+             for s, d in stored("feature_store", ("price_to_book",)) if d <= LATER(removed[s][1], 5)]
     return [*_update("technical_signals mc_* copies", "technical_signals", QUOTE_COPIES, copies),
             *_update("technical_signals P/E and P/B", "technical_signals", VALUATION, ranks),
             *_update("feature_store.price_to_book", "feature_store", ("price_to_book",), books)], []

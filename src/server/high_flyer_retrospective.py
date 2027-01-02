@@ -43,6 +43,9 @@ from db_compat import connect, read_df, translate, safe_alter
 RET_THRESHOLD = 0.04        # +4% day move
 VOL_RATIO_THRESHOLD = 1.5   # on >=1.5x 20d avg volume
 MIN_PRICE = 20.0            # skip penny noise
+# The floor uses the prior close, the only price known before the open; reports without this tag
+# used the evaluated day's own close (AF-20261030-09). flyer_classifier's labels still do.
+PRICE_FLOOR_BASIS = "prior_close_v1"
 MIN_BARS = 60               # need history for vol avg / 52w high
 LIFT_WINDOW_DAYS = 60       # rolling window (trading days) for precursor lift
 MIN_SUPPORT = 30            # flyer-occurrences of a precursor before its lift is trusted
@@ -131,12 +134,13 @@ def detect_flyers(close: pd.DataFrame, volume: pd.DataFrame, day) -> pd.DataFram
     hist = close.loc[:day]
     vhist = volume.loc[:day]
     enough = hist.notna().sum() >= MIN_BARS
-    ret = hist.iloc[-1] / hist.iloc[:-1].ffill().iloc[-1] - 1.0
+    prev_close = hist.iloc[:-1].ffill().iloc[-1]
+    ret = hist.iloc[-1] / prev_close - 1.0
     vol_avg20 = vhist.iloc[:-1].tail(20).mean()
     vol_ratio = vhist.iloc[-1] / vol_avg20.where(vol_avg20 > 0)
     high_252 = hist.iloc[:-1].tail(252).max()
     new_high = (hist.iloc[-1] > high_252) & (ret > 0)
-    is_flyer = enough & (hist.iloc[-1] >= MIN_PRICE) & (
+    is_flyer = enough & (prev_close >= MIN_PRICE) & (
         ((ret >= RET_THRESHOLD) & (vol_ratio >= VOL_RATIO_THRESHOLD)) | new_high
     )
     out = pd.DataFrame({
@@ -156,12 +160,13 @@ def detect_divers(close: pd.DataFrame, volume: pd.DataFrame, day) -> pd.DataFram
     hist = close.loc[:day]
     vhist = volume.loc[:day]
     enough = hist.notna().sum() >= MIN_BARS
-    ret = hist.iloc[-1] / hist.iloc[:-1].ffill().iloc[-1] - 1.0
+    prev_close = hist.iloc[:-1].ffill().iloc[-1]
+    ret = hist.iloc[-1] / prev_close - 1.0
     vol_avg20 = vhist.iloc[:-1].tail(20).mean()
     vol_ratio = vhist.iloc[-1] / vol_avg20.where(vol_avg20 > 0)
     low_252 = hist.iloc[:-1].tail(252).min()
     new_low = (hist.iloc[-1] < low_252) & (ret < 0)
-    is_diver = enough & (hist.iloc[-1] >= MIN_PRICE) & (
+    is_diver = enough & (prev_close >= MIN_PRICE) & (
         ((ret <= -RET_THRESHOLD) & (vol_ratio >= VOL_RATIO_THRESHOLD)) | new_low
     )
     out = pd.DataFrame({
@@ -602,7 +607,8 @@ def _process_day(con, close, volume, open_px, day, prev_day) -> dict:
     recall["recommendation_generated_at"] = prior_generated_at
     # Precision: of everything a source had flagged, how much actually flew — recall
     # alone rewards firehoses (a source flagging 2000 names "catches" most flyers).
-    tradeable = set(close.columns[close.loc[:day].ffill().iloc[-1] >= MIN_PRICE])
+    tradeable = set(close.columns[close.loc[:day].iloc[:-1].ffill().iloc[-1] >= MIN_PRICE])
+    recall["price_floor_basis"] = PRICE_FLOOR_BASIS
     recall["precision"] = {
         k: round(recall_hits[k] / len(syms & tradeable), 3) if syms & tradeable else None
         for k, syms in predicted.items()

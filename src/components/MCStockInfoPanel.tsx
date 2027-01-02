@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
-import { keyMetrics } from '../lib/keyMetrics';
+import { growthFigures, keyMetrics } from '../lib/keyMetrics';
 import { useStockList } from '../data/lazyStockData';
 import {
   TrendingUp, TrendingDown, Activity, Zap, Info, AlertCircle,
@@ -663,8 +663,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
   const technicalAnalysisV2 = mc.technicalAnalysisV2;
   const technicalRating = mc.technicalRating;
   const chartPatterns = mc.chartPatterns;
-  const tb = (unifiedData as any).tradebrains;
-  const km = keyMetrics(tb, fundamentals);
+  const km = keyMetrics(fundamentals);
 
   const currentPrice = eq?.pricecurrent || sp?.lastPrice || tech?.close?.toString() || '—';
   const changePct = eq?.pricepercentchange || sp?.perChange || '—';
@@ -672,7 +671,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
   const providerStatus = [
     { name: 'MoneyControl', ok: !!eq || !!tech || !!mcScoreClass },
     { name: 'Trendlyne', ok: !!trendlyneOverview || !!trendlyneTa },
-    { name: 'TradeBrains', ok: !!tb },
     { name: 'NSE/NiftyTrader', ok: !!niftyTraderData || !!nseStockData },
   ];
 
@@ -783,25 +781,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </span>
               )}
             </div>
-            {(() => {
-              const tbScore = tb?.portalScore?.score;
-              if (tbScore == null || typeof tbScore !== 'number') return null;
-              const pct = Math.round((tbScore / 5) * 100);
-              return (
-                <div className="flex items-center gap-2 pl-4 border-l border-slate-800">
-                  <BarChart3 className="w-4 h-4 text-violet-500" />
-                  <span className="text-[12px] font-bold text-slate-500 font-display sentence">TradeBrains</span>
-                  <span className={cn(
-                    "text-[11px] font-bold px-2 py-0.5 rounded sentence",
-                    pct >= 60 ? "bg-violet-500/10 text-violet-400" :
-                    pct >= 40 ? "bg-amber-500/10 text-amber-400" :
-                    "bg-rose-500/10 text-rose-500"
-                  )}>
-                    {tbScore.toFixed(2)}/5
-                  </span>
-                </div>
-              );
-            })()}
             {niftyTraderData?.analysisData?.symbolData?.created_at && (
               <div className="flex items-center gap-2 pl-4 border-l border-slate-800">
                 <Activity className="w-4 h-4 text-indigo-500" />
@@ -1057,44 +1036,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               </div>
             )}
 
-            {/* TradeBrains Portal Score Breakdown */}
-            {tb?.portalScore && (() => {
-              const ps = tb.portalScore;
-              const dims = [
-                { label: 'Perf',   val: ps.performance,   color: 'bg-blue-500',    text: 'text-blue-400'    },
-                { label: 'Growth', val: ps.growth,        color: 'bg-emerald-500', text: 'text-emerald-400' },
-                { label: 'Profit', val: ps.profitability, color: 'bg-teal-500',    text: 'text-teal-400'    },
-                { label: 'Value',  val: ps.valuation,     color: 'bg-amber-500',   text: 'text-amber-400'   },
-                { label: 'Owner',  val: ps.ownership,     color: 'bg-purple-500',  text: 'text-purple-400'  },
-                { label: 'Qual',   val: ps.quality,       color: 'bg-violet-500',  text: 'text-violet-400'  },
-              ].filter(d => d.val != null);
-              if (dims.length === 0) return null;
-              return (
-                <div className="v1-card-accent p-3 min-h-[140px]">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-[11px] font-bold text-violet-500 font-display sentence flex items-center gap-1.5">
-                      <BarChart3 className="w-3 h-3" /> TB Matrix
-                    </p>
-                    <span className={cn("text-[12px] font-bold",
-                      ps.score >= 3.5 ? "text-emerald-400" : ps.score >= 2.5 ? "text-amber-400" : "text-rose-400"
-                    )}>{Number(ps.score).toFixed(1)}/5</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-y-1.5 gap-x-3">
-                    {dims.map((d) => (
-                      <div key={d.label} className="space-y-0.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-slate-405 tracking-tight sentence">{d.label}</span>
-                          <span className={cn("text-[11px] font-bold", d.text)}>{Number(d.val).toFixed(1)}</span>
-                        </div>
-                        <div className="h-0.5 w-full bg-slate-900 rounded-full overflow-hidden">
-                          <motion.div initial={{ width: 0 }} animate={{ width: `${(Number(d.val) / 5) * 100}%` }} className={cn("h-full rounded-full", d.color)} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
 
           {/* Company Profile (Trendlyne) */}
@@ -1164,7 +1105,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           )}
 
           {/* Qualitative Drivers: SWOT / Pros-Cons */}
-          {(swot || tb?.insights) && (
+          {swot && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Alpha Drivers */}
               <div className="v1-card-up p-3">
@@ -1172,15 +1113,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   <TrendingUp className="w-3.5 h-3.5" /> Alpha Drivers & Strengths
                 </p>
                 <div className="space-y-1.5">
-                  {(() => {
-                    const ins = tb?.insights;
-                    const pros = Array.isArray(ins?.pros) ? ins.pros : Array.isArray(ins?.positives) ? ins.positives : Array.isArray(ins?.strengths) ? ins.strengths : [];
-                    return pros.slice(0, 3).map((p: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
-                        <span className="text-emerald-400 font-bold">✓</span> {p}
-                      </div>
-                    ));
-                  })()}
                   {swot?.strengths?.slice(0, 3).map((s: string, i: number) => (
                     <div key={`s-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
                       <Zap className="w-3.5 h-3.5 text-blue-400 shrink-0" /> {s}
@@ -1195,15 +1127,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   <AlertCircle className="w-3.5 h-3.5" /> Risk Vectors & Weaknesses
                 </p>
                 <div className="space-y-1.5">
-                  {(() => {
-                    const ins = tb?.insights;
-                    const cons = Array.isArray(ins?.cons) ? ins.cons : Array.isArray(ins?.negatives) ? ins.negatives : Array.isArray(ins?.weaknesses) ? ins.weaknesses : [];
-                    return cons.slice(0, 3).map((c: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" /> {c}
-                      </div>
-                    ));
-                  })()}
                   {swot?.weaknesses?.slice(0, 3).map((w: string, i: number) => (
                     <div key={`w-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
                       <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" /> {w}
@@ -1289,44 +1212,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             )}
           </div>
 
-          {/* Company Profile (Rendered directly in Overview Tab) */}
-          {(tb?.profile || tb?.overviewData?.stock_mentions) && (
-            <div className="v1-card p-4">
-              <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">
-                Company Profile
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {tb?.profile && (
-                  <div className="v1-card-accent flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-                    {tb.profile.founded_year && (
-                      <span className="text-[12px] font-bold text-slate-400">Founded <span className="text-slate-200 font-bold">{tb.profile.founded_year}</span></span>
-                    )}
-                    {tb.profile.chairman && (
-                      <span className="text-[12px] font-bold text-slate-400">Chairman <span className="text-slate-200 font-bold">{tb.profile.chairman}</span></span>
-                    )}
-                    {tb.profile.website && (
-                      <a href={tb.profile.website} target="_blank" rel="noopener noreferrer"
-                        className="text-[12px] font-bold text-indigo-400 hover:text-indigo-300 font-display sentence">
-                        Website ↗
-                      </a>
-                    )}
-                    {tb.profile.address && (
-                      <span className="text-[12px] font-bold text-slate-400 truncate max-w-sm">{tb.profile.address}</span>
-                    )}
-                  </div>
-                )}
-                {Array.isArray(tb?.overviewData?.stock_mentions?.ace_investors) && tb.overviewData.stock_mentions.ace_investors.length > 0 && (
-                  <div className="v1-card flex items-center gap-2 px-4 py-2.5">
-                    <Users className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                    <span className="text-[12px] font-bold text-indigo-400 font-display sentence">Ace Investors:</span>
-                    <span className="text-[12px] font-bold text-slate-200">
-                      {tb.overviewData.stock_mentions.ace_investors.map((a: any) => a.name || a).join(', ')}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
           <ScreenerDetailsModal
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
@@ -1537,22 +1422,17 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               </div>
             )}
           </div>
-          {(fov || tb?.keyMetrics || fundamentals) && (
+          {(fov || fundamentals) && (
             <Card title="Valuation & Profitability Matrix" icon={BarChart3}>
               <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-2">
                 {[
                   { label: 'TTM EPS',    val: fov?.ttmEpsText || km.eps, color: 'text-blue-400' },
                   { label: 'TTM PE',     val: fov?.ttmPeText || km.pe,   color: 'text-amber-400' },
                   { label: 'P/B Ratio',  val: fov?.pbText || km.pb,      color: 'text-purple-400' },
-                  { label: 'Ind. PE',    val: km.industry_pe,            color: 'text-slate-400' },
-                  { label: 'PEG Ratio',  val: km.peg_ratio,              color: 'text-violet-400' },
                   { label: 'ROE %',      val: km.roe != null ? `${Number(km.roe).toFixed(1)}%` : null, color: 'text-emerald-400' },
-                  { label: 'ROCE %',     val: km.roce != null ? `${Number(km.roce).toFixed(1)}%` : null, color: 'text-emerald-400' },
-                  { label: 'ROA %',      val: km.roa != null ? `${Number(km.roa).toFixed(1)}%` : null, color: 'text-teal-400' },
                   { label: 'Debt/Eq',    val: km.debt_equity,            color: (Number(km.debt_equity) > 1) ? 'text-rose-400' : 'text-emerald-400' },
                   { label: 'Cur. Ratio', val: km.current_ratio,         color: (Number(km.current_ratio) >= 1.5) ? 'text-emerald-400' : 'text-amber-400' },
                   { label: 'Div Yield',  val: km.divyield, color: 'text-amber-400' },
-                  { label: 'EV/Sales',   val: km.ev_sales,               color: 'text-slate-400' },
                 ].filter(m => m.val != null && m.val !== '').map((m, i) => (
                   <CompactMetricCard key={i} label={m.label} value={String(m.val)} color={m.color} />
                 ))}
@@ -1599,35 +1479,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               </div>
             )}
 
-            {/* Shareholding Intelligence (TB Insights) */}
-            {tb?.shareHoldingGraph?.insights && (
-              <div className="v1-card-accent p-3">
-                <p className="text-[11px] font-bold text-emerald-500 font-display sentence mb-3 flex items-center gap-1.5">
-                  Alpha Insights
-                </p>
-                <div className="space-y-1.5">
-                  {(() => {
-                    const shi = tb.shareHoldingGraph.insights;
-                    const allInsights: string[] = [
-                      ...(Array.isArray(shi.Blue) ? shi.Blue : []),
-                      ...(Array.isArray(shi.Green) ? shi.Green : []),
-                      ...(Array.isArray(shi.Red) ? shi.Red : []),
-                    ];
-                    return allInsights.slice(0, 6).map((ins: string, i: number) => {
-                      const isPos = shi.Blue?.includes(ins) || shi.Green?.includes(ins);
-                      return (
-                        <div key={i} className={cn("p-2 rounded-lg border text-[11px] font-medium leading-tight flex items-start gap-1.5",
-                          isPos ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-200" : "bg-rose-500/5 border-rose-500/10 text-rose-200"
-                        )}>
-                          <span className={cn("shrink-0 font-bold", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
-                          <span className="truncate">{ins}</span>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Returns Center */}
@@ -1645,28 +1496,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     </div>
                   ))}
                 </div>
-                {tb?.stockReturns && (
-                  <div className="mt-4">
-                    <p className="text-[11px] font-bold text-violet-500 font-display mb-3 sentence">TradeBrains Long-Term Returns</p>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {[
-                        { label: '1W', val: tb.stockReturns.one_week },  { label: '1M', val: tb.stockReturns.one_month },
-                        { label: '6M', val: tb.stockReturns.six_months },{ label: '1Y', val: tb.stockReturns.one_year },
-                        { label: '3Y', val: tb.stockReturns.three_year },{ label: '5Y', val: tb.stockReturns.five_year },
-                      ].filter(p => p.val != null).map(({ label, val }) => {
-                        const n = typeof val === 'string' ? parseFloat(val) : Number(val);
-                        return (
-                          <div key={label} className={cn("v1-stat-pill p-2 text-center", n >= 0 ? "v1-stat-pill-up" : "v1-stat-pill-down")}>
-                            <p className="text-[11px] font-bold text-slate-500 sentence mb-0.5">{label}</p>
-                            <p className={cn("text-[12px] font-bold", n >= 0 ? "text-emerald-400" : "text-rose-400")}>
-                              {n >= 0 ? '+' : ''}{n.toFixed(1)}%
-                            </p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
               
               {/* Volume Profile */}
@@ -1862,90 +1691,23 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             </Card>
           )}
 
-          {/* Credit Ratings */}
-          {Array.isArray(tb?.creditRating) && tb.creditRating.length > 0 && (
-            <Card title="Credit Ratings" icon={Filter}>
-              <div className="space-y-2 pt-2">
-                {tb.creditRating.slice(0, 6).map((cr: any, i: number) => {
-                  const rating  = cr.rating   || '—';
-                  const agency  = cr.ratingby || '';
-                  const sectype = cr.sectype  || '';
-                  const status  = cr.stattype || '';
-                  const date    = cr.ratdate  || '';
-                  const isSafe   = /AAA|AA\+?|A\+?(?![-B])|BBB/.test(rating.toUpperCase());
-                  const isDanger = /B[-+]?|CCC|D/.test(rating.toUpperCase()) && !/BBB|AAA|AA/.test(rating.toUpperCase());
-                  return (
-                    <div key={i} className="v1-card-accent flex items-center justify-between p-3">
-                      <div className="flex items-center gap-3">
-                        <span className={cn("text-sm font-bold px-2 py-0.5 rounded min-w-[3rem] text-center",
-                          isSafe ? "bg-emerald-500/10 text-emerald-400" :
-                        isDanger ? "bg-rose-500/10 text-rose-400" : "bg-amber-500/10 text-amber-400"
-                        )}>{rating}</span>
-                        <div>
-                          {agency && <p className="text-[12px] font-bold text-slate-300 font-display sentence">{agency}</p>}
-                          <p className="text-[11px] text-slate-500 font-bold">{[sectype, status].filter(Boolean).join(' · ')}</p>
-                        </div>
-                      </div>
-                      {date && <p className="text-[11px] text-slate-600 font-bold shrink-0">{String(date).slice(0, 10)}</p>}
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
-          )}
 
-          {/* Growth & CAGR Analysis */}
-          {tb?.cagrData && (
-            <Card title="Growth & CAGR Analysis" icon={TrendingUp}>
-              <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left text-[12px]">
-                  <thead>
-                    <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
-                      <th className="pb-2">Metric</th>
-                      <th className="pb-2 text-right">1 Year</th>
-                      <th className="pb-2 text-right">3 Years</th>
-                      <th className="pb-2 text-right">5 Years</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/30">
-                    {[
-                      { label: 'Revenue Growth', d: tb.cagrData.sales_growth },
-                      { label: 'Operating Profit Growth', d: tb.cagrData.operating_profit_growth },
-                      { label: 'Net Profit Growth', d: tb.cagrData.net_profit_growth },
-                      { label: 'Dividend Growth', d: tb.cagrData.dps },
-                      { label: 'Stock CAGR', d: tb.cagrData.stock_growth },
-                    ].filter(item => item.d && item.d.value).map((item, i) => {
-                      const v1 = item.d.value.one_year;
-                      const v3 = item.d.value.three_year;
-                      const v5 = item.d.value.five_year;
-                      const formatVal = (v: any) => {
-                        if (v == null || v === '') return '—';
-                        const n = Number(v);
-                        return `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
-                      };
-                      const getColor = (v: any) => {
-                        if (v == null || v === '') return 'text-slate-400';
-                        return Number(v) >= 0 ? 'text-emerald-400' : 'text-rose-400';
-                      };
-                      return (
-                        <tr key={i} className="group hover:bg-slate-900/30 transition-colors">
-                          <td className="py-2.5 font-bold text-slate-350">{item.label}</td>
-                          <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v1))}>{formatVal(v1)}</td>
-                          <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v3))}>{formatVal(v3)}</td>
-                          <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v5))}>{formatVal(v5)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+          {/* Growth */}
+          {growthFigures(fundamentals).length > 0 && (
+            <Card title="Growth (year on year)" icon={TrendingUp}>
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                {growthFigures(fundamentals).map(g => (
+                  <CompactMetricCard key={g.label} label={g.label} value={`${g.value >= 0 ? '+' : ''}${g.value.toFixed(1)}%`}
+                    color={g.value >= 0 ? 'text-emerald-400' : 'text-rose-400'} />
+                ))}
               </div>
             </Card>
           )}
 
           {/* Shareholding & Ownership Suite */}
-          {((tb?.shareHoldingGraph?.holdings) || (mc?.shareholdingPattern)) && (
+          {mc?.shareholdingPattern && (
             <Card title="Shareholding & Ownership Analysis" icon={PieChart}>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+              <div className="pt-2">
                 
                 {/* Latest Ownership Pie Breakdown */}
                 <div className="space-y-4">
@@ -1955,29 +1717,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     let holdingsList: { name: string; value: string | number }[] = [];
                     let pledge = "0.00";
                     
-                    if (tb?.shareHoldingGraph?.holdings) {
-                      const qKeys = Object.keys(tb.shareHoldingGraph.holdings).sort();
-                      const latestQ = qKeys[qKeys.length - 1];
-                      if (latestQ) {
-                        const h = tb.shareHoldingGraph.holdings[latestQ];
-                        holdingsList = [
-                          { name: 'Promoters', value: h.promoters_holding },
-                          { name: 'FIIs', value: h.fiis_holding },
-                          { name: 'DIIs', value: h.diis_holding },
-                          { name: 'Public', value: h.public_holding },
-                        ];
-                      }
-                    }
-                    
-                    // Fallback to moneycontrol shareholdingPattern
-                    if (holdingsList.length === 0 && mc?.shareholdingPattern?.list) {
+                    if (mc?.shareholdingPattern?.list) {
                       holdingsList = mc.shareholdingPattern.list.map((item: any) => ({
                         name: item.name === 'Promoter' ? 'Promoters' : item.name === 'FII' ? 'FIIs' : item.name === 'DII' ? 'DIIs' : item.name,
                         value: item.value
                       }));
                     }
                     
-                    pledge = mc?.shareholdingPattern?.promoterPledging || tb?.shareHoldingGraph?.promoterPledging || "0.00";
+                    pledge = mc?.shareholdingPattern?.promoterPledging || "0.00";
                     const pledgeNum = parseFloat(String(pledge || 0));
 
                     if (holdingsList.length === 0) return <p className="text-[12px] text-slate-500">No holdings data available</p>;
@@ -2010,54 +1757,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       </div>
                     );
                   })()}
-                </div>
-
-                {/* Stacked Recharts Bar Chart for Quarterly Trends */}
-                <div className="lg:col-span-2 space-y-4">
-                  <p className="text-[11px] font-bold text-violet-500 font-display sentence">Quarterly Historical Trends</p>
-                  <div className="v1-card-accent p-2.5 overflow-hidden">
-                    {(() => {
-                      const holdings = tb?.shareHoldingGraph?.holdings;
-                      if (!holdings) return <div className="h-40 flex items-center justify-center text-slate-200 text-[12px] font-bold font-display sentence">No historical trend data</div>;
-                      
-                      const chartData = Object.entries(holdings).sort(([a], [b]) => a.localeCompare(b)).map(([quarter, val]: [string, any]) => {
-                        const year = quarter.substring(2, 4);
-                        const monthNum = quarter.substring(4, 6);
-                        let qLabel = quarter;
-                        if (monthNum === '03') qLabel = `Mar '${year}`;
-                        else if (monthNum === '06') qLabel = `Jun '${year}`;
-                        else if (monthNum === '09') qLabel = `Sep '${year}`;
-                        else if (monthNum === '12') qLabel = `Dec '${year}`;
-                        return {
-                          quarter: qLabel,
-                          Promoter: val.promoters_holding,
-                          FII: val.fiis_holding,
-                          DII: val.diis_holding,
-                          Public: val.public_holding
-                        };
-                      });
-                      
-                      return (
-                        <ResponsiveContainer width="100%" height={180}>
-                          <BarChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
-                            <XAxis dataKey="quarter" tick={{ fontSize: 11, fill: '#5a6973' }} axisLine={false} tickLine={false} />
-                            <YAxis tick={{ fontSize: 11, fill: '#5a6973' }} axisLine={false} tickLine={false} domain={[0, 100]} />
-                            <Tooltip 
-                              contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
-                              labelStyle={{ fontSize: 11, fontWeight: 900, color: '#4a5a65' }}
-                              itemStyle={{ fontSize: 12, fontWeight: 700 }}
-                            />
-                            <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                            <Bar dataKey="Promoter" stackId="a" fill="#2f6ea3" name="Promoter" />
-                            <Bar dataKey="FII" stackId="a" fill="#15794c" name="FII" />
-                            <Bar dataKey="DII" stackId="a" fill="#64508f" name="DII" />
-                            <Bar dataKey="Public" stackId="a" fill="#9a620f" name="Public" />
-                          </BarChart>
-                        </ResponsiveContainer>
-                      );
-                    })()}
-                  </div>
                 </div>
 
               </div>
@@ -2657,36 +2356,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
               )}
 
-              {/* TradeBrains Fibonacci/Standard */}
-              {tb?.pivotData && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-violet-500 font-display sentence">TradeBrains Multi-Pivots</p>
-                  {[
-                    { label: 'Fibonacci', data: tb.pivotData.fibonacci },
-                    { label: 'Standard',  data: tb.pivotData.standard  },
-                  ].filter(l => l.data).map(({ label, data }) => (
-                    <div key={label} className="v1-card-accent p-3">
-                      <p className="text-[11px] font-bold text-slate-500 mb-2 text-center sentence">{label}</p>
-                      <div className="grid grid-cols-7 gap-1 text-center">
-                        {[
-                          { k: 'support_three',label: 'S3', cls: 'text-rose-500' },
-                          { k: 'support_two',  label: 'S2', cls: 'text-rose-400' },
-                          { k: 'support_one',  label: 'S1', cls: 'text-rose-300' },
-                          { k: 'pivot',        label: 'PP', cls: 'text-violet-400' },
-                          { k: 'res_one',      label: 'R1', cls: 'text-emerald-300' },
-                          { k: 'res_two',      label: 'R2', cls: 'text-emerald-400' },
-                          { k: 'res_three',    label: 'R3', cls: 'text-emerald-500' },
-                        ].map(({ k, label: lbl, cls }) => (
-                          <div key={k} className="p-1 bg-slate-900 rounded-md">
-                            <p className={cn("text-[11px] font-bold sentence", cls)}>{lbl}</p>
-                            <p className="text-[11px] font-bold text-ink tabular-nums">{data[k] ? Math.round(Number(data[k])) : '—'}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </Card>
 
@@ -3120,7 +2789,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           />
 
           {/* Intelligence Hub: Qualitative Factors */}
-          {(swot || tb?.insights) && (
+          {swot && (
             <Card title="Intelligence Hub: Qualitative Core" icon={Search}>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                 {/* Alpha Drivers */}
@@ -3129,15 +2798,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <TrendingUp className="w-3 h-3" /> Alpha Drivers & Strengths
                   </p>
                   <div className="space-y-1.5">
-                    {(() => {
-                      const ins = tb?.insights;
-                      const pros = Array.isArray(ins?.pros) ? ins.pros : Array.isArray(ins?.positives) ? ins.positives : Array.isArray(ins?.strengths) ? ins.strengths : [];
-                      return pros.slice(0, 3).map((p: string, i: number) => (
-                        <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
-                          <span className="text-emerald-400 font-bold">✓</span> {p}
-                        </div>
-                      ));
-                    })()}
                     {swot?.strengths?.slice(0, 3).map((s: string, i: number) => (
                       <div key={`s-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
                         <Zap className="w-3 h-3 text-blue-400 shrink-0" /> {s}
@@ -3152,15 +2812,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <AlertCircle className="w-3 h-3" /> Risk Vectors & Weaknesses
                   </p>
                   <div className="space-y-1.5">
-                    {(() => {
-                      const ins = tb?.insights;
-                      const cons = Array.isArray(ins?.cons) ? ins.cons : Array.isArray(ins?.negatives) ? ins.negatives : Array.isArray(ins?.weaknesses) ? ins.weaknesses : [];
-                      return cons.slice(0, 3).map((c: string, i: number) => (
-                        <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
-                          <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" /> {c}
-                        </div>
-                      ));
-                    })()}
                     {swot?.weaknesses?.slice(0, 3).map((w: string, i: number) => (
                       <div key={`w-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
                         <Info className="w-3 h-3 text-amber-500 shrink-0" /> {w}
@@ -3173,9 +2824,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           )}
 
           {/* Unified Shareholding Hub */}
-          {(detailedInsights?.shareholding || tb?.shareHoldingGraph) && (
+          {detailedInsights?.shareholding && (
             <Card title="Shareholding Intelligence" icon={PieChart}>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+              <div className="pt-2">
                 <div className="v1-card-accent p-3">
                   <p className="text-[11px] font-bold text-blue-500 font-display mb-3 sentence">Ownership Dynamics</p>
                   <div className="space-y-1.5">
@@ -3189,28 +2840,6 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     ))}
                   </div>
                 </div>
-                {tb?.shareHoldingGraph?.insights && (
-                  <div className="v1-card-accent p-3">
-                    <p className="text-[11px] font-bold text-violet-500 font-display mb-3 sentence">Shareholding Trends</p>
-                    <div className="space-y-1.5">
-                      {(() => {
-                        const shi = tb.shareHoldingGraph.insights;
-                        const all = [...(shi.Blue || []), ...(shi.Green || []), ...(shi.Red || [])];
-                        return all.slice(0, 4).map((ins: string, i: number) => {
-                          const isPos = shi.Blue?.includes(ins) || shi.Green?.includes(ins);
-                          return (
-                            <div key={i} className={cn("p-2 rounded-lg border text-[11px] font-medium leading-tight flex items-start gap-1.5",
-                              isPos ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-200" : "bg-rose-500/5 border-rose-500/10 text-rose-200"
-                            )}>
-                              <span className={cn("shrink-0 font-bold", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
-                              <span className="truncate">{ins}</span>
-                            </div>
-                          );
-                        });
-                      })()}
-                    </div>
-                  </div>
-                )}
               </div>
             </Card>
           )}
@@ -4112,7 +3741,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       {/* ── Footer ── */}
       <div className="text-center pt-4 border-t border-slate-800 space-y-1">
         <p className="text-[11px] text-slate-200 font-bold font-display sentence">
-          Data sourced from MoneyControl{tb ? ' · TradeBrains' : ''}
+          Data sourced from MoneyControl
         </p>
         {/* Was a hardcoded, inaccurate "Refreshes every 60s" claim -- real per-tab staleTime
             ranges from 30s to 1h. The freshness badge next to the price header (dataUpdatedAt-

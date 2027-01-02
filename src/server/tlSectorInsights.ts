@@ -164,6 +164,43 @@ export function buildTlSectorMap(rows: TlRow[], previous: TlRow[] | null): TlSec
 type DbRow = Record<string, unknown>;
 const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null));
 
+export interface SectorMovers {
+  top: { label: string; name: string; weightPct: number; chg: number; points: number }[];
+  unpriced: { name: string; weightPct: number }[];
+  reconciles: boolean;
+}
+
+const MOVERS_SHOWN = 3;
+const UNPRICED_NAMED_PCT = 5;
+const MOVERS_TOLERANCE = 0.2;
+
+/**
+ * Each stock's share of the sector's day move: weight x own move, in percentage points of the sector. Explains a move
+ * that has happened; not a signal. Weights are total (not free-float) market cap rolled from the member list's price
+ * to the day's close, because a list can be a week old. Over 15 sessions to 2027-01-01 the sum was within 0.2 of
+ * Trendlyne's own sector move on 415 of 431 sector-days; `reconciles` is false when it is not.
+ */
+export function sectorMovers(members: DbRow[], published: number | null): SectorMovers | null {
+  if (published == null) return null;
+  const rows = members.flatMap((r) => {
+    const mcap = n(r.mcap_cr), list = n(r.list_price), prev = n(r.prev_close), close = n(r.close);
+    if (!mcap || mcap <= 0) return [];
+    const chg = prev && close ? 100 * (close / prev - 1) : null;
+    return [{ name: String(r.name ?? r.symbol ?? ''), symbol: (r.symbol as string | null) ?? null, chg, cap: chg != null && list && close ? mcap * (close / list) : mcap }];
+  });
+  const total = rows.reduce((s, r) => s + r.cap, 0);
+  const priced = rows.flatMap((r) => (r.chg == null ? [] : [{ ...r, chg: r.chg, points: (r.cap / total) * r.chg }]));
+  if (priced.length === 0) return null;
+  const sum = priced.reduce((s, r) => s + r.points, 0);
+  return {
+    top: priced.filter((r) => Math.abs(r.points) >= 0.005).sort((a, b) => Math.abs(b.points) - Math.abs(a.points)).slice(0, MOVERS_SHOWN)
+      .map((r) => ({ label: r.symbol ?? r.name, name: r.name, weightPct: +((100 * r.cap) / total).toFixed(1), chg: +r.chg.toFixed(2), points: +r.points.toFixed(2) })),
+    unpriced: rows.filter((r) => r.chg == null && (100 * r.cap) / total >= UNPRICED_NAMED_PCT).sort((a, b) => b.cap - a.cap)
+      .map((r) => ({ name: r.name, weightPct: +((100 * r.cap) / total).toFixed(1) })),
+    reconciles: Math.abs(sum - published) <= MOVERS_TOLERANCE,
+  };
+}
+
 /** One tl_sector_snapshots row as selected by the router (snake_case columns) to the typed shape above. */
 export function toTlRow(r: DbRow): TlRow {
   const b = (a: string): Breadth | null => {

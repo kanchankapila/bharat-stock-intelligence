@@ -4,7 +4,7 @@
  */
 import { vi, describe, test, expect } from 'vitest';
 import {
-  breadthRatio, buildTlSectorMap, flagsFor, ranks, rotationPoint, toTlRow, type TlRow,
+  breadthRatio, buildTlSectorMap, flagsFor, ranks, rotationPoint, sectorMovers, toTlRow, type TlRow,
 } from '../tlSectorInsights';
 
 const blank = (over: Partial<TlRow> & Pick<TlRow, 'level' | 'tlId' | 'name'>): TlRow => ({
@@ -84,6 +84,39 @@ describe('ranks and snapshot map', () => {
   });
 });
 
+describe('which stocks moved the sector', () => {
+  const m = (symbol: string | null, mcap: number, prev: number | null, close: number | null, listPrice = prev, name = symbol ?? 'Unlisted here') =>
+    ({ symbol, name, mcap_cr: mcap, list_price: listPrice, prev_close: prev, close });
+  test('contribution is weight times move, largest first whatever its sign, and adds up to the sector move', () => {
+    const r = sectorMovers([m('SMALL', 100, 100, 110), m('BIG', 800, 100, 99), m('MID', 100, 100, 100)], 0.3)!;
+    expect(r.top.map((x) => [x.label, x.points])).toEqual([['SMALL', 1.1], ['BIG', -0.79]]);
+    expect(r.top[1].weightPct).toBeCloseTo(79.0, 0);
+    expect(r.top[1].chg).toBe(-1);
+    expect(r.reconciles).toBe(true);
+  });
+  test('a week-old company size is rolled to the day close, so a crashed stock does not keep its old weight (CUPID, 2026-12-31)', () => {
+    const r = sectorMovers([m('CUPID', 100, 50, 25, 100), m('REST', 100, 100, 100)], -10)!;
+    expect(r.top[0].weightPct).toBe(20);
+    expect(r.top[0].points).toBe(-10);
+  });
+  test('a heavyweight with no price here is named, never credited to the others (Jio Platforms in Telecom)', () => {
+    const r = sectorMovers([m(null, 450, null, null, 1371.9, 'Jio Platforms Ltd.'), m('BHARTIARTL', 550, 100, 99)], 0.28)!;
+    expect(r.unpriced).toEqual([{ name: 'Jio Platforms Ltd.', weightPct: expect.closeTo(45, 0) }]);
+    expect(r.top[0].points).toBeCloseTo(-0.55, 1);
+    expect(r.reconciles).toBe(false);
+  });
+  test('totals that miss the published move are marked, and a small unpriced stock does not excuse it', () => {
+    const r = sectorMovers([m('A', 980, 100, 102), m(null, 20, null, null)], 0.5)!;
+    expect(r.unpriced).toEqual([]);
+    expect(r.reconciles).toBe(false);
+  });
+  test('no prices, no members or no published move gives no line', () => {
+    expect(sectorMovers([], 1)).toBeNull();
+    expect(sectorMovers([m('A', 100, null, 10), m('B', 100, 10, null)], 1)).toBeNull();
+    expect(sectorMovers([m('A', 100, 10, 11)], null)).toBeNull();
+  });
+});
+
 describe('database row mapping', () => {
   test('numeric strings and nulls map without coercing missing values to zero', () => {
     const r = toTlRow({ level: 'sector', tl_id: '22', name: 'Telecom', chg_1d: '-2.39', chg_1w: null, adv_1d: 7, dec_1d: 13, adv_1w: null, dec_1w: null, pe: 'NaN' });
@@ -103,6 +136,10 @@ vi.mock('../dbAsync', () => ({
     if (sql.includes('FROM tl_sector_snapshots WHERE snapshot_date')) {
       return [{ level: 'sector', tl_id: 22, name: 'Telecom Eq', chg_1d: -2.39, chg_1w: -4.44, chg_1m: -5.8, adv_1w: 6, dec_1w: 14, companies_count: 20 },
               { level: 'index', tl_id: 1887, name: 'Nifty 50', chg_1d: 0.79, chg_1w: 1, chg_1m: 2 }];
+    }
+    if (sql.includes('FROM tl_sector_members')) {
+      return [{ tl_id: 22, symbol: 'HFCL', name: 'HFCL Ltd.', mcap_cr: '600', list_price: '100', prev_close: '100', close: '96' },
+              { tl_id: 22, symbol: 'ITI', name: 'ITI Ltd.', mcap_cr: '400', list_price: '100', prev_close: '100', close: '100' }];
     }
     return [];
   }),
@@ -127,5 +164,7 @@ describe('getTlSectorMap', () => {
     expect(res.sectors).toHaveLength(1);
     expect(res.sectors[0].rel['1w']).toBe(-5.44);
     expect(res.previousSnapshotDate).toBeNull();
+    expect(res.sectors[0].movers.top[0]).toMatchObject({ label: 'HFCL', points: -2.36 });
+    expect(res.sectors[0].movers.reconciles).toBe(true);
   });
 });

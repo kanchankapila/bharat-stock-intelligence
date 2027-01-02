@@ -1,6 +1,7 @@
 import { mcFetchJson } from './mcApiService';
 import { dbAll } from './dbAsync';
 import { getNiftyTraderHeaders } from './niftytraderService';
+import { fetchRescaledSincePlan } from './planEvents';
 import { parseNtOptionChainResponse } from './contracts/marketFeeds';
 
 // ─── Premarket ────────────────────────────────────────────────────────────────
@@ -541,6 +542,13 @@ export async function fetchIndiaVix() {
   return res.json();
 }
 
+/** Midnight IST of the session a live screener shows: today from 09:15, else the weekday before. */
+function screenerSessionStart(now: number): Date {
+  const d = new Date(now + (5.5 - 9.25) * 3600_000);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
+  return new Date(`${d.toISOString().slice(0, 10)}T00:00:00+05:30`);
+}
+
 export async function fetchLiveMarketScreener(filters: Record<string, boolean>) {
   const defaultPayload = {
     "todayNR7": false, "yesterdayNR7": false, "todayGapUP": false, "todayGapDown": false, "yesterdayGapUP": false, "yesterdayGapDown": false,
@@ -574,7 +582,13 @@ export async function fetchLiveMarketScreener(filters: Record<string, boolean>) 
   });
 
   if (!res.ok) throw new Error(`Live Market Screener fetch error: ${res.status} ${res.statusText}`);
-  return res.json();
+  const body = await res.json();
+  if (!Array.isArray(body?.resultData)) return body;
+  // On a split or bonus ex-date the previous close is on the old price scale, so the change shown is not a move.
+  const session = screenerSessionStart(Date.now());
+  const rescaled = await fetchRescaledSincePlan(
+    body.resultData.filter((r: any) => r.symbol_name).map((r: any) => ({ symbol: r.symbol_name, publishedAt: session })), session);
+  return { ...body, resultData: body.resultData.filter((r: any) => !rescaled.has(r.symbol_name)) };
 }
 
 export async function fetchEODMarketScreener(filters: Record<string, boolean>) {
