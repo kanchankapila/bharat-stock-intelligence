@@ -58,6 +58,15 @@ class TestDetectFlyers:
         out = detect_flyers(close, vol, close.index[-1])
         assert "CHEAP" not in set(out["symbol"])
 
+    def test_price_floor_uses_the_close_known_before_the_open(self):
+        """AF-20261030-09: crossing Rs 20 on the evaluated day is an outcome, not a filter."""
+        close, vol = _frames()
+        vol["CHEAP"] = vol["FLY"]
+        close["CHEAP"] = [19.69] * (len(close) - 1) + [21.65]
+        assert list(detect_flyers(close, vol, close.index[-1])["symbol"]) == ["FLY"]
+        close["CHEAP"] = [20.5] * (len(close) - 1) + [18.9]
+        assert list(detect_divers(close, vol, close.index[-1])["symbol"]) == ["CHEAP"]
+
     def test_big_move_without_volume_not_flyer_unless_new_high(self):
         close, vol = _frames(flyer_volx=1.0)
         # +6% IS a new 252d high here (flat history), so still a flyer via that path
