@@ -152,16 +152,10 @@ export async function cacheDel(key: string): Promise<void> {
  * number of entries evicted.
  *
  * Why this exists (and why `cacheDel` alone was not enough): `fetchWithCache` call sites key
- * on their own INPUT PARAMETERS, e.g. the corporate-actions calendar uses
- * `fund:filed-corp-actions:${daysBack}:${daysForward}:${symbol}`. A background job that has
+ * on their own INPUT PARAMETERS, e.g.
+ * `fund:some-calendar:${daysBack}:${daysForward}:${symbol}`. A background job that has
  * just refreshed the underlying table cannot know which parameter combinations have been
  * requested, so it has no exact key to pass to `cacheDel` — only a prefix.
- *
- * Concrete case this fixes: `investsights_corporate_actions_fetcher.py` refreshes
- * nse_filed_corporate_actions daily, while fundamentals.router caches the same table for
- * 1800 s. Without prefix invalidation the fetcher's own stated goal ("it should stay fresher
- * than the thing it's checking") could not hold, because the month-old cache entry kept
- * being served for up to 30 minutes after new filings landed.
  *
  * Uses cursor-based SCAN, NOT KEYS: KEYS is O(keyspace) and blocks Redis's single thread for
  * the entire scan, stalling every other caller of this cache. SCAN is incremental.

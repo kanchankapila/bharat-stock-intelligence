@@ -8,9 +8,8 @@ const { appRouter } = await import('../router');
 const createCaller = createCallerFactory(appRouter);
 const caller = createCaller({} as any);
 
-// stock_corporate_action_history / nse_filed_corporate_actions are Python-fetcher-owned tables
-// (mc_corporate_actions_fetcher.py / investsights_corporate_actions_fetcher.py's own
-// ensure_schema()) -- not mirrored into db.ts, same convention as ohlcv_adjustment_factors /
+// stock_corporate_action_history is a Python-fetcher-owned table
+// (mc_corporate_actions_fetcher.py's own ensure_schema()) -- not mirrored into db.ts, same convention as ohlcv_adjustment_factors /
 // superstar_investor_activity. The test DB needs its own copy of the shape to exercise the
 // router procedures that read them.
 beforeEach(async () => {
@@ -23,15 +22,7 @@ beforeEach(async () => {
       PRIMARY KEY (symbol, action_type, event_key)
     )
   `);
-  await dbExec(`
-    CREATE TABLE IF NOT EXISTS nse_filed_corporate_actions (
-      source_url TEXT PRIMARY KEY, symbol TEXT NOT NULL, company_name TEXT,
-      category TEXT, headline TEXT, dividend_per_share REAL,
-      record_date TEXT, ex_date TEXT, filing_date TEXT, upcoming INTEGER,
-      source TEXT DEFAULT 'investsights_nse_filings', fetched_at TEXT DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-  // ohlcv_adjustment_factors -- same "not mirrored into db.ts" convention as the two tables
+  // ohlcv_adjustment_factors -- same "not mirrored into db.ts" convention as the table
   // above. getCorporateActionHistory cross-references it to annotate each corp-action row with
   // whether ohlcv_adjust.py's own heuristic (or its cross-validation pass) independently
   // confirmed the same split/bonus, mirroring that file's DATE_WINDOW_DAYS=5/RATIO_TOL=0.025.
@@ -43,7 +34,7 @@ beforeEach(async () => {
     )
   `);
   await dbExec('DELETE FROM stock_corporate_action_history');
-  await dbExec('DELETE FROM nse_filed_corporate_actions');
+  await dbExec('DELETE FROM corporate_actions');
   await dbExec('DELETE FROM ohlcv_adjustment_factors');
 });
 
@@ -146,59 +137,24 @@ describe('getCorporateActionHistory', () => {
   });
 });
 
-describe('getFiledCorporateActionsCalendar', () => {
-  const today = new Date().toISOString().slice(0, 10);
+describe('getCorporateActionsCalendar', () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
-  it('returns filed actions within the default window', async () => {
-    const insert = `
-      INSERT INTO nse_filed_corporate_actions
-        (source_url, symbol, company_name, category, headline, record_date, filing_date, upcoming)
-      VALUES (?,?,?,?,?,?,?,?)
-    `;
-    await dbRun(insert, ['https://nsearchives.nseindia.com/corporate/a.pdf', 'TATAPOWER',
-      'Tata Power', 'board_meeting|dividend', 'Board approved dividend', '2026-06-23', today, 0]);
+  it('gives one stock its past and coming events, with the ratio NSE declared', async () => {
+    const insert = `INSERT INTO corporate_actions (symbol, ex_date, action_type, nse_ratio, amount, source) VALUES (?,?,?,?,?,?)`;
+    await dbRun(insert, ['AAA', day(9), 'SPLIT', 5, null, 'NSE_BULK']);
+    await dbRun(insert, ['AAA', day(-100), 'DIVIDEND', null, 2.5, 'NSE_BULK']);
+    await dbRun(insert, ['AAA', day(-400), 'DIVIDEND', null, 1, 'NSE_BULK']);
+    await dbRun(insert, ['AAA', day(-20), 'Quarterly Results', null, null, 'sensibull']);
+    await dbRun(insert, ['BBB', day(9), 'BONUS', 2, null, 'NSE_BULK']);
+    await dbRun(insert, ['BBB', day(9), 'SPLIT', null, null, 'yfinance']); // Yahoo's copy of the same bonus
 
-    const rows = await caller.getFiledCorporateActionsCalendar({});
-    expect(rows.length).toBe(1);
-    expect(rows[0].symbol).toBe('TATAPOWER');
-    expect(rows[0].source_url).toContain('nsearchives.nseindia.com');
-  });
-
-  it('filters to one symbol when given', async () => {
-    const insert = `
-      INSERT INTO nse_filed_corporate_actions (source_url, symbol, filing_date)
-      VALUES (?,?,?)
-    `;
-    await dbRun(insert, ['https://x/1.pdf', 'AAA', today]);
-    await dbRun(insert, ['https://x/2.pdf', 'BBB', today]);
-
-    const rows = await caller.getFiledCorporateActionsCalendar({ symbol: 'aaa' });
-    expect(rows.length).toBe(1);
-    expect(rows[0].symbol).toBe('AAA');
-  });
-
-  it('excludes filings outside the requested window', async () => {
-    const insert = `
-      INSERT INTO nse_filed_corporate_actions (source_url, symbol, filing_date)
-      VALUES (?,?,?)
-    `;
-    await dbRun(insert, ['https://x/old.pdf', 'OLDCO', '2020-01-01']);
-
-    // getFiledCorporateActionsCalendar wraps its query in fetchWithCache keyed by
-    // `daysBack:daysForward:symbol` -- {daysBack:14, daysForward:60} is this file's default
-    // and the first test above already populated that exact key, so calling with the same
-    // values here would silently reuse ITS cached result instead of running this test's own
-    // query. That masked a real bug: the router's WHERE clause used to no-op entirely under
-    // the SQLite dev fallback (CURRENT_DATE ± (? || ' days')::interval -- stripPgCasts leaves
-    // invalid arithmetic behind, trpc-surface-review 2026-08-14 / fixed 2026-08-15) --
-    // run in isolation with `-t`, this test correctly failed pre-fix; run as part of the full
-    // file, the stale cache from the first test masked it and it passed regardless. Clear the
-    // key explicitly rather than picking different daysBack/daysForward values -- SQLite's
-    // untyped storage-class comparison rules make the no-op's symptom value-dependent (a
-    // (5,5) window happens not to trigger it at all; (14,60) reliably does), so changing the
-    // values to dodge the collision would trade one accidental pass for another.
-    await cacheDel('fund:filed-corp-actions:14:60:');
-    const rows = await caller.getFiledCorporateActionsCalendar({ daysBack: 14, daysForward: 60 });
-    expect(rows.find((r: any) => r.symbol === 'OLDCO')).toBeUndefined();
+    const rows = await caller.getCorporateActionsCalendar({ symbol: 'aaa', daysBack: 180, daysForward: 180 });
+    expect(rows.map((r: any) => [r.symbol, r.action_type, r.nse_ratio, r.amount]))
+      .toEqual([['AAA', 'DIVIDEND', null, 2.5], ['AAA', 'SPLIT', 5, null]]);
+    const all = await caller.getCorporateActionsCalendar({ daysBack: 0, daysForward: 30, actionType: 'bonus' });
+    expect(all.map((r: any) => r.symbol)).toEqual(['BBB']);
+    const bbb = await caller.getCorporateActionsCalendar({ symbol: 'BBB' });
+    expect(bbb.map((r: any) => r.action_type)).toEqual(['BONUS']);
   });
 });

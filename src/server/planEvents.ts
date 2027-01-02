@@ -58,8 +58,8 @@ async function fetchCorporateActions(symbols: string[], from: string): Promise<C
   return dbAll<CorporateActionRow>(
     // Dates are DATE columns: compare their ISO text (LIKE/substring on a DATE raises). Since T+1
     // settlement an Indian record date is the ex-date. The weekly per-stock history alone missed any
-    // action declared and executed between two Saturday crawls (AF-20261119-20), so the two daily
-    // forward calendars are read as well; one event seen by several sources collapses to one label.
+    // action declared and executed between two Saturday crawls (AF-20261119-20), so the daily
+    // calendar (NSE's own list) is read as well; one event seen by both collapses to one label.
     `SELECT symbol, action_type, record_date::text AS event_date
        FROM stock_corporate_action_history
       WHERE symbol IN (${ph}) AND record_date IS NOT NULL
@@ -70,18 +70,8 @@ async function fetchCorporateActions(symbols: string[], from: string): Promise<C
             ex_date::text
        FROM corporate_actions
       WHERE symbol IN (${ph}) AND action_type IN ('DIVIDEND', 'DIVIDEND_SPECIAL', 'BONUS', 'SPLIT')
-        AND ex_date::text >= ?
-     UNION ALL
-     SELECT symbol,
-            CASE WHEN LOWER(category) LIKE '%bonus%' THEN 'bonus'
-                 WHEN LOWER(category) LIKE '%split%' THEN 'split'
-                 ELSE 'dividend' END,
-            COALESCE(ex_date, record_date)::text
-       FROM nse_filed_corporate_actions
-      WHERE symbol IN (${ph}) AND COALESCE(ex_date, record_date) IS NOT NULL
-        AND (LOWER(category) LIKE '%dividend%' OR LOWER(category) LIKE '%bonus%' OR LOWER(category) LIKE '%split%')
-        AND COALESCE(ex_date, record_date)::text >= ?`,
-    [...symbols, from, ...symbols, from, ...symbols, from],
+        AND ex_date::text >= ?`,
+    [...symbols, from, ...symbols, from],
   );
 }
 

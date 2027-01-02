@@ -1,8 +1,9 @@
 import React from 'react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
+import { actionTerms } from '../lib/corporateActions';
 import { CompanyAnnouncements } from './NseExchangeData';
-import { ShieldCheck, CalendarDays, FileCheck2 } from 'lucide-react';
+import { ShieldCheck, CalendarDays } from 'lucide-react';
 
 const ACTION_COLORS: Record<string, string> = {
   DIVIDEND: 'text-emerald-400 bg-emerald-500/10',
@@ -26,16 +27,8 @@ export const CorporateEventsPanel: React.FC<{ onSelectStock?: (symbol: string) =
     { limit: 40 },
     { staleTime: 30 * 60 * 1000 }
   );
-  // Market-wide, NSE-filing-sourced corporate actions (2026-08-07 urls.txt open-source
-  // sourcing pass) — the completeness cross-check for the ratio calendar to the left, not a
-  // duplicate: every row here links back to a real exchange filing PDF.
-  const { data: filedActions = [], isLoading: filedLoading } = trpc.getFiledCorporateActionsCalendar.useQuery(
-    { daysBack: 14, daysForward: 60 },
-    { staleTime: 30 * 60 * 1000 }
-  );
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Corporate actions calendar */}
       <div className="v1-card p-5">
         <div className="flex items-center gap-2 mb-4">
@@ -68,7 +61,7 @@ export const CorporateEventsPanel: React.FC<{ onSelectStock?: (symbol: string) =
                       </span>
                     </td>
                     <td className="px-2 py-1.5 text-right font-data text-slate-300">
-                      {a.ratio != null ? `1:${a.ratio}` : a.amount != null ? `₹${Number(a.amount).toFixed(2)}` : '—'}
+                      {actionTerms(a)}
                     </td>
                   </tr>
                 ))}
@@ -110,40 +103,7 @@ export const CorporateEventsPanel: React.FC<{ onSelectStock?: (symbol: string) =
         )}
       </div>
 
-      {/* NSE-filed corporate actions — real exchange filings, not a derived ratio */}
-      <div className="v1-card p-5">
-        <div className="flex items-center gap-2 mb-4">
-          <FileCheck2 className="w-5 h-5 text-emerald-400" />
-          <h3 className="v1-title-card sentence">Filed with NSE</h3>
-        </div>
-        {filedLoading ? (
-          <p className="text-xs text-slate-500 font-data">Loading&hellip;</p>
-        ) : filedActions.length === 0 ? (
-          <p className="text-xs text-slate-500 font-data">The InvestSights filing feed has no rows for listed names in this window (it has thinned since 2026-11). The calendar above, from NSE and MoneyControl, is unaffected.</p>
-        ) : (
-          <div className="overflow-y-auto max-h-96 space-y-2 -mx-1 px-1">
-            {filedActions.map((f: any, i: number) => (
-              <div key={f.source_url || i} className="p-2.5 bg-slate-950/50 border border-slate-800/60 rounded-lg hover:border-slate-700">
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => onSelectStock?.(f.symbol)}
-                    className="text-[11px] px-2 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0 hover:bg-emerald-500/20 sentence"
-                  >
-                    {f.symbol}
-                  </button>
-                  <span className="text-[12px] text-slate-500 font-data shrink-0">{f.filing_date}</span>
-                </div>
-                <p className="text-xs text-slate-200 mt-1.5 leading-snug line-clamp-2">{f.headline}</p>
-                <a href={f.source_url} target="_blank" rel="noopener noreferrer" className="text-[12px] text-emerald-400 hover:underline mt-1 inline-block">
-                  View filing →
-                </a>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <CompanyAnnouncements className="v1-card p-5 lg:col-span-3" onSelectStock={onSelectStock} />
+      <CompanyAnnouncements className="v1-card p-5 lg:col-span-2" onSelectStock={onSelectStock} />
     </div>
   );
 };

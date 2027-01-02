@@ -643,7 +643,7 @@ address is not in the file it cites, or a job does not exist.
 | `news_symbol_link` | One row per (news item, symbol) link with publication time and sentiment, the join table news features read. | Internal (derived) | EOD | 4 / 0 | 3 used, 1 unused |
 | `nse_bulk_block_deals` | NSE bulk and block deals (client, side, quantity, price, value) per session. | NSE India | EOD | 12 / 0 | 0 used, 11 unused, 1 empty |
 | `nse_corporate_announcements` | NSE corporate announcements (category, subject, attachment, industry, announced/disseminated times). | NSE India | EOD | 13 / 0 | 4 used, 9 unused |
-| `nse_filed_corporate_actions` | Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing dates, categories). | InvestSights | EOD | 12 / 0 | 4 used, 8 unused |
+| `nse_filed_corporate_actions` | Switched off 2027-01-02 (the feed had thinned to nothing); use corporate_actions, which has the same events from NSE's own list. Archive of corporate actions parsed from NSE filings via InvestSights. | InvestSights | Static | 12 / 0 | 0 used, 12 unused |
 | `nse_filing_financial_observations` | Raw observations of NSE XBRL financial-results filings (payload as filed), kept so parses can be re-derived. | NSE India | Quarterly | 9 / 24 | 0 used, 33 unused |
 | `nse_filing_financials` | Parsed quarterly results from NSE XBRL filings (revenue, PAT, PBT, EPS, assets, YTD cash flow), dated by NSE broadcast time: the point-in-time results source. | NSE India | Quarterly | 25 / 0 | 8 used, 17 unused |
 | `nse_fo_activity_contracts` | NSE F&O activity screens per session (long/short buildup, unwinding, most active): contract, price change, OI change, turnover. | NSE India | EOD | 22 / 0 | 0 used, 22 unused |

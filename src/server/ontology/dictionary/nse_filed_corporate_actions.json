@@ -1,17 +1,15 @@
 {
  "table": "nse_filed_corporate_actions",
- "purpose": "Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing dates, categories).",
+ "purpose": "Switched off 2027-01-02 (the feed had thinned to nothing); use corporate_actions, which has the same events from NSE's own list. Archive of corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing dates, categories).",
  "grain": "(source_url): one row per filing",
  "category": "reference_master",
- "status": "stale",
- "producers": [
-  "src/server/investsights_corporate_actions_fetcher.py"
- ],
+ "status": "retired",
+ "producers": [],
  "source": "InvestSights NSE filings feed.",
  "training_use": "context",
  "scoring": {
   "verdict": "context_only",
-  "reason": "Small event list (~80 rows)."
+  "reason": "No reader and no writer since 2027-01-02."
  },
  "caveats": [],
  "columns": {

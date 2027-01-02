@@ -7,6 +7,7 @@ import {
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { cn } from '../lib/utils';
+import { actionTerms } from '../lib/corporateActions';
 import { debtToEquityRatio, formatNumber, formatPct, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { V2LightweightChart } from './V2LightweightChart';
 import { OptionChainView } from './OptionChainView';
@@ -691,7 +692,7 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
   // persisted + cross-checked pair (see MCStockInfoPanel's "actions" tab) -- same underlying
   // data, better quality, so this is a swap, not a second corporate-actions source on the page.
   const { data: actionHistory } = trpc.getCorporateActionHistory.useQuery({ symbol }, { enabled: !!symbol });
-  const { data: filedActions } = trpc.getFiledCorporateActionsCalendar.useQuery({ symbol }, { enabled: !!symbol });
+  const { data: exDates } = trpc.getCorporateActionsCalendar.useQuery({ symbol, daysBack: 180, daysForward: 180 }, { enabled: !!symbol });
   // hitsMisses lives in the same getMcConsolidated response SwotCard/TechnicalsTab also read.
   const { data: mc } = trpc.getMcConsolidated.useQuery({ symbol }, { enabled: !!symbol, staleTime: 3600_000 });
   const hitsMisses = (mc as any)?.hitsMisses;
@@ -883,27 +884,21 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
             )}
           </div>
           <div>
-            <div className="text-[12px] font-bold text-slate-500 mb-2 sentence">Filed with NSE (last/next 6 months)</div>
-            {!filedActions || filedActions.length === 0 ? (
-              <div className="text-xs text-slate-500 py-4">No NSE-filed corporate action in this window.</div>
+            <div className="text-[12px] font-bold text-slate-500 mb-2 sentence">Ex-dates, last and next 6 months (NSE's list, updated daily)</div>
+            {!exDates || exDates.length === 0 ? (
+              <div className="text-xs text-slate-500 py-4">No dividend, split or bonus in this window.</div>
             ) : (
               <div className="space-y-1.5 max-h-72 overflow-y-auto terminal-scrollbar">
-                {filedActions.map((f: any, i: number) => (
-                  <a
-                    key={i}
-                    href={f.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block p-2 bg-slate-950/50 border border-slate-800/60 rounded-lg hover:border-slate-700 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0 sentence">
-                        {(f.category || '').split('|')[0] || 'filing'}
+                {exDates.map((a: any, i: number) => (
+                  <div key={i} className="flex items-center justify-between gap-2 text-[12.5px] text-slate-400 border-b border-slate-800/40 pb-1.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={cn('text-[11px] px-1.5 py-0.5 rounded font-bold shrink-0 sentence', ACTION_TYPE_COLOR[a.action_type.split('_')[0].toLowerCase()] ?? 'text-slate-400 bg-slate-500/10')}>
+                        {a.action_type.replace('_', ' ').toLowerCase()}
                       </span>
-                      <span className="text-[11px] text-slate-500 font-mono shrink-0">{f.filing_date}</span>
+                      <span className="font-mono text-slate-300 shrink-0">{a.ex_date}</span>
                     </div>
-                    <p className="text-[12.5px] text-slate-200 mt-1 leading-snug line-clamp-2">{f.headline}</p>
-                  </a>
+                    <span className="shrink-0">{actionTerms(a)}</span>
+                  </div>
                 ))}
               </div>
             )}

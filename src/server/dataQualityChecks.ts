@@ -665,9 +665,9 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     nativeDateColumn: true, tradingDayAware: false, warnDays: 45, failDays: 120 },
   { id: 'concall-takeaways-recency', label: 'concall_takeaways (AI concall tone/takeaway)',
     category: 'fundamentals', critical: false, table: 'concall_takeaways', dateColumn: 'announcement_date', warnDays: 14 },
-  // 2026-08-07 urls.txt open-source sourcing pass -- see mc_corporate_actions_fetcher.py /
-  // investsights_corporate_actions_fetcher.py. Both feed ohlcv_adjust.py's cross-validation
-  // (cross_validate_with_mc_actions) as well as the frontend corporate-action panels below.
+  // 2026-08-07 urls.txt open-source sourcing pass -- see mc_corporate_actions_fetcher.py.
+  // It feeds ohlcv_adjust.py's cross-validation (cross_validate_with_mc_actions) as well as the
+  // frontend corporate-action panels.
   // dateColumn is fetched_at, not the event date, matching stock-earnings-beats/eps-surprise-
   // history's own pattern -- a stock's most recent real dividend/bonus/split can genuinely be
   // months old with no staleness implied; what matters is whether the crawl itself is current.
@@ -680,8 +680,6 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'mc-quarterly-estimates-freshness', label: 'mc_quarterly_estimates (MC latest-quarter revenue/net-profit consensus vs actual)',
     category: 'fundamentals', critical: false, table: 'mc_quarterly_estimates', dateColumn: 'fetched_at',
     nativeDateColumn: true, warnDays: 10, failDays: 16, writerJob: 'trendlyne-ratios-monthly' },
-  { id: 'nse-filed-corporate-actions-freshness', label: 'nse_filed_corporate_actions (InvestSights, sourced from real NSE filings)',
-    category: 'fundamentals', critical: false, table: 'nse_filed_corporate_actions', dateColumn: 'fetched_at', warnDays: 3, failDays: 5 },
   { id: 'earnings-calendar-snapshots-freshness', label: 'earnings_calendar_snapshots (InvestSights forward earnings calendar, one view per day)',
     category: 'fundamentals', critical: false, table: 'earnings_calendar_snapshots', dateColumn: 'snapshot_date', warnDays: 3, failDays: 5 },
   // onboard-data-source batch, 2026-08-13 -- 4 new InvestSights per-stock/screener endpoints.

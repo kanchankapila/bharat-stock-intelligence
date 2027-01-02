@@ -95,8 +95,7 @@ def cards() -> Tuple[DataCard, ...]:
            "Dividends, splits, bonuses and rights with their ex/record dates — the anchor "
            "for price adjustment and event-aware risk filtering.",
            cadence="event_driven", fresh="ingested_at", use="allowed",
-           writers=("mc_corporate_actions_fetcher.py",
-                    "investsights_corporate_actions_fetcher.py"),
+           writers=("mc_corporate_calendar_fetcher.py", "ohlcv_quality.py"),
            caveats=("The table also carries `Quarterly Results` rows, which are not capital "
                     "actions at all — filter `action_type` before computing an adjustment "
                     "factor or an event count.",)),

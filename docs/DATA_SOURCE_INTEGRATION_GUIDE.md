@@ -551,7 +551,7 @@ counted as provider data acquisition.
 | `/api/v2/market/sector-rrg` | Sector relative rotation | `sector_rrg_history` |
 | `/api/v2/market/sector-correlation` | Sector correlation | `sector_correlation_summary` |
 | `/api/v2/fundamentals/market/fiidii` | Long FII/DII history | `fii_dii_flow`/macro history |
-| `/api/v2/market/corporate-actions` | Corporate actions | `nse_filed_corporate_actions` |
+| `/api/v2/market/corporate-actions` | Corporate actions | retired 2027-01-02, use `corporate_actions` (NSE's own list) |
 | `/api/v2/stocks/{symbol}/score` | Stock score | external feature archive |
 | `/api/v2/market/pe-band/{symbol}` | PE band | external feature archive |
 | `/api/v2/fundamentals/{symbol}/*` | DCF, growth, pros/cons | external feature archive |
@@ -1139,7 +1139,6 @@ fno_rollover_fetcher.py             global_macro_fetcher.py
 india_macro_fetcher.py              index_membership_fetcher.py
 insider_transactions_fetcher.py     institutional_deals_fetcher.py
 intraday_fetcher.py                 investsights_concall_fetcher.py
-investsights_corporate_actions_fetcher.py
 investsights_investor_activity_fetcher.py
 investsights_sector_intel_fetcher.py
 market_regime_fetcher.py            marketsmojo_financials_fetcher.py

@@ -639,7 +639,7 @@
       <data key="grain">(symbol, ex_date, action_type)</data>
       <data key="cadence">event_driven</data>
       <data key="training_use">allowed</data>
-      <data key="writers">mc_corporate_actions_fetcher.py, investsights_corporate_actions_fetcher.py</data>
+      <data key="writers">mc_corporate_calendar_fetcher.py, ohlcv_quality.py</data>
       <data key="pk">symbol, ex_date, action_type</data>
       <data key="description">Dividends, splits, bonuses and rights with their ex/record dates — the anchor for price adjustment and event-aware risk filtering.</data>
     </node>

@@ -778,7 +778,7 @@ A question mark at the end means the meaning is inferred and unconfirmed.
 | `/api/v2/market-pulse/stock/{symbol}/documents` **ours** | limit = `60` (5: other fields) |
 | `/api/v2/market-pulse/summary` | none |
 | `/api/v2/market/commodities` | none |
-| `/api/v2/market/corporate-actions` **ours** | days_ahead = `180`; days_back = `45` |
+| `/api/v2/market/corporate-actions` | days_ahead = `180`; days_back = `45` |
 | `/api/v2/market/digest` | none |
 | `/api/v2/market/earnings-season` | none |
 | `/api/v2/market/economic-events` | days_ahead = `60` |

@@ -105,8 +105,7 @@ def test_a_dry_run_writes_nothing(db):
 def test_repair_replaces_copies_and_blanks_what_was_never_read_in_the_window(db):
     import repair_preopen_columns as m
     for table, cols in {"stock_corporate_action_history": "action_type TEXT, record_date DATE",
-                        "corporate_actions": "action_type TEXT, ex_date DATE",
-                        "nse_filed_corporate_actions": "category TEXT, ex_date DATE, record_date DATE"}.items():
+                        "corporate_actions": "action_type TEXT, ex_date DATE"}.items():
         db.execute(f"CREATE TABLE {table} (symbol TEXT, {cols})")
     db.execute("INSERT INTO corporate_actions VALUES ('SPLIT', 'SPLIT', ?)", (D1,))
     copy = (9.0, 0.9, 9)
