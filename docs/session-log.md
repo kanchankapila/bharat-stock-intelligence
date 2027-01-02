@@ -13998,3 +13998,5 @@ Next, one at a time: the other MoneyControl downloads, then the other vendors. W
 Owner said yes to three things: show delivery as information beside the ten, stop the StockEdge download and use NSE's file, and test whether a delivery jump means something different by price direction.
 Test: rules pushed first (d6412945), run once, all three groups fail; `docs/audits/2027-01-02-delivery-jump.md`. The line therefore stays neutral information.
 StockEdge was called from two places, the nightly job and the endpoint registry; both are off. Its table and script are kept. Left open: merge, restart and website release (-14).
+
+Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:55 IST. AF-20270102-19 closed.
