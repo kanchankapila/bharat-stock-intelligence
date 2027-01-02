@@ -14010,5 +14010,5 @@ The percentiles and the model's price-to-book calculated from the removed quotes
 
 Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
 42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
-Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking does not use that part of the score.
+Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking leaves that part of the score out, but labels still reach it in small ways: entry plans (one Hold would become a Buy, 31 of 205 Buys get other stop and target levels, none in the list of ten), `rank_composite`, and 3.7% of the ML model's importance.
 Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).
