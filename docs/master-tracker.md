@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 669 rows, **149 open**, 520 closed. Source: `docs/audit-findings.md`.
+Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 12 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Deploy-pending (restart / migration needed) | 20 |
 | Calendar-blocked (waiting on elapsed time) | 74 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 29 |
@@ -53,9 +53,9 @@ Ledger: 669 rows, **149 open**, 520 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-03 | 2027-01-02 | INVESTIGATE | data-coverage / filed-actions-feed-nearly-empty | 2027-01-02 (Claude): open, needs a user decision: retire this feed or keep it. Evidence: `corporate_actions` already gets the same events from NSE's own list every day (source `NSE_BULK`), and NSE's files hold every spl… | 2027-01-09 |
 | AF-20270102-16 | 2027-01-02 | INVESTIGATE | scoring / results-date-cut-never-fires | Open, needs a user decision: test the cut on past signals with NSE's board-meeting notices (from 2011) and then connect it, or remove it. It changes live scores while forward tests run. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-17 | 2027-01-02 | INVESTIGATE | scoring / pattern-multiplier-is-a-constant | Open, needs a user decision: compare each pattern with the average rate of all stocks on the same days instead of with 45%, tested on stored signals first, or remove the step. Recheck: 2027-01-31 | 2027-01-31 |
-| AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. (1), 2027-01-02: proposed: 417 becomes a red flag, 430 stays bearish and no red flag; the write changes live scores and waits f… | 2027-01-09 |
+| AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision on (2), calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09, and read back that 417 is still a red flag after Monday's nightly run. (1) done 2027-01-02, 22:13 IST, owner said yes: M… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (20)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -78,7 +78,6 @@ Ledger: 669 rows, **149 open**, 520 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | 2027-01-02 (Claude): DEPLOY-PENDING (`bharat-server` restart and `web:release`). The refused page call and the blocks only it could fill are gone; growth shows our own one-year revenue and earnings figures. The price ca… | 2027-01-09 |
 | AF-20270102-22 | 2027-01-02 | FIX | identity / renamed-stock-missing-from-fixed-lists | 2027-01-02 (Claude): DEPLOY-PENDING (folder update; no restart). The fixed lists say TCIEXG, and the weekly mapping job copies `tlid` and `tlname` from the one retired row with the same ISIN, never over an existing id.… | 2027-01-09 |
 | AF-20270102-40 | 2027-01-02 | FIX | operations / frozen-site-and-flat-battery-go-unnoticed | Open, DEPLOY-PENDING: restart `engine-worker` (its `/health` now gives the battery state) and import `n8n/workflows/problem-alerts.json` again (`n8n/README.md`, Install). Then read `power` back from port 8005 and unplug… | 2027-01-09 |
-| AF-20270102-14 | 2027-01-02 | FIX | data-correctness / another-companys-quote | Open, calendar-blocked, DEPLOY-PENDING: the stored rows are corrected; the downloader check waits for the merge and the update of the live folder. Recheck: 2027-01-09. Cleared 2027-01-02 14:01 IST with the owner's yes,… | 2027-01-09 |
 | AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | 2027-01-02 (Claude): DEPLOY-PENDING (folder update; no restart). The three sums now join each day to the last earlier flow row, and flows older than 7 days read as missing. Close when `feature_store` holds them for the… | 2027-01-09 |
 
 ### Calendar-blocked (waiting on elapsed time) (74)

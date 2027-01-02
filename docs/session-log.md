@@ -14070,3 +14070,7 @@ Origin: the owner's yes to clearing 7,484 rows, then to the whole stretches, the
 Origin: the site froze on 2026-12-31 from 10:30 to 13:00 IST and the battery ran out the same morning; the owner then asked to close the open items.
 `engine-worker`'s `/health` gives the battery state by a direct Windows call. The n8n problem alerts use it: on battery for 10 minutes in market hours or from 18:30 on weekdays, or at 30% or less at any time. A site down for 20 minutes gets a second message saying to restart the laptop.
 Limits: no message when the laptop, Docker, the internet or `engine-worker` is down; exchange holidays count as working days. Not live: needs one `engine-worker` restart and a re-import in n8n.
+
+## 2027-01-02 (Claude) - MoneyControl list 417 is a red flag (AF-20270102-31)
+
+Owner said yes. "Consistently Decreasing EPS" now bars its stocks from being a Buy: eight more stocks, none a Buy in the latest list. Whether its members go on to do worse is not tested. Live at the next ranking run; no restart needed. "Operations Unsuccessful" (430) stays bearish and no red flag.
