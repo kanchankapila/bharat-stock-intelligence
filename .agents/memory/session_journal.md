@@ -1235,3 +1235,7 @@ Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot
 ## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
 
 Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
+
+## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
+
+Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.

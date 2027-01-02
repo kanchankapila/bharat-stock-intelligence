@@ -13977,11 +13977,33 @@ Left open: the list features of 31 December and 1 January were computed from the
 
 Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
 Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a 0.50% cost. Result: `docs/audits/2027-01-02-peer-sympathy-and-echo.md`. The Signals page told users to act on sector sympathy; PR 355 removes that and waits for the owner's yes and a website release.
+## 2027-01-02 (Claude) - why nothing has an edge; every study now reminds the owner (AF-20270102-10 to -12)
+
+Owner asked why no edge is found and what other platforms do differently. Answer from our own record: the average gain of a Buy equals its cost, the ranking finds losers better than winners, and a 4% a year edge needs about 20 to 25 years to prove.
+Decided: the first new study after the pause compares a slow strong-trend list with a momentum index fund, after costs and tax (-10). No new short-term buy-signal tests.
+Owner: "none of the studies should be forgotten". Two running tests had no open row because AF-20261228-10 was closed when its code went live; each has one now (-11, -12). 28 running studies carry a plain name (`Study: "..."`) for the nightly message. The message itself is fixed in a separate pull request.
 
 Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
+
+Live 2027-01-02: PRs 359 and 360 merged, `bharat-server` restarted 04:43 IST, website released 04:46 IST. The report now names due studies (AF-20270102-13), and the served Signals page no longer carries the sympathy claim (PR 355).
 
 ## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
 
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - free past data loaded: FII/DII, dividends, Diwali session, price limits, June quarter (PR 357)
+
+Origin: the owner asked which data we wait for is free through website addresses, then approved loading all of it.
+
+| What | Source | Result, read back from production |
+|---|---|---|
+| NSE's FII/DII figure, buy and sell (AF-20261228-04) | Trendlyne's monthly pages | 2,637 sessions, 2015-12-30 to 2026-09-03; NSDL's figures kept in `fii_equity`; 4 to 16 September 2026 wait for 2027-01-15 |
+| Dividends since 2021 | NSE corporate actions | 27 were missing and are in; GRINFRA 2022-11-17 has no amount in NSE's text |
+| Diwali session 2026-11-08 (AF-20270101-13) | NSE daily file | 2,555 stocks; the NIFTY50 row is left out until the tests that count its dates end on 2027-06-30 |
+| Price limits since July (AF-20270101-14) | NSE band times previous close | traded outside the stored limit: 8,250 rows before, 9 now |
+| BRENT and USDINR five-day change (AF-20261008-39) | stored closes | 131 of 136 rows each |
+| June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
+
+Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.
