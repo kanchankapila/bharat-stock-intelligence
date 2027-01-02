@@ -11,8 +11,8 @@
 import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
 import { getStockMapping, getStockMappingByTLId, getStockMappingByName } from './stockMapping';
 import { delay } from './lib/async';
-import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
-import { recordScreenerMembership } from './screenerMembership';
+import { observedSession } from './screenerSyncGuard';
+import { keepsStoredMembers, recordScreenerMembership } from './screenerMembership';
 import { getAtrBarriers, type Barriers } from './atrBarriers';
 import { cacheGet, cacheSet } from './cacheService';
 import { loadLiveQuotes } from './liveQuotes';
@@ -217,12 +217,9 @@ export async function saveScreenerStocksToDB(
     await dbTransaction(async (tx) => {
       // Remove stocks no longer in screener, unless the scrape looks failed (see screenerSyncGuard)
       const existing = await tx.all(`SELECT stock_id FROM trendlyne_screener_stocks WHERE screener_id = ?`, [screenerId]) as Array<{ stock_id: string }>;
-      const removed = looksLikeFailedScrape(existing.length, incomingIds.size)
+      const removed = await keepsStoredMembers('trendlyne', screenerId, existing.length, incomingIds.size)
         ? []
         : existing.filter(r => !incomingIds.has(r.stock_id));
-      if (existing.length && looksLikeFailedScrape(existing.length, incomingIds.size)) {
-        console.warn(`[TrendlyneScreener] screener ${screenerId}: ${incomingIds.size} incoming vs ${existing.length} stored looks like a failed scrape; keeping stored rows`);
-      }
       for (const r of removed) {
         await tx.run(`DELETE FROM trendlyne_screener_stocks WHERE screener_id = ? AND stock_id = ?`, [screenerId, r.stock_id]);
       }
