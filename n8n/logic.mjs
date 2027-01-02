@@ -8,12 +8,16 @@
  * One health check. `probes` holds the raw HTTP results, `state` what earlier runs remembered.
  * Returns the new state and the messages to send. An alert counts as sent only when applySent()
  * records it, so a message Telegram refused goes out again on the next run.
+ * A check with `partOf` is a second message on the same fault, so the first one's all-clear covers both.
  */
 export function evaluateHealth(prev, probes, now) {
   const MIN = 60_000;
   const CHECKS = {
     site: { after: 5 * MIN, down: 'The website is not responding', up: 'The website is responding again',
       help: 'On the laptop, run <code>pm2 status</code> and check bharat-server.' },
+    // 2026-12-31: the frozen site came back only with a restart of Windows, two and a half hours after the first message.
+    siteStuck: { after: 20 * MIN, partOf: 'site', once: true, down: 'The website is still down', up: 'The website is responding again',
+      help: 'Run <code>pm2 restart bharat-server</code> on the laptop. If pm2 does not answer, or the site is not back after 5 minutes, restart the laptop.' },
     db: { after: 10 * MIN, down: 'The database is not answering', up: 'The database is answering again',
       help: 'Check in Docker Desktop that bharat_timescaledb is running.' },
     ml: { after: 15 * MIN, down: 'The prediction service (ml-api) is not responding', up: 'The prediction service (ml-api) is back',
@@ -24,7 +28,12 @@ export function evaluateHealth(prev, probes, now) {
       help: 'On the laptop, run <code>pm2 status</code> and check engine-worker.' },
     jobs: { after: 15 * MIN, down: 'No news has been collected for 3 hours', up: 'News is being collected again',
       help: 'If the laptop had no internet, this clears within 15 minutes of it coming back. If no all-clear follows, the scheduler is stuck and its own job alerts may be silent too.' },
+    unplugged: { after: 10 * MIN, down: 'The laptop is running on battery', up: 'The laptop is plugged in again', power: true,
+      help: 'Plug it in: the website and its jobs stop when the battery runs out.' },
+    battery: { after: 0, partOf: 'unplugged', down: 'The laptop battery is low', up: 'The laptop is plugged in again', power: true,
+      help: 'Plug it in now: the website and its jobs stop when the battery runs out.' },
   };
+  const LOW_BATTERY = 30;       // percent; about an hour and a quarter at the rate of 2026-12-31
   const GAP = 6 * MIN;          // no check for this long: the laptop slept or was restarted
   const GRACE = 10 * MIN;       // time for everything to start after that
   const JOBS_NEED_UPTIME = 60 * MIN;
@@ -44,9 +53,17 @@ export function evaluateHealth(prev, probes, now) {
   else state.siteUpSince ??= now;
 
   const newsRows = ok(probes.news) ? probes.news.body?.result?.data?.json : undefined;
+  const power = ok(probes.worker) ? probes.worker.body?.power : null;
+  // Market hours and the evening jobs, weekdays. The laptop may be carried around at other times.
+  const ist = new Date(now + 19_800_000);
+  const minute = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const needsMains = ist.getUTCDay() % 6 !== 0 && ((minute >= 540 && minute < 960) || minute >= 1110);
   // true = working, false = failing, null = cannot tell from here, so nothing is concluded.
   const verdict = {
     site: siteOk,
+    siteStuck: siteOk,
+    unplugged: !power ? null : power.plugged ? true : needsMains ? false : null,
+    battery: !power ? null : power.plugged ? true : power.percent != null && power.percent <= LOW_BATTERY ? false : null,
     db: ok(probes.worker) && probes.worker.body?.db === 'ok' ? true
       : Array.isArray(newsRows) ? true
         : (ok(probes.worker) && probes.worker.body?.db) || (siteOk && probes.news?.statusCode >= 500) ? false : null,
@@ -64,15 +81,16 @@ export function evaluateHealth(prev, probes, now) {
   for (const [key, check] of Object.entries(CHECKS)) {
     if (verdict[key] === null && !state.alerted[key]) delete state.since[key];
     if (verdict[key] === true) {
-      if (state.alerted[key]) {
-        messages.push({ key, kind: 'up', text: `✅ <b>${check.up}</b>\nIt was down for about ${span(now - state.since[key])}.` });
-      } else delete state.since[key];
+      if (state.alerted[key] && !state.alerted[check.partOf]) {
+        messages.push({ key, kind: 'up', text: `✅ <b>${check.up}</b>${check.power ? '' : `\nIt was down for about ${span(now - state.since[key])}.`}` });
+      } else { delete state.since[key]; delete state.alerted[key]; }
     } else if (verdict[key] === false) {
       if (now < state.graceUntil && !state.since[key]) continue;
       state.since[key] ??= now;
       const last = state.alerted[key];
-      if (now - state.since[key] >= check.after && (!last || now - last >= REMIND)) {
-        messages.push({ key, kind: 'down', text: `🔴 <b>${check.down}</b>\n${last ? 'Still down, since' : 'Since'} ${clock(state.since[key])}. ${check.help}` });
+      if (now - state.since[key] >= check.after && (!last || (!check.once && now - last >= REMIND))) {
+        const fact = !check.power ? `${last ? 'Still down, since' : 'Since'} ${clock(state.since[key])}. ` : power.percent != null ? `${power.percent}% is left. ` : '';
+        messages.push({ key, kind: 'down', text: `🔴 <b>${check.down}</b>\n${fact}${check.help}` });
       }
     }
   }

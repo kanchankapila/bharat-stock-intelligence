@@ -14043,3 +14043,9 @@ PR 372 (list directions) and PR 340 (this fault) merged; `bharat-server` restart
 What changes at the next scoring runs, measured before: bullish list counts 33,362 to 30,710 and bearish 27,991 to 24,610 on 947 stocks; 7 of 205 Buy plans, none in the list of ten; 395 of 3,804 confluence scores; 572 long-term labels. Scores from before and after this date are not comparable. It corrects inputs and is no evidence of better picks.
 Found before the deletion: the repair script would also have removed 1,096 rows of lists whose last download was empty, which the live rule keeps. Corrected, with a test that fails on the first version.
 Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rule: -14 and AF-20270102-30. Waiting for the owner: MoneyControl list 417 as a red flag (AF-20270102-31).
+
+## 2027-01-02 (Claude) - Telegram alerts for the laptop's battery and for a site that stays down (AF-20270102-40)
+
+Origin: the site froze on 2026-12-31 from 10:30 to 13:00 IST and the battery ran out the same morning; the owner then asked to close the open items.
+`engine-worker`'s `/health` gives the battery state by a direct Windows call. The n8n problem alerts use it: on battery for 10 minutes in market hours or from 18:30 on weekdays, or at 30% or less at any time. A site down for 20 minutes gets a second message saying to restart the laptop.
+Limits: no message when the laptop, Docker, the internet or `engine-worker` is down; exchange holidays count as working days. Not live: needs one `engine-worker` restart and a re-import in n8n.

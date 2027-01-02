@@ -40,7 +40,7 @@ describe('problem alerts', () => {
   test('one message when the site stays down, one when it returns', () => {
     const w = warm();
     const down = run(w.state, w.now, 60, () => ({ ...healthy(), site: refused, news: refused }));
-    expect(down.sent.map((m) => [m.key, m.kind, m.at])).toEqual([['site', 'down', 6]]);
+    expect(down.sent.map((m) => [m.key, m.kind, m.at])).toEqual([['site', 'down', 6], ['siteStuck', 'down', 20]]);
     const back = run(down.state, down.now, 30, healthy);
     expect(back.sent.map((m) => [m.key, m.kind])).toEqual([['site', 'up']]);
     expect(back.sent[0].text).toContain('60 minutes');
@@ -55,8 +55,9 @@ describe('problem alerts', () => {
   test('a long outage is repeated every 12 hours, not every check', () => {
     const w = warm();
     const down = run(w.state, w.now, 25 * 60, () => ({ ...healthy(), site: refused, news: refused }));
-    expect(down.sent.map((m) => m.at)).toEqual([6, 726, 1446]);
-    expect(down.sent[1].text).toContain('Still down');
+    expect(down.sent.filter((m) => m.key === 'site').map((m) => m.at)).toEqual([6, 726, 1446]);
+    expect(down.sent.filter((m) => m.key === 'site')[1].text).toContain('Still down');
+    expect(down.sent.filter((m) => m.key === 'siteStuck')).toHaveLength(1);
   });
 
   test('gives the services time to start after the laptop slept or restarted', () => {
@@ -78,7 +79,7 @@ describe('problem alerts', () => {
   test('concludes nothing about the database when nothing can see it', () => {
     const w = warm();
     const r = run(w.state, w.now, 60, () => ({ ...healthy(), site: refused, worker: refused, news: refused }));
-    expect(r.sent.map((m) => m.key).sort()).toEqual(['site', 'worker']);
+    expect(r.sent.map((m) => m.key).sort()).toEqual(['site', 'siteStuck', 'worker']);
   });
 
   test('stopped background jobs are reported only once the site has been up for an hour', () => {
@@ -90,6 +91,89 @@ describe('problem alerts', () => {
     expect(sent[0].text).toMatch(/internet/);
     expect(sent[0].text).not.toMatch(/Background jobs have stopped/);
     expect(run({}, T0, 60, idle).sent).toEqual([]);
+  });
+
+  // 2026-12-31: the site froze at 10:30 and stayed down until the laptop was restarted at 13:00.
+  test('a site that stays down gets one message saying to restart the laptop', () => {
+    const w = warm();
+    const short = run(w.state, w.now, 18, () => ({ ...healthy(), site: refused, news: refused }));
+    expect(short.sent.map((m) => m.key)).toEqual(['site']);
+    const long = run(w.state, w.now, 30, () => ({ ...healthy(), site: refused, news: refused }));
+    const stuck = long.sent.filter((m) => m.key === 'siteStuck');
+    expect(stuck.map((m) => m.at)).toEqual([20]);
+    expect(stuck[0].text).toContain('pm2 restart bharat-server');
+    expect(stuck[0].text).toContain('restart the laptop');
+    const back = run(long.state, long.now, 30, healthy);
+    expect(back.sent.map((m) => [m.key, m.kind])).toEqual([['site', 'up']]);
+    expect(run(back.state, back.now, 30, () => ({ ...healthy(), site: refused, news: refused })).sent.map((m) => m.key)).toEqual(['site', 'siteStuck']);
+  });
+});
+
+describe('laptop power alerts', () => {
+  const at = (iso: string) => Date.parse(`${iso}+05:30`);
+  const power = (plugged: boolean, percent: number | null) => () => ({ ...healthy(), worker: ok({ db: 'ok', power: { plugged, percent } }) });
+  const from = (iso: string) => run({}, at(iso) - 20 * MIN, 20, power(true, 100));
+
+  test('unplugged in market hours or during the evening jobs: one message after 10 minutes, one when plugged in', () => {
+    for (const start of ['2026-12-31T09:30:00', '2026-12-31T18:40:00']) {
+      const w = from(start);
+      const off = run(w.state, w.now, 60, power(false, 84));
+      expect(off.sent.map((m) => [m.key, m.at]), start).toEqual([['unplugged', 10]]);
+      expect(off.sent[0].text).toContain('84%');
+      const on = run(off.state, off.now, 20, power(true, 84));
+      expect(on.sent.map((m) => [m.key, m.kind]), start).toEqual([['unplugged', 'up']]);
+      expect(on.sent[0].text).not.toContain('down for');
+    }
+  });
+
+  test('a short unplug, and one outside those hours or at the weekend, is not reported', () => {
+    const w = from('2026-12-31T10:00:00');
+    const blip = run(w.state, w.now, 8, power(false, 98));
+    expect([...blip.sent, ...run(blip.state, blip.now, 20, power(true, 99)).sent]).toEqual([]);
+    for (const start of ['2026-12-31T06:12:00', '2026-12-31T16:10:00', '2027-01-02T11:00:00']) {
+      const q = from(start);
+      expect(run(q.state, q.now, 60, power(false, 90)).sent, start).toEqual([]);
+    }
+  });
+
+  test('a low battery is reported at any hour, and one all-clear covers both messages', () => {
+    const night = from('2027-01-03T02:00:00');
+    const low = run(night.state, night.now, 30, power(false, 30));
+    expect(low.sent.map((m) => [m.key, m.at])).toEqual([['battery', 0]]);
+    expect(run(low.state, low.now, 10, power(true, 31)).sent.map((m) => [m.key, m.kind])).toEqual([['battery', 'up']]);
+
+    const day = from('2026-12-31T10:00:00');
+    const first = run(day.state, day.now, 20, power(false, 35));
+    const then = run(first.state, first.now, 20, power(false, 29));
+    expect([...first.sent, ...then.sent].map((m) => m.key)).toEqual(['unplugged', 'battery']);
+    const on = run(then.state, then.now, 20, power(true, 30));
+    expect(on.sent.map((m) => [m.key, m.kind])).toEqual([['unplugged', 'up']]);
+    expect(run(on.state, on.now, 20, power(false, 29)).sent.map((m) => m.key)).toEqual(['battery', 'unplugged']);
+  });
+
+  test('replays 31 December 2026: told at 09:10, with about two hours left', () => {
+    const w = run({}, at('2026-12-31T05:50:00'), 22, power(true, 100));
+    let state = w.state;
+    const sent: any[] = [];
+    for (let now = at('2026-12-31T06:14:00'); now < at('2026-12-31T11:20:00'); now += 2 * MIN) {
+      const percent = Math.round(100 - ((now - at('2026-12-31T06:12:00')) / (278 * MIN)) * 95);
+      const r = evaluateHealth(state, power(false, Math.max(3, percent))(), now);
+      state = applySent(r.state, r.messages, now);
+      sent.push(...r.messages.map((m: any) => [m.key, now]));
+    }
+    expect(sent[0]).toEqual(['unplugged', at('2026-12-31T09:10:00')]);
+    expect(sent[1][0]).toBe('battery');
+    expect(sent[1][1]).toBeLessThan(at('2026-12-31T09:45:00'));
+    expect(sent).toHaveLength(2);
+  });
+
+  test('concludes nothing without a reading, and an unknown charge is not called low', () => {
+    const w = from('2026-12-31T10:00:00');
+    expect(run(w.state, w.now, 60, () => ({ ...healthy(), worker: ok({ db: 'ok', power: null }) })).sent).toEqual([]);
+    expect(run(w.state, w.now, 60, healthy).sent).toEqual([]);
+    const unknown = run(w.state, w.now, 60, power(false, null)).sent;
+    expect(unknown.map((m) => m.key)).toEqual(['unplugged']);
+    expect(unknown[0].text).not.toMatch(/null|%/);
   });
 });
 
