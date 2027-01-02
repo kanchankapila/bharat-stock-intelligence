@@ -76,13 +76,13 @@ bsi:job_company-profile-fetcher-py     rdf:type prov:Activity ;
 bsis:corporate_actions     rdf:type prov:Entity ;
     dct:title "Corporate actions" ;
     bsis:cadence "event_driven" ;
-    prov:wasGeneratedBy bsi:job_mc-corporate-actions-fetcher-py, bsi:job_investsights-corporate-actions-fetcher-py .
+    prov:wasGeneratedBy bsi:job_mc-corporate-calendar-fetcher-py, bsi:job_ohlcv-quality-py .
 
-bsi:job_mc-corporate-actions-fetcher-py     rdf:type prov:Activity ;
-    rdfs:label "mc_corporate_actions_fetcher.py" .
+bsi:job_mc-corporate-calendar-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mc_corporate_calendar_fetcher.py" .
 
-bsi:job_investsights-corporate-actions-fetcher-py     rdf:type prov:Activity ;
-    rdfs:label "investsights_corporate_actions_fetcher.py" .
+bsi:job_ohlcv-quality-py     rdf:type prov:Activity ;
+    rdfs:label "ohlcv_quality.py" .
 
 bsis:fundamentals_history     rdf:type prov:Entity ;
     dct:title "Fundamental snapshots" ;

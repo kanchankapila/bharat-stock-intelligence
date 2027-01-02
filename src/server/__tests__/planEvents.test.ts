@@ -32,15 +32,15 @@ describe('buildPlanEvents (AF-20261117-14)', () => {
   });
 });
 
-describe('fetchPlanEvents reads the daily corporate-action calendars (AF-20261119-20)', () => {
+describe('fetchPlanEvents reads the daily corporate-action calendar (AF-20261119-20)', () => {
   it('tags an ex-date the weekly history has not crawled yet, once per event', async () => {
     dbAll.mockReset();
     dbAll.mockImplementation(async (sql: string, params: unknown[]) => {
       if (sql.includes('fno_eligible')) return [];
-      // Declared Monday, ex Thursday: only the two daily calendars have it, both report it.
+      // Declared Monday, ex Thursday: only the daily calendar has it, listed twice.
       expect(sql).toContain('FROM corporate_actions');
-      expect(sql).toContain('FROM nse_filed_corporate_actions');
-      expect(params.filter((p) => p === 'DIV')).toHaveLength(3);
+      expect(sql).not.toContain('nse_filed_corporate_actions'); // retired feed, AF-20270102-03
+      expect(params.filter((p) => p === 'DIV')).toHaveLength(2);
       return [
         { symbol: 'DIV', action_type: 'dividend', event_date: '2026-11-26' },
         { symbol: 'DIV', action_type: 'dividend', event_date: '2026-11-26' },

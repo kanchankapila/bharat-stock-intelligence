@@ -215,13 +215,11 @@ def _fetch_nse_preopen_url(sess, url: str) -> list[dict]:
 
 def _rescaled_on(con, day: str) -> set[str]:
     """Symbols whose split or bonus takes effect on `day`: the previous close is still on the old
-    price scale, so the gap is not a move (AF-20261223-33). Same three sources as planEvents.ts."""
+    price scale, so the gap is not a move (AF-20261223-33). Same two sources as planEvents.ts."""
     try:
         rows = con.execute(
             "SELECT symbol, action_type FROM stock_corporate_action_history WHERE CAST(record_date AS TEXT) = ? "
-            "UNION ALL SELECT symbol, action_type FROM corporate_actions WHERE CAST(ex_date AS TEXT) = ? "
-            "UNION ALL SELECT symbol, category FROM nse_filed_corporate_actions "
-            "WHERE CAST(COALESCE(ex_date, record_date) AS TEXT) = ?", (day, day, day)).fetchall()
+            "UNION ALL SELECT symbol, action_type FROM corporate_actions WHERE CAST(ex_date AS TEXT) = ?", (day, day)).fetchall()
     except Exception as exc:
         con.rollback()
         print(f"[NSE PreOpen] split and bonus check unavailable, gaps kept as reported: {exc}", file=sys.stderr)

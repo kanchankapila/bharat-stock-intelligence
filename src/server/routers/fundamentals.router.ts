@@ -7,7 +7,6 @@ import { getFinologyData } from "../finologyService";
 import { dbAll } from "../dbAsync";
 import { router, publicProcedure, adminProcedure } from "../trpc";
 import { fetchWithCache } from "../cacheService";
-import { FILED_CORP_ACTIONS_CACHE_PREFIX } from "../cacheKeys";
 
 export const fundamentalsRouter = router({
   triggerFundamentalsSync: adminProcedure
@@ -156,9 +155,10 @@ export const fundamentalsRouter = router({
   // consumer beyond a per-stock "has an action" boolean flag in EarlyHoursSpotter.tsx.
   getCorporateActionsCalendar: publicProcedure
     .input(z.object({
-      daysBack: z.number().min(0).max(60).optional().default(3),
-      daysForward: z.number().min(0).max(60).optional().default(21),
+      daysBack: z.number().min(0).max(180).optional().default(3),
+      daysForward: z.number().min(0).max(180).optional().default(21),
       actionType: z.string().optional(),
+      symbol: z.string().optional(),
     }))
     .query(async ({ input }) => {
       try {
@@ -170,16 +170,20 @@ export const fundamentalsRouter = router({
         const fromDate = new Date(Date.now() - input.daysBack * 24 * 3600_000).toISOString().slice(0, 10);
         const toDate = new Date(Date.now() + input.daysForward * 24 * 3600_000).toISOString().slice(0, 10);
         const rows = await dbAll<any>(
-          `SELECT ca.symbol, ns.name, ca.ex_date, ca.action_type, ca.ratio, ca.amount
+          `SELECT ca.symbol, ns.name, ca.ex_date, ca.action_type, ca.ratio, ca.nse_ratio, ca.amount, ca.source
            FROM corporate_actions ca
            LEFT JOIN nse_stocks ns ON ns.symbol = ca.symbol AND ns.status = 'ACTIVE'
            WHERE ca.ex_date >= ?
              AND ca.ex_date <= ?
+             AND ca.action_type <> 'Quarterly Results'
+             -- Yahoo files a bonus as a split; NSE's own row for that day is the event.
+             AND NOT (ca.source = 'yfinance' AND ca.action_type = 'SPLIT' AND EXISTS (
+               SELECT 1 FROM corporate_actions b WHERE b.symbol = ca.symbol AND b.ex_date = ca.ex_date
+                 AND b.action_type = 'BONUS' AND b.source LIKE 'NSE%'))
              ${input.actionType ? "AND ca.action_type = ?" : ""}
+             ${input.symbol ? "AND ca.symbol = ?" : ""}
            ORDER BY ca.ex_date ASC`,
-          input.actionType
-            ? [fromDate, toDate, input.actionType.toUpperCase()]
-            : [fromDate, toDate]
+          [fromDate, toDate, ...[input.actionType, input.symbol].filter((v): v is string => !!v).map(v => v.toUpperCase())]
         );
         return rows || [];
       } catch (e: any) {
@@ -246,44 +250,6 @@ export const fundamentalsRouter = router({
         return [];
       }
     }, 3600)),
-
-  // Market-wide corporate actions sourced from real NSE regulatory filings (InvestSights),
-  // 2026-08-07 urls.txt open-source sourcing pass — the completeness cross-check for
-  // getCorporateActionHistory's per-stock MoneyControl ledger, not a replacement for it.
-  getFiledCorporateActionsCalendar: publicProcedure
-    .input(z.object({
-      daysBack: z.number().min(0).max(180).optional().default(14),
-      daysForward: z.number().min(0).max(365).optional().default(60),
-      symbol: z.string().optional(),
-    }))
-    .query(async ({ input }) => fetchWithCache(
-      `${FILED_CORP_ACTIONS_CACHE_PREFIX}${input.daysBack}:${input.daysForward}:${input.symbol ?? ''}`,
-      async () => {
-        try {
-          // JS-computed cutoffs -- see getCorporateActionsCalendar above for why (same
-          // SQLite-dev-fallback no-op the CURRENT_DATE ± interval form silently hits).
-          const fromDate = new Date(Date.now() - input.daysBack * 24 * 3600_000).toISOString().slice(0, 10);
-          const toDate = new Date(Date.now() + input.daysForward * 24 * 3600_000).toISOString().slice(0, 10);
-          const rows = await dbAll<any>(
-            `SELECT symbol, company_name, category, headline, dividend_per_share,
-                    record_date, ex_date, filing_date, source_url, upcoming
-             FROM nse_filed_corporate_actions
-             WHERE filing_date >= ?
-               AND filing_date <= ?
-               ${input.symbol ? "AND symbol = ?" : ""}
-             ORDER BY filing_date DESC`,
-            input.symbol
-              ? [fromDate, toDate, input.symbol.toUpperCase()]
-              : [fromDate, toDate]
-          );
-          return rows || [];
-        } catch (e: any) {
-          console.error("[Fundamentals Router] Error fetching filed corporate actions calendar:", e);
-          return [];
-        }
-      },
-      1800
-    )),
 
   // credit_rating_events is populated by credit_rating_fetcher.py but had no tRPC procedure at
   // all — only fed internal technical_signals scoring flags.

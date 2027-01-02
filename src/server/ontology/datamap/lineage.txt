@@ -104,7 +104,7 @@ market_sentiment_snapshots | -
 news_symbol_link | - | !EOD (news-symbol-link Mon-Fri 18:50 IST)
 nse_bulk_block_deals | nse_bulk_block_fetcher.py~{kind}.csv
 nse_corporate_announcements | nse_corporate_announcements_fetcher.py~from_date={f}
-nse_filed_corporate_actions | investsights_corporate_actions_fetcher.py~corporate-actions?
+nse_filed_corporate_actions | - | Static
 nse_filing_financials | nse_xbrl_fundamentals_fetcher.py!nsearchives.nseindia.com | Quarterly
 nse_filing_financial_observations | nse_xbrl_fundamentals_fetcher.py!nsearchives.nseindia.com | Quarterly
 nse_fo_activity_contracts | nse_fo_activity_fetcher.py=https://www.nseindia.com/api/snapshot-derivatives-equity?index=contracts&limit=20 ;; nse_fo_activity_fetcher.py=https://www.nseindia.com/api/live-analysis-oi-spurts-contracts
@@ -348,7 +348,6 @@ intraday_regime.py | intraday-preopen, market-regime-refresh
 intraday_strategy_learner.py | ml-daily-ops
 investsights_announcement_intel_fetcher.py | ml-nightly-extras
 investsights_concall_fetcher.py | ml-daily-ops
-investsights_corporate_actions_fetcher.py | ml-daily-ops
 investsights_earnings_calendar_fetcher.py | ml-daily-ops
 investsights_factor_scores_fetcher.py | ml-daily-ops
 investsights_fundamentals_fetcher.py | ml-daily-ops

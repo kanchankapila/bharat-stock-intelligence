@@ -815,8 +815,8 @@
       },
       "bsis:freshnessColumn": "ingested_at",
       "bsis:writtenBy": [
-        "mc_corporate_actions_fetcher.py",
-        "investsights_corporate_actions_fetcher.py"
+        "mc_corporate_calendar_fetcher.py",
+        "ohlcv_quality.py"
       ],
       "bsis:caveat": "The table also carries `Quarterly Results` rows, which are not capital actions at all — filter `action_type` before computing an adjustment factor or an event count.",
       "schema:variableMeasured": [

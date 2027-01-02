@@ -8375,7 +8375,7 @@ bsis:corporate_actions     rdf:type bsi:Table ;
     bsi:trainingUse "allowed" ;
     bsi:primaryKey "symbol", "ex_date", "action_type" ;
     bsi:freshnessColumn "ingested_at" ;
-    bsi:writtenBy "mc_corporate_actions_fetcher.py", "investsights_corporate_actions_fetcher.py" ;
+    bsi:writtenBy "mc_corporate_calendar_fetcher.py", "ohlcv_quality.py" ;
     bsi:caveat "The table also carries `Quarterly Results` rows, which are not capital actions at all — filter `action_type` before computing an adjustment factor or an event count." ;
     bsi:hasColumn _:col_corporate_actions_symbol, _:col_corporate_actions_ex_date, _:col_corporate_actions_action_type, _:col_corporate_actions_amount, _:col_corporate_actions_source, _:col_corporate_actions_ingested_at .
 
