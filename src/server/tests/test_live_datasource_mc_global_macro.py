@@ -42,7 +42,7 @@ class TestMcGlobalMacroFetcherLiveDataSource:
 
         conn = pg_memory_conn()
         conn.execute("""CREATE TABLE macro_asset_prices (
-            date TEXT, symbol TEXT, close REAL, ret_1d REAL, ret_5d REAL, fetched_at TEXT,
+            date DATE, symbol TEXT, close REAL, ret_1d REAL, ret_5d REAL, fetched_at TEXT,
             PRIMARY KEY (date, symbol)
         )""")
         gmm.ensure_schema(conn)

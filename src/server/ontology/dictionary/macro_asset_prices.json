@@ -62,7 +62,7 @@
    "unit": "fraction",
    "terminology": "5-day return",
    "reference": null,
-   "caveat": null
+   "caveat": "Percent for BRENT and USDINR (MoneyControl, like their ret_1d), from the close five stored rows earlier."
   },
   "fetched_at": {
    "meaning": "When the producer fetched this data from its source.",

@@ -246,10 +246,9 @@ def cards() -> Tuple[DataCard, ...]:
            caveats=("Market-wide: one value per day, identical for every stock, so it is regime or "
                     "timing context with no cross-section to rank stocks on.",
                     "One row per date. `source` is the LAST writer while the nets are merged with "
-                    "COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), "
-                    "tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute "
-                    "`fii_net` by source runs from about 1,400 to 4,700, so the sources do not "
-                    "measure the same segment: never splice or difference across a source change.",
+                    "COALESCE. `fii_net` is NSE's figure where source is NSE, NSE_PROVISIONAL or trendlyne "
+                    "(history, AF-20261228-04). On a row still marked tradebrains or investsights it may be "
+                    "NSDL's, a different series that belongs in `fii_equity`: never splice the two.",
                     "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on "
                     "the day can differ from the same date read later.",
                     "Ungraded: no measurement of any flow input yet.")),
@@ -589,13 +588,14 @@ def cards() -> Tuple[DataCard, ...]:
            "The multi-engine agreement score with the contributing screeners, their weights "
            "at scoring time, and the model probabilities that fed it.",
            cadence="every_15m", fresh="computed_at", lag=0.5, use="caution",
-           writers=("confluence_ml_engine.py",),
+           writers=("confluenceEngine.ts",),
            forbidden=("trade_reasoning",),
            caveats=("The only engine score with a growing positive graded reading on this "
                     "platform — which is what makes it the ranker's load-bearing input.",
                     "`computed_at` here is native TIMESTAMPTZ, unlike the TEXT "
                     "`computed_at` on `unified_recommendations`: cast across the join.",
-                    "`ml_breakout_probability` is the populated model output; the legacy "
+                    "`ml_breakout_probability` is filled only on rows before 2027-01, when its "
+                    "model was unhooked because nothing read it; the legacy "
                     "`ml_trend_probability` schema field has no writer and is not exposed.",
                     "`screener_weights_json` records the weights AT SCORING TIME — applying "
                     "today's weights to an old row is a look-ahead bug.")),

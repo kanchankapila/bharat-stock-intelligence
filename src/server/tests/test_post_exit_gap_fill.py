@@ -120,9 +120,10 @@ def test_write_guard_uses_existing_universe_for_small_carry_forward_batch(pg_con
     assert stats["closed_session"] == 1
 
 
-def test_write_guard_never_rewrites_a_partial_special_session(pg_conn):
+def test_write_guard_never_rewrites_a_partial_special_session(pg_conn, monkeypatch):
     """AF-20261129-02. The 2026-11-08 Muhurat capture held 147 names; its rows blank every
     rolling window over a date x symbol grid, so no backfill may bring them back."""
+    monkeypatch.setattr("as_of.PARTIAL_SESSIONS", ("2026-11-08",))
     _setup(pg_conn)
     rows = [
         ("ALIVE", "2026-11-08", 10, 11, 9, 10, 100, "split_only"),

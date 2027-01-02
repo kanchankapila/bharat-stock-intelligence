@@ -6496,7 +6496,7 @@ bsim:confluence_score_latest     rdf:type bsim:Metric ;
     bsim:unit "score_0_100" ;
     bsim:gradedEvidence "The only engine score on this platform with a growing positive graded reading, which is why it carries the ranker." ;
     bsim:derivedFrom bsis:confluence_signals ;
-    bsim:caveat "`computed_at` is native TIMESTAMPTZ here but TEXT on `unified_recommendations` — cast across that join.", "`ml_breakout_probability` is a model output and must not be used as a feature elsewhere." ;
+    bsim:caveat "`computed_at` is native TIMESTAMPTZ here but TEXT on `unified_recommendations` — cast across that join.", "`ml_breakout_probability` is a model output that stopped in 2027-01: it is NULL on later rows and must not be used as a feature." ;
     skos:altLabel "confluence", "confluence score", "engine agreement" .
 
 bsim:index_pcr_latest     rdf:type bsim:Metric ;
@@ -9458,7 +9458,7 @@ bsis:fii_dii_flow     rdf:type bsi:Table ;
     bsi:primaryKey "date" ;
     bsi:freshnessColumn "fetched_at" ;
     bsi:writtenBy "fii_dii_fetcher.py", "fii_dii_history_fetcher.py", "fii_dii_backfill.py" ;
-    bsi:caveat "Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.", "One row per date. `source` is the LAST writer while the nets are merged with COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute `fii_net` by source runs from about 1,400 to 4,700, so the sources do not measure the same segment: never splice or difference across a source change.", "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.", "Ungraded: no measurement of any flow input yet." ;
+    bsi:caveat "Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.", "One row per date. `source` is the LAST writer while the nets are merged with COALESCE. `fii_net` is NSE's figure where source is NSE, NSE_PROVISIONAL or trendlyne (history, AF-20261228-04). On a row still marked tradebrains or investsights it may be NSDL's, a different series that belongs in `fii_equity`: never splice the two.", "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.", "Ungraded: no measurement of any flow input yet." ;
     bsi:hasColumn _:col_fii_dii_flow_date, _:col_fii_dii_flow_fii_net, _:col_fii_dii_flow_dii_net, _:col_fii_dii_flow_source, _:col_fii_dii_flow_fetched_at .
 
 bsit:fii_dii_flow     rdf:type owl:Class ;
@@ -9486,7 +9486,7 @@ _:col_fii_dii_flow_source     bsi:columnName "source" ;
     bsi:property bsip:source ;
     bsi:semanticType "dimension" ;
     bsi:leakageRisk "none" ;
-    bsi:note "NSE, NSE_PROVISIONAL, investsights or tradebrains: one source per date." .
+    bsi:note "NSE, NSE_PROVISIONAL, trendlyne (NSE's figures), investsights or tradebrains: one source per date." .
 
 _:col_fii_dii_flow_fetched_at     bsi:columnName "fetched_at" ;
     bsi:property bsip:fetched_at ;
@@ -12232,9 +12232,9 @@ bsis:confluence_signals     rdf:type bsi:Table ;
     bsi:primaryKey "symbol", "computed_at" ;
     bsi:freshnessColumn "computed_at" ;
     bsi:expectedLagHours "0.5"^^xsd:decimal ;
-    bsi:writtenBy "confluence_ml_engine.py" ;
+    bsi:writtenBy "confluenceEngine.ts" ;
     bsi:forbiddenColumn "trade_reasoning" ;
-    bsi:caveat "The only engine score with a growing positive graded reading on this platform — which is what makes it the ranker's load-bearing input.", "`computed_at` here is native TIMESTAMPTZ, unlike the TEXT `computed_at` on `unified_recommendations`: cast across the join.", "`ml_breakout_probability` is the populated model output; the legacy `ml_trend_probability` schema field has no writer and is not exposed.", "`screener_weights_json` records the weights AT SCORING TIME — applying today's weights to an old row is a look-ahead bug." ;
+    bsi:caveat "The only engine score with a growing positive graded reading on this platform — which is what makes it the ranker's load-bearing input.", "`computed_at` here is native TIMESTAMPTZ, unlike the TEXT `computed_at` on `unified_recommendations`: cast across the join.", "`ml_breakout_probability` is filled only on rows before 2027-01, when its model was unhooked because nothing read it; the legacy `ml_trend_probability` schema field has no writer and is not exposed.", "`screener_weights_json` records the weights AT SCORING TIME — applying today's weights to an old row is a look-ahead bug." ;
     bsi:hasColumn _:col_confluence_signals_symbol, _:col_confluence_signals_computed_at, _:col_confluence_signals_confluence_score, _:col_confluence_signals_conviction_level, _:col_confluence_signals_active_screener_count, _:col_confluence_signals_bullish_screener_count, _:col_confluence_signals_bearish_screener_count, _:col_confluence_signals_screener_ids_json, _:col_confluence_signals_screener_names_json, _:col_confluence_signals_screener_weights_json, _:col_confluence_signals_fundamental_score, _:col_confluence_signals_ml_breakout_probability, _:col_confluence_signals_entry_zone_low, _:col_confluence_signals_entry_zone_high, _:col_confluence_signals_stop_loss, _:col_confluence_signals_target_1, _:col_confluence_signals_target_2, _:col_confluence_signals_target_3, _:col_confluence_signals_risk_reward, _:col_confluence_signals_trade_reasoning, _:col_confluence_signals_sector, _:col_confluence_signals_market_cap, _:col_confluence_signals_current_price, _:col_confluence_signals_current_volume, _:col_confluence_signals_rsi, _:col_confluence_signals_atr, _:col_confluence_signals_expires_at .
 
 bsit:confluence_signals     rdf:type owl:Class ;

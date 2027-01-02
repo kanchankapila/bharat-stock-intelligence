@@ -215,8 +215,8 @@ LIMIT 1""",
           synonyms=("confluence", "confluence score", "engine agreement"),
           caveats=("`computed_at` is native TIMESTAMPTZ here but TEXT on "
                    "`unified_recommendations` — cast across that join.",
-                   "`ml_breakout_probability` is a model output and must not be used as a "
-                   "feature elsewhere.")),
+                   "`ml_breakout_probability` is a model output that stopped in 2027-01: it is "
+                   "NULL on later rows and must not be used as a feature.")),
 
         M(name="index_pcr_latest",
           label="Index put-call ratio, latest",

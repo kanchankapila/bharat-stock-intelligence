@@ -13993,10 +13993,25 @@ Owner asked why vendor data errors keep coming back, then approved one shared ch
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
 
-## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-14 to -18)
+## 2027-01-02 (Claude) - free past data loaded: FII/DII, dividends, Diwali session, price limits, June quarter (PR 357)
+
+Origin: the owner asked which data we wait for is free through website addresses, then approved loading all of it.
+
+| What | Source | Result, read back from production |
+|---|---|---|
+| NSE's FII/DII figure, buy and sell (AF-20261228-04) | Trendlyne's monthly pages | 2,637 sessions, 2015-12-30 to 2026-09-03; NSDL's figures kept in `fii_equity`; 4 to 16 September 2026 wait for 2027-01-15 |
+| Dividends since 2021 | NSE corporate actions | 27 were missing and are in; GRINFRA 2022-11-17 has no amount in NSE's text |
+| Diwali session 2026-11-08 (AF-20270101-13) | NSE daily file | 2,555 stocks; the NIFTY50 row is left out until the tests that count its dates end on 2027-06-30 |
+| Price limits since July (AF-20270101-14) | NSE band times previous close | traded outside the stored limit: 8,250 rows before, 9 now |
+| BRENT and USDINR five-day change (AF-20261008-39) | stored closes | 131 of 136 rows each |
+| June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
+
+Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.
+
+## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-23 to -27)
 
 Owner asked whether the scoring, signal and feature processes were built when less data existed, and what to upgrade. Read-only review; no return test was run.
 Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, about 28 independent periods). The large upgrade, a model on long history, was already built: it ranks better and earns nothing after costs (AF-20261230-27, one look about August 2027). More data alone is not the gap.
 Five faults logged. Three change the live list and wait until the running tests end.
-The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, waiting for the owner's yes and a restart.
+The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, live since 11:07 IST on 2 January (`bharat-server` restarted, no job active). First scheduled run without it: that evening from 17:00 IST.
 Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.
