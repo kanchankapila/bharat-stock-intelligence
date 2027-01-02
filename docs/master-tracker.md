@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
+Ledger: 670 rows, **149 open**, 521 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 12 |
 | Deploy-pending (restart / migration needed) | 20 |
-| Calendar-blocked (waiting on elapsed time) | 74 |
+| Calendar-blocked (waiting on elapsed time) | 75 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
@@ -80,7 +80,7 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-40 | 2027-01-02 | FIX | operations / frozen-site-and-flat-battery-go-unnoticed | Open, DEPLOY-PENDING: restart `engine-worker` (its `/health` now gives the battery state) and import `n8n/workflows/problem-alerts.json` again (`n8n/README.md`, Install). Then read `power` back from port 8005 and unplug… | 2027-01-09 |
 | AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | 2027-01-02 (Claude): DEPLOY-PENDING (folder update; no restart). The three sums now join each day to the last earlier flow row, and flows older than 7 days read as missing. Close when `feature_store` holds them for the… | 2027-01-09 |
 
-### Calendar-blocked (waiting on elapsed time) (74)
+### Calendar-blocked (waiting on elapsed time) (75)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -158,6 +158,7 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-30 | 2027-01-02 | FIX | scoring / screener-lists-without-or-with-a-wrong-direc… | Open, calendar-blocked until the MoneyControl sync of Monday 2027-01-04, 18:20 IST: PR 372 merged as c7696607 and live since the restart of 2027-01-02 14:05 IST. Close when `repair_mc_screener_names.py` (dry run) then f… | 2027-01-04 |
 | AF-20270102-32 | 2027-01-02 | FIX | data-correctness / sector-page-indices-one-session-late | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Next: keep the 17:15 run and add a second `--only overall` run the next morning before the open (the upsert replaces the same date; the hour at which… | 2027-01-09 |
 | AF-20270102-33 | 2027-01-02 | EVIDENCE | measurement / alpha-next-day-picks-unread-since-novemb… | Open, calendar-blocked until 2027-01-22: graded once, after the 16:00 IST price load, on sessions 2026-11-11 to 2027-01-21, beside AF-20261008-27. The owner allowed it on 2027-01-02 as an exception to the pause on new s… | 2027-01-22 |
+| AF-20270102-41 | 2027-01-02 | FIX | data-correctness / news-keywords-matched-inside-words | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Owner approved the whole-word fix for that clean-up on 2027-01-02. Next: match whole words, with a test on the BAJEL filing text shown to fail first;… | 2027-01-09 |
 
 ### Depends on another row (6)
 

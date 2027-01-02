@@ -1,0 +1,243 @@
+bars not in the exchange file for their date and symbol, dropped: 14,272
+bars 834,033  equities 2635  sessions 2025-07-25..2027-01-01
+liquid 1d moves above 25% in size: {('09-24', 'POLICYBZR'): -36.0, ('12-31', 'CUPID'): -32.2}
+
+== A0 population by source and stored type since 2026-08-13
+src                 typ                       
+SCREENER_SURFACING  SCREENER_ENTRY                    23
+                    SECTOR_SCREENER_CONFLUENCE         2
+screener            BUY                            25267
+                    SELL                           21441
+technical           Bearish                       144177
+                    Bullish                        82219
+                    Neutral                          217
+technical_scan      BUY                            17159
+directional 287,073; same source both ways for one entry (dropped): 8704
+
+== A1 unified_signals since 2026-08-13, first open after created_at, Rs1cr
+technical h=1 signed                         dates  33 eff  33.0  mean  +0.088  naive t +2.06  cal p 0.036  win 53.7% base 51.3%  n 48,387
+technical h=1 excess                         dates  33 eff  33.0  mean  +0.046  naive t +1.89  cal p 0.060 
+technical h=5 signed                         dates  29 eff   5.8  mean  +0.430  naive t +6.00  cal p 0.044  win 56.6% base 52.1%  n 42,497
+technical h=5 excess                         dates  29 eff   5.8  mean  +0.281  naive t +5.27  cal p 0.076 
+technical h=21 signed                        dates  14 eff   0.7  mean  +1.763  naive t +17.87  cal p n/a  win 60.9% base 53.5%  n 20,450
+technical h=21 excess                        dates  14 eff   0.7  mean  +1.289  naive t +14.41  cal p n/a 
+technical long h=1 signed                    dates  33 eff  33.0  mean  -0.150  naive t -1.43  cal p 0.110  win 44.6% base 41.5%  n 19,407
+technical long h=1 excess                    dates  33 eff  33.0  mean  +0.067  naive t +2.17  cal p 0.031 
+technical short h=1 signed                   dates  33 eff  33.0  mean  +0.249  naive t +2.02  cal p 0.032  win 60.0% base 58.0%  n 28,980
+technical short h=1 excess                   dates  33 eff  33.0  mean  +0.033  naive t +1.61  cal p 0.126 
+technical_scan h=1 signed                    dates  95 eff  95.0  mean  -0.136  naive t -1.52  cal p 0.120  win 44.6% base 41.9%  n 14,612
+technical_scan h=1 excess                    dates  95 eff  95.0  mean  +0.079  naive t +2.37  cal p 0.022 
+technical_scan h=5 signed                    dates  91 eff  18.2  mean  -0.309  naive t -1.35  cal p 0.542  win 44.1% base 40.6%  n 13,914
+technical_scan h=5 excess                    dates  91 eff  18.2  mean  +0.232  naive t +3.21  cal p 0.030 
+technical_scan h=21 signed                   dates  75 eff   3.6  mean  -0.752  naive t -1.76  cal p 0.713  win 42.5% base 37.3%  n 10,878
+technical_scan h=21 excess                   dates  75 eff   3.6  mean  +0.900  naive t +4.21  cal p 0.202 
+technical_scan long h=1 signed               dates  95 eff  95.0  mean  -0.136  naive t -1.52  cal p 0.120  win 44.6% base 41.9%  n 14,612
+technical_scan long h=1 excess               dates  95 eff  95.0  mean  +0.079  naive t +2.37  cal p 0.022 
+screener h=1 signed                          dates  95 eff  95.0  mean  +0.073  naive t +0.91  cal p 0.373  win 48.3% base 47.0%  n 24,325
+screener h=1 excess                          dates  95 eff  95.0  mean  +0.145  naive t +2.38  cal p 0.048 
+screener h=5 signed                          dates  91 eff  18.2  mean  +0.197  naive t +1.32  cal p 0.453  win 48.4% base 46.8%  n 22,748
+screener h=5 excess                          dates  91 eff  18.2  mean  +0.334  naive t +3.05  cal p 0.086 
+screener h=21 signed                         dates  75 eff   3.6  mean  -0.486  naive t -1.32  cal p 0.681  win 43.9% base 42.9%  n 16,299
+screener h=21 excess                         dates  75 eff   3.6  mean  +0.643  naive t +2.20  cal p 0.500 
+
+== A1 unified_signals since 2026-08-13, first open after created_at, Rs5cr
+technical h=1 signed                         dates  33 eff  33.0  mean  +0.083  naive t +2.26  cal p 0.022  win 53.2% base 50.5%  n 36,461
+technical h=1 excess                         dates  33 eff  33.0  mean  +0.062  naive t +2.32  cal p 0.029 
+technical h=5 signed                         dates  29 eff   5.8  mean  +0.422  naive t +6.27  cal p 0.042  win 55.9% base 50.9%  n 32,073
+technical h=5 excess                         dates  29 eff   5.8  mean  +0.352  naive t +5.88  cal p 0.061 
+technical h=21 signed                        dates  14 eff   0.7  mean  +1.633  naive t +17.53  cal p n/a  win 59.7% base 52.0%  n 15,562
+technical h=21 excess                        dates  14 eff   0.7  mean  +1.391  naive t +14.88  cal p n/a 
+technical long h=1 signed                    dates  33 eff  33.0  mean  -0.122  naive t -1.12  cal p 0.180  win 45.4% base 42.3%  n 16,198
+technical long h=1 excess                    dates  33 eff  33.0  mean  +0.077  naive t +2.53  cal p 0.013 
+technical short h=1 signed                   dates  33 eff  33.0  mean  +0.250  naive t +2.01  cal p 0.031  win 59.6% base 57.2%  n 20,263
+technical short h=1 excess                   dates  33 eff  33.0  mean  +0.051  naive t +2.10  cal p 0.058 
+technical_scan h=1 signed                    dates  95 eff  95.0  mean  -0.145  naive t -1.59  cal p 0.105  win 44.9% base 42.5%  n 13,067
+technical_scan h=1 excess                    dates  95 eff  95.0  mean  +0.053  naive t +1.57  cal p 0.122 
+technical_scan h=5 signed                    dates  91 eff  18.2  mean  -0.331  naive t -1.45  cal p 0.513  win 43.9% base 41.2%  n 12,409
+technical_scan h=5 excess                    dates  91 eff  18.2  mean  +0.192  naive t +2.50  cal p 0.108 
+technical_scan h=21 signed                   dates  75 eff   3.6  mean  -0.766  naive t -1.76  cal p 0.725  win 42.9% base 38.0%  n 9,649
+technical_scan h=21 excess                   dates  75 eff   3.6  mean  +0.808  naive t +3.69  cal p 0.248 
+technical_scan long h=1 signed               dates  95 eff  95.0  mean  -0.145  naive t -1.59  cal p 0.105  win 44.9% base 42.5%  n 13,067
+technical_scan long h=1 excess               dates  95 eff  95.0  mean  +0.053  naive t +1.57  cal p 0.122 
+screener h=1 signed                          dates  95 eff  95.0  mean  +0.076  naive t +1.12  cal p 0.303  win 49.1% base 47.2%  n 20,671
+screener h=1 excess                          dates  95 eff  95.0  mean  +0.142  naive t +3.12  cal p 0.019 
+screener h=5 signed                          dates  91 eff  18.2  mean  +0.110  naive t +0.70  cal p 0.655  win 48.2% base 46.9%  n 19,322
+screener h=5 excess                          dates  91 eff  18.2  mean  +0.264  naive t +2.11  cal p 0.151 
+screener h=21 signed                         dates  75 eff   3.6  mean  -0.526  naive t -1.24  cal p 0.683  win 44.5% base 43.0%  n 13,837
+screener h=21 excess                         dates  75 eff   3.6  mean  +0.618  naive t +1.85  cal p 0.514 
+
+== A2 baseline convention (created before the signal_date's own open), Rs1cr
+                rows  dates       last
+src                                   
+screener          42      1 2026-09-24
+technical_scan   275      2 2026-09-24
+baseline convention h=1                      dates 2: too few
+baseline convention h=5                      dates 2: too few
+baseline convention h=21                     dates 2: too few
+
+== B0 ranker: 94 sessions with a pre-open batch for that session; none for ['2026-08-10', '2026-08-11', '2026-09-15', '2026-09-29', '2026-11-16']
+
+== B1 movers against the pre-open call, Rs1cr, since 2026-08-10: per-date share %, then averaged [chance in brackets]
+top10 gainers 1d         dates  94 n   940 | matched  9.1[11.8]  opposite 24.5[20.0]  hold 56.3[58.1]  not_flagged 10.1[10.1] | matched lift  -2.7 (t -2.70, p 0.016) opposite lift  +4.5 (t +3.18, p 0.015) | matched 86 opposite 230
+top10 losers 1d          dates  94 n   940 | matched 20.4[20.0]  opposite 10.4[11.8]  hold 60.1[58.1]  not_flagged  9.0[10.1] | matched lift  +0.5 (t +0.32, p 0.705) opposite lift  -1.4 (t -1.44, p 0.274) | matched 192 opposite 98
+up 4%+ on 1.5x volume    dates  94 n  5143 | matched 12.9[11.8]  opposite 18.3[20.0]  hold 59.9[58.1]  not_flagged  8.9[10.1] | matched lift  +1.1 (t +1.68, p 0.099) opposite lift  -1.7 (t -2.93, p 0.001) | matched 639 opposite 944
+down 4%+ on 1.5x volume  dates  94 n  1892 | matched 18.7[20.0]  opposite 14.2[11.8]  hold 59.0[58.1]  not_flagged  8.1[10.1] | matched lift  -1.3 (t -1.00, p 0.284) opposite lift  +2.4 (t +2.17, p 0.041) | matched 367 opposite 223
+new 52w high             dates  94 n  4188 | matched 36.1[11.8]  opposite  5.4[20.0]  hold 56.7[58.1]  not_flagged  1.8[10.1] | matched lift +24.3 (t +16.31, p 0.000) opposite lift -14.5 (t -20.12, p 0.000) | matched 1410 opposite 251
+new 52w low              dates  94 n  4341 | matched 44.5[20.0]  opposite  0.6[11.8]  hold 40.7[58.1]  not_flagged 14.2[10.1] | matched lift +24.6 (t +16.57, p 0.000) opposite lift -11.2 (t -20.83, p 0.000) | matched 1843 opposite 35
+gap up 3%+               dates  94 n  1987 | matched  7.4[11.8]  opposite 23.0[20.0]  hold 60.4[58.1]  not_flagged  9.2[10.1] | matched lift  -4.4 (t -5.05, p 0.000) opposite lift  +3.0 (t +2.39, p 0.033) | matched 133 opposite 441
+gap down 3%+             dates  93 n  1160 | matched 22.0[19.9]  opposite  6.1[11.8]  hold 61.9[58.2]  not_flagged 10.0[10.2] | matched lift  +2.1 (t +1.33, p 0.339) opposite lift  -5.6 (t -5.57, p 0.000) | matched 232 opposite 64
+volume 5x, closed up     dates  94 n  2548 | matched 11.4[11.8]  opposite 22.6[20.0]  hold 56.2[58.1]  not_flagged  9.8[10.1] | matched lift  -0.4 (t -0.59, p 0.584) opposite lift  +2.6 (t +2.97, p 0.009) | matched 275 opposite 568
+volume 5x, closed down   dates  94 n   734 | matched 20.6[20.0]  opposite  7.7[11.8]  hold 61.8[58.1]  not_flagged  9.8[10.1] | matched lift  +0.7 (t +0.31, p 0.756) opposite lift  -4.1 (t -2.99, p 0.002) | matched 149 opposite 53
+top10 gainers 5d         dates  90 n   900 | matched 10.3[11.6]  opposite 20.6[19.8]  hold 56.7[58.1]  not_flagged 12.4[10.5] | matched lift  -1.3 (t -1.07, p 0.433) opposite lift  +0.8 (t +0.53, p 0.786) | matched 93 opposite 185
+top10 losers 5d          dates  90 n   900 | matched 17.4[19.8]  opposite  9.9[11.6]  hold 63.4[58.1]  not_flagged  9.2[10.5] | matched lift  -2.3 (t -1.89, p 0.248) opposite lift  -1.7 (t -1.53, p 0.436) | matched 157 opposite 89
+top10 gainers 21d        dates  74 n   740 | matched 10.5[10.6]  opposite 21.8[18.7]  hold 52.2[58.3]  not_flagged 15.5[12.4] | matched lift  -0.1 (t -0.05, p 0.992) opposite lift  +3.1 (t +2.31, p 0.468) | matched 78 opposite 161
+top10 losers 21d         dates  74 n   740 | matched 18.6[18.7]  opposite 10.3[10.6]  hold 58.4[58.3]  not_flagged 12.7[12.4] | matched lift  -0.1 (t -0.04, p 0.984) opposite lift  -0.3 (t -0.37, p 0.876) | matched 138 opposite 76
+
+== B1 movers against the pre-open call, Rs1cr, since 2026-12-28: per-date share %, then averaged [chance in brackets]
+top10 gainers 1d         dates   5 n    50 | matched  8.0[16.8]  opposite 46.0[24.5]  hold 44.0[57.9]  not_flagged  2.0[ 0.9] | matched lift  -8.8 (t -2.13, p n/a) opposite lift +21.5 (t +3.09, p n/a) | matched 4 opposite 23
+top10 losers 1d          dates   5 n    50 | matched 34.0[24.5]  opposite  6.0[16.8]  hold 54.0[57.9]  not_flagged  6.0[ 0.9] | matched lift  +9.5 (t +1.05, p n/a) opposite lift -10.8 (t -4.20, p n/a) | matched 17 opposite 3
+up 4%+ on 1.5x volume    dates   5 n   174 | matched 20.2[16.8]  opposite 25.9[24.5]  hold 51.0[57.9]  not_flagged  2.9[ 0.9] | matched lift  +3.4 (t +0.58, p n/a) opposite lift  +1.4 (t +0.26, p n/a) | matched 32 opposite 43
+down 4%+ on 1.5x volume  dates   5 n   146 | matched 24.5[24.5]  opposite 17.8[16.8]  hold 51.7[57.9]  not_flagged  6.0[ 0.9] | matched lift  +0.0 (t +0.00, p n/a) opposite lift  +1.0 (t +0.20, p n/a) | matched 42 opposite 19
+new 52w high             dates   5 n   116 | matched 68.5[16.8]  opposite  1.3[24.5]  hold 30.1[57.9]  not_flagged  0.0[ 0.9] | matched lift +51.7 (t +18.43, p n/a) opposite lift -23.2 (t -16.09, p n/a) | matched 80 opposite 1
+new 52w low              dates   5 n   415 | matched 54.1[24.5]  opposite  0.9[16.8]  hold 44.5[57.9]  not_flagged  0.5[ 0.9] | matched lift +29.7 (t +13.68, p n/a) opposite lift -15.9 (t -31.00, p n/a) | matched 224 opposite 2
+gap up 3%+               dates   5 n    42 | matched  4.0[16.8]  opposite 30.0[24.5]  hold 66.0[57.9]  not_flagged  0.0[ 0.9] | matched lift -12.8 (t -3.03, p n/a) opposite lift  +5.5 (t +0.75, p n/a) | matched 1 opposite 12
+gap down 3%+             dates   5 n    95 | matched 39.6[24.5]  opposite  4.2[16.8]  hold 56.2[57.9]  not_flagged  0.0[ 0.9] | matched lift +15.1 (t +2.76, p n/a) opposite lift -12.5 (t -7.19, p n/a) | matched 37 opposite 4
+volume 5x, closed up     dates   5 n   111 | matched 16.4[16.8]  opposite 27.5[24.5]  hold 54.3[57.9]  not_flagged  1.8[ 0.9] | matched lift  -0.4 (t -0.07, p n/a) opposite lift  +3.0 (t +0.51, p n/a) | matched 18 opposite 30
+volume 5x, closed down   dates   5 n    35 | matched 22.5[24.5]  opposite  7.2[16.8]  hold 70.3[57.9]  not_flagged  0.0[ 0.9] | matched lift  -2.0 (t -0.20, p n/a) opposite lift  -9.6 (t -2.08, p n/a) | matched 11 opposite 5
+top10 gainers 5d         dates   5 n    50 | matched 24.0[16.4]  opposite 16.0[24.7]  hold 58.0[57.8]  not_flagged  2.0[ 1.1] | matched lift  +7.6 (t +1.49, p n/a) opposite lift  -8.7 (t -2.17, p n/a) | matched 12 opposite 8
+top10 losers 5d          dates   5 n    50 | matched 20.0[24.7]  opposite 10.0[16.4]  hold 68.0[57.8]  not_flagged  2.0[ 1.1] | matched lift  -4.7 (t -0.89, p n/a) opposite lift  -6.4 (t -1.45, p n/a) | matched 10 opposite 5
+top10 gainers 21d        dates   5 n    50 | matched 34.0[17.5]  opposite 36.0[26.2]  hold 30.0[53.6]  not_flagged  0.0[ 2.7] | matched lift +16.5 (t +6.49, p n/a) opposite lift  +9.8 (t +3.87, p n/a) | matched 17 opposite 18
+top10 losers 21d         dates   5 n    50 | matched  8.0[26.2]  opposite 16.0[17.5]  hold 64.0[53.6]  not_flagged 12.0[ 2.7] | matched lift -18.2 (t -9.34, p n/a) opposite lift  -1.5 (t -0.36, p n/a) | matched 4 opposite 8
+
+== B1 movers against the pre-open call, Rs5cr, since 2026-08-10: per-date share %, then averaged [chance in brackets]
+top10 gainers 1d         dates  94 n   940 | matched 10.7[13.6]  opposite 21.4[17.7]  hold 57.6[58.4]  not_flagged 10.3[10.4] | matched lift  -2.8 (t -2.71, p 0.024) opposite lift  +3.7 (t +2.81, p 0.016) | matched 101 opposite 201
+top10 losers 1d          dates  94 n   940 | matched 19.5[17.7]  opposite 11.6[13.6]  hold 60.2[58.4]  not_flagged  8.7[10.4] | matched lift  +1.8 (t +1.22, p 0.235) opposite lift  -2.0 (t -1.76, p 0.167) | matched 183 opposite 109
+up 4%+ on 1.5x volume    dates  94 n  3671 | matched 14.5[13.6]  opposite 16.6[17.7]  hold 60.2[58.4]  not_flagged  8.6[10.4] | matched lift  +1.0 (t +1.24, p 0.203) opposite lift  -1.0 (t -1.57, p 0.094) | matched 516 opposite 618
+down 4%+ on 1.5x volume  dates  94 n  1346 | matched 14.7[17.7]  opposite 17.1[13.6]  hold 60.1[58.4]  not_flagged  8.1[10.4] | matched lift  -2.9 (t -2.27, p 0.011) opposite lift  +3.5 (t +2.33, p 0.029) | matched 210 opposite 199
+new 52w high             dates  94 n  3585 | matched 37.3[13.6]  opposite  5.5[17.7]  hold 55.5[58.4]  not_flagged  1.6[10.4] | matched lift +23.8 (t +16.14, p 0.000) opposite lift -12.1 (t -16.58, p 0.000) | matched 1259 opposite 217
+new 52w low              dates  94 n  3062 | matched 42.9[17.7]  opposite  0.7[13.6]  hold 41.7[58.4]  not_flagged 14.7[10.4] | matched lift +25.3 (t +16.47, p 0.000) opposite lift -12.9 (t -21.50, p 0.000) | matched 1190 opposite 30
+gap up 3%+               dates  94 n  1172 | matched  7.6[13.6]  opposite 21.5[17.7]  hold 61.2[58.4]  not_flagged  9.7[10.4] | matched lift  -5.9 (t -5.24, p 0.000) opposite lift  +3.8 (t +2.04, p 0.076) | matched 91 opposite 232
+gap down 3%+             dates  93 n   827 | matched 22.0[17.6]  opposite  6.0[13.5]  hold 62.0[58.4]  not_flagged 10.0[10.4] | matched lift  +4.4 (t +2.53, p 0.067) opposite lift  -7.5 (t -6.60, p 0.000) | matched 169 opposite 47
+volume 5x, closed up     dates  94 n  1680 | matched 12.8[13.6]  opposite 21.0[17.7]  hold 56.5[58.4]  not_flagged  9.6[10.4] | matched lift  -0.8 (t -0.84, p 0.449) opposite lift  +3.4 (t +3.54, p 0.006) | matched 203 opposite 356
+volume 5x, closed down   dates  90 n   493 | matched 16.4[17.6]  opposite  9.8[13.4]  hold 64.3[58.5]  not_flagged  9.6[10.5] | matched lift  -1.2 (t -0.54, p 0.613) opposite lift  -3.7 (t -2.09, p 0.034) | matched 89 opposite 45
+top10 gainers 5d         dates  90 n   900 | matched 10.8[13.3]  opposite 18.2[17.4]  hold 59.1[58.5]  not_flagged 11.9[10.8] | matched lift  -2.5 (t -2.36, p 0.157) opposite lift  +0.8 (t +0.56, p 0.760) | matched 97 opposite 164
+top10 losers 5d          dates  90 n   900 | matched 16.3[17.4]  opposite 11.8[13.3]  hold 62.4[58.5]  not_flagged  9.4[10.8] | matched lift  -1.1 (t -1.05, p 0.562) opposite lift  -1.5 (t -1.28, p 0.510) | matched 147 opposite 106
+top10 gainers 21d        dates  74 n   740 | matched 10.0[12.0]  opposite 19.2[16.4]  hold 55.9[58.8]  not_flagged 14.9[12.8] | matched lift  -2.0 (t -1.93, p 0.542) opposite lift  +2.8 (t +2.00, p 0.576) | matched 74 opposite 142
+top10 losers 21d         dates  74 n   740 | matched 15.0[16.4]  opposite 10.1[12.0]  hold 60.7[58.8]  not_flagged 14.2[12.8] | matched lift  -1.4 (t -1.17, p 0.403) opposite lift  -1.9 (t -2.17, p 0.305) | matched 111 opposite 75
+
+== B1 movers against the pre-open call, Rs5cr, since 2026-12-28: per-date share %, then averaged [chance in brackets]
+top10 gainers 1d         dates   5 n    50 | matched 10.0[19.6]  opposite 36.0[22.5]  hold 50.0[57.2]  not_flagged  4.0[ 0.7] | matched lift  -9.6 (t -1.65, p n/a) opposite lift +13.5 (t +1.56, p n/a) | matched 5 opposite 18
+top10 losers 1d          dates   5 n    50 | matched 30.0[22.5]  opposite  8.0[19.6]  hold 56.0[57.2]  not_flagged  6.0[ 0.7] | matched lift  +7.5 (t +1.07, p n/a) opposite lift -11.6 (t -5.12, p n/a) | matched 15 opposite 4
+up 4%+ on 1.5x volume    dates   5 n   117 | matched 22.0[19.6]  opposite 24.4[22.5]  hold 50.8[57.2]  not_flagged  2.8[ 0.7] | matched lift  +2.4 (t +0.36, p n/a) opposite lift  +1.9 (t +0.32, p n/a) | matched 25 opposite 27
+down 4%+ on 1.5x volume  dates   5 n   110 | matched 20.5[22.5]  opposite 23.0[19.6]  hold 49.2[57.2]  not_flagged  7.2[ 0.7] | matched lift  -2.0 (t -0.21, p n/a) opposite lift  +3.4 (t +0.49, p n/a) | matched 27 opposite 18
+new 52w high             dates   5 n   108 | matched 70.7[19.6]  opposite  1.5[22.5]  hold 27.7[57.2]  not_flagged  0.0[ 0.7] | matched lift +51.1 (t +16.21, p n/a) opposite lift -20.9 (t -14.47, p n/a) | matched 77 opposite 1
+new 52w low              dates   5 n   275 | matched 51.7[22.5]  opposite  1.3[19.6]  hold 47.0[57.2]  not_flagged  0.0[ 0.7] | matched lift +29.2 (t +7.57, p n/a) opposite lift -18.3 (t -19.80, p n/a) | matched 140 opposite 2
+gap up 3%+               dates   5 n    18 | matched  6.7[19.6]  opposite 37.9[22.5]  hold 55.5[57.2]  not_flagged  0.0[ 0.7] | matched lift -13.0 (t -1.88, p n/a) opposite lift +15.4 (t +0.88, p n/a) | matched 1 opposite 5
+gap down 3%+             dates   5 n    70 | matched 38.6[22.5]  opposite  3.6[19.6]  hold 57.8[57.2]  not_flagged  0.0[ 0.7] | matched lift +16.2 (t +2.33, p n/a) opposite lift -16.0 (t -6.09, p n/a) | matched 27 opposite 2
+volume 5x, closed up     dates   5 n    65 | matched 15.0[19.6]  opposite 28.7[22.5]  hold 54.6[57.2]  not_flagged  1.7[ 0.7] | matched lift  -4.6 (t -0.86, p n/a) opposite lift  +6.3 (t +1.32, p n/a) | matched 10 opposite 18
+volume 5x, closed down   dates   5 n    25 | matched 15.7[22.5]  opposite 11.0[19.6]  hold 73.3[57.2]  not_flagged  0.0[ 0.7] | matched lift  -6.7 (t -0.99, p n/a) opposite lift  -8.7 (t -1.22, p n/a) | matched 6 opposite 5
+top10 gainers 5d         dates   5 n    50 | matched 24.0[19.3]  opposite 14.0[22.9]  hold 62.0[56.9]  not_flagged  0.0[ 1.0] | matched lift  +4.7 (t +0.91, p n/a) opposite lift  -8.9 (t -2.27, p n/a) | matched 12 opposite 7
+top10 losers 5d          dates   5 n    50 | matched 18.0[22.9]  opposite 10.0[19.3]  hold 70.0[56.9]  not_flagged  2.0[ 1.0] | matched lift  -4.9 (t -1.00, p n/a) opposite lift  -9.3 (t -2.08, p n/a) | matched 9 opposite 5
+top10 gainers 21d        dates   5 n    50 | matched 16.0[19.7]  opposite 38.0[22.7]  hold 46.0[54.7]  not_flagged  0.0[ 2.8] | matched lift  -3.7 (t -1.62, p n/a) opposite lift +15.3 (t +2.88, p n/a) | matched 8 opposite 19
+top10 losers 21d         dates   5 n    50 | matched  8.0[22.7]  opposite 12.0[19.7]  hold 66.0[54.7]  not_flagged 14.0[ 2.8] | matched lift -14.7 (t -7.15, p n/a) opposite lift  -7.7 (t -3.95, p n/a) | matched 4 opposite 6
+
+== B2 every published call, open to close of the entry session (gross)
+Rs1cr since 2026-08-10: Buy rose 46.1% (all names 42.4%), Sell fell 59.1% (all names 56.9%), calls/day 183 Buy 309 Sell
+  buy                                        dates  94 eff  94.0  mean  -0.063  naive t -0.75  cal p 0.465 
+  buy_x                                      dates  94 eff  94.0  mean  +0.114  naive t +3.21  cal p 0.001 
+  buy_gap_x                                  dates  94 eff  94.0  mean  -0.014  naive t -1.13  cal p 0.251 
+  sell                                       dates  94 eff  94.0  mean  -0.242  naive t -2.57  cal p 0.014 
+  sell_x                                     dates  94 eff  94.0  mean  -0.065  naive t -3.31  cal p 0.006 
+Rs1cr since 2026-12-28: Buy rose 52.6% (all names 46.1%), Sell fell 56.5% (all names 52.9%), calls/day 249 Buy 363 Sell
+  buy                                        dates   5 eff   5.0  mean  +0.050  naive t +0.15  cal p n/a 
+  buy_x                                      dates   5 eff   5.0  mean  +0.251  naive t +1.09  cal p n/a 
+  buy_gap_x                                  dates   5 eff   5.0  mean  +0.012  naive t +0.40  cal p n/a 
+  sell                                       dates   5 eff   5.0  mean  -0.319  naive t -0.48  cal p n/a 
+  sell_x                                     dates   5 eff   5.0  mean  -0.118  naive t -1.03  cal p n/a 
+Rs5cr since 2026-08-10: Buy rose 46.4% (all names 43.0%), Sell fell 58.5% (all names 56.4%), calls/day 159 Buy 206 Sell
+  buy                                        dates  94 eff  94.0  mean  -0.067  naive t -0.80  cal p 0.434 
+  buy_x                                      dates  94 eff  94.0  mean  +0.092  naive t +2.53  cal p 0.008 
+  buy_gap_x                                  dates  94 eff  94.0  mean  +0.000  naive t +0.02  cal p 0.984 
+  sell                                       dates  94 eff  94.0  mean  -0.199  naive t -2.10  cal p 0.043 
+  sell_x                                     dates  94 eff  94.0  mean  -0.040  naive t -1.93  cal p 0.089 
+Rs5cr since 2026-12-28: Buy rose 53.5% (all names 47.4%), Sell fell 55.8% (all names 51.6%), calls/day 217 Buy 248 Sell
+  buy                                        dates   5 eff   5.0  mean  +0.043  naive t +0.13  cal p n/a 
+  buy_x                                      dates   5 eff   5.0  mean  +0.229  naive t +1.00  cal p n/a 
+  buy_gap_x                                  dates   5 eff   5.0  mean  +0.043  naive t +1.36  cal p n/a 
+  sell                                       dates   5 eff   5.0  mean  -0.321  naive t -0.49  cal p n/a 
+  sell_x                                     dates   5 eff   5.0  mean  -0.135  naive t -1.16  cal p n/a 
+
+== B3 Sell labels: bearish blend (native) against risk penalty (made from Hold or Buy)
+Rs1cr since 2026-08-10: 37 dates, first 2026-11-06
+  native   161/day  fell 61.0% (all 57.3%)  in top-10 gainers 55 (chance 39.0, t +2.51)  in top-10 losers 22 (chance 39.0, t -3.43)
+    native open-to-close excess              dates  37 eff  37.0  mean  -0.090  naive t -1.62  cal p 0.210 
+    native 5-session excess                  dates  33 eff   6.6  mean  -0.670  naive t -5.89  cal p 0.016 
+  penalty  221/day  fell 58.8% (all 57.3%)  in top-10 gainers 69 (chance 53.4, t +2.11)  in top-10 losers 84 (chance 53.4, t +3.38)
+    penalty open-to-close excess             dates  37 eff  37.0  mean  -0.069  naive t -2.22  cal p 0.055 
+    penalty 5-session excess                 dates  33 eff   6.6  mean  -0.374  naive t -4.48  cal p 0.104 
+Rs1cr since 2026-12-28: 5 dates, first 2026-12-28
+  native   177/day  fell 57.8% (all 52.9%)  in top-10 gainers 10 (chance 6.0, t +1.14)  in top-10 losers 1 (chance 6.0, t -5.09)
+    native open-to-close excess              dates   5 eff   5.0  mean  -0.098  naive t -0.66  cal p n/a 
+    native 5-session excess                  dates   1 eff   0.2  mean  -0.525  naive t  +nan  cal p n/a 
+  penalty  186/day  fell 55.4% (all 52.9%)  in top-10 gainers 13 (chance 6.3, t +1.48)  in top-10 losers 16 (chance 6.3, t +2.26)
+    penalty open-to-close excess             dates   5 eff   5.0  mean  -0.140  naive t -1.58  cal p n/a 
+    penalty 5-session excess                 dates   1 eff   0.2  mean  -0.813  naive t  +nan  cal p n/a 
+Rs5cr since 2026-08-10: 37 dates, first 2026-11-06
+  native   100/day  fell 60.0% (all 56.5%)  in top-10 gainers 39 (chance 32.1, t +1.23)  in top-10 losers 12 (chance 32.1, t -5.36)
+    native open-to-close excess              dates  37 eff  37.0  mean  -0.085  naive t -1.46  cal p 0.250 
+    native 5-session excess                  dates  33 eff   6.6  mean  -0.773  naive t -5.74  cal p 0.015 
+  penalty  155/day  fell 57.9% (all 56.5%)  in top-10 gainers 72 (chance 50.0, t +2.73)  in top-10 losers 81 (chance 50.0, t +3.24)
+    penalty open-to-close excess             dates  37 eff  37.0  mean  -0.038  naive t -1.00  cal p 0.441 
+    penalty 5-session excess                 dates  33 eff   6.6  mean  -0.249  naive t -2.25  cal p 0.415 
+Rs5cr since 2026-12-28: 5 dates, first 2026-12-28
+  native   111/day  fell 56.4% (all 51.6%)  in top-10 gainers 6 (chance 5.0, t +0.51)  in top-10 losers 0 (chance 5.0, t -126.37)
+    native open-to-close excess              dates   5 eff   5.0  mean  -0.068  naive t -0.50  cal p n/a 
+    native 5-session excess                  dates   1 eff   0.2  mean  -0.736  naive t  +nan  cal p n/a 
+  penalty  137/day  fell 55.3% (all 51.6%)  in top-10 gainers 12 (chance 6.2, t +1.57)  in top-10 losers 15 (chance 6.2, t +2.48)
+    penalty open-to-close excess             dates   5 eff   5.0  mean  -0.190  naive t -1.64  cal p n/a 
+    penalty 5-session excess                 dates   1 eff   0.2  mean  -0.795  naive t  +nan  cal p n/a 
+
+== C recall of top-10 daily gainers by bullish signal rows (Rs1cr); expected = sum of 10 x flagged/universe
+technical       since 2026-08-13: 424 of 930, expected 380.4, dates 93, per-date t +2.71  | same rows among top-10 LOSERS: 516, t +8.71
+technical       since 2026-12-28: 17 of 50, expected 19.2, dates 5, per-date t -0.45  | same rows among top-10 LOSERS: 36, t +4.60
+technical_scan  since 2026-08-13: 82 of 950, expected 94.5, dates 95, per-date t -1.37  | same rows among top-10 LOSERS: 117, t +2.30
+technical_scan  since 2026-12-28: 2 of 50, expected 5.8, dates 5, per-date t -3.11  | same rows among top-10 LOSERS: 4, t -0.92
+screener        since 2026-08-13: 85 of 950, expected 89.5, dates 95, per-date t -0.45  | same rows among top-10 LOSERS: 117, t +2.56
+screener        since 2026-12-28: 8 of 50, expected 6.9, dates 5, per-date t +0.43  | same rows among top-10 LOSERS: 6, t -0.29
+
+== D last week's top-10 movers that were called the opposite way, or not ranked at all
+      date     symbol  move   o2c         cls      bucket
+2026-12-28 APOLLOPIPE  18.1  18.1        Sell    opposite
+2026-12-28        RIR  15.0  13.8 Strong Sell    opposite
+2026-12-28 SHALPAINTS  10.0   5.0 Strong Sell    opposite
+2026-12-28   GALAPREC   7.5   6.8        Sell    opposite
+2026-12-28 SUDEEPPHRM   7.4   8.4        Sell    opposite
+2026-12-28   SYSTMTXC   6.9   6.9 Strong Sell    opposite
+2026-12-28   IMAGICAA   6.0   6.0 Strong Sell    opposite
+2026-12-28 AONESTEELS -12.6 -12.1         NaN not_flagged
+2026-12-28 SHREEJISPG -10.0 -10.5  Strong Buy    opposite
+2026-12-29 SHALPAINTS  10.0  -0.0        Sell    opposite
+2026-12-29 ASIANHOTNR   9.2   8.3 Strong Sell    opposite
+2026-12-29 ARIHANTCAP   6.6   6.9        Sell    opposite
+2026-12-30 NDLVENTURE  13.5   5.2 Strong Sell    opposite
+2026-12-30  AXISCADES   9.4   9.4 Strong Sell    opposite
+2026-12-30    GENESYS   6.9   6.0        Sell    opposite
+2026-12-30   SUMICHEM   6.2   6.2        Sell    opposite
+2026-12-30 AONESTEELS -20.0 -19.6         NaN not_flagged
+2026-12-30        SBC -16.8 -16.8  Strong Buy    opposite
+2026-12-31 BHARATWIRE  16.1  15.0        Sell    opposite
+2026-12-31        DBL  15.5  15.8 Strong Sell    opposite
+2026-12-31    WANBURY  11.0  10.8 Strong Sell    opposite
+2026-12-31   BHAGCHEM  10.9  10.7 Strong Sell    opposite
+2027-01-01 KALAMANDIR  15.3  14.8 Strong Sell    opposite
+2027-01-01  ADROITIND  12.9  11.7         NaN not_flagged
+2027-01-01      ASTEC  12.6  15.1 Strong Sell    opposite
+2027-01-01      BAJEL  11.2   5.4        Sell    opposite
+2027-01-01  JINDWORLD  10.0   8.3        Sell    opposite
+2027-01-01  KARAMTARA   9.9  10.3        Sell    opposite
+2027-01-01 AONESTEELS -20.0 -18.4         NaN not_flagged
+2027-01-01  DELHIVERY  -7.3  -6.6  Strong Buy    opposite
+
+not-ranked mover rows by month: {'2026-08': 270, '2026-09': 719, '2026-10': 359, '2026-11': 135, '2026-12': 53, '2027-01': 2}
+most frequent: {'ONIXSOLAR': 22, 'EUREKAFORB': 18, 'WAAREEINDO': 18, 'ESDS': 18, 'PGHH': 17, 'GUJENERGY': 15, 'ASTRAZEN': 15, 'UDAYJEW': 15, 'SWARAJ': 14, 'SUNTV': 14, 'BAYERCROP': 14, 'DABUR': 13, 'XTRANET': 13, 'JSIPL': 13, 'VOLTAS': 12, 'SPECTRUM': 12, 'BHARATRAS': 12, 'MOMSBELIEF': 12, 'INDIAMART': 11, 'HAPPSTMNDS': 11, 'ICICIGI': 11, 'KOPRAN': 11, 'FREDUN': 11, 'PFIZER': 11, 'MOLBIO': 11}
+liquid names absent from the batch, by session: {'08-12': 151, '08-13': 156, '08-14': 158, '08-17': 170, '08-18': 171, '08-19': 233, '08-20': 252, '08-21': 260, '08-24': 272, '08-25': 273, '08-26': 308, '08-27': 305, '08-28': 290, '08-31': 285, '09-01': 298, '09-02': 317, '09-03': 338, '09-04': 338, '09-07': 335, '09-08': 347, '09-09': 348, '09-10': 350, '09-11': 360, '09-16': 385, '09-17': 403, '09-18': 404, '09-21': 367, '09-22': 369, '09-23': 369, '09-24': 364, '09-25': 378, '09-28': 385, '09-30': 459, '10-01': 676, '10-05': 736, '10-06': 74, '10-07': 76, '10-08': 79, '10-09': 86, '10-12': 87, '10-13': 88, '10-14': 89, '10-15': 93, '10-16': 93, '10-19': 68, '10-21': 68, '10-22': 69, '10-23': 75, '10-26': 78, '10-27': 78, '10-28': 80, '10-29': 79, '10-30': 80, '11-02': 79, '11-03': 75, '11-04': 77, '11-05': 78, '11-06': 76, '11-09': 76, '11-11': 72, '11-12': 72, '11-13': 72, '11-17': 69, '11-18': 70, '11-19': 68, '11-20': 69, '11-23': 47, '11-25': 44, '11-26': 45, '11-27': 45, '11-30': 45, '12-01': 39, '12-02': 39, '12-03': 40, '12-04': 39, '12-07': 32, '12-08': 33, '12-09': 33, '12-10': 32, '12-11': 32, '12-14': 32, '12-15': 27, '12-16': 27, '12-17': 28, '12-18': 28, '12-21': 17, '12-22': 16, '12-23': 16, '12-24': 16, '12-28': 14, '12-29': 12, '12-30': 13, '12-31': 13, '01-01': 13}
