@@ -2,7 +2,7 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 351 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1021 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 1022 `.py` files including tests).
 
 **Goal (owner, 2026-12-30):** work as a market analyst and a quant analyst. Understand all the data we collect, then use it, alone and in combination,
 to recommend NSE/BSE stocks for three horizons: **intraday, short term (days to weeks) and long term (months)**, as accurately as the evidence allows.
