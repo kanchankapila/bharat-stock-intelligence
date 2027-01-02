@@ -1250,3 +1250,7 @@ Method: after a fill, count the fault again with a measure the fill script did n
 ## 2027-01-02 (Claude) - screener directions (AF-20270102-30)
 
 Method: read what the vendor says a list means (MoneyControl `scanner-detail` returns a description and often the formula) before labelling it from its name. Traps: provider list numbers overlap, so check a stored name against the provider's own table before correcting or locking a label; `apply_screener_bias_overrides.py --rollback` undoes every lock, not only the latest; to see what a label does, run the confluence score with both label sets without storing, then follow the label to every reader. "The ranker drops the list part" was true and still misleading: labels also reach it through entry plans, `quant_scores.rank_composite` and the ML model's screener features.
+
+## 2027-01-02 (Claude) - clean-up of left list members (AF-20261231-14)
+
+Method: a repair script and the live rule must agree on every case, so run the script against the cases the rule keeps on purpose (here an empty download). Back up before the restart when the new code deletes the same rows itself. After a deletion, sort every remaining row by the reason it is still there; that explained "Bold Bears" holding 134 rows for 42 members (92 have no NSE symbol). To update a live folder that already holds the merged files uncommitted, `git add` the byte-identical ones by path, then `git merge --ff-only`: nothing is deleted.

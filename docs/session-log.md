@@ -14035,3 +14035,11 @@ Owner asked why many lists on a stock's page are grey, then said to correct the 
 42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
 Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking leaves that part of the score out, but labels still reach it in small ways: entry plans (one Hold would become a Buy, 31 of 205 Buys get other stop and target levels, none in the list of ten), `rank_composite`, and 3.7% of the ML model's importance.
 Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).
+
+## 2027-01-02 (Claude) - Saturday clean-up: stocks that left a vendor list are gone (AF-20261231-14)
+
+Owner approved the merge, one restart, the deletion and the change of live scores.
+PR 372 (list directions) and PR 340 (this fault) merged; `bharat-server` restarted once for both at 14:05 IST, no job active. 13,542 stored rows deleted after a backup; a second run finds none, and no current member lost its row.
+What changes at the next scoring runs, measured before: bullish list counts 33,362 to 30,710 and bearish 27,991 to 24,610 on 947 stocks; 7 of 205 Buy plans, none in the list of ten; 395 of 3,804 confluence scores; 572 long-term labels. Scores from before and after this date are not comparable. It corrects inputs and is no evidence of better picks.
+Found before the deletion: the repair script would also have removed 1,096 rows of lists whose last download was empty, which the live rule keeps. Corrected, with a test that fails on the first version.
+Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rule: -14 and AF-20270102-30. Waiting for the owner: MoneyControl list 417 as a red flag (AF-20270102-31).
