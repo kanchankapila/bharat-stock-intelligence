@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
+Ledger: 667 rows, **148 open**, 519 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 15 |
 | Deploy-pending (restart / migration needed) | 14 |
-| Calendar-blocked (waiting on elapsed time) | 75 |
+| Calendar-blocked (waiting on elapsed time) | 76 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 30 |
 | Fix lane (actionable now) | 1 |
@@ -77,7 +77,7 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (75)
+### Calendar-blocked (waiting on elapsed time) (76)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -156,6 +156,7 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Next: join each day to the last flow row before it, with a test shown failing first on a day without its own row. | 2027-01-09 |
 | AF-20270102-27 | 2027-01-02 | EVIDENCE | recommendations / screener-count-sets-target-and-holdi… | Open, calendar-blocked: it changes the live list, and the forward test (AF-20261202-02) and the Shortlist test (AF-20261231-03) are running. Recheck: 2027-03-01. Next: count the plans that change when the screener part… | 2027-03-01 |
 | AF-20270102-30 | 2027-01-02 | FIX | scoring / screener-lists-without-or-with-a-wrong-direc… | Open, calendar-blocked until the MoneyControl sync of Monday 2027-01-04, 18:20 IST: PR 372 merged as c7696607 and live since the restart of 2027-01-02 14:05 IST. Close when `repair_mc_screener_names.py` (dry run) then f… | 2027-01-04 |
+| AF-20270102-32 | 2027-01-02 | FIX | data-correctness / sector-page-indices-one-session-late | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Next: keep the 17:15 run and add a second `--only overall` run the next morning before the open (the upsert replaces the same date; the hour at which… | 2027-01-09 |
 
 ### Depends on another row (6)
 
