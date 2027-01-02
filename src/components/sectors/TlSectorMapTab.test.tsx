@@ -40,6 +40,25 @@ describe('TlSectorMapTab', () => {
     expect(html).toContain('Nifty 50');
     expect(html).toContain('Narrow');
   });
+  it('names the stocks behind the day move, an unpriced heavyweight, and a total that does not add up', () => {
+    const top = [{ label: 'RELIANCE', name: 'Reliance Industries Ltd.', weightPct: 62, chg: -0.6, points: -0.35 }];
+    const show = (movers: unknown) => {
+      const p = payload();
+      state.data = { ...p, sectors: p.sectors.map((s) => (s.tlId === 5 ? { ...s, movers } : s)) };
+      return renderToStaticMarkup(<TlSectorMapTab />);
+    };
+    const ok = show({ top, unpriced: [], reconciles: true });
+    expect(ok).toContain('On the day +0.40%');
+    expect(ok).toContain('RELIANCE');
+    expect(ok).toContain('-0.35');
+    const gap = show({ top, unpriced: [{ name: 'Jio Platforms Ltd.', weightPct: 44.6 }], reconciles: false });
+    expect(gap).toContain('RELIANCE');
+    expect(gap).toContain('Jio Platforms Ltd. (45% of the sector) has no usable price here');
+    const off = show({ top, unpriced: [], reconciles: false });
+    expect(off).not.toContain('RELIANCE');
+    expect(off).toContain('do not add up to this move');
+    expect(show(null)).not.toContain('On the day +0.40%');
+  });
   it('keeps loading, failed and empty states distinct', () => {
     state.data = undefined; state.isLoading = true;
     expect(renderToStaticMarkup(<TlSectorMapTab />)).toContain('Loading the Trendlyne sector map');

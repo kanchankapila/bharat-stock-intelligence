@@ -4,6 +4,7 @@ import { trpc } from '../../lib/trpc';
 import { QueryError } from '../IntelligenceQueryError';
 import { AsOfLine } from '../AsOfLine';
 import { cn } from '../../lib/utils';
+import type { SectorMovers } from '../../server/tlSectorInsights';
 
 type PeriodKey = '1d' | '1w' | '1m' | '3m' | '6m' | '1y';
 type Quadrant = 'Leading' | 'Weakening' | 'Improving' | 'Lagging';
@@ -21,6 +22,7 @@ type Row = {
   rankChange1w: number | null;
   rotation: { x: number; y: number; quadrant: Quadrant } | null;
   flags: string[];
+  movers?: SectorMovers | null;
 };
 type MapData = {
   empty: false; snapshotDate: string; previousSnapshotDate: string | null; dataAsOf: string | null; capturedAt: string;
@@ -63,6 +65,21 @@ const stamp = (s: string | null | undefined) => {
   const t = s ? Date.parse(s.replace(' ', 'T').replace(/\+00$/, 'Z')) : NaN;
   return Number.isFinite(t) ? t : null;
 };
+
+function MoversLine({ m, day }: { m: SectorMovers; day: number | null }) {
+  const named = m.reconciles || m.unpriced.length > 0;
+  return (
+    <p className="mt-0.5 text-[12px] text-slate-400">
+      On the day {pct(day)}
+      {!named ? ': the stock moves we hold do not add up to this move, so none are named' : m.top.map((t, i) => (
+        <span key={t.label} title={`${t.name}: ${t.weightPct}% of the sector, ${pct(t.chg)} on the day`}>
+          {i === 0 ? ': ' : ', '}{t.label} <span className={cn('font-mono', tone(t.points))}>{t.points > 0 ? '+' : ''}{t.points.toFixed(2)}</span>
+        </span>
+      ))}
+      {m.unpriced.map((u) => <span key={u.name} className="text-amber-300"> · {u.name} ({Math.round(u.weightPct)}% of the sector) has no usable price here</span>)}
+    </p>
+  );
+}
 
 function BreadthBar({ ratio, b }: { ratio: number | null; b: { adv: number; dec: number } | null }) {
   if (ratio == null || !b) return <span className="text-slate-600">—</span>;
@@ -215,6 +232,7 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
                       {r.name}
                     </button>
                     <span className="ml-2 text-[12px] text-slate-500">{r.companiesCount ?? '?'} stocks{r.parentSector ? ` · ${r.parentSector}` : ''}</span>
+                    {r.movers && <MoversLine m={r.movers} day={r.chg['1d']} />}
                   </td>
                   <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.chg[period]))} style={heat(r.chg[period], periodMeta.heat)}>{pct(r.chg[period])}</td>
                   <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.rel[period]))}>{pct(r.rel[period])}</td>
@@ -235,6 +253,12 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
           </tbody>
         </table>
       </div>
+
+      {level === 'sector' && (
+        <p className="bsi-intel-note">
+          "On the day" names the stocks that added most to or took most from the sector's 1-day move, in percentage points. Approximate: weights are total market value, not free float. Appears once NSE's daily price file is in, about 8:15 pm. It explains a move that has happened and does not predict the next one.
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
