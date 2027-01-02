@@ -9186,11 +9186,11 @@
         "@id": "bsi:catalog"
       },
       "bsis:freshnessColumn": "computed_at",
-      "bsis:writtenBy": "confluence_ml_engine.py",
+      "bsis:writtenBy": "confluenceEngine.ts",
       "bsis:caveat": [
         "The only engine score with a growing positive graded reading on this platform — which is what makes it the ranker's load-bearing input.",
         "`computed_at` here is native TIMESTAMPTZ, unlike the TEXT `computed_at` on `unified_recommendations`: cast across the join.",
-        "`ml_breakout_probability` is the populated model output; the legacy `ml_trend_probability` schema field has no writer and is not exposed.",
+        "`ml_breakout_probability` is filled only on rows before 2027-01, when its model was unhooked because nothing read it; the legacy `ml_trend_probability` schema field has no writer and is not exposed.",
         "`screener_weights_json` records the weights AT SCORING TIME — applying today's weights to an old row is a look-ahead bug."
       ],
       "schema:variableMeasured": [

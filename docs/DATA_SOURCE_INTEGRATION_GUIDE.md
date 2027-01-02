@@ -573,8 +573,8 @@ not integrated.
 
 ### 4.3 StockEdge
 
-**Status:** One market-wide endpoint is enabled. Per-stock endpoints are deliberately excluded
-until a real StockEdge-ID resolver exists.
+**Status:** Switched off on 2027-01-02: StockEdge's terms forbid automated access. Use
+`nse_universe_history.deliv_qty`, which has the same delivery figure for every stock.
 
 - Endpoint: `api.stockedge.com/Api/WidgetsApi/GetHighDeliveryQuantityStocks?lang=en`.
 - Data: high-delivery stocks.
@@ -761,7 +761,7 @@ Enabled definitions currently cover:
 Indiatimes: shareholding, MF holdings, company data, price/chart JSON
 Trading80: header/quality/valuation fields, technical cards, call alerts
 MarketsMojo: quality, things-to-know, contribution, header, market action, picks, results
-StockEdge: market-wide high-delivery list
+StockEdge: switched off 2027-01-02 (terms forbid automated access)
 InvestSights: score, PE band, DCF, growth, pros/cons, investors, concalls, sector RRG/correlation
 TapeTide: score, analyst ratings, forecasts
 TickerTape: income financials, estimate history, deals, MMI
@@ -1114,7 +1114,7 @@ parser_version      text
 | Finology/selected NDTV paths | 403 observed | Optional, live-test before use |
 | TickerTape numeric scorecard | Premium-gated | Keep categorical values; do not fabricate numbers |
 | TapeTide AI-chat endpoints | Authentication required | Excluded; public score/forecast APIs only |
-| StockEdge per-stock APIs | Missing verified ID resolver | Excluded; market-wide high-delivery only |
+| StockEdge APIs | Terms forbid automated access | All off since 2027-01-02; delivery comes from NSE |
 
 ## 14. Implementation File Inventory
 

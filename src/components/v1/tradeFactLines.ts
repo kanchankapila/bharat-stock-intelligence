@@ -28,6 +28,15 @@ export function riseCaution(r: any): string | null {
   return `Rose ${over.toFixed(1)} points more than the average stock on ${r.date}, no recent results: such stocks tended to lag over the next 3 sessions`;
 }
 
+/** Information only: bought after such a day, shares did no better than similar ones (docs/audits/2027-01-02-delivery-jump.md). */
+export function deliveryNote(d: any): string | null {
+  const times = fin(d?.times), move = fin(d?.movePct);
+  if (times == null || times < 3) return null;
+  const day = new Date(`${d.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const price = move == null ? '' : Math.abs(move) < 0.05 ? ', price unchanged' : `, price ${move > 0 ? 'up' : 'down'} ${Math.abs(move).toFixed(1)}%`;
+  return `Delivery on ${day} was ${times < 5 ? Number(times.toFixed(1)) : Math.round(times)} times its usual level${price}. Check the news.`;
+}
+
 function entryMid(p: any): number | null {
   const lo = fin(p.entry_zone_low), hi = fin(p.entry_zone_high);
   return lo != null && hi != null ? (lo + hi) / 2 : lo ?? hi;

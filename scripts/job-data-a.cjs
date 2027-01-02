@@ -21,7 +21,7 @@ b.push(j('agent-optimizer','Agent: Optimizer','02:10 IST','Tue-Sat','Agent','ML 
 b.push(j('stock-scoring','Stock Scoring','18:30 IST','Mon-Fri','Scoring','Composite score recalc','Internal','recalculateScores()'));
 b.push(j('quant-scoring','Quant Scoring','20:50 IST','Mon-Fri','Scoring','Quantitative scoring','Internal','quantScoringService'));
 b.push(j('confluence-compute','Confluence Compute','22:30-07:59 IST (30min)','Daily','Confluence','Signal computation','Python','confluence_compute.py'));
-b.push(j('confluence-outcomes','Confluence Outcomes','21:10 IST','Mon-Fri','Confluence','Outcome tracking + ML','Python','confluence_outcome_tracker.py'));
+b.push(j('confluence-outcomes','Confluence Outcomes','21:10 IST','Mon-Fri','Confluence','Outcome tracking','Python','confluence_outcome_tracker.py'));
 b.push(j('unified-ranker','Unified Ranker','22:30 IST','Mon-Fri','Ranking','Multi-factor ranking','Python','unified_ranker.py'));
 b.push(j('recommendations-digest','Recommendations','22:40 IST','Mon-Fri','Digest','Telegram recommendations','Internal','stock_recommendations'));
 b.push(j('job-digest','Job Digest (Night)','22:50 IST','Daily','Digest','Telegram job health','Internal','job_heartbeat'));

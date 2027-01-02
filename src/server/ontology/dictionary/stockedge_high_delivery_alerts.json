@@ -1,14 +1,15 @@
 {
  "table": "stockedge_high_delivery_alerts",
- "purpose": "Archive of StockEdge's daily 'Higher Delivery Quantity' widget: the handful of stocks (about 5 a day) whose delivery quantity is a large multiple of their 5-day average. Kept for archival and cross-check value; nothing in scoring reads it.",
+ "purpose": "Switched off 2027-01-02 (the vendor's terms forbid automated access); use nse_universe_history.deliv_qty, which has the same figure for every stock. Archive of StockEdge's daily 'Higher Delivery Quantity' widget: the handful of stocks (about 5 a day) whose delivery quantity is a large multiple of their 5-day average. Kept for archival and cross-check value; nothing in scoring reads it.",
  "grain": "(id): one row per StockEdge alert, i.e. one stock on one alert date",
  "category": "screener",
- "status": "live",
+ "status": "retired",
  "producers": ["src/server/stockedge_high_delivery_fetcher.py"],
  "source": "StockEdge widgets API (api.stockedge.com/Api/WidgetsApi/GetHighDeliveryQuantityStocks)",
  "training_use": "caution",
- "scoring": {"verdict": "context_only", "reason": "No scoring reader (only dataQualityChecks.ts and queues.ts). Not a candidate: only ~5 rows per day (about 234 rows, 238 symbols, median 1 date per symbol), and the same delivery-spike construct (delivery_spike / delivery_trend) is already measured as dead in measurement.md; the full-universe delivery data in the bhavcopy tables covers it."},
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader and no writer since 2027-01-02. Not a candidate: only ~5 rows per day (about 234 rows, 238 symbols, median 1 date per symbol), and the same delivery-spike construct (delivery_spike / delivery_trend) is already measured as dead in measurement.md; the full-universe delivery data in the bhavcopy tables covers it."},
  "caveats": [
+  "One row per stock, not per alert: StockEdge reuses the alert id, so each new alert overwrote the stock's earlier one.",
   "A top-N alert list, not a panel: absence of a stock means it was not in StockEdge's short list, not that delivery was normal.",
   "Rows whose Symb is not in the platform universe are dropped at parse time.",
   "security_id and slug are StockEdge-private; never join them to another provider's ids."

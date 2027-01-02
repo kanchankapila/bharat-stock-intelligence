@@ -1,0 +1,4 @@
+matched signals {'up': 17664, 'down': 4954, 'flat': 12362}
+down mean over deals -0.0028% (spread 0.102%) {'lag 5': 't spread 1.06, |t|>1.96 in 6.5%', 'lag 20': 't spread 1.05, |t|>1.96 in 7.0%', 'lag 60': 't spread 1.04, |t|>1.96 in 7.0%'}
+flat mean over deals -0.0004% (spread 0.063%) {'lag 5': 't spread 0.93, |t|>1.96 in 3.5%', 'lag 20': 't spread 0.93, |t|>1.96 in 3.5%', 'lag 60': 't spread 0.94, |t|>1.96 in 3.5%'}
+up mean over deals -0.0062% (spread 0.069%) {'lag 5': 't spread 1.12, |t|>1.96 in 7.0%', 'lag 20': 't spread 1.10, |t|>1.96 in 7.0%', 'lag 60': 't spread 1.08, |t|>1.96 in 6.0%'}
