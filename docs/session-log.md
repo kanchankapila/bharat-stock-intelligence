@@ -14004,4 +14004,7 @@ Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:
 
 Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
 Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
-The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Waiting for the owner: merging this with a server restart.
+The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Merged as PR 366 and live since 12:28 IST.
+
+The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
+Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.

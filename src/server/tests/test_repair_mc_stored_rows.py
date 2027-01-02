@@ -1,4 +1,4 @@
-"""AF-20270102-06 and -09: the two clean-ups of rows that wrong MoneyControl answers left behind."""
+"""AF-20270102-06, -09 and -21: the clean-ups of stored rows that wrong or late vendor answers left behind."""
 import os
 import sys
 from datetime import date, timedelta
@@ -134,6 +134,37 @@ def test_list_features_are_counted_as_of_the_day(pg_db_conn):
     assert [c.execute(o.count_sql, o.params).fetchone()[0] for o in m.plan(c)[0]] == [0, 0]
 
 
-@pytest.mark.parametrize("name", ["repair_frozen_mc_quotes", "repair_list_features_after_empty_download", "repair_values_from_frozen_mc_quotes"])
+def test_option_values_of_the_next_session_are_removed_with_their_copies(pg_db_conn):
+    import repair_option_rows_of_the_next_session as m
+    c = pg_db_conn
+    for symbol, day, fetched in (("LATE", "2026-08-24", "2026-08-25T09:50:48"), ("LATE", "2026-12-16", "2026-12-17T06:04:12"),
+                                 ("GOOD", "2026-12-16", "2026-12-16T15:48:27"),          # the same evening
+                                 ("LATE", "2026-12-17", "2026-12-17T14:52:00")):
+        c.execute("INSERT INTO stock_option_features (symbol, date, spot, atm_iv, fetched_at) VALUES (?, ?, 100, 0.3, ?)", (symbol, day, fetched))
+        c.execute("INSERT INTO stock_options_oi (symbol, date, expiry, call_oi, atm_iv, fetched_at) VALUES (?, ?, '2026-12-29', 7, 0.3, ?)",
+                  (symbol, day, "2026-08-24 15:07+00" if day == "2026-08-24" else fetched + "+00"))   # August's own row is right
+        c.execute("INSERT INTO technical_signals (symbol, date, expected_move_pct, stock_gex_proxy, call_wall_dist_pct, atm_iv, iv_rank, "
+                  "iv_hv_ratio, pcr_oi) VALUES (?, ?, 1, 2, 3, 0.3, 0.5, 1.5, 6)", (symbol, day))
+        c.execute("INSERT INTO feature_store (symbol, date, timeframe, iv_rank, call_wall_dist_pct, pcr_oi) VALUES (?, ?, '1d', 0.5, 3, 6)", (symbol, day))
+    c.commit()
+    ops, _ = m.plan(c)
+    counted = [c.execute(o.count_sql, o.params).fetchone()[0] for o in ops]
+    assert [c.execute(o.apply_sql, o.params).rowcount for o in ops] == counted and sum(counted) == 7
+
+    def row(symbol, day):
+        return tuple(c.execute(
+            "SELECT t.expected_move_pct, t.stock_gex_proxy, t.call_wall_dist_pct, t.atm_iv, t.iv_rank, t.iv_hv_ratio, t.pcr_oi, f.iv_rank, "
+            "f.call_wall_dist_pct, f.pcr_oi, o.atm_iv, o.call_oi, (SELECT count(*) FROM stock_option_features x WHERE x.symbol = t.symbol "
+            "AND x.date = t.date) FROM technical_signals t JOIN feature_store f USING (symbol, date) JOIN stock_options_oi o USING (symbol, date) "
+            "WHERE t.symbol = ? AND t.date = ?", (symbol, day)).fetchone())
+    whole = pytest.approx((1, 2, 3, 0.3, 0.5, 1.5, 6, 0.5, 3, 6, 0.3, 7, 1))
+    assert row("LATE", "2026-08-24") == pytest.approx((None, None, None, 0.3, 0.5, 1.5, 6, 0.5, None, 6, 0.3, 7, 0))
+    assert row("LATE", "2026-12-16") == (None, None, None, None, None, None, 6, None, None, 6, None, 7, 0)
+    assert row("GOOD", "2026-12-16") == whole and row("LATE", "2026-12-17") == whole
+    assert not m.plan(c)[0]
+
+
+@pytest.mark.parametrize("name", ["repair_frozen_mc_quotes", "repair_list_features_after_empty_download", "repair_values_from_frozen_mc_quotes",
+                                  "repair_option_rows_of_the_next_session"])
 def test_apply_is_refused_without_a_dump(pg_db_conn, name):
     assert __import__(name).main(["--apply"], conn=pg_db_conn) == 2
