@@ -1,0 +1,48 @@
+
+T1 sector: months 132 2016-01..2026-12 | net -0.37% a month (t -2.01, one-sided p 0.977, 95% range -0.74 to -0.01) | gross -0.01% (t -0.05) | turnover bought plus sold 1.45
+  halves -0.57 / -0.17 from 2021-07 | years above zero 27% {'2016': -0.97, '2017': -0.37, '2018': -0.17, '2019': 0.12, '2020': -0.61, '2021': -1.45, '2022': 0.08, '2023': -0.46, '2024': -0.11, '2025': 0.2, '2026': -0.37}
+  fake calendars: gross mean -0.08%, 95th percentile +0.22%, share at or above the real one 0.345
+  reference: net at 0.15% a side -0.23% | net against the average labelled share -0.38% | lowest-ranked groups gross -0.07% (t -0.38)
+  own return after costs +0.98% a month, average labelled share before costs +1.35% | from 2016-09: own +1.05%, NIFTY 500 close to close +1.06%
+  reference, dropped overnight moves counted as real: net -0.40%
+  reference, January only: gross +1.09% (t +2.70, 11 Januaries, 9 above zero)
+
+T2 industry: months 132 2016-01..2026-12 | net -0.45% a month (t -2.16, one-sided p 0.984, 95% range -0.86 to -0.04) | gross -0.04% (t -0.21) | turnover bought plus sold 1.62
+  halves -0.58 / -0.32 from 2021-07 | years above zero 45% {'2016': -1.11, '2017': -1.64, '2018': -0.06, '2019': 0.26, '2020': 0.15, '2021': -0.89, '2022': -0.97, '2023': -1.45, '2024': 0.17, '2025': 0.33, '2026': 0.28}
+  fake calendars: gross mean -0.08%, 95th percentile +0.26%, share at or above the real one 0.408
+  reference: net at 0.15% a side -0.29% | net against the average labelled share -0.62% | lowest-ranked groups gross -0.07% (t -0.29)
+  own return after costs +0.74% a month, average labelled share before costs +1.35% | from 2016-09: own +0.73%, NIFTY 500 close to close +1.06%
+  reference, dropped overnight moves counted as real: net -0.48%
+  reference, January only: gross -0.42% (t -0.55, 11 Januaries, 4 above zero)
+T1 VERDICT FAIL, loses after costs
+T2 VERDICT FAIL, loses after costs
+
+January history, for information only. Excess over the average labelled share, January 2011 to 2026, groups trading now
+sector: best group in a fake January +1.51% on average, 95th percentile +2.59%
+                        mean  up  years     t
+g                                            
+Energy                  2.33  11     16  1.64
+Information Technology  1.45  10     16  1.16
+Real Estate             1.15   8     16  0.62
+Financials              0.23   8     16  0.30
+Materials               0.23   9     16  0.47
+Consumer Discretionary  0.16   8     16  0.31
+Utilities              -0.27   7     16 -0.26
+Industrials            -0.31  10     16 -0.55
+Consumer Staples       -0.77   7     16 -0.98
+Healthcare             -0.96   6     16 -0.82
+Telecommunications     -1.60   5     14 -1.64
+Media & Entertainment  -3.00   2      7 -2.10
+industry: best group in a fake January +5.12% on average, 95th percentile +7.82%
+                                       mean  up  years     t
+g                                                           
+Aerospace & Defence                    5.16   5      6  2.59
+Trading                                3.93   5      7  1.81
+Refineries                             3.76  11     16  2.00
+Air Conditioners                       2.73   4      5  0.63
+Transport Infrastructure               2.23  10     15  1.15
+IT Services & Consulting               1.96  10     16  1.20
+Sugar                                 -2.69   1      8 -1.07
+Online Services                       -3.12   2      5 -1.47
+Paints                                -3.60   2      9 -2.48
+TV Broadcasting & Software Production -4.04   1      9 -3.16

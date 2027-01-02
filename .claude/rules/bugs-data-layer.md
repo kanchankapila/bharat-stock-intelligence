@@ -67,6 +67,8 @@ is in `docs/rules-history/bugs-data-layer.md`: grep that file for the first word
 - **A one-shot script calling `openRun` must seed its own `job_definition` row first**
 - **Any table written as "today's full recomputation" needs a purge of rows the run did not produce**
 - **A backfill loop that gates re-selection on one of several columns it fills**
+- **A guard that keeps the stored rows on a bad download but lets the same download into the history table.** An empty answer for a full list is a vendor fault or a real change depending on the vendor: measure whether the same members are back the next day, per vendor and list size (AF-20270102-06).
+- **A vendor's "success" stored under today's date while the answer carries its own, older date that no code reads.** Compare it with the stock's last session in `nse_universe_history`, not with today, and refuse before the first write: `vendor_check.refusal` (AF-20270102-09).
 - **A provider-issued id needs the provider in the PK.** (4 recurrences — see `data-sources.md`.)
 - **`CASE WHEN date >= floor THEN <new value> ELSE NULL END` re-nulls every historical row on every run, because the floor advances daily.** Use `ELSE col`, inside a bounded WHERE. Tell: repeated `success` in `job_run_history` while only the newest date is populated.
 - 🤖 **A job whose skip path falls through to the same "completed/success" handler as a real run will erase that day's failures.**
@@ -127,6 +129,7 @@ is in `docs/rules-history/bugs-data-layer.md`: grep that file for the first word
 
 - **`outcome IN ('WIN','LOSS','NEUTRAL')` on `signal_outcomes` drops every trade that hit its stop.**
 - **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** Tell: `min(low) <= 0` on a price table, or an excursion column at -100.
+- **A vendor volume below 0 makes every running total after it wrong, and storing it as empty is not enough (2027-01-01, AF-20270101-10).** Take it from another source or leave the VWAP empty. Tell: `volume < 0`, or a VWAP outside the day's range.
 
 ## Price-derived factor tables and their cleanups (2026-11-15, AF-20261112-12)
 

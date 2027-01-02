@@ -1,0 +1,8 @@
+peer 786 days; signals kept 50.1%
+  all       matched gap day +0.002, 5d +0.008, 126d +0.004, vol +0.005, value -0.001, mkt corr +0.017 | before matching day +0.02, 5d +0.02, 126d -0.01, vol +0.04, value +0.02, mkt corr +0.25
+  to 2018   matched gap day -0.000, 5d +0.006, 126d +0.005, vol -0.001, value -0.007, mkt corr +0.018
+  from 2019 matched gap day +0.003, 5d +0.009, 126d +0.004, vol +0.008, value +0.001, mkt corr +0.017
+echo 247 days; signals kept 72.5%
+  all       matched gap day +0.002, 5d -0.006, 126d +0.020, vol +0.016, value -0.015, mkt corr -0.002 | before matching day +0.00, 5d -0.01, 126d +0.06, vol +0.11, value -0.06, mkt corr +0.01
+  to 2018   matched gap day +0.004, 5d -0.004, 126d +0.023, vol +0.016, value -0.017, mkt corr -0.002
+  from 2019 matched gap day +0.000, 5d -0.008, 126d +0.018, vol +0.016, value -0.013, mkt corr -0.001

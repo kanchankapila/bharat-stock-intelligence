@@ -192,19 +192,20 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 }
 
 export async function findEtMarketstatsScreenersByStock(symbol: string): Promise<Array<{
-  id: string; name: string; source: string; description: string;
+  id: string; name: string; sentiment: 'bullish' | 'bearish' | 'neutral'; source: string; description: string;
 }>> {
   try {
     if (!symbol) return [];
-    const matches = await dbAll<{ screener_key: string; label: string }>(`
-      SELECT es.screener_key, es.label
+    const matches = await dbAll<{ screener_key: string; label: string; inferred_sentiment: 'bullish' | 'bearish' | 'neutral' | null }>(`
+      SELECT es.screener_key, es.label, m.inferred_sentiment
       FROM et_marketstats_screeners es
       JOIN et_marketstats_screener_stocks ess ON es.screener_key = ess.screener_key
+      LEFT JOIN screener_master m ON m.scan_id = es.screener_key AND m.source = 'et_marketstats'
       WHERE ess.symbol = ?
     `, [symbol]);
 
     return matches.map(m => ({
-      id: m.screener_key, name: m.label, source: 'et_marketstats',
+      id: m.screener_key, name: m.label, sentiment: m.inferred_sentiment || 'neutral', source: 'et_marketstats',
       description: 'ET Marketstats/Technicals Screener',
     }));
   } catch (error) {

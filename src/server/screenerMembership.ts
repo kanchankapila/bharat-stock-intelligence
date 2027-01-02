@@ -1,6 +1,6 @@
 import { dbAll, dbTransaction } from './dbAsync';
 import { rowGroups, bulkUpsert } from './dbBulk';
-import { looksLikeFailedScrape } from './screenerSyncGuard';
+import { looksLikeFailedScrape, MIN_ROWS_FOR_SHRINK_CHECK } from './screenerSyncGuard';
 
 export type ScreenerSource = 'et_marketstats' | 'etnow' | 'moneycontrol' | 'trendlyne';
 
@@ -37,11 +37,19 @@ export async function keepsStoredMembers(source: ScreenerSource, screenerId: str
  *
  * `current` is what the vendor sent, not what the stock table holds: a short download keeps the stored rows but
  * still records the exits. Whether an empty download gets here is each sync's own rule.
+ *
+ * An empty download of a MoneyControl list with ten or more members is a vendor fault, so nobody left: on 2026-12-30
+ * 82 such lists came back empty and 99% of their stocks were served again the next day, which stored 27,533 false
+ * exits and as many false entries (AF-20270102-06). Not so for Trendlyne: its emptied lists return with other stocks.
  */
 export async function recordScreenerMembership(source: ScreenerSource, screenerId: string, current: ReadonlySet<string>): Promise<void> {
   const open = new Set(
     (await dbAll<{ symbol: string }>(`SELECT symbol FROM screener_appearances WHERE screener_id = ? AND exited_date IS NULL AND source = ?`,
       [screenerId, source])).map(r => r.symbol).filter(Boolean));
+  if (source === 'moneycontrol' && current.size === 0 && open.size >= MIN_ROWS_FOR_SHRINK_CHECK) {
+    console.warn(`[MC screener] ${screenerId}: empty download for a list of ${open.size}; no exits recorded`);
+    return;
+  }
   const entered = [...current].filter(s => !open.has(s));
   const exited = [...open].filter(s => !current.has(s));
   if (entered.length === 0 && exited.length === 0) return;

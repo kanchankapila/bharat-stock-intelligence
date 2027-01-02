@@ -474,11 +474,6 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // 2026-08-06 urls.txt data analysis (docs/url_explorer) -- see institutional_deals_fetcher.py.
   { id: 'institutional-deal-signals-recency', label: 'institutional_deal_signals (MC ranked topInvestor buy/sell)',
     category: 'flows', critical: false, table: 'institutional_deal_signals', dateColumn: 'deal_date', warnDays: 5, failDays: 10 },
-  // 2026-08-15 registry-archive-only backlog closure -- see stockedge_high_delivery_fetcher.py.
-  // A daily top-5 alert list, not sparse-by-nature, so the same tight thresholds as its
-  // sibling ranked-deal feed above.
-  { id: 'stockedge-high-delivery-alerts-recency', label: 'stockedge_high_delivery_alerts (StockEdge top-5 delivery-spike alerts)',
-    category: 'flows', critical: false, table: 'stockedge_high_delivery_alerts', dateColumn: 'alert_date', warnDays: 5, failDays: 10 },
   // 2026-08-15 registry-archive-only backlog closure -- see trading80_call_alerts_fetcher.py.
   // No native date column (fetched_at is the only timestamp on this vendor-calls table), so
   // nativeDateColumn stays false (the default) and tradingDayAware handles the weekend gap.
@@ -1811,6 +1806,101 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
 
   {
+    id: 'mc-pricefeed-daily-coverage',
+    label: 'MoneyControl gave a usable quote for the stocks that traded in the latest complete session',
+    category: 'reference',
+    critical: false,
+    // AF-20270102-09: vendor_check.py stores no row for a quote that is old or impossible, and a lost run stores none at
+    // all (2026-12-18: 0 of 2,573, unnoticed because the freshness check needs three days). A stock counts on the session
+    // it drops out, not on every one after: some never had a quote, and a frozen one stays frozen. That is a fail, since
+    // the nightly message leaves out warnings. Quotes are stored by about 14:15 UTC; judging the day's session from 17:00
+    // puts the result in that night's message (17:20).
+    sql: `WITH d AS (
+            SELECT date, ROW_NUMBER() OVER (ORDER BY date DESC) AS n FROM nse_universe_history
+            WHERE date >= current_date - 14 AND date <= (now() AT TIME ZONE 'UTC' - interval '17 hours')::date
+            GROUP BY date HAVING COUNT(DISTINCT symbol) >= 1500
+          ),
+          t AS (
+            SELECT DISTINCT h.symbol FROM nse_universe_history h
+            JOIN d ON h.date = d.date AND d.n = 1
+            JOIN nse_stocks m ON m.symbol = h.symbol AND m.mcsymbol <> ''
+          ),
+          q AS (
+            SELECT t.symbol,
+                   EXISTS (SELECT 1 FROM mc_pricefeed_daily p WHERE p.symbol = t.symbol
+                           AND p.date = (SELECT date FROM d WHERE n = 1)) AS has,
+                   EXISTS (SELECT 1 FROM mc_pricefeed_daily p WHERE p.symbol = t.symbol
+                           AND p.date = (SELECT date FROM d WHERE n = 2)) AS had
+            FROM t
+          )
+          SELECT (SELECT date::text FROM d WHERE n = 1) AS trade_date, COUNT(*) AS traded,
+                 COUNT(*) FILTER (WHERE NOT has) AS missing,
+                 COUNT(*) FILTER (WHERE NOT has AND had) AS newly,
+                 STRING_AGG(symbol, ' ' ORDER BY symbol) FILTER (WHERE NOT has AND had) AS symbols
+          FROM q`,
+    evaluate: (row) => {
+      const traded = Number(row?.traded) || 0;
+      const missing = Number(row?.missing) || 0;
+      const newly = Number(row?.newly) || 0;
+      if (!row?.trade_date || traded === 0) {
+        return { status: 'warn', detail: 'no complete bhavcopy in the last 14 days to judge coverage against' };
+      }
+      const detail = `${missing} of ${traded} stocks traded on ${row.trade_date} have no MoneyControl quote, ${newly} of them newly so` +
+        `${newly ? `: ${String(row?.symbols ?? '').slice(0, 300)} -- refused or not answered, so the last good quote stays` : ''}`;
+      return { status: newly > 0 || missing >= traded * 0.05 ? 'fail' : 'pass', detail };
+    },
+  },
+
+  {
+    id: 'vendor-prices-match-exchange',
+    label: 'Every vendor\'s stored prices agree with the exchange close of the latest complete session',
+    category: 'reference',
+    critical: false,
+    // AF-20270102-09: one check for what goes wrong at a vendor, whichever it is: an old quote, another company's quote, or a
+    // whole day stored under the wrong date (MoneyControl, 7 days from July to September 2026: 52-58% off). Since 2026-12-22 all
+    // six feeds were within 1% for every stock on nearly every day; the worst day had 3 of 2,529 off, so five stocks is no noise.
+    // Left out: tl_sector_members (about 5% are BSE prices) and InvestSights' scores (a session late; nothing reads them).
+    sql: `WITH d AS (
+            SELECT date FROM nse_universe_history
+            WHERE date >= current_date - 14 AND date <= (now() AT TIME ZONE 'UTC' - interval '17 hours')::date
+            GROUP BY date HAVING COUNT(DISTINCT symbol) >= 1500 ORDER BY date DESC LIMIT 1
+          ),
+          x AS (
+            SELECT DISTINCT ON (symbol) symbol, close FROM nse_universe_history
+            WHERE date = (SELECT date FROM d) AND close > 0 ORDER BY symbol, volume DESC NULLS LAST
+          ),
+          v AS (
+            SELECT 'MoneyControl quotes' AS feed, symbol, price::float8 AS price FROM mc_pricefeed_daily WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'MarketsMojo technicals', symbol, price::float8 FROM marketsmojo_technical_history WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'Trendlyne technicals', symbol, current_price::float8 FROM trendlyne_adv_tech_daily WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'NiftyTrader F&O', symbol, ltp::float8 FROM nt_fno_dashboard WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'NiftyTrader option chain', symbol, spot::float8 FROM stock_option_features WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'MoneyControl futures', symbol, spot_price::float8 FROM stock_futures_oi_history WHERE date = (SELECT date FROM d)
+          ),
+          f AS (
+            SELECT v.feed, COUNT(DISTINCT v.symbol) AS n,
+                   COUNT(DISTINCT v.symbol) FILTER (WHERE abs(v.price / x.close - 1) > 0.01) AS off,
+                   (ARRAY_AGG(DISTINCT v.symbol ORDER BY v.symbol) FILTER (WHERE abs(v.price / x.close - 1) > 0.01))[1:8] AS symbols
+            FROM v JOIN x ON x.symbol = v.symbol GROUP BY v.feed
+          )
+          SELECT (SELECT date::text FROM d) AS trade_date, COUNT(*) AS feeds, COALESCE(SUM(n), 0) AS compared, COALESCE(MAX(off), 0) AS worst,
+                 STRING_AGG(feed || ': ' || off || ' of ' || n || ' (' || array_to_string(symbols, ' ') || ')', '; ' ORDER BY off DESC)
+                   FILTER (WHERE off > 0) AS differences
+          FROM f`,
+    evaluate: (row) => {
+      if (!row?.trade_date || !Number(row?.compared)) {
+        return { status: 'warn', detail: 'no vendor price and exchange close on the same day, so nothing was compared' };
+      }
+      const differences = String(row?.differences ?? '').slice(0, 400);
+      return {
+        status: Number(row?.worst) >= 5 ? 'fail' : 'pass',
+        detail: `${row.trade_date}: ${row.compared} prices from ${row.feeds} vendor feeds compared with NSE's close; ` +
+          (differences ? `more than 1% off: ${differences}` : 'all within 1%'),
+      };
+    },
+  },
+
+  {
     id: 'morning-brief-delivery',
     label: 'pre-open brief delivered for the latest due trading day, on a current ranking',
     category: 'infra',
@@ -2310,11 +2400,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   // instead of 5 near-identical hand-rolled blocks.
   ...([
     { modelName: 'ensemble', label: 'Ensemble' },
-    { modelName: 'confluence_ml', label: 'Confluence ML' },
     // cs_ranker / online_sgd removed 2026-08-31: both models deactivated and their training
     // jobs unscheduled (cs_ranker: 0.176 is a rank correlation misread as an AUC, retest AF-20261227-23; online_sgd 0.5017 — coin
     // flip; see unified_ranker.py's REGIME_WEIGHTS note). A freshness check on a model that
-    // is deliberately never trained again can only ever fail. exit_policy removed likewise 2026-12-31 (AF-20261230-35).
+    // is deliberately never trained again can only ever fail. exit_policy removed likewise 2026-12-31 (AF-20261230-35),
+    // confluence_ml 2027-01-02 (its only page was removed, AF-20261231-08).
   ] as const).map(({ modelName, label }): DataQualityCheck => ({
     id: `model-registry-active-${modelName}`,
     label: `Active ${label} model exists and was retrained recently`,

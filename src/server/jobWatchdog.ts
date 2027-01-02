@@ -24,6 +24,7 @@ import {
   describeCadence,
 } from './jobHeartbeat';
 import { JOB_REGISTRY } from './jobRegistry';
+import { chatbotPm2Status } from './chatbotPm2Status';
 import { getSystemStatus } from './routers/monitor.router';
 import { telegramService, sanitizeMarkdown } from './telegramService';
 import { dbGet, dbRun, dbAll } from './dbAsync';
@@ -421,10 +422,17 @@ const dqIcon = (state: string) => state === 'pass' ? '✅' : state === 'warn' ? 
 function ledgerRecheckLines(now: Date): string[] {
   try {
     const ledger = String(fs.readFileSync(path.join(process.cwd(), 'docs/audit-findings.md'), 'utf8'));
-    const due: { id: string; recheck: string }[] = overdueRows(ledger, istDateStr(now.getTime()));
-    if (!due.length) return [];
-    return ['', `*Ledger rows due for recheck (${due.length}):*`,
-      ...due.slice(0, 10).map(r => `📌 \`${r.id}\` since ${r.recheck}`)];
+    const due: { id: string; recheck: string; study?: string }[] = overdueRows(ledger, istDateStr(now.getTime()));
+    // Studies are never cut off: behind ten older rows one could fall due unseen (owner, 2027-01-02).
+    const studies = due.filter(r => r.study);
+    const rest = due.filter(r => !r.study);
+    return [
+      ...(studies.length ? ['', `*Studies due (${studies.length}):*`,
+        ...studies.map(r => `🔬 ${sanitizeMarkdown(r.study!)} (\`${r.id}\`, since ${r.recheck})`)] : []),
+      ...(rest.length ? ['', `*Ledger rows due for recheck (${rest.length}):*`,
+        ...rest.slice(0, 10).map(r => `📌 \`${r.id}\` since ${r.recheck}`)] : []),
+      ...(rest.length > 10 ? [`and ${rest.length - 10} more`] : []),
+    ];
   } catch (err) {
     console.warn('[WATCHDOG] could not read the findings ledger:', (err as Error).message);
     return [];
@@ -434,6 +442,10 @@ function ledgerRecheckLines(now: Date): string[] {
 export async function buildDailyDigest(now: Date = new Date()): Promise<string> {
   const late = await getLateJobs(now);
   const lateByName = new Map(late.map(l => [l.job, l]));
+  // The re-ingest skips itself while the owner keeps the chatbot stopped, so it never succeeds and would read
+  // "late" every day. Only an explicit 'stopped' counts: a crashed or unreadable chatbot is still late.
+  const chatbotOff = lateByName.has('chatbot-reingest') && await chatbotPm2Status() === 'stopped';
+  if (chatbotOff) lateByName.delete('chatbot-reingest');
   const scheduledRegistry = JOB_REGISTRY.filter(j => j.cronPattern || j.everyMs);
   const eventDriven = JOB_REGISTRY.filter(j => !j.cronPattern && !j.everyMs);
   const scriptStatuses = await getSystemStatus(now, { withStats: false });
@@ -449,7 +461,9 @@ export async function buildDailyDigest(now: Date = new Date()): Promise<string> 
   // Filter registry jobs to ONLY those supposed to run on this IST date
   const todaysScheduledJobs = scheduledRegistry.filter(j => isJobSupposedToRunOnDate(j, now, isTradingHolidayToday));
   const dailyRuns = await getDailyJobRunSummaries(now);
-  const runSheet = todaysScheduledJobs.map(j => dailyRunSheetLine(
+  const runSheet = todaysScheduledJobs.map(j => chatbotOff && j.jobName === 'chatbot-reingest'
+    ? `⏸️ ${j.label} — switched off (the chatbot is stopped in pm2)`
+    : dailyRunSheetLine(
     j,
     dailyRuns.get(j.jobName),
     lateByName.get(j.jobName),
@@ -474,7 +488,7 @@ export async function buildDailyDigest(now: Date = new Date()): Promise<string> 
   for (const j of todaysScheduledJobs) {
     const key = `registry:${j.jobName}`;
     const lateEntry = lateByName.get(j.jobName);
-    const state = lateEntry ? 'late' : 'ontime';
+    const state = lateEntry ? 'late' : chatbotOff && j.jobName === 'chatbot-reingest' ? 'off' : 'ontime';
     currState[key] = state;
     const prev = prevState[key];
 
@@ -488,7 +502,7 @@ export async function buildDailyDigest(now: Date = new Date()): Promise<string> 
       attention.push(`⚠️ ${j.label} (${delayText}, ${describeCadence(j)})`);
     }
 
-    if (prev === undefined) continue; // first time this key is tracked — nothing to diff yet
+    if (prev === undefined || state === 'off') continue; // nothing to diff yet, or switched off on purpose
     if (prev !== state) {
       changed.push(state === 'ontime' ? `✅ ${j.label} — recovered` : `⚠️ ${j.label} — newly late`);
     } else if (state === 'ontime') {

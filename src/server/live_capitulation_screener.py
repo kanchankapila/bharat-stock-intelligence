@@ -34,6 +34,8 @@ from __future__ import annotations
 import argparse
 import datetime
 
+import pandas as pd
+
 from db_compat import connect, read_df
 from screener_combo_finder import GAP_THRESHOLD, TOP_PCT, MIN_ADTV, MIN_PRICE
 
@@ -64,7 +66,7 @@ def compute_matches(df) -> list[dict]:
     match = df[gap_down.fillna(False) & open_eq_low.fillna(False) & top_loser.fillna(False)]
     return [
         {"symbol": r.symbol, "price": float(r.last_price),
-         "change_per": float(today_ret[i] * 100), "volume": int(r.day_volume or 0)}
+         "change_per": float(today_ret[i] * 100), "volume": None if pd.isna(r.day_volume) else int(r.day_volume)}
         for i, r in match.iterrows()
     ]
 

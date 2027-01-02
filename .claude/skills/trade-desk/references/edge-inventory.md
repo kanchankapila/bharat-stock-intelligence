@@ -20,6 +20,7 @@ measurement. Do not trade it on the old figure.
 | Lead | Use today |
 |---|---|
 | Bonus and split announcers lag matched stocks for about 5 sessions (AF-20261220-17) | a reason to delay a new buy; not a short |
+| A share in the 20 sessions after it goes ex-rights (AF-20270102-05) | a reason to delay a new buy: -4.01% against similar stocks (t -3.41), less sure since 2024; not a short. Buying after the fall is untested |
 | Stocks joining the Nifty 500, from the announcement to the effective date (AF-20261230-21) | none. +2.07% net against similar stocks, but half the events lose and the stock itself gained only 0.33% from 2019 |
 | A stock up 3% or more on a weak market day (AF-20261230-28) | do not buy: -1.19% over the next week, t -6.90 |
 | NiftyTrader live screen at 09:30 (AF-20261230-29) | none. The strong finishers it names have already moved 6%; buying at 09:45 loses 0.59% after costs |

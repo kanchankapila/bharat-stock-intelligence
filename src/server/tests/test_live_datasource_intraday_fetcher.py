@@ -40,7 +40,7 @@ class _CaptureDB:
         # A stub that ignores its input answers questions it was never taught -- confidently
         # and wrongly. Match on the table so a THIRD query fails loudly here instead of
         # silently receiving someone else's rows.
-        if "intraday_ohlcv" in sql:
+        if "intraday_ohlcv" in sql or "intraday_day_check" in sql:
             return []          # no prior bars: parse_bars then applies no known-open-day skip
         return self.symbol_rows
 

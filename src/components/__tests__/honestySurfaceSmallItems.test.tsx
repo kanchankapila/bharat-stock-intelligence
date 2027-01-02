@@ -50,10 +50,16 @@ describe('Dashboard layout and Stock Intelligence labels', () => {
     expect(src('src/components/DashboardPage.tsx')).not.toMatch(/gridTemplateColumns:\s*'220px 1fr 280px'/);
     expect(src('src/components/DashboardPage.tsx')).toMatch(/lg:grid-cols-\[220px_1fr_280px\]/);
   });
-  it('Stock Intelligence labels stock_scores as an input score, not a composite with % confidence', () => {
+  it('Stock Intelligence labels stock_scores as background, not a composite with % confidence', () => {
     const s = src('src/components/StockIntelligencePage.tsx');
     expect(s).not.toMatch(/title="Composite Score"/);
     expect(s).not.toMatch(/% confidence</);
-    expect(s).toMatch(/input to the ranker/);
+    expect(s).toMatch(/does not set the rating/); // stock_scores reaches the blend at weight 0
+  });
+});
+
+describe('Signals page', () => {
+  it('does not tell users to buy a share because another in its sector moved', () => {
+    expect(src('src/components/DailySignals.tsx')).not.toMatch(/sympathy|front-run|before they move/i);
   });
 });

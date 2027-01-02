@@ -20,8 +20,6 @@ etnow,negative-turnaround-companies-that-took-a-solid-u-turn-after-strong-phase-
 etnow,stocks-with-high-pethis-screener-helps-you-identify-stocks-having-pe-ratio-greater-than,Stocks with High PEThis screener helps you identify stocks having PE ratio greater than,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
 moneycontrol,393,Price to Book Value Below Industry,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
 moneycontrol,394,Price to Book Value Above Industry,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
-moneycontrol,412,Previous Day Breakout - Down Stocks which have closed below their previous day's low price,bearish,The screen describes price weakness or a downside break.
-moneycontrol,417,Previous Month Breakout - Down Stocks which have closed below their previous month's low p,bearish,The screen describes price weakness or a downside break.
 moneycontrol,pe-century,PE Century,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
 moneycontrol,premium-to-peers,Premium to Peers,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
 moneycontrol,price-to-book-value-above-industry,Price to Book Value Above Industry,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
@@ -101,3 +99,53 @@ trendlyne,week-williams-r-crossed-80-from-above,Week Williams %R crossed -80 fro
 trendlyne,white-marubozu-candlestick-(bullish),White Marubozu Candlestick (Bullish),bullish,The screen explicitly describes a bullish technical condition.
 trendlyne,williams-r-crossed-20-from-below,Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
 trendlyne,williams-r-crossed-80-from-above,Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+et_marketstats,negative-breakout-first-support-e1d50602,Negative Breakout First Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).
+et_marketstats,negative-breakout-second-support-c36e0e85,Negative Breakout Second Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).
+et_marketstats,negative-breakout-third-support-c98059b4,Negative Breakout Third Support,neutral,Replaced 2026-11-06: the filter was reversed so the list holds prices above support (AF-20261106-02).
+trendlyne,roe-(return-on-equity)-is-higher-than-sector-roe,ROE (Return on Equity) is higher than Sector ROE,bullish,Return on capital above its peers
+trendlyne,roe-(return-on-equity)-is-higher-than-industry-roe,ROE (Return on Equity) is higher than Industry ROE,bullish,Return on capital above its peers
+trendlyne,roa-(return-on-assets)-higher-than-sector-roa,ROA (Return on Assets) higher than Sector ROA,bullish,Return on capital above its peers
+trendlyne,roa-(return-on-assets)-higher-than-industry-roa,ROA (Return on Assets) higher than Industry ROA,bullish,Return on capital above its peers
+trendlyne,roce-(return-on-capital-employed)-higher-than-industry-roce,ROCE (Return on Capital Employed) higher than Industry ROCE,bullish,Return on capital above its peers
+trendlyne,roce-(return-on-capital-employed)-higher-than-sector-roce,ROCE (Return on Capital Employed) higher than Sector ROCE,bullish,Return on capital above its peers
+trendlyne,jim-slater's-zulu-principle:-undervalued-growth-stocks,Jim Slater's Zulu Principle: Undervalued growth stocks,bullish,A stock-buying method: the list holds its picks
+trendlyne,jim-slater's-zulu-principle-(discover-growth-stocks),Jim Slater's Zulu Principle (Discover Growth Stocks),bullish,A stock-buying method: the list holds its picks
+trendlyne,expert-stock-screener:-jim-slater's-zulu-principle-(discover-growth-stocks),Expert Stock Screener: Jim Slater's Zulu Principle (Discover Growth Stocks),bullish,A stock-buying method: the list holds its picks
+trendlyne,magic-formula:-joel-greenblatt,Magic Formula: Joel Greenblatt,bullish,A stock-buying method: the list holds its picks
+trendlyne,"value-stocks,-under-radar-(dvm)","Value Stocks, Under Radar (DVM)",bullish,A stock-buying method: the list holds its picks
+etnow,85,Magic FormulaStocks fulfilling the principles of value investing laid down by Joel Greenblatt.,bullish,A stock-buying method: the list holds its picks
+moneycontrol,169,Improving ROE,bullish,Return on capital is improving
+moneycontrol,171,Improving ROCE,bullish,Return on capital is improving
+moneycontrol,427,Deteriorating Cash Conversion Cycle,bearish,Cash is taking longer to come back
+moneycontrol,428,Improving Cash Conversion Cycle,bullish,Cash is coming back faster
+et_marketstats,current-ratio-annual-2107e68b,Current Ratio Annual,bullish,Filter: current ratio above 1 (a weak test)
+et_marketstats,ebit-margin-44e5343c,EBIT Margin,bullish,Filter: margin above 20%
+et_marketstats,net-profit-qtr-growth-yoy-39c3b940,Net Profit Qtr Growth YoY %,bullish,Filter: growth above 0
+et_marketstats,qtr-net-sales-yoy-chng-bf99883a,Qtr Net Sales YoY chng,bullish,Filter: growth above 0
+et_marketstats,net-profit-qoq-growth-be3be5a0,Net Profit QoQ Growth %,bullish,Filter: growth above 0
+et_marketstats,net-sales-qoq-chng-4312212f,Net Sales QoQ chng,bullish,Filter: growth above 0
+et_marketstats,roa-annual-9bd1e67f,RoA Annual %,bullish,Filter: return on assets above 5%
+et_marketstats,roce-annual-79405306,ROCE Annual %,bullish,Filter: return above 20%
+et_marketstats,roe-annual-6a619358,ROE Annual %,bullish,Filter: return above 20%
+et_marketstats,fii-shareholding-bought-by-fii-391c658a,FII Shareholding- Bought By FII,bullish,Holding went up
+et_marketstats,mf-shareholding-bought-by-mf-6b3587f0,MF Shareholding- Bought by MF,bullish,Holding went up
+et_marketstats,promoter-shareholding-bought-by-promoter-b62b0f25,Promoter Shareholding-Bought by Promoter,bullish,Holding went up
+et_marketstats,mf-shareholding-sold-by-mf-cfc88ff0,MF Shareholding- Sold by MF,bearish,Holding went down
+et_marketstats,fii-shareholding-sold-by-fii-989a2836,FII Shareholding- Sold By FII,bearish,Holding went down
+et_marketstats,promoter-shareholding-sold-by-promoter-670d6c90,Promoter Shareholding-Sold by Promoter,bearish,Holding went down
+et_marketstats,only-buyers-b672c0ed,Only Buyers,bullish,Only buyers in the order book; judged by name
+moneycontrol,177,Institutional Selling,bearish,Foreign and domestic funds both cut holdings; label came from another provider's list with the same id
+moneycontrol,178,"BV Decreasing, Valuation High",bearish,Book value falling and PE above industry; label came from another provider's list with the same id
+moneycontrol,184,Turnaround Stories,bullish,Two years of loss then two quarters of profit; label came from another provider's list with the same id
+moneycontrol,362,Cash Kings,bullish,Cash above half of market value and debt below equity; label came from another provider's list with the same id
+moneycontrol,367,Jet Growth,bullish,Sales up five times in a year; label came from another provider's list with the same id
+moneycontrol,371,Profit Pearls,bullish,Profit growing over 50% a year for 3 years; label came from another provider's list with the same id
+moneycontrol,411,Dividend Champions,neutral,Dividend list gives no direction; label came from another provider's list with the same id
+moneycontrol,412,Highest Dividend Yields,neutral,Dividend list gives no direction; label came from another provider's list with the same id
+moneycontrol,413,Companies with Low Leverage,bullish,Low borrowing; label came from another provider's list with the same id
+moneycontrol,417,Consistently Decreasing EPS,bearish,Earnings per share keep falling; label came from another provider's list with the same id
+moneycontrol,422,High Valuations,bearish,Weak growth at a PE above 40; label came from another provider's list with the same id
+moneycontrol,423,Double Trouble,bearish,Profit and margin both falling; label came from another provider's list with the same id
+moneycontrol,430,Operations Unsuccessful,bearish,Operating cash falling two years running; label came from another provider's list with the same id
+moneycontrol,173,Double Dhamaka,bullish,Profit and profit margin both up over the year
+moneycontrol,369,Shareholders Delight,bullish,Three-year average return on equity above 50%

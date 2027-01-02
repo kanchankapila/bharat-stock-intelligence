@@ -70,7 +70,7 @@
    "unit": "shares",
    "terminology": null,
    "reference": null,
-   "caveat": "Index bars carry 0 or NULL volume."
+   "caveat": "Index bars carry 0 or NULL volume. NULL on a stock: the vendor sent a negative volume and no other source had the bar."
   },
   "vwap": {
    "meaning": "Session-cumulative VWAP up to this bar: sum(typical price x volume)/sum(volume) from the session's first bar, typical = (H+L+C)/3. NULL when the day's opening bar is missing from the fetch window.",

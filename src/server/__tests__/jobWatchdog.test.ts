@@ -6,8 +6,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockSend, mockGetLateJobs, mockGetLostSessionJobs, mockWasAlreadyAlerted, mockMarkAlerted, mockGetSystemStatus,
   mockDbGet, mockDbRun, mockDbAll, mockRunDataQualityChecks, mockGetLatestDataQualityResults,
-  mockReadFileSync, mockIsDeliberatelyIdleOccurrence,
+  mockReadFileSync, mockIsDeliberatelyIdleOccurrence, mockChatbotPm2Status,
 } = vi.hoisted(() => ({
+  mockChatbotPm2Status: vi.fn(async (): Promise<string | null> => 'online'),
   mockSend: vi.fn(async (_text: string) => true),
   mockGetLateJobs: vi.fn(),
   mockGetLostSessionJobs: vi.fn(),
@@ -48,10 +49,13 @@ vi.mock('../jobHeartbeat', async () => {
   };
 });
 
+vi.mock('../chatbotPm2Status', () => ({ chatbotPm2Status: mockChatbotPm2Status }));
+
 vi.mock('../jobRegistry', () => ({
   JOB_REGISTRY: [
     { jobName: 'critical-job', label: 'Critical Job', cronPattern: '0 10 * * 1-5', graceMinutes: 45, critical: true },
     { jobName: 'noncritical-job', label: 'Noncritical Job', cronPattern: '0 11 * * 1-5', graceMinutes: 45, critical: false },
+    { jobName: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', cronPattern: '0 20 * * *', graceMinutes: 90, critical: false },
     { jobName: 'saturday-job', label: 'Saturday Job', cronPattern: '0 2 * * 6', graceMinutes: 120, critical: false },
   ],
   HOLIDAY_ACTIVE_JOB_NAMES: new Set(['closed-day-early-batch']),
@@ -326,6 +330,30 @@ describe('buildDailyDigest', () => {
     expect(digest).not.toContain('Trading holiday');
   });
 
+  describe('chatbot re-ingest while the chatbot is switched off', () => {
+    const now = new Date('2026-07-02T17:20:00Z');
+    beforeEach(() => {
+      mockGetLateJobs.mockResolvedValue([
+        { job: 'chatbot-reingest', label: 'Chatbot RAG Re-ingest', expectedAt: new Date('2026-07-01T20:00:00Z'), hoursLate: 21.3, lastError: null },
+      ]);
+    });
+
+    it('says it is switched off, not late, when the owner stopped the chatbot', async () => {
+      mockChatbotPm2Status.mockResolvedValue('stopped');
+      const digest = await buildDailyDigest(now);
+      expect(digest).toContain('⏸️ Chatbot RAG Re-ingest — switched off');
+      expect(digest).not.toContain('Needs attention');
+      expect(digest).not.toContain('late/missed');
+    });
+
+    it.each(['online', 'errored', null])('still reports it late when pm2 says %s', async (status) => {
+      mockChatbotPm2Status.mockResolvedValue(status);
+      const digest = await buildDailyDigest(now);
+      expect(digest).toContain('❌ Chatbot RAG Re-ingest — late/missed (21.3h late)');
+      expect(digest).toContain('Needs attention (1)');
+    });
+  });
+
   it('lists a late registry job and a stale script under "Needs attention"', async () => {
     mockGetLateJobs.mockResolvedValue([
       { job: 'critical-job', label: 'Critical Job', expectedAt: new Date('2026-07-02T10:00:00Z'), hoursLate: 2, lastError: null },
@@ -370,7 +398,7 @@ describe('buildDailyDigest', () => {
     });
 
     const digest = await buildDailyDigest(new Date('2026-07-02T10:30:00Z'));
-    expect(digest).toContain('Today’s scheduled jobs (2)');
+    expect(digest).toContain('Today’s scheduled jobs (3)');
     expect(digest).toContain('Critical Job — recovered (1 failed, 1 succeeded)');
     expect(digest).toContain('Noncritical Job — pending (scheduled later today)');
     expect(digest).toContain('2026-07-02 IST');
@@ -655,5 +683,25 @@ describe('daily digest lists ledger rows due for recheck (AF-20261127-07)', () =
     const text = await buildDailyDigest(new Date('2026-11-28T03:00:00Z'));
     expect(text).toContain('AF-20261001-01');
     expect(text).not.toContain('AF-20261001-02');
+  });
+
+  it('names every due study in words, even behind ten older rows (owner, 2027-01-02)', async () => {
+    const row = (n: number, status: string) =>
+      `| AF-20261001-${n} | 2026-10-01 | c | f | EVIDENCE | Open: EVIDENCE. ${status} | | |`;
+    const older = Array.from({ length: 12 }, (_, i) => row(10 + i, 'Recheck: 2026-11-01.'));
+    const studies = Array.from({ length: 11 }, (_, i) => row(40 + i, `Recheck: 2026-11-27. Study: "test_number ${i}".`));
+    mockGetLateJobs.mockResolvedValue([]);
+    mockReadFileSync.mockImplementation((p: unknown) => {
+      if (String(p).includes('audit-findings.md')) {
+        return [ledger.split('\n').slice(0, 2).join('\n'), ...older, ...studies, row(60, 'Recheck: 2026-12-27. Study: "later one".')].join('\n');
+      }
+      throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+    });
+    const text = await buildDailyDigest(new Date('2026-11-28T03:00:00Z'));
+    expect(text).toContain('Studies due (11)');
+    for (let i = 0; i < 11; i++) expect(text).toContain(`test number ${i} (\`AF-20261001-${40 + i}\`, since 2026-11-27)`);
+    expect(text).not.toContain('later one');
+    expect(text).toContain('Ledger rows due for recheck (12)');
+    expect(text).toContain('and 2 more');
   });
 });

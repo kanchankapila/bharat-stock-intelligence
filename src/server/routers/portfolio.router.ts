@@ -3,6 +3,8 @@ import { TRPCError } from "@trpc/server";
 import { dbAll, dbRun } from "../dbAsync";
 import { router, protectedProcedure } from "../trpc";
 import { fetchStockDataWithCache } from "../liveStockData";
+import { fetchHoldingFacts, holdingStatus } from "../holdingFacts";
+import { istDay } from "../planEvents";
 
 // Real portfolio tracking (buy/sell price, buy/sell date, per-lot quantity) -- distinct from
 // PortfolioDeskPage.tsx's equal-weight scenario sandbox, which never persists anything.
@@ -175,7 +177,10 @@ export const portfolioRouter = router({
         [ctx.uid],
       );
       const symbols = Array.from(new Set(holdings.map((h) => h.symbol)));
-      const quotes = await Promise.all(symbols.map((s) => fetchStockDataWithCache(s).catch(() => null)));
+      const [quotes, facts] = await Promise.all([
+        Promise.all(symbols.map((s) => fetchStockDataWithCache(s).catch(() => null))),
+        fetchHoldingFacts([...new Set(holdings.filter((h) => !h.sellDate).map((h) => h.symbol))]),
+      ]);
       const quoteBySymbol = new Map(symbols.map((s, i) => [s, quotes[i]]));
 
       let totalInvestedOpen = 0;
@@ -220,7 +225,16 @@ export const portfolioRouter = router({
         };
       });
 
-      const openHoldings = enriched.filter((h) => !h.sellDate);
+      const open = enriched.filter((h) => !h.sellDate);
+      // The total leaves out a holding with no price, which would overstate every other share.
+      const allPriced = open.every((h) => h.currentValue != null);
+      const today = istDay(new Date())!;
+      const openHoldings = open.map((h) => {
+        const f = facts.get(h.symbol);
+        const value = open.filter((o) => o.symbol === h.symbol).reduce((sum, o) => sum + (o.currentValue ?? 0), 0);
+        const weightPct = allPriced && totalCurrentValue > 0 ? (value / totalCurrentValue) * 100 : null;
+        return { ...h, status: f ? holdingStatus(f, { price: h.currentPrice, weightPct, notedAt: h.updatedAt, today }) : null };
+      });
       const closedHoldings = enriched.filter((h) => h.sellDate);
       const unrealizedPnl = totalCurrentValue - totalInvestedOpen;
       const unrealizedPnlPct = totalInvestedOpen > 0 ? (unrealizedPnl / totalInvestedOpen) * 100 : null;

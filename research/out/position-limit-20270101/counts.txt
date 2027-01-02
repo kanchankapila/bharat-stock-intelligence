@@ -1,0 +1,39 @@
+sessions 4012 2010-10-01 to 2026-12-24 | sessions without a file 22 | futures stocks a day, by year {2010: 0, 2011: 189, 2012: 171, 2013: 136, 2014: 135, 2015: 152, 2016: 169, 2017: 208, 2018: 203, 2019: 161, 2020: 139, 2021: 159, 2022: 194, 2023: 184, 2024: 180, 2025: 215, 2026: 209}
+names in the limit files without prices: ['Not available in NSE-F&O']
+T1 ban starts: 1072 events, 847 days, 181 months, by year {2010: 1, 2011: 35, 2012: 47, 2013: 22, 2014: 32, 2015: 39, 2016: 77, 2017: 139, 2018: 77, 2019: 43, 2020: 100, 2021: 64, 2022: 63, 2023: 106, 2024: 153, 2025: 52, 2026: 22}
+T2 ban ends: 1775 events, 1067 days, 187 months, by year {2010: 5, 2011: 55, 2012: 79, 2013: 42, 2014: 77, 2015: 57, 2016: 114, 2017: 238, 2018: 145, 2019: 72, 2020: 138, 2021: 129, 2022: 87, 2023: 169, 2024: 250, 2025: 82, 2026: 36}
+T3 nearest the limit, not banned: 13299 events, 789 days, 193 months, by year {2010: 19, 2011: 903, 2012: 767, 2013: 656, 2014: 621, 2015: 723, 2016: 791, 2017: 923, 2018: 978, 2019: 795, 2020: 661, 2021: 772, 2022: 942, 2023: 865, 2024: 869, 2025: 1021, 2026: 993}
+sessions a ban lasts: {'count': 1072.0, 'mean': 4.9, 'std': 3.5, 'min': 1.0, '10%': 2.0, '25%': 3.0, '50%': 4.0, '75%': 6.0, '90%': 9.0, 'max': 48.0}
+limit in use of the nearest tenth, %: {'count': 13299.0, 'mean': 69.2, 'std': 12.5, 'min': 32.4, '25%': 59.8, '50%': 69.8, '75%': 78.9, 'max': 95.0}
+price breaks left after splits and bonuses, while the stock had futures:
+   2010-10-27 SINTEX -50.3% close to close, from open -2.4%
+   2011-02-08 ONGC -52.8% close to close, from open -6.0%
+   2011-02-10 SREINFRA -44.0% close to close, from open +6.0%
+   2011-02-24 HEXAWARE -54.8% close to close, from open -8.1%
+   2011-03-15 NATIONALUM -54.5% close to close, from open -2.7%
+   2011-05-03 TRIVENI -60.0% close to close, from open -42.9%
+   2011-06-20 GTL -62.2% close to close, from open -58.4%
+   2011-06-20 GTLINFRA -42.7% close to close, from open -41.6%
+   2011-09-12 TATAMTRDVR -81.0% close to close, from open -0.8%
+   2012-03-28 NAGAROIL -70.3% close to close, from open -52.9%
+   2013-08-01 FINANTECH -64.5% close to close, from open -60.6%
+   2015-03-19 TECHM -50.9% close to close, from open -1.1%
+   2015-06-03 ADANIENT -82.8% close to close, from open -80.9%
+   2015-09-09 DHFL -48.6% close to close, from open -0.6%
+   2015-10-01 IDFC -57.2% close to close, from open -12.7%
+   2015-10-06 CADILAHC -79.5% close to close, from open +1.7%
+   2016-01-20 ABIRLANUVO -57.3% close to close, from open -11.3%
+   2016-03-09 MINDTREE -55.7% close to close, from open -7.5%
+   2016-03-15 CROMPGREAV -71.7% close to close, from open -17.0%
+   2017-05-25 SINTEX -75.2% close to close, from open +44.4%
+   2017-08-31 INFIBEAM -89.8% close to close, from open +1.1%
+   2018-06-15 MCDOWELL-N -80.4% close to close, from open -2.5%
+   2018-09-21 DHFL -42.6% close to close, from open -43.0%
+   2018-09-28 INFIBEAM -70.8% close to close, from open -67.6%
+   2018-11-28 ARVIND -65.1% close to close, from open -0.8%
+   2019-01-24 KPIT -40.5% close to close, from open -4.5%
+   2019-06-18 JETAIRWAYS -40.8% close to close, from open -34.3%
+   2019-06-20 JETAIRWAYS +89.9% close to close, from open +109.8%
+   2019-10-11 CENTURYTEX -55.4% close to close, from open +1.0%
+   2020-03-04 TATACHEM -56.5% close to close, from open -0.0%
+   2020-03-06 YESBANK -56.1% close to close, from open -51.3%

@@ -999,10 +999,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     // AI-generated earnings-call tone/takeaway (2026-08-06 urls.txt analysis) → concall_takeaways.
     runPython('investsights_concall_fetcher.py', [], 2 * 60_000)
       .catch(e => T.fail('investsights_concall_fetcher', e)),
-    // StockEdge's "Higher Delivery Quantity" top-5 alert list (2026-08-15, promoted from
-    // endpoint_registry.py's stockedge_high_delivery_qty, archived-only until now) → stockedge_high_delivery_alerts.
-    runPython('stockedge_high_delivery_fetcher.py', [], 60_000)
-      .catch(e => T.fail('stockedge_high_delivery_fetcher', e)),
     // Trading80's own buy/sell call list, third-party vendor calls not this platform's own
     // (2026-08-15, promoted from endpoint_registry.py's trading80_call_alerts) → trading80_call_alerts.
     runPython('trading80_call_alerts_fetcher.py', [], 60_000)
@@ -1086,10 +1082,10 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // reported DEGRADED (19 ok, 1 failed) and Telegram got the red alert. The kill was vendor
   // throttling in the evening window, not a workload change: two standalone re-runs off-peak
   // finished in 189.5s and 233.1s (exit 0, 120 recs, 18 symbols updated). Sized from the
-  // script's own bounds rather than guessed: retry_get is 3 attempts x 30s timeout + 1+2s
-  // backoff (~93s worst case for ONE throttled page) and fetch_recos() pages up to
+  // script's own bounds rather than guessed: retry_get is 3 attempts x 60s timeout + 15+30s
+  // backoff (~4 min worst case for ONE throttled page, 2027-01-02) and fetch_recos() pages up to
   // MAX_PAGES=15, so a throttled night is legitimately several minutes longer than an
-  // off-peak one. 900s = ~3.9x the slower standalone measurement and ~9 throttled pages of
+  // off-peak one. 900s = ~3.9x the slower standalone measurement and ~2 throttled pages of
   // room, the same "size at ~2x measured, then leave headroom" rule as mf_sector_allocation
   // below; still a rounding error inside this job's 3.9h withJobTimeout.
   await runPython('mc_broker_reco_fetcher.py', ['--days', '7'], 15 * 60_000)

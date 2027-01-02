@@ -2,7 +2,8 @@
 
 A stored row is a leftover when its stock's last episode on that list is closed and the list has not returned the stock
 since. A stock that left and came back on one day has no open episode until the next sync (screenerMembership.ts), so
-the row's own last_seen decides.
+the row's own last_seen decides. A list with no open member is left alone: its last download was empty, and the sync
+keeps the stored rows then.
 
 Run it only with the keepsStoredMembers() rule live: the rule before it rebuilds the leftovers.
 
@@ -26,7 +27,9 @@ def leftover(source: str, key: str) -> str:
     return f"""ss.last_seen < (
         SELECT to_char(max(a.exited_date) AT TIME ZONE 'UTC', 'YYYY-MM-DD') FROM screener_appearances a
         WHERE a.source = '{source}' AND a.screener_id = ss.{key} AND a.symbol = ss.symbol
-        HAVING bool_and(a.exited_date IS NOT NULL))"""
+        HAVING bool_and(a.exited_date IS NOT NULL))
+        AND EXISTS (SELECT 1 FROM screener_appearances o
+        WHERE o.source = '{source}' AND o.screener_id = ss.{key} AND o.exited_date IS NULL)"""
 
 
 def plan(conn):

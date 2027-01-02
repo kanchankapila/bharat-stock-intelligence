@@ -13839,3 +13839,199 @@ The owner answered seven questions on the report "What happened to our Buys", ye
 
 Traps. (1) The summary averages each day first; averaging rows gives a lower figure because the busiest Buy days did worst. (2) `plan_ledger` already graded same-day plans; look there before saying something is ungraded.
 (3) A test that builds its own git repository must drop `GIT_*` from its environment (AF-20270101-02).
+(4) Edits left in the live folder overnight broke the 08:30 pre-market job (AF-20270101-06).
+
+## 2027-01-01 (Claude) - three retired ET lists no longer count as bullish (AF-20261231-15)
+
+- "Negative Breakout First / Second / Third Support" were replaced on 2026-11-06 because their filter was reversed, but their last members were never closed. 300 memberships closed, 157 stored rows deleted, labels locked as neutral. Backup taken first.
+- No stock's ranking label changes: every stock with a deleted row is on another list.
+- The label had gone back to bullish once and the writer was not found, so it is held by the override triggers and not by a one-time update.
+- Trap: the test database is built from the schema snapshot, which has no triggers. A test that relies on one must load its migration.
+
+## 2027-01-01 (Claude) - how every chat gets closed, and the rules that keep it so (owner decisions)
+
+The owner asked "will I ever be able to close all sessions?". Three rounds of questions, yes to all seventeen. Finished means: no chat running, nothing unsaved in the live folder, no pull request waiting. Findings may stay open.
+
+Rules, now in `CLAUDE.md` and the `weekend-audit` skill:
+
+- **Fix at once only** what shows a wrong number or recommendation, loses data or stops a job. The rest gets a row and waits for a Saturday. Reason: the 28 December rule (fix everything before moving on) turned every repair into several more.
+- **One chat at a time changes files.** Reason: about 60 unsaved files from several chats made every restart unsafe.
+- **No new study, page or whole-system review until 31 January.** Repairs only.
+- **Saturday clean-up of at most ten findings; a full health check once a month from February.** Rejected: the weekly full sweep, which finds more than one person can decide on.
+- **Records-only pull requests may be merged by the chat** when all four checks pass. Everything else still needs a yes.
+- **The nightly Telegram job report is the only regular check.**
+
+The eight decisions that had been waiting:
+
+- Stocks that left a list but are still counted (AF-20261231-14): fix in the clean-up of 2 January, with a before and after first.
+- Three retired lists (AF-20261231-15) and the dividend yield (AF-20261230-41): carried out by other chats the same day.
+- Foreign investor flows (AF-20261228-04): history stays, 17 September 2026 marked as a training boundary.
+- Outside alert (AF-20261222-83), backup on a USB drive (AF-20261017-11), who can reach the site (AF-20261103-05): agreed; each waits for a step by the owner.
+- Memory (AF-20260930-26): unload the local AI model when it is idle. Checked afterwards: four nightly jobs do need it (10 to 16 requests a day, 29 December to 1 January). It loads on request and already unloads after 60 idle minutes, so only a shorter idle time is left to gain.
+
+Correction: the question on dividend yield said TCS paid 5.41%. That is Trendlyne's figure. Our own records give 2.62% regular plus 1.83% special.
+
+## 2027-01-01 (Claude) - review of the other scoring processes; one answer per stock (AF-20270101-03 to -05)
+
+Owner approved: stop the nightly strategist Telegram alerts (picks still recorded and graded), drop the second rating from the stock page, rename
+"Piotroski" to "Accounts checklist (of 8)", "Quality" to "Price record", "Value" to "Business & P/E". No points or weights changed. Also fixed the
+grader's index symbol (`^NSEI` to `NIFTY50`). Not live until merge, a `bharat-server` restart and a web release.
+
+Checked and left alone: the factor-crowding penalty fires on 6 of 2,199 names; intraday signals are off by the loss gate and the page says so;
+breakout and ML carry no ranking weight. Not covered by a test: the ranker's post-blend penalties. The shortlist stays frozen.
+
+## 2027-01-01 (Claude) - live closing alerts for the ten: the agreed plan (owner decisions, AF-20270101-08)
+
+The owner asked whether recommendations and every closure can be real-time. Two rounds of questions, yes to all eleven, then the whole plan confirmed. Nothing is built yet.
+
+Decided:
+
+- **One list each evening, fixed for the day.** It is already sent again at 08:20 and shown all day. Rejected: stocks joining during the day. The live same-day blend lost about 0.31% a trade after costs, the 09:30 live screen 0.59%, and a new joining rule would end the running test.
+- **The ten are checked every minute in market hours.** A hit is the first touch of the stop or target stored with the list, confirmed by a second reading. Telegram says it once with time and price; the pages mark it; the place stays empty until the evening list.
+- **A plain status beside each of the ten,** updated every minute: inside the buying range, above the range so wait, do not buy and why, stop hit, target hit. It compares the price with the plan and is not a new recommendation.
+- **The time limit is announced.** The morning brief names stocks on their last session; the evening message names those that left, why, and the result.
+- **Plan alerts on Telegram cover the ten only.** Opened above the range, bad news, split or bonus and the check after the open stay. Other stocks' warnings stay on Alpha.
+- **Silence is reported.** No fresh price for 5 minutes in market hours: one message, and one when prices are back. The second price source is tried first.
+- **Both levels touched in one day:** the message says which came first when that can be seen; the registered test still counts the day as a stop, and the page explains a difference.
+- **The message is a second check, not an exit order.** It can be a minute or two late and cannot be sent when the computer or its internet is off.
+
+It will not make the picks better: acting on stop and target alerts showed no proven gain (AF-20261222-62). It only tells sooner. The Shortlist's rules, scores, labels and the running test are not touched.
+
+Built in its own chat on the weekend of 2 January, after the clean-up; watched live on Monday 4 January. Merge, restart and web release need a separate yes. It is the second named exception to the January pause, after the futures position-limit test.
+
+Also decided on 1 January:
+
+- **`main` is locked on GitHub.** A change needs a pull request and four passing checks (build-test, smoke-test, python-tests, dependency-security), administrators included; no force push, no deletion. Reason: wrong work from a forgotten chat must not reach `main`.
+- **One chat merges** until the day's work is in; the others hand over their pull request number. Finished chats are archived.
+
+Correction: I first called the alert gap for the ten a fault. Measured at 14:39 IST, the existing 15-minute alerts followed all ten with the same levels. It was only a risk, because they follow the top 60 Buys and not the list itself.
+
+## 2027-01-01 (Claude) - afternoon release: live folder, restart and website
+
+Approved by the owner. The live folder moved to `59fdcb85` and `bharat-server` restarted at 15:36:32 IST with no job running; the website was released at 15:37. No unsaved file of another chat changed.
+
+Read back on the live pages: the home page, Alpha and Best Picks show the same ten in the same order with no page error; TCS dividend yield reads 2.62% + 1.83% special on both stock pages; the stock page shows one rating; "Accounts checklist (of 8)" is shown.
+`chatbot` stays stopped, as the owner chose, so its new prompt applies when it is next started. Still to be seen in tonight's run: no strategist message, and the index return in the audit report (AF-20270101-03, -04). Found on the way: TradeBrains refuses our server with a bot check on its stock pages (AF-20270101-09).
+
+## 2027-01-01 (Claude) - futures position limit test: no effect over a week (AF-20270101-07)
+
+One question round with the owner, yes to all three:
+
+- **Test the futures position limit first.** Done: rules pushed before any return was read, run once, all three tests FAIL (`docs/audits/2027-01-01-position-limit.md`). Nothing in the app changes.
+- **Close the Nifty 500 joining idea as a lead.** AF-20261230-21 was already closed on those terms, so nothing was edited.
+- **The owner records their own real trades from the next one.** `trade_journal.py` holds one trade date and grades open to close of that day, so a trade held for days can be written down but is not graded. Extending it was not agreed and is not built.
+
+Left alone: "wait a day before buying a newly banned share" showed up only in a reference line. It is a new idea and no test was started.
+
+## 2027-01-01 (Claude) - portfolio page shows the note saved on each holding
+
+The add form stores a note and `getPortfolioInsights` returns it, but no page ever showed it. `PortfolioTrackerPage.tsx` now prints it under the open holding; a holding without a note gets no extra row.
+Owner asked for the change, the merge and the website release. It is a browser file, so it goes live with `npm run web:release` and needs no restart. Test: `PortfolioTrackerPage.test.tsx`.
+
+## 2027-01-01 (Claude) - each holding's status is worked out on every load
+
+Owner: a dated note goes stale, "it should automatically get updated". `holdingFacts.ts` (new) builds the lines from stored data when `getPortfolioInsights` is read: latest results against a year ago on the same basis, next results date, rating and rank, price against its 50-day average and year range.
+Below them stand the existing rules that speak against adding (10% limit, tradeable list, rating, price band, recent bonus or split, results within 14 days) and whatever could not be checked. No score, table or job. A saved note is marked when results came out after it was last edited.
+Left out on purpose: news headlines (a 30-day sample was mostly price recaps). Found on the way: half of the June 2026 filings were never read (AF-20270101-11).
+Goes live with a `bharat-server` restart plus `npm run web:release`.
+
+## 2027-01-01 (Claude) - early gainers and 20% circuit stocks tested (AF-20270101-12)
+
+Owner asked whether to rely on stocks that are moving that day instead of our ten. Three looks, each wider: last 10 sessions, then outside the 09:30 screen, the 20% circuit and all 148 sessions with 15-minute bars. Every early list loses after costs; figures in `docs/measurement-history.md`.
+On the owner's word our data was checked against the web (NSE daily files, Yahoo). That found the missing Diwali session (AF-20270101-13) and wrong stored circuit limits, nearly all before December (AF-20270101-14). Both are logged for the clean-up of 9 January; nothing stored was changed.
+
+## 2027-01-01 (Claude) - MoneyControl sent negative 15-minute volumes (AF-20270101-10)
+
+Cause: the vendor, not our code. It started with the 15:30 bar of 31 December and reached every opening bar on 1 January. Yahoo and Upstox were clean.
+`intraday_fetcher.py` now takes such a volume from Yahoo during the session, otherwise stores it as unknown; `intraday_day_check.py` refuses a session with an unknown volume. Evidence, effect and what stays unrepaired are in the ledger row.
+The live test of `intraday_fetcher.py` had been failing since the day check was added (its stub did not know the new query); it runs again.
+Not deployed: merge and the live folder wait for the owner. No stored row was changed by hand.
+Later the same day: merged (PR 345) and live at 17:37 IST; 41 older rows emptied with the owner's yes, backup kept. The evening check took the negative volumes from 2,713 to 9; of those, 8 stocks did not trade that day and TCIEXP had been renamed TCIEXG on 30 December, so the check never looked at them. Their negative values were emptied at 22:19 IST with the owner's yes, backup kept. The 9 it marked bad are other stocks. The first session with the fix is looked at on 2027-01-04.
+
+## 2027-01-02 (Claude) - what the Telegram job digest of 1 January reported (AF-20270102-01 to -03)
+
+- **ML Daily Ops failed:** one step, MoneyControl's broker calls, timed out. Run again at 00:03 IST (17 calls stored); the fetcher now waits longer between tries.
+- **Chatbot re-ingest late:** false alarm, the owner keeps the chatbot stopped. The digest now says "switched off".
+- **Premarket Research late:** already closed as AF-20270101-06; that day's report is not rebuilt, next run Monday 08:30 IST.
+- **Morning data report:** the two stocks without 15-minute bars have them now. The filed corporate actions feed is nearly empty: a real gap, left open as AF-20270102-03. I first widened its limit and took that back after comparing it with our other two tables.
+- Merged as PR 350 and live at 00:33 IST on 2 January with the owner's yes: only `bharat-server` was restarted, no job was active, the chatbot stays off.
+
+## 2027-01-02 (Claude) - sector seasonality tested: no sign of it (AF-20270102-04)
+
+Owner asked whether seasonality can name this month's sectors and stocks. Stocks had already failed (AF-20261221-03); sectors had never been tested, so the owner allowed one test in the January pause.
+Rules pushed first (3abb063e), run once: holding the sectors or industries that did best in the same month of earlier years loses 0.37% and 0.45% a month after costs and is about zero before them. Result and the January table: `docs/audits/2027-01-02-sector-seasonality.md`.
+Nothing in the app, the scores or stored data changed.
+
+## 2027-01-02 (Claude) - edge articles read; F&O additions and rights issues tested (AF-20270102-05)
+
+Owner asked whether two web articles show how to find an edge, then allowed the F&O additions test and anything else worth testing. Neither article supplies an edge; slicing a trade journal finds false ones.
+Joining the F&O list: no proven effect. Going ex-rights: 4.0% worse than similar shares over the next 20 sessions, a pass as an avoid rule. Result, checks and limits: `docs/audits/2027-01-02-fno-additions-and-rights.md`.
+Nothing in the app, the scores or stored data changed. Waiting for the owner: a forward test, or a caution on Buys.
+
+## 2027-01-02 (Claude) - MoneyControl served full lists as empty (AF-20270102-06, -07)
+
+Found while checking readiness for the weekend runs. On 30 December 82 full MoneyControl lists came back empty, on 1 January five; each time the list history recorded that every stock had left, and later that they had joined again.
+An empty answer for a MoneyControl list of ten or more stocks now records no exits. Trendlyne is unchanged: its emptied lists really change. The false rows were corrected at 01:49 IST after a backup, with the owner's yes.
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). First live proof: Monday 4 January, 18:20 IST.
+## 2027-01-02 (Claude) - swingedge.info reviewed; Peer Sympathy and Echo tested (AF-20270102-08)
+
+Owner asked whether the site can help pick stocks, then allowed its two untested ideas to be tested on our prices. 28 setups run on the site itself show no edge after costs; its terms forbid copying its data, so it is not a source.
+Rules pushed first (bebf6c8c), run once: both ideas fail, at most 0.07% before a 0.50% cost. Result: `docs/audits/2027-01-02-peer-sympathy-and-echo.md`. The Signals page told users to act on sector sympathy; PR 355 removes that and waits for the owner's yes and a website release.
+## 2027-01-02 (Claude) - why nothing has an edge; every study now reminds the owner (AF-20270102-10 to -12)
+
+Owner asked why no edge is found and what other platforms do differently. Answer from our own record: the average gain of a Buy equals its cost, the ranking finds losers better than winners, and a 4% a year edge needs about 20 to 25 years to prove.
+Decided: the first new study after the pause compares a slow strong-trend list with a momentum index fund, after costs and tax (-10). No new short-term buy-signal tests.
+Owner: "none of the studies should be forgotten". Two running tests had no open row because AF-20261228-10 was closed when its code went live; each has one now (-11, -12). 28 running studies carry a plain name (`Study: "..."`) for the nightly message. The message itself is fixed in a separate pull request.
+
+Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
+
+Live 2027-01-02: PRs 359 and 360 merged, `bharat-server` restarted 04:43 IST, website released 04:46 IST. The report now names due studies (AF-20270102-13), and the served Signals page no longer carries the sympathy claim (PR 355).
+
+## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
+
+Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
+Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
+Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - delivery beside the ten stocks, StockEdge download off, delivery-jump test (AF-20270102-19, -20)
+
+Owner said yes to three things: show delivery as information beside the ten, stop the StockEdge download and use NSE's file, and test whether a delivery jump means something different by price direction.
+Test: rules pushed first (d6412945), run once, all three groups fail; `docs/audits/2027-01-02-delivery-jump.md`. The line therefore stays neutral information.
+StockEdge was called from two places, the nightly job and the endpoint registry; both are off. Its table and script are kept. Left open: merge, restart and website release (-14).
+
+Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:55 IST. AF-20270102-19 closed.
+## 2027-01-02 (Claude) - wrong stored MoneyControl rows corrected; all vendor prices compared with the exchange (AF-20270102-06, -09, -21)
+
+Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
+Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
+The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Waiting for the owner: merging this with a server restart.
+
+## 2027-01-02 (Claude) - free past data loaded: FII/DII, dividends, Diwali session, price limits, June quarter (PR 357)
+
+Origin: the owner asked which data we wait for is free through website addresses, then approved loading all of it.
+
+| What | Source | Result, read back from production |
+|---|---|---|
+| NSE's FII/DII figure, buy and sell (AF-20261228-04) | Trendlyne's monthly pages | 2,637 sessions, 2015-12-30 to 2026-09-03; NSDL's figures kept in `fii_equity`; 4 to 16 September 2026 wait for 2027-01-15 |
+| Dividends since 2021 | NSE corporate actions | 27 were missing and are in; GRINFRA 2022-11-17 has no amount in NSE's text |
+| Diwali session 2026-11-08 (AF-20270101-13) | NSE daily file | 2,555 stocks; the NIFTY50 row is left out until the tests that count its dates end on 2027-06-30 |
+| Price limits since July (AF-20270101-14) | NSE band times previous close | traded outside the stored limit: 8,250 rows before, 9 now |
+| BRENT and USDINR five-day change (AF-20261008-39) | stored closes | 131 of 136 rows each |
+| June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
+
+Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.
+
+## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-17, -24 to -27)
+
+Owner asked whether the scoring, signal and feature processes were built when less data existed, and what to upgrade. Read-only review; no return test was run.
+Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, about 28 independent periods). The large upgrade, a model on long history, was already built: it ranks better and earns nothing after costs (AF-20261230-27, one look about August 2027). More data alone is not the gap.
+Five faults found: four new rows, and evidence added to AF-20270102-17, which another chat had already logged. Three change the live list; -24 and -27 wait until the running tests end, -17 needs the owner's decision (31 January).
+The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, live since 11:07 IST on 2 January (`bharat-server` restarted, no job active). First scheduled run without it: that evening from 17:00 IST.
+Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.
+
+## 2027-01-02 (Claude) - screener lists get their right direction, in the database and on the page (AF-20270102-30, -31)
+
+Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
+42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
+Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking leaves that part of the score out, but labels still reach it in small ways: entry plans (one Hold would become a Buy, 31 of 205 Buys get other stop and target levels, none in the list of ten), `rank_composite`, and 3.7% of the ML model's importance.
+Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).

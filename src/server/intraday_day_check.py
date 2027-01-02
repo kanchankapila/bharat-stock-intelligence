@@ -64,11 +64,13 @@ def problem(bars, day) -> str | None:
         return "no bars"
     if any(b[f] is None or b[f] <= 0 for b in bars for f in FIELDS):
         return "empty price"
+    if any(b["volume"] is None or b["volume"] < 0 for b in bars):
+        return "volume missing"             # the rest of the day can still pass the total below (AF-20270101-10)
     if len({b["datetime"] for b in bars}) < len(bars):
         return "two bars for one time"      # sent twice with different volumes: neither copy is proven (AF-20261229-03)
     if max(b["high"] for b in bars) > day["high"] * 1.01 or min(b["low"] for b in bars) < day["low"] * 0.99:
         return "outside the day's range"
-    volume, expected = sum(b["volume"] or 0 for b in bars), day["volume"]
+    volume, expected = sum(b["volume"] for b in bars), day["volume"]
     # The exchange counts block trades; the vendors' tape leaves them out (AF-20261228-03).
     rest = (expected or 0) - (day.get("deals") or 0)
     if day.get("deals") and rest > 0 and abs(volume / rest - 1) <= 0.02:

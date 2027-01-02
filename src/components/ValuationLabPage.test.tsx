@@ -64,3 +64,13 @@ describe('RESULT_COLUMNS', () => {
     expect(roe.render!({ return_on_equity: 0.12880999 })).toBe('12.88%');
   });
 });
+
+describe('score column names', () => {
+  // Each name says what the number is made of: valuation_score is P/E plus ROE, debt and sales growth;
+  // rank_quality is price behaviour only; piotroski_f_score is our own checklist, not the F-score.
+  it('names the three scores by what they measure', () => {
+    const label = Object.fromEntries(RESULT_COLUMNS.map(c => [c.key, c.label]));
+    expect([label.valuation_score, label.rank_quality, label.piotroski_f_score])
+      .toEqual(['Business & P/E', 'Price record', 'Checklist (of 8)']);
+  });
+});

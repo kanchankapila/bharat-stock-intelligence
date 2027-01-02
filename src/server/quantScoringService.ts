@@ -622,11 +622,12 @@ export async function getStrategyStocks(
 export async function getQuantScore(symbol: string): Promise<any | null> {
   return await dbGet(`
     SELECT qs.*, ns.name, ns.sector, sf.market_cap, sf.analyst_rating,
-           sf.book_value, sf.eps_ttm, sf.eps_forward, sf.dividend_yield,
+           sf.book_value, sf.eps_ttm, sf.eps_forward, dy.regular_pct AS dividend_yield, dy.special_pct AS dividend_special,
            sf.fifty_two_week_high, sf.fifty_two_week_low, sf.avg_volume_3m
     FROM quant_scores qs
     LEFT JOIN nse_stocks ns ON ns.symbol = qs.symbol
     LEFT JOIN stock_fundamentals sf ON sf.symbol = qs.symbol
+    LEFT JOIN v_dividend_yield dy ON dy.symbol = qs.symbol
     WHERE qs.symbol = ?
   `, [symbol]) as any | null;
 }

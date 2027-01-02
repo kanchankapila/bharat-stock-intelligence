@@ -33,6 +33,9 @@ def _build(c):
             c.execute(f"INSERT INTO {table} VALUES ('l1', ?, ?)", (sym, seen))
             for a, b in episodes:
                 c.execute("INSERT INTO screener_appearances VALUES ('l1', ?, ?, ?, ?)", (source, sym, a, b))
+        # l2 came back empty: nobody is open, and the sync keeps its stored rows
+        c.execute(f"INSERT INTO {table} VALUES ('l2', 'EMPTIED', '2026-12-01')")
+        c.execute("INSERT INTO screener_appearances VALUES ('l2', ?, 'EMPTIED', '2026-11-01', '2026-12-02')", (source,))
     c.commit()
 
 
@@ -47,4 +50,4 @@ def test_only_stocks_that_left_are_removed_and_a_dry_run_writes_nothing(pg_conn,
     assert all("LEFT" in _members(c, t) for t in STOCKS)
     assert _run(["--apply", "--dump-path", write_fake_dump(tmp_path, *STOCKS)], c) == 0
     for table in STOCKS:
-        assert _members(c, table) == {"STAYS", "BACK", "SAMEDAY", "UNKNOWN"}, table
+        assert _members(c, table) == {"STAYS", "BACK", "SAMEDAY", "UNKNOWN", "EMPTIED"}, table

@@ -26,6 +26,7 @@ import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
 import { withTrendlyneSlot } from '../trendlyneGate';
 import { CRON } from '../jobSchedules';
+import { chatbotPm2Status } from '../chatbotPm2Status';
 
 export const QUEUE_RESEARCH_PREMARKET = 'research-premarket';
 export const QUEUE_RESEARCH_POSTCLOSE = 'research-postclose';
@@ -142,24 +143,6 @@ export const QUEUE_CHATBOT_REINGEST = 'chatbot-reingest';
  */
 const CHATBOT_BASE =
   process.env.CHATBOT_URL ?? `http://127.0.0.1:${process.env.CHATBOT_PORT ?? 8001}`;
-
-/** pm2's status for the chatbot app, or null when pm2 cannot be read. */
-async function chatbotPm2Status(): Promise<string | null> {
-  try {
-    const pm2 = (await import('pm2')).default;
-    return await new Promise<string | null>((resolve) => {
-      pm2.connect((err) => {
-        if (err) return resolve(null);
-        pm2.describe('chatbot', (e, list) => {
-          pm2.disconnect();
-          resolve(e ? null : (list?.[0]?.pm2_env?.status ?? null));
-        });
-      });
-    });
-  } catch {
-    return null;
-  }
-}
 
 export async function processChatbotReingest(_job: Job) {
   // `pm2 stop chatbot` (to free memory) is a decision, not an outage: skip rather than fail every

@@ -294,7 +294,7 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
                       <div className="text-[11px] text-slate-500 font-display mb-1 sentence">Moneycontrol / MarketMojo Scores</div>
                       <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px]">
                         <div className="text-slate-300">Moneycontrol Score: <span className="font-bold text-ink">{formatMaybeNum(stock.mc_cp_net_score, 0)}</span></div>
-                        <div className="text-slate-300">Piotroski F: <span className="font-bold text-ink">{formatMaybeNum(stock.piotroski_f_score, 0)}/9</span></div>
+                        <div className="text-slate-300">Accounts checklist: <span className="font-bold text-ink">{formatMaybeNum(stock.piotroski_f_score, 0)}/8</span></div>
                         <div className="text-slate-300">Mojo Quality: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_quality_rank, 0)}</span></div>
                         <div className="text-slate-300">Mojo Valuation: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_valuation_rank, 1)}</span></div>
                         <div className="text-slate-300 col-span-2">Mojo Financial: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_financial_pts, 1)}</span></div>

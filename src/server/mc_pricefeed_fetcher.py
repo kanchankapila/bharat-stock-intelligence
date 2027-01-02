@@ -44,6 +44,7 @@ from curl_cffi import requests
 
 from db_compat import connect
 from as_of import logical_trading_date, logical_write_floor
+from vendor_check import as_day, last_traded_sessions, refusal
 import sys
 
 PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{scid}"
@@ -274,7 +275,11 @@ def extract_features(d: dict) -> dict:
     pe_fwd_discount = round(consensus_pe / pe - 1, 4) \
                       if consensus_pe and pe and pe > 0 else None
 
-    ucirc = _sf(d.get("upper_circuit_limit"))
+    ucirc, lcirc, prev = (_sf(d.get(k)) for k in ("upper_circuit_limit", "lower_circuit_limit", "priceprevclose"))
+    # A price band lies around the previous close. MoneyControl keeps sending an old one for a few names
+    # (DCMFINSERV, AF-20270101-14); 5% leaves room for the dividend it takes off on an ex-date.
+    if ucirc and lcirc and prev and abs((ucirc + lcirc) / 2 / prev - 1) > 0.05:
+        ucirc = lcirc = None
     circuit_dist = round((ucirc - price) / price * 100, 2) if ucirc and price and price > 0 else None
 
     return {
@@ -317,7 +322,7 @@ def extract_features(d: dict) -> dict:
         "vol_avg_20d":          vol_avg,
         "vol_ratio":            vol_ratio,
         "upper_circuit":        ucirc,
-        "lower_circuit":        _sf(d.get("lower_circuit_limit")),
+        "lower_circuit":        lcirc,
         "circuit_dist_pct":     circuit_dist,
         "mktcap_cr":            _sf(d.get("MKTCAP")),
         "fno_lot_size":         _si(d.get("MKT_LOT")),
@@ -535,8 +540,11 @@ def main() -> None:
     # is the logical calendar date, not the last session: upsert_row/append_pe_pb_history key a
     # per-day snapshot, and LOGICAL_TRADING_DATE pins it for a re-run of a lost session.
     ts_floor = logical_write_floor(fallback=today)
+    last_traded = last_traded_sessions(con, today)
     ok = 0
     done = 0
+    undated = 0
+    held: list[str] = []
 
     def _fetch_one(args):
         symbol, mcsymbol = args
@@ -554,6 +562,11 @@ def main() -> None:
                     print(f"  [{done}/{len(stocks)}] {symbol}: no data")
                     continue
                 f = extract_features(data)
+                undated += as_day(data.get("lastupd")) is None
+                reason = refusal(data.get("lastupd"), last_traded.get(symbol), price=f["price"], volume=f["vol_today"])
+                if reason:
+                    held.append(f"{symbol} ({reason})")
+                    continue
                 upsert_row(symbol, today, f, con)
                 backfill_technical_signals(symbol, ts_floor, f, con)
                 append_pe_pb_history(symbol, today, f.get("pe"), f.get("pb"), con)
@@ -565,6 +578,8 @@ def main() -> None:
         time.sleep(BATCH_GAP_SEC)
 
     print(f"[MCPricefeed] Done. {ok}/{len(stocks)} stocks.")
+    print(f"[MCPricefeed] {len(held)} of {done} answers held back: {', '.join(sorted(held)) or 'none'}. "
+          f"Not date-checked: {undated} without a readable vendor date, {sum(s not in last_traded for s, _ in stocks)} not in the exchange file.")
     con.close()
 
 

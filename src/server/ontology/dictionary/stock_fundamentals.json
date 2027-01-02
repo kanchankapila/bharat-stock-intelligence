@@ -1,6 +1,6 @@
 {
  "table": "stock_fundamentals",
- "purpose": "Current fundamentals per stock from Yahoo-style quote summary (P/E, P/B, EPS, 52-week range, margins, growth, ROE, Piotroski F-score).",
+ "purpose": "Current fundamentals per stock from Yahoo-style quote summary (P/E, P/B, EPS, 52-week range, margins, growth, ROE, our accounts checklist).",
  "grain": "(symbol)",
  "category": "fundamentals",
  "status": "live",
@@ -188,7 +188,7 @@
    "caveat": null
   },
   "piotroski_f_score": {
-   "meaning": "Piotroski F-score.",
+   "meaning": "Our accounts checklist, NOT the Piotroski F-score (no year-on-year test); at most 8 (AF-20270101-05).",
    "unit": "0-9",
    "terminology": "F-score",
    "reference": null,

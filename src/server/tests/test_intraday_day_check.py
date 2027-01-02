@@ -58,6 +58,13 @@ def test_no_bars_and_empty_prices_do_not_pass():
     assert C.problem([{**b, "close": None} for b in bars()], ROW) == "empty price"
 
 
+def test_a_session_with_an_unknown_bar_volume_is_refused():
+    """AF-20270101-10: without its negative opening bar BEL still held 87% of the day's shares, enough to pass the total."""
+    sent = [(c[0], *c[1:5], -300 if i == 24 else 100) for i, c in enumerate(candles(D))]     # the last is 09:15
+    assert C.problem(C.sessions_from(sent, "X", {D: ROW}, [])[D], ROW) == "volume missing"
+    assert C.problem([{**b, "volume": -1} if i == 3 else b for i, b in enumerate(bars())], ROW) == "volume missing"
+
+
 def test_a_session_sent_twice_is_refused():
     """AF-20261229-03: MoneyControl sent each bar of SUNDRMBRAK 2026-12-28 twice with different volumes. The doubled total
     passed the volume test, the save hit the primary key, and every stock after S went unchecked that morning."""

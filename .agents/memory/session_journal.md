@@ -1195,3 +1195,58 @@ Three confluence logic fixes: no measurable difference, not adopted. A check tha
 
 Owner said yes to seven questions on the Buys report: same-day calls hidden but still recorded, each Buy graded over its own plan (5 or 15 sessions), money first and win rate second,
 no long-term picks, dividend yield from our own records. Detail: `docs/session-log.md` of the same date, AF-20270101-01 and AF-20261230-41.
+
+## 2027-01-01 (Claude) - one answer per stock (AF-20270101-03 to -05)
+
+Strategist Telegram alerts stopped, stock page shows only the main ranking's rating, three scores renamed, grader benchmark symbol fixed. Deploy-pending.
+Trap: the accounts checklist (`piotroski_f_score`) can never exceed 8.
+
+## 2027-01-01 (Claude) - futures position limit test (AF-20270101-07)
+
+Ban starts, ban ends, nearest the limit: all FAIL over 5 sessions, 2010-2026 (`docs/audits/2027-01-01-position-limit.md`). NSE `combineoi` files go back to October 2010. Shared documents were edited from `origin/main` copies in the scratchpad, because the live folder was behind.
+
+## 2027-01-01 (Claude) - negative 15-minute volumes (AF-20270101-10)
+
+MoneyControl sent them; fix in a pull request, deploy-pending. Trap: a clean past session in `intraday_ohlcv` does not show the live feed was clean, because the evening check replaces the bars. Ask the vendor again.
+
+## 2027-01-01 (Claude) - early gainers and 20% circuit stocks (AF-20270101-12)
+
+Buying the 09:30 gainers loses inside and outside the screen; do not rerun. Trap: `intraday_ohlcv` is as traded, `stock_ohlcv` is adjusted for later splits, so a move across the two reads +900%; look for impossible values in a ranked list before reading its return. Take previous close and series from NSE's daily file.
+
+## 2027-01-02 (Claude) - Telegram digest repairs (AF-20270102-01 to -03)
+
+Trap: a job that skips itself on purpose records nothing, so the digest calls it late every day. Freshness limits in `dataQualityChecks.ts` count trading days, not calendar days, unless `tradingDayAware: false`. Before widening a freshness limit as "sparse by nature", count the same events in the other tables: here the feed had lost its coverage.
+
+## 2027-01-02 (Claude) - sector seasonality (AF-20270102-04)
+
+Both tests fail; do not rerun. Useful method: a fake calendar (month numbers dealt at random inside each year) removes only the season and keeps every other habit of a sector. Run the controls on the net rule, not only gross, and dry-run the final report on a fake calendar before committing the rules.
+
+## 2027-01-02 (Claude) - F&O additions and rights issues (AF-20270102-05)
+
+Joins fail, ex-rights passes as an avoid rule; do not rerun. Traps: match similar stocks on the evening BEFORE an ex-rights date (the previous close is raw that day), run the whole report on stand-in stocks before committing the rules, and drop an idea whose sample cannot prove a likely effect without reading its returns.
+
+## 2027-01-02 (Claude) - MoneyControl empty downloads (AF-20270102-06)
+
+Method: to tell a failed download from a real one, ask whether the same stocks are back the next day, per vendor and list size (MoneyControl 10 or more: 99%; Trendlyne: 4 to 9%). Before giving a repaired row an older date, measure the reader at that date: here it would have lengthened the longest streak of 1,277 stocks beyond what it was before the fault.
+## 2027-01-02 (Claude) - Peer Sympathy and Echo (AF-20270102-08)
+
+Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot show that the real signals are badly matched. Compare the signals' own inputs with their matches' before the run, and run the real signals once on shuffled returns so that every line of the report has been exercised.
+
+## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
+
+Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
+
+## 2027-01-02 (Claude) - delivery jump by price direction (AF-20270102-20)
+
+All three fail; do not rerun. Traps: sharp movers find few fair matches within one day, so take them from the 60 sessions before and measure each return against its own day's average. Shared matches then make t 6 to 12% too wide: deal random returns 200 times, not once, and correct for it before the run. To switch a vendor off, search for its address as well as the script name; here the endpoint registry called it too.
+## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
+
+Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order; a dry run that only counts does not show that the update itself is allowed, so test a repair on a compressed table when production's is compressed, and name the stock and dates in each update.
+
+## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
+
+Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.
+
+## 2027-01-02 (Claude) - screener directions (AF-20270102-30)
+
+Method: read what the vendor says a list means (MoneyControl `scanner-detail` returns a description and often the formula) before labelling it from its name. Traps: provider list numbers overlap, so check a stored name against the provider's own table before correcting or locking a label; `apply_screener_bias_overrides.py --rollback` undoes every lock, not only the latest; to see what a label does, run the confluence score with both label sets without storing, then follow the label to every reader. "The ranker drops the list part" was true and still misleading: labels also reach it through entry plans, `quant_scores.rank_composite` and the ML model's screener features.

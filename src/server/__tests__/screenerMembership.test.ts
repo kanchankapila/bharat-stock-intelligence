@@ -160,6 +160,18 @@ describe.each(PROVIDERS)('$source records who joined and left a list', (p) => {
   });
 
   // The day is part of the key, so a same-day return cannot open a second episode; the next day's sync does.
+  // AF-20270102-06: MoneyControl answers "no stocks" for a full list on a bad day and serves the same stocks the next.
+  // An emptied Trendlyne list is real: the next download holds other stocks.
+  it(p.source === 'trendlyne' ? 'closes a list of ten on an empty download' : 'keeps a list of ten open through an empty download', async () => {
+    const ten = Array.from({ length: 10 }, (_, i) => `TST${String.fromCharCode(65 + i)}`);
+    await syncOn('12-01', ten);
+    await syncOn('12-02', []);
+    await expectEpisodes(ten.map(s => `${s} 12-01 ${p.source === 'trendlyne' ? '12-02' : '-'}`));
+    if (p.source === 'trendlyne') return;
+    await syncOn('12-03', ten.slice(1));
+    await expectEpisodes(ten.map((s, i) => `${s} 12-01 ${i === 0 ? '12-03' : '-'}`));
+  });
+
   it('keeps a stock that leaves and returns on one day closed until the next day', async () => {
     await syncOn('12-01', ['TSTA', 'TSTB']);
     await syncOn('12-01', ['TSTB'], '08:00:00');
