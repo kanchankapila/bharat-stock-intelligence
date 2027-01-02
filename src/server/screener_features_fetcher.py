@@ -11,7 +11,7 @@ Features written (all into technical_signals):
   screener_cat_breadth    -- # distinct inferred_categories firing today (0-19)
   screener_tier1_count    -- # tier-A/B screeners (bayesian_score > 0.50)
   screener_momentum_score -- weighted bull count (weight = bayesian_score)
-  screener_streak_days    -- max consecutive days in any single screener (from screener_history_log)
+  screener_streak_days    -- max days in any single Trendlyne/MoneyControl screener (from screener_appearances)
   screener_name_signal    -- 0/1/2 = bear/neutral/bull keyword from best screener name NLP
   screener_alpha_score    -- mean alpha_20d of all bullish screeners flagging this stock
 
@@ -302,18 +302,20 @@ def load_open_memberships(con, as_of: str, grace_days: int = 3) -> dict:
 
 
 def load_streaks(con) -> dict:
-    """Returns symbol -> max_streak_days from screener_history_log."""
+    """Returns symbol -> max_streak_days. Read from screener_appearances: the log lacks the memberships already open when it
+    was started (AF-20270102-07). Their start, 2026-05-31, means "at least since"; the model caps a streak at 60 days."""
     rows = con.execute("""
         SELECT symbol,
                MAX(
                  CASE
-                   WHEN exit_date IS NULL THEN
-                     (CURRENT_DATE - entry_date::date)
+                   WHEN exited_date IS NULL THEN
+                     (CURRENT_DATE - appeared_date::date)
                    ELSE
-                     (exit_date::date - entry_date::date)
+                     (exited_date::date - appeared_date::date)
                  END
                ) AS max_streak
-        FROM screener_history_log
+        FROM screener_appearances
+        WHERE LOWER(source) IN ('trendlyne', 'moneycontrol')
         GROUP BY symbol
     """).fetchall()
     return {row[0]: int(row[1] or 0) for row in rows}
