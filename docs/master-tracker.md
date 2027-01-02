@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
+Ledger: 669 rows, **149 open**, 520 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 13 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Deploy-pending (restart / migration needed) | 20 |
 | Calendar-blocked (waiting on elapsed time) | 74 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 29 |
@@ -56,7 +56,7 @@ Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, needs a user decision: run `scripts/repair/repair_option_rows_of_the_next_session.py --apply` on production (backup of 2027-01-01 23:15), before the retraining of 3 January 10:30 IST. Recheck: 2027-01-03. Moved up… | 2027-01-03 |
 | AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. (1), 2027-01-02: proposed: 417 becomes a red flag, 430 stays bearish and no red flag; the write changes live scores and waits f… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (20)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -79,7 +79,6 @@ Ledger: 669 rows, **150 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-09 | 2027-01-01 | FIX | data-sources / vendor-page-behind-a-bot-check | 2027-01-02 (Claude): DEPLOY-PENDING (`bharat-server` restart and `web:release`). The refused page call and the blocks only it could fill are gone; growth shows our own one-year revenue and earnings figures. The price ca… | 2027-01-09 |
 | AF-20270102-22 | 2027-01-02 | FIX | identity / renamed-stock-missing-from-fixed-lists | 2027-01-02 (Claude): DEPLOY-PENDING (folder update; no restart). The fixed lists say TCIEXG, and the weekly mapping job copies `tlid` and `tlname` from the one retired row with the same ISIN, never over an existing id.… | 2027-01-09 |
 | AF-20270102-40 | 2027-01-02 | FIX | operations / frozen-site-and-flat-battery-go-unnoticed | Open, DEPLOY-PENDING: restart `engine-worker` (its `/health` now gives the battery state) and import `n8n/workflows/problem-alerts.json` again (`n8n/README.md`, Install). Then read `power` back from port 8005 and unplug… | 2027-01-09 |
-| AF-20270102-14 | 2027-01-02 | FIX | data-correctness / another-companys-quote | Open, calendar-blocked, DEPLOY-PENDING: the stored rows are corrected; the downloader check waits for the merge and the update of the live folder. Recheck: 2027-01-09. Cleared 2027-01-02 14:01 IST with the owner's yes,… | 2027-01-09 |
 | AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | 2027-01-02 (Claude): DEPLOY-PENDING (folder update; no restart). The three sums now join each day to the last earlier flow row, and flows older than 7 days read as missing. Close when `feature_store` holds them for the… | 2027-01-09 |
 
 ### Calendar-blocked (waiting on elapsed time) (74)
