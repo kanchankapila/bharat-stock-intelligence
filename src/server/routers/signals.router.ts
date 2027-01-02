@@ -78,15 +78,31 @@ export const signalsRouter = router({
 
   getAccuracyMetrics: publicProcedure
     .query(async () => {
-      // One row per side, read from the geometry (target above stop = LONG, below = SHORT), never the label.
+      // One row per side, read from the geometry (target above stop = LONG, below = SHORT), as the resolver grades it.
+      // Without levels the resolver holds a LONG, so a Buy or Bullish row without them is one.
+      // A call counts once per source: a row whose source gave the same label on the symbol in its previous session is the
+      // same call. Repeats are found BEFORE wrongly levelled rows are dropped, or each dropped row would start a "new" call.
+      // Left out: sources that stopped in August 2026, and rows graded against their own label (AF-20261226-31).
       // Headline = net profit rate: resolved trades with return_pct > 0, NEUTRAL included. return_pct is already
       // direction-signed and net of the round trip (outcome_resolver), so a SHORT wins when the price falls.
       // The label rate is WIN/(WIN+LOSS+STOP_LOSS), a volatility-threshold label, kept as a diagnostic.
       // win_definition.py (net_profit_rate, win_rate) mirrors this SQL; test_win_definition.py runs both.
       const HORIZON = 15;
       const rows = await dbAll<any>(`
+        WITH sessions AS (
+          SELECT id, symbol, signal_source, UPPER(signal_type) AS label, target_price, stop_loss,
+                 DENSE_RANK() OVER (PARTITION BY signal_source ORDER BY signal_date::date) AS n
+          FROM unified_signals
+          WHERE signal_source NOT IN ('AI', 'SCREENER_SURFACING', 'platform')
+        ), calls AS (
+          SELECT s.*,
+                 CASE WHEN s.target_price > s.stop_loss THEN 'LONG' WHEN s.target_price < s.stop_loss THEN 'SHORT'
+                      WHEN (s.target_price IS NULL OR s.stop_loss IS NULL) AND s.label IN ('BUY', 'BULLISH') THEN 'LONG' END AS side,
+                 n - LAG(n) OVER (PARTITION BY signal_source, symbol, label ORDER BY n, id) AS gap
+          FROM sessions s
+        )
         SELECT
-          CASE WHEN s.target_price > s.stop_loss THEN 'LONG' ELSE 'SHORT' END AS side,
+          s.side,
           COUNT(*) AS total,
           COUNT(*) FILTER (WHERE o.outcome IN ('WIN','LOSS','STOP_LOSS','NEUTRAL') AND o.return_pct IS NOT NULL) AS resolved,
           COUNT(*) FILTER (WHERE o.outcome IN ('WIN','LOSS','STOP_LOSS','NEUTRAL') AND o.return_pct > 0) AS profitable,
@@ -98,8 +114,10 @@ export const signalsRouter = router({
           AVG(o.return_pct) FILTER (WHERE o.outcome IN ('WIN','LOSS','STOP_LOSS','NEUTRAL') AND o.return_pct <= 0) AS avg_loss,
           MAX(o.check_date) AS as_of
         FROM unified_signal_outcomes o
-        JOIN unified_signals s ON s.id = o.unified_signal_id
-        WHERE o.horizon_days = ? AND s.target_price <> s.stop_loss
+        JOIN calls s ON s.id = o.unified_signal_id
+        WHERE o.horizon_days = ? AND (s.gap IS NULL OR s.gap > 1)
+          AND ((s.side = 'LONG' AND s.label NOT IN ('SELL', 'BEARISH', 'HOLD', 'NEUTRAL'))
+            OR (s.side = 'SHORT' AND s.label NOT IN ('BUY', 'BULLISH', 'HOLD', 'NEUTRAL')))
         GROUP BY 1
       `, [HORIZON]);
       const num = (v: unknown) => (v == null ? null : Number(v));

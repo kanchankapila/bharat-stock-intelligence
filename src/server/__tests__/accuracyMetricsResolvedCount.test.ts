@@ -71,4 +71,38 @@ describe('getAccuracyMetrics', () => {
     expect(m.short.netProfitRate).toBeCloseTo(100, 5);
     expect(m.short.labelWinRate).toBeCloseTo(50, 5);
   });
+
+  // AF-20261226-31: 121,354 long signal-days were about 15,000 separate calls, 28,000 came from sources that stopped in
+  // August, and 11,954 Sell signals carried a Buy's levels and were graded as Buys.
+  it('counts each call once, from running sources only, and only when it was graded the way it was called', async () => {
+    await dbRun(`DELETE FROM unified_signal_outcomes`);
+    await dbRun(`DELETE FROM unified_signals`);
+    const rows: Array<[number, string, string, string, string, number | null, number | null, number]> = [
+      [-1, 'RUN', 'technical', 'Bullish', '2026-09-01', 110, 95, 1],
+      [-2, 'RUN', 'technical', 'Bullish', '2026-09-02', 110, 95, -1],       // the same call, next session
+      [-3, 'OTHER', 'technical', 'Bearish', '2026-09-03', 90, 105, 1],      // the session RUN is missing from
+      [-4, 'RUN', 'technical', 'Bullish', '2026-09-04', 110, 95, 2],        // a new call after the gap
+      [-5, 'OLD', 'AI', 'BUY', '2026-09-01', 110, 95, 9],                   // retired source
+      [-6, 'OLD', 'SCREENER_SURFACING', 'SCREENER_ENTRY', '2026-09-01', 110, 95, 9],
+      [-7, 'WRONG', 'technical', 'Bearish', '2026-09-01', 110, 95, 9],      // a Sell with a Buy's levels, graded long
+      [-8, 'WRONG', 'technical', 'Bearish', '2026-09-02', 90, 105, 9],      // still that call, not a new one
+      [-9, 'FLAT', 'technical', 'Neutral', '2026-09-01', 110, 95, 9],
+      [-10, 'BARE', 'technical_scan', 'BUY', '2026-09-01', null, null, -3], // no levels: the grader holds it long
+    ];
+    await dbRun(
+      `INSERT INTO unified_signals (id, symbol, signal_source, signal_type, signal_date, target_price, stop_loss, signal_generated_at)
+       VALUES ${rows.map(() => "(?, ?, ?, ?, ?, ?, ?, '2026-09-01T10:00:00Z')").join(',')}`,
+      rows.flatMap(r => r.slice(0, 7)),
+    );
+    await dbRun(
+      `INSERT INTO unified_signal_outcomes
+         (unified_signal_id, symbol, signal_date, signal_source, horizon_days, entry_price, entry_time, outcome, return_pct, check_date)
+       VALUES ${rows.map(() => "(?, ?, ?, ?, 15, 100, '2026-09-01T10:00:00Z', 'WIN', ?, '2026-09-22')").join(',')}`,
+      rows.flatMap(r => [r[0], r[1], r[4], r[2], r[7]]),
+    );
+    const m = await caller.getAccuracyMetrics();
+    expect([m.long.resolvedSignals, m.long.profitableSignals]).toEqual([3, 2]);      // -1, -4, -10
+    expect(m.long.avgNetReturnPct).toBeCloseTo(0, 5);
+    expect([m.short.resolvedSignals, m.short.profitableSignals]).toEqual([1, 1]);    // -3
+  });
 });
