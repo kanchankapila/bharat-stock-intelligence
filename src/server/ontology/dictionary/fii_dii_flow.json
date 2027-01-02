@@ -9,16 +9,16 @@
   "src/server/fii_dii_fetcher.py",
   "src/server/fii_dii_history_fetcher.py"
  ],
- "source": "NSE provisional FII/DII figures, NSDL FPI segments, InvestSights/TradeBrains fallbacks; the owner may paste a missing day (AF-20261205-04).",
+ "source": "NSE provisional FII/DII figures (daily from NSE; history before 2026-09-17 from Trendlyne's month pages), NSDL FPI segments from InvestSights and TradeBrains; the owner may paste a missing day (AF-20261205-04).",
  "training_use": "caution",
  "scoring": {
   "verdict": "already_used",
   "reason": "Rolling sums (fii_3d_net, dii_3d_net) are model features; market-wide, so it conditions, it cannot rank within a date."
  },
  "caveats": [
-  "Provisional figures are revised by NSDL later.",
+  "fii_net is NSE's provisional figure; NSDL's is a different series and sits in fii_equity (AF-20261228-04). Never splice the two.",
   "fii_net is CASH equity only; fii_net_all_segments is the all-segment figure.",
-  "Buy/sell legs are NULL on ~70% (only net from some sources)."
+  "A row whose source is still tradebrains or investsights holds the NSDL figure in fii_net until scripts/repair/load_nse_flow_history.py reaches it."
  ],
  "columns": {
   "date": {

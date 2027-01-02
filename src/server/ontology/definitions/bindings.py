@@ -256,7 +256,7 @@ ROWS: list = [
     ("fii_dii_flow", "date", "date"),
     ("fii_dii_flow", "fii_net", "fii_net_flow", "Net of buy and sell, INR crore; the writer is `source`."),
     ("fii_dii_flow", "dii_net", "dii_net_flow"),
-    ("fii_dii_flow", "source", "source", "NSE, NSE_PROVISIONAL, investsights or tradebrains: one source per date."),
+    ("fii_dii_flow", "source", "source", "NSE, NSE_PROVISIONAL, trendlyne (NSE's figures), investsights or tradebrains: one source per date."),
     ("fii_dii_flow", "fetched_at", "fetched_at"),
     ("earnings_calendar_snapshots", "snapshot_date", "snapshot_date"),
     ("earnings_calendar_snapshots", "provider_symbol", "provider_symbol"),

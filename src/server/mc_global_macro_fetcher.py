@@ -387,6 +387,15 @@ ON CONFLICT (date, symbol) DO UPDATE SET
     fetched_at = EXCLUDED.fetched_at
 """
 
+# In percent like this feed's ret_1d, against the close five stored rows earlier. Older blanks fill on the next run.
+_FILL_RET_5D = """
+UPDATE macro_asset_prices m SET ret_5d = v.ret
+FROM (SELECT symbol, date, (close / NULLIF(LAG(close, 5) OVER (PARTITION BY symbol ORDER BY date), 0) - 1) * 100 AS ret
+      FROM macro_asset_prices WHERE symbol IN ('BRENT', 'USDINR')) v
+WHERE m.symbol = v.symbol AND m.date = v.date AND v.ret IS NOT NULL
+  AND (m.ret_5d IS NULL OR m.date = CAST(? AS date))
+"""
+
 # ── DB writes ─────────────────────────────────────────────────────────────────
 
 def ensure_schema(con) -> None:
@@ -420,6 +429,7 @@ def write_all(con, records: list[dict], today: str) -> None:
         cur.execute(snap_sql, p)
     for p in macro_params:
         cur.execute(macro_sql, p)
+    cur.execute(_FILL_RET_5D, (today,))
     con.commit()
 
 # ── Main ─────────────────────────────────────────────────────────────────────

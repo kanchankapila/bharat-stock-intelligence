@@ -1,6 +1,6 @@
 """One-time historical FII/DII backfill from the TradeBrains portal into fii_dii_flow.
-FII endpoint field equity_net_investment -> fii_net; DII net_value -> dii_net. Published EOD
-data (point-in-time). Run once: python fii_dii_backfill.py"""
+FII endpoint field equity_net_investment -> fii_equity: it is NSDL's figure, a different series from the NSE one in
+fii_net (AF-20261228-04). DII net_value -> dii_net. Published EOD data (point-in-time). Run once: python fii_dii_backfill.py"""
 import time
 import requests
 from db_compat import connect
@@ -19,14 +19,11 @@ def parse_tradebrains_rows(fii_results: list[dict], dii_results: list[dict]) -> 
     by_date: dict[str, dict] = {}
     for r in fii_results:
         iso = _to_iso(r["date"])
-        row = by_date.setdefault(iso, {"date": iso, "fii_buy": None, "fii_sell": None, "fii_net": None,
-                                       "dii_buy": None, "dii_sell": None, "dii_net": None})
-        row["fii_buy"], row["fii_sell"], row["fii_net"] = (
-            r.get("equity_gross_purchase"), r.get("equity_gross_sales"), r.get("equity_net_investment"))
+        row = by_date.setdefault(iso, {"date": iso, "fii_equity": None, "dii_buy": None, "dii_sell": None, "dii_net": None})
+        row["fii_equity"] = r.get("equity_net_investment")
     for r in dii_results:
         iso = _to_iso(r["date"])
-        row = by_date.setdefault(iso, {"date": iso, "fii_buy": None, "fii_sell": None, "fii_net": None,
-                                       "dii_buy": None, "dii_sell": None, "dii_net": None})
+        row = by_date.setdefault(iso, {"date": iso, "fii_equity": None, "dii_buy": None, "dii_sell": None, "dii_net": None})
         row["dii_buy"], row["dii_sell"], row["dii_net"] = (
             r.get("buy_value"), r.get("sell_value"), r.get("net_value"))
     return list(by_date.values())
@@ -66,15 +63,13 @@ def run() -> int:
         n = 0
         for r in rows:
             con.execute(
-                """INSERT INTO fii_dii_flow (date, fii_buy, fii_sell, fii_net, dii_buy, dii_sell, dii_net, source)
-                   VALUES (?,?,?,?,?,?,?, 'tradebrains')
+                """INSERT INTO fii_dii_flow (date, fii_equity, dii_buy, dii_sell, dii_net, source)
+                   VALUES (?,?,?,?,?, 'tradebrains')
                    -- NULL-safe merge (AF-20260917-16): the PK is (date) alone and four sources
                    -- write this table, so a bare `= excluded.x` lets the last writer erase a
                    -- column it has no value for.
                    ON CONFLICT(date) DO UPDATE SET
-                     fii_buy=COALESCE(excluded.fii_buy, fii_dii_flow.fii_buy),
-                     fii_sell=COALESCE(excluded.fii_sell, fii_dii_flow.fii_sell),
-                     fii_net=COALESCE(excluded.fii_net, fii_dii_flow.fii_net),
+                     fii_equity=COALESCE(excluded.fii_equity, fii_dii_flow.fii_equity),
                      dii_buy=COALESCE(excluded.dii_buy, fii_dii_flow.dii_buy),
                      dii_sell=COALESCE(excluded.dii_sell, fii_dii_flow.dii_sell),
                      dii_net=COALESCE(excluded.dii_net, fii_dii_flow.dii_net),
@@ -84,11 +79,10 @@ def run() -> int:
                    -- backfill on 2026-09-17 relabelled 38 NSE and 14 NSE_PROVISIONAL rows as
                    -- 'tradebrains' because the SET assigned it unconditionally. NSE is the
                    -- official publisher of these figures; a third-party mirror must not claim
-                   -- or overwrite a date NSE already owns.
+                   -- or overwrite a date NSE already owns. 'trendlyne' rows hold NSE's figures too.
                    WHERE fii_dii_flow.source IS NULL
-                      OR fii_dii_flow.source NOT IN ('NSE', 'NSE_PROVISIONAL')""",
-                (r["date"], r["fii_buy"], r["fii_sell"], r["fii_net"],
-                 r["dii_buy"], r["dii_sell"], r["dii_net"]))
+                      OR fii_dii_flow.source NOT IN ('NSE', 'NSE_PROVISIONAL', 'trendlyne')""",
+                (r["date"], r["fii_equity"], r["dii_buy"], r["dii_sell"], r["dii_net"]))
             n += 1
         con.commit()
         print(f"[FII-DII-BACKFILL] upserted {n} dates")
