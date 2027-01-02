@@ -1246,3 +1246,7 @@ Method: after deleting wrong source rows, follow every reader of that table befo
 ## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
 
 Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.
+
+## 2027-01-02 (Claude) - screener directions (AF-20270102-30)
+
+Method: read what the vendor says a list means (MoneyControl `scanner-detail` returns a description and often the formula) before labelling it from its name. Traps: provider list numbers overlap, so check a stored name against the provider's own table before correcting or locking a label; `apply_screener_bias_overrides.py --rollback` undoes every lock, not only the latest; to see what a label does, run the confluence score with both label sets without storing, then follow the label to every reader. "The ranker drops the list part" was true and still misleading: labels also reach it through entry plans, `quant_scores.rank_composite` and the ML model's screener features.

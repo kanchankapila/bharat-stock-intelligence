@@ -14028,3 +14028,10 @@ Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, 
 Five faults found: four new rows, and evidence added to AF-20270102-17, which another chat had already logged. Three change the live list; -24 and -27 wait until the running tests end, -17 needs the owner's decision (31 January).
 The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, live since 11:07 IST on 2 January (`bharat-server` restarted, no job active). First scheduled run without it: that evening from 17:00 IST.
 Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.
+
+## 2027-01-02 (Claude) - screener lists get their right direction, in the database and on the page (AF-20270102-30, -31)
+
+Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
+42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
+Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking leaves that part of the score out, but labels still reach it in small ways: entry plans (one Hold would become a Buy, 31 of 205 Buys get other stop and target levels, none in the list of ten), `rank_composite`, and 3.7% of the ML model's importance.
+Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).
