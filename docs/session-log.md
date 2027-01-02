@@ -14000,3 +14000,8 @@ Test: rules pushed first (d6412945), run once, all three groups fail; `docs/audi
 StockEdge was called from two places, the nightly job and the endpoint registry; both are off. Its table and script are kept. Left open: merge, restart and website release (-14).
 
 Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:55 IST. AF-20270102-19 closed.
+## 2027-01-02 (Claude) - wrong stored MoneyControl rows corrected; all vendor prices compared with the exchange (AF-20270102-06, -09, -21)
+
+Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
+Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
+The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Waiting for the owner: merging this with a server restart.
