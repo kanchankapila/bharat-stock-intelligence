@@ -1246,3 +1246,11 @@ Method: after deleting wrong source rows, follow every reader of that table befo
 ## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
 
 Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.
+
+## 2027-01-02 (Claude) - screener directions (AF-20270102-30)
+
+Method: read what the vendor says a list means (MoneyControl `scanner-detail` returns a description and often the formula) before labelling it from its name. Traps: provider list numbers overlap, so check a stored name against the provider's own table before correcting or locking a label; `apply_screener_bias_overrides.py --rollback` undoes every lock, not only the latest; to see what a label does, run the confluence score with both label sets without storing, then follow the label to every reader. "The ranker drops the list part" was true and still misleading: labels also reach it through entry plans, `quant_scores.rank_composite` and the ML model's screener features.
+
+## 2027-01-02 (Claude) - another company's quotes (AF-20270102-14)
+
+Method: a threshold ("20% off the day's range") finds the stocks, not the rows: another company's price crosses the right one now and then. Find the stretch instead, and end it where the stock's own price was stored five times running. Ask the vendor which company its answer is about before trusting a code. Traps: correcting codes for active stocks only left four inactive ones wrong; a renamed stock also looks wrong, because the exchange file stops under its old symbol; work out everything that depends on the removed rows in the same run, since the rule cannot find the stretches afterwards.

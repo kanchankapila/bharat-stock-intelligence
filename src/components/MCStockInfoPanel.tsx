@@ -618,9 +618,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
   const alphaData = (unifiedData as any).score ? { score: (unifiedData as any).score, factors: (unifiedData as any).factors } : null;
   // Was MC + Trendlyne only, pulled off the getAlphaQuantDetail blob -- getStockScreeners
   // (stockScreenersAll, fetched above) unions all 4 providers (+ ETnow, + ET Marketstats).
-  // ET Marketstats' finder carries no sentiment/screenpk field (its source data has no
-  // bull/bear signal, just membership) -- default both so every downstream consumer
-  // (ScreenerDetailsModal, the sentiment badge below) keeps working without a null check.
+  // ET Marketstats' finder carries no screenpk, so default it for ScreenerDetailsModal.
   const allScreeners = (stockScreenersAll ?? []).map((s: any) => ({
     ...s,
     sentiment: s.sentiment ?? 'neutral',

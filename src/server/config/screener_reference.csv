@@ -247,7 +247,7 @@ ETnow,8495,"High-Quality StocksHighlights stocks of companies with strong financ
 ETnow,8496,"High Growth with Low Debt Targets high-growth stocks with strong financial health, appealing to investors seeking growth potential without excessive debt risk. Screens stocks where EPS growth is over 10% and Debt-to-Equity ratio is below 0.3.",fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 ETnow,8497,"Low Volatility Dividend StocksHighlights dividend-paying stocks with stable price movements, suitable for income-oriented investors who value reduced risk. Selects stocks where Dividend Yield is above 2.5% and 3-month Beta is under 0.8.",income_dividend,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 ETnow,8499,"Contrarian StocksSpotlights stocks with negative one-year returns, appealing to contrarian investors looking for potential rebound opportunities. Screens stocks where 1-year returns are below -20%.",technical_reversal,medium_term,positional,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
-ETnow,85,Magic FormulaStocks fulfilling the principles of value investing laid down by Joel Greenblatt.,composite_strategy,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+ETnow,85,Magic FormulaStocks fulfilling the principles of value investing laid down by Joel Greenblatt.,composite_strategy,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 ETnow,8500,"Defensive Dividend StocksFocuses on dividend-paying stocks with low market sensitivity, appealing to investors aiming for stable income and reduced risk. Selects stocks where Dividend Yield is over 3% and 3-month Beta is under 0.7.",income_dividend,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 ETnow,8501,"Small-Cap Growth StocksTargets smaller companies with high growth potential, appealing to investors seeking opportunities for significant appreciation. Filters stocks with Market Cap under INR 7,500 Crores and EPS growth exceeding 15%.",fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 ETnow,8502,"High-Quality Value StocksHighlights value stocks with strong profitability, suitable for investors seeking both undervaluation and solid financials. Screens stocks where Return on Equity is above 20% and Trailing Twelve Months (TTM) Price-to-Earnings ratio is under 15.",valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -428,26 +428,26 @@ MoneyControl,146,Bargain Buys,valuation,long_term,long_term,bullish,bullish,bull
 MoneyControl,165,Promoter Holding High but Pledged,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,167,Decreasing Debt to Equity,fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,168,Increasing Debt to Equity,fundamental,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,169,Improving ROE,fundamental,long_term,long_term,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+MoneyControl,169,Improving ROE,fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,170,Decreasing ROE,fundamental,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,171,Improving ROCE,fundamental_quality,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+MoneyControl,171,Improving ROCE,fundamental_quality,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,172,Decreasing ROCE,risk_red_flags,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,174,"Rising Profits, Falling Margins",fundamental_growth,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,176,DII Buying FII Buying,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,177,"Pitroski F-scoreFundamentally sound stocks based on criteria provided by ""Josef Pitroski""",fundamental,long_term,long_term,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,178,"Ben Graham Stocks Undervalued stocks meeting the criteria laid down by Father of Investing - ""Benjamin Graham""",valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,177,Institutional Selling,fundamental,long_term,long_term,bearish,bearish,bearish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+MoneyControl,178,"BV Decreasing, Valuation High",valuation,long_term,long_term,bearish,bearish,bearish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 MoneyControl,179,"BV Increasing, Valuation Low",valuation,long_term,long_term,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,181,Re-Rating Candidates,other,medium_term,positional,neutral,neutral,neutral,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 MoneyControl,182,"Sales Decreasing, Price Increasing",other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,184,Timeless Classics Established companies that have stood the test of time,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,362,Oversold - RSI below 30 Stocks having RSI below 30 and considered oversold. Indication of a bullish signal,technical,short_term,swing,bearish,bullish,bearish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,184,Turnaround Stories,other,medium_term,positional,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+MoneyControl,362,Cash Kings,technical,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,364,FII Favourites,ownership_institutional,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,365,High Promoter Holding,ownership_institutional,medium_term,positional,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 MoneyControl,366,Rocket Profit,fundamental,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,367,Upward Momentum - Price & Volume Sudden increase in trading activity with high weekly returns,momentum,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,369,Shareholders Delight,other,medium_term,positional,neutral,neutral,neutral,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+MoneyControl,367,Jet Growth,momentum,short_term,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,369,Shareholders Delight,other,medium_term,positional,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 MoneyControl,370,Growth Goose,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,371,Downward Momentum - Price & VolumeSudden increase in trading activity with negative weekly returns,momentum,short_term,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+MoneyControl,371,Profit Pearls,momentum,short_term,swing,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 MoneyControl,374,10X Sales Growth Explosion,fundamental_growth,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,375,10X Profit Growth Explosion,fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,376,Book Value Bargains,valuation,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -475,18 +475,18 @@ MoneyControl,405,FII Long Term Favourites,ownership_institutional,medium_term,po
 MoneyControl,408,DIIs Favourites,ownership_institutional,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,409,"FII Selling, DII Buying",ownership_institutional,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,410,"DII Selling, FII Buying",ownership_institutional,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,411,Previous Day Breakout - Up List of stocks which have closed above their previous day's high price,momentum,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,412,Previous Day Breakout - Down Stocks which have closed below their previous day's low price,momentum,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,413,Previous Month Breakout - UpList of stocks which have closed above their previous month's high price,momentum,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,411,Dividend Champions,momentum,short_term,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+MoneyControl,412,Highest Dividend Yields,momentum,short_term,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+MoneyControl,413,Companies with Low Leverage,momentum,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,416,EPS Champions,fundamental,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,417,Previous Month Breakout - Down Stocks which have closed below their previous month's low price,momentum,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,417,Consistently Decreasing EPS,momentum,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,419,Potential Superstars,composite_strategy,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,422,52W High Breakout - Up Stocks where price has crossed above its 52 week high price which is considered as a bullish signal,momentum,short_term,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-MoneyControl,423,52W Low Breakout - Down Stocks where current price has gone below its 52 week low price which indicates a bearish signal,momentum,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,422,High Valuations,momentum,short_term,swing,bearish,bearish,bearish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+MoneyControl,423,Double Trouble,momentum,short_term,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,424,"Rising Revenue, Falling Debt",fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,425,Multiyear Discounts,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,429,Operations Successful,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-MoneyControl,430,Price Near 52W Low Zone Stocks where price has reached very near to its 52 week low price and indicates a possible breakdown,technical,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+MoneyControl,430,Operations Unsuccessful,technical,short_term,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 MoneyControl,431,Money Spinners,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,432,Triple Trouble,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 MoneyControl,434,Triple Dhamaka,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
@@ -632,7 +632,7 @@ Trendlyne,expensive-rockets-(dvm),Expensive Rockets (DVM),valuation,swing,swing,
 Trendlyne,expensive-stars-(dvm),Expensive Stars (DVM),valuation,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,expensive-underperformers-(dvm),Expensive Underperformers (DVM),valuation,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,expert-stock-screener:-benjamin-graham-value-screen,Expert Stock Screener: Benjamin Graham Value Screen,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,expert-stock-screener:-jim-slater's-zulu-principle-(discover-growth-stocks),Expert Stock Screener: Jim Slater's Zulu Principle (Discover Growth Stocks),fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,expert-stock-screener:-jim-slater's-zulu-principle-(discover-growth-stocks),Expert Stock Screener: Jim Slater's Zulu Principle (Discover Growth Stocks),fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,falling-comet-(dvm),Falling Comet (DVM),valuation,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,fii/fpi-decreasing-shareholding,FII/FPI decreasing shareholding,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,fii/fpi-increasing-their-shareholding,FII/FPI increasing their shareholding,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -703,7 +703,7 @@ Trendlyne,increasing-public-shareholding-in-the-past-quarter-(qoq)-and-year-(yoy
 Trendlyne,insider-and-sast-sells-yesterday-greater-than-0.1%-of-total-shares,Insider and SAST sells yesterday greater than 0.1% of total shares,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,insider-sells-yesterday-greater-than-0.1%-of-total-shares,Insider sells yesterday greater than 0.1% of total shares,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,inverted-hammer-(bullish-reversal),Inverted Hammer (Bullish Reversal),technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-Trendlyne,jim-slater's-zulu-principle-(discover-growth-stocks),Jim Slater's Zulu Principle (Discover Growth Stocks),fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,jim-slater's-zulu-principle-(discover-growth-stocks),Jim Slater's Zulu Principle (Discover Growth Stocks),fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,jindal-group-companies-&-their-share-prices,Jindal group companies & their share prices,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 Trendlyne,"live-results-screener:-companies-with-rising-operating-profit-margin-growth,-which-declared-results-in-past-one-week-(subscription)","Live Results Screener: Companies with rising operating profit margin growth, which declared results in past one week (subscription)",fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,low-dvm-stocks---stocks-to-exercise-caution-on,Low DVM Stocks - Stocks to Exercise Caution On,valuation,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -711,7 +711,7 @@ Trendlyne,"low-pe-stocks-with-pe-ttm-lower-than-3-year,-5-year-and-10-year-avera
 Trendlyne,lower-risk:-high-dvm-stocks-in-large-caps-(market-cap->-10000),Lower Risk: High DVM Stocks in Large Caps (Market Cap > 10000),valuation,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 Trendlyne,lowest-long-term-growth-estimates---forecaster,Lowest Long Term Growth Estimates - Forecaster,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 Trendlyne,lowest-momentum-scores-(technical-scores),Lowest Momentum Scores (Technical Scores),technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,magic-formula:-joel-greenblatt,Magic Formula: Joel Greenblatt,valuation,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,magic-formula:-joel-greenblatt,Magic Formula: Joel Greenblatt,valuation,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,mahindra-group-share-prices-&-stock-performance,Mahindra Group share prices & stock performance,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 Trendlyne,mfs-and-fii/diis-increasing-their-shareholding-qoq,MFs and FII/DIIs increasing their shareholding QoQ,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,mid-range-performer-(dvm),Mid-range Performer (DVM),valuation,swing,swing,neutral,neutral,neutral,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
@@ -812,15 +812,15 @@ Trendlyne,"rising-delivery-percentage-compared-to-previous-day-and-month,-and-ri
 Trendlyne,"rising-delivery-percentage-compared-to-previous-day-and-month,-strong-volumes","Rising Delivery Percentage Compared to Previous Day and Month, Strong Volumes",delivery,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,rising-momentum:-momentum-score-weekly-gainers,Rising Momentum: Momentum Score Weekly Gainers,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,risky-value-(dvm),Risky Value (DVM),valuation,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roa-(return-on-assets)-higher-than-industry-roa,ROA (Return on Assets) higher than Industry ROA,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roa-(return-on-assets)-higher-than-sector-roa,ROA (Return on Assets) higher than Sector ROA,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roa-(return-on-assets)-higher-than-industry-roa,ROA (Return on Assets) higher than Industry ROA,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roa-(return-on-assets)-higher-than-sector-roa,ROA (Return on Assets) higher than Sector ROA,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,roa-(return-on-assets)-less-than-industry-roa,ROA (Return on Assets) less than Industry ROA,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,roa-(return-on-assets)-less-than-sector-roa,ROA (Return on Assets) less than Sector ROA,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roce-(return-on-capital-employed)-higher-than-industry-roce,ROCE (Return on Capital Employed) higher than Industry ROCE,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roce-(return-on-capital-employed)-higher-than-sector-roce,ROCE (Return on Capital Employed) higher than Sector ROCE,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roce-(return-on-capital-employed)-higher-than-industry-roce,ROCE (Return on Capital Employed) higher than Industry ROCE,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roce-(return-on-capital-employed)-higher-than-sector-roce,ROCE (Return on Capital Employed) higher than Sector ROCE,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,roce-(return-on-capital-employed)-less-than-industry-roce,ROCE (Return on Capital Employed) less than Industry ROCE,fundamental,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roe-(return-on-equity)-is-higher-than-industry-roe,ROE (Return on Equity) is higher than Industry ROE,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-Trendlyne,roe-(return-on-equity)-is-higher-than-sector-roe,ROE (Return on Equity) is higher than Sector ROE,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roe-(return-on-equity)-is-higher-than-industry-roe,ROE (Return on Equity) is higher than Industry ROE,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+Trendlyne,roe-(return-on-equity)-is-higher-than-sector-roe,ROE (Return on Equity) is higher than Sector ROE,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,roe-(return-on-equity)-is-lower-than-industry-roe,ROE (Return on Equity) is lower than Industry ROE,fundamental,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,roe-(return-on-equity)-is-lower-than-sector-roe,ROE (Return on Equity) is lower than Sector ROE,fundamental,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,shooting-star-(bearish-reversal),Shooting Star (Bearish Reversal),technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -858,7 +858,7 @@ Trendlyne,upcoming-bonus/split,Upcoming Bonus/Split,event_corporate_action,mediu
 Trendlyne,upcoming-results-for-nifty500-companies-with-previous-quarter-net-profit-growth-greater-than-10%-yoy-and-qoq,Upcoming results for Nifty500 companies with previous quarter net profit growth greater than 10% YoY and QoQ,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,upcoming-results-for-rising-companies-with-previous-quarter-net-profit-growth-greater-than-10%-yoy,Upcoming results for rising companies with previous quarter net profit growth greater than 10% YoY,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,upside-tasuki-gap-(bullish-continuation),Upside Tasuki Gap (Bullish Continuation),technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-Trendlyne,"value-stocks,-under-radar-(dvm)","Value Stocks, Under Radar (DVM)",valuation,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+Trendlyne,"value-stocks,-under-radar-(dvm)","Value Stocks, Under Radar (DVM)",valuation,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,value-trap-(dvm),Value Trap (DVM),valuation,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 Trendlyne,weak-stocks-(dvm),Weak Stocks (DVM),valuation,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 Trendlyne,week-cci-crossed-below--100,Week CCI crossed below -100,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -912,52 +912,52 @@ et_marketstats,crossed-below-lower-bb-73abc415,Crossed Below Lower BB,other,medi
 et_marketstats,crossed-below-sma-20-950517b5,Crossed Below SMA-20,technical_trend,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,crossed-below-sma-50-dfe5733b,Crossed Below SMA-50,technical_trend,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,crossed-below-upper-bb-816428f2,Crossed Below Upper BB,other,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,current-ratio-annual-2107e68b,Current Ratio Annual,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,current-ratio-annual-2107e68b,Current Ratio Annual,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,death-cross-eaf7ae13,Death Cross,technical_trend,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,ebit-margin-44e5343c,EBIT Margin,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,ebit-margin-44e5343c,EBIT Margin,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,ema-ema-crossovers-91ad2540,EMA-EMA Crossovers,technical_trend,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,fall-from-intraday-high-06b54edc,Fall From Intraday High,other,medium_term,intraday,bearish,bearish,bearish,reviewed,condition describes a single-session event
 et_marketstats,fast-stochastic-above-80-0c386169,Fast Stochastic Above 80,technical_reversal,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,fast-stochastic-below-20-5b94db9e,Fast Stochastic Below 20,technical_reversal,medium_term,positional,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,fast-stochastic-crossed-above-slow-stoch-6b96466c,Fast Stochastic Crossed Above Slow Stochastic,technical_reversal,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,fast-stochastic-crossed-below-slow-stoch-97a0ea32,Fast Stochastic Crossed Below Slow Stochastic,technical_reversal,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,fii-shareholding-bought-by-fii-391c658a,FII Shareholding- Bought By FII,ownership_institutional,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,fii-shareholding-bought-by-fii-391c658a,FII Shareholding- Bought By FII,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,fii-shareholding-highest-fii-holdings-2977cc03,FII Shareholding- Highest FII Holdings,ownership_institutional,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,fii-shareholding-sold-by-fii-989a2836,FII Shareholding- Sold By FII,ownership_institutional,medium_term,positional,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,fii-shareholding-sold-by-fii-989a2836,FII Shareholding- Sold By FII,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,golden-cross-da1f5a7b,Golden Cross,technical_trend,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,hourly-gainers-6df17489,Hourly Gainers,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,hourly-losers-36e019ba,Hourly Losers,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,macd-crossed-above-signal-c996a5b7,MACD Crossed above Signal,technical_trend,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,macd-crossed-below-signal-d5b5e331,MACD Crossed below Signal,technical_trend,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,mf-shareholding-bought-by-mf-6b3587f0,MF Shareholding- Bought by MF,ownership_institutional,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,mf-shareholding-bought-by-mf-6b3587f0,MF Shareholding- Bought by MF,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,mf-shareholding-highest-mf-holdings-4add6446,MF Shareholding- Highest MF Holdings,ownership_institutional,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,mf-shareholding-sold-by-mf-cfc88ff0,MF Shareholding- Sold by MF,ownership_institutional,medium_term,positional,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,mf-shareholding-sold-by-mf-cfc88ff0,MF Shareholding- Sold by MF,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,most-active-value-81b8eade,Most Active - Value,volume_liquidity,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,most-active-volume-bfaaad0c,Most Active - Volume,volume_liquidity,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,near-52-week-high-12cc5a2d,Near 52 Week High,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,near-52-week-low-15b87be1,Near 52 Week Low,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,negative-breakout-first-support-659ef18b,Negative Breakout First Support,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,negative-breakout-first-support-e1d50602,Negative Breakout First Support,technical_breakout,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,negative-breakout-second-support-c36e0e85,Negative Breakout Second Support,technical_breakout,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,negative-breakout-first-support-e1d50602,Negative Breakout First Support,technical_breakout,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,negative-breakout-second-support-c36e0e85,Negative Breakout Second Support,technical_breakout,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,negative-breakout-second-support-fc8a2825,Negative Breakout Second Support,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,negative-breakout-third-support-c98059b4,Negative Breakout Third Support,technical_breakout,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,negative-breakout-third-support-c98059b4,Negative Breakout Third Support,technical_breakout,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,negative-breakout-third-support-cd78af2f,Negative Breakout Third Support,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,net-profit-qoq-growth-be3be5a0,Net Profit QoQ Growth %,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,net-profit-qtr-growth-yoy-39c3b940,Net Profit Qtr Growth YoY %,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,net-sales-qoq-chng-4312212f,Net Sales QoQ chng,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,net-profit-qoq-growth-be3be5a0,Net Profit QoQ Growth %,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,net-profit-qtr-growth-yoy-39c3b940,Net Profit Qtr Growth YoY %,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,net-sales-qoq-chng-4312212f,Net Sales QoQ chng,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,new-52-week-high-3486dc40,New 52 Week High,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,new-52-week-low-df9ae1a8,New 52 Week Low,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,only-buyers-b672c0ed,Only Buyers,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,only-buyers-b672c0ed,Only Buyers,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,only-sellers-e56657c8,Only Sellers,other,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,positive-breakout-first-resistance-b13321fd,Positive Breakout First Resistance,technical_breakout,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,positive-breakout-second-resistance-37791d3d,Positive Breakout Second Resistance,technical_breakout,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,positive-breakout-third-resistance-c5217782,Positive Breakout Third Resistance,technical_breakout,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,promoter-shareholding-bought-by-promoter-b62b0f25,Promoter Shareholding-Bought by Promoter,ownership_institutional,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,promoter-shareholding-bought-by-promoter-b62b0f25,Promoter Shareholding-Bought by Promoter,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,promoter-shareholding-decrease-in-pledge-d7275cf2,Promoter Shareholding-Decrease in Pledges,ownership_institutional,medium_term,positional,bullish,bearish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,promoter-shareholding-highest-promoter-p-8c355f58,Promoter Shareholding-Highest Promoter Pledges,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,promoter-shareholding-increase-in-pledge-b1a8c1b3,Promoter Shareholding-Increase in Pledges,ownership_institutional,medium_term,positional,bearish,bullish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,promoter-shareholding-sold-by-promoter-670d6c90,Promoter Shareholding-Sold by Promoter,ownership_institutional,medium_term,positional,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,qtr-net-sales-yoy-chng-bf99883a,Qtr Net Sales YoY chng,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,promoter-shareholding-sold-by-promoter-670d6c90,Promoter Shareholding-Sold by Promoter,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,qtr-net-sales-yoy-chng-bf99883a,Qtr Net Sales YoY chng,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,recovery-from-intraday-low-bc5edb3a,Recovery from Intraday Low,other,medium_term,intraday,bullish,bullish,bullish,reviewed,condition describes a single-session event
 et_marketstats,relative-outperformers-to-industry-aa7ed757,Relative Outperformers to Industry,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,relative-outperformers-to-nifty50-67f46525,Relative Outperformers to Nifty50,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -967,9 +967,9 @@ et_marketstats,relative-underperformers-to-industry-2cdd8726,Relative Underperfo
 et_marketstats,relative-underperformers-to-nifty50-06278ed9,Relative Underperformers to Nifty50,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,relative-underperformers-to-sector-1c68abd8,Relative Underperformers to Sector,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,relative-underperformers-to-sensex-26185f86,Relative Underperformers to Sensex,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-et_marketstats,roa-annual-9bd1e67f,RoA Annual %,fundamental_quality,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,roce-annual-79405306,ROCE Annual %,fundamental_quality,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
-et_marketstats,roe-annual-6a619358,ROE Annual %,fundamental_quality,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+et_marketstats,roa-annual-9bd1e67f,RoA Annual %,fundamental_quality,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,roce-annual-79405306,ROCE Annual %,fundamental_quality,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+et_marketstats,roe-annual-6a619358,ROE Annual %,fundamental_quality,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,sma-sma-crossovers-5c99ba64,SMA-SMA Crossovers,technical_trend,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 et_marketstats,top-gainers-bafc8ad4,Top Gainers,technical_momentum,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 et_marketstats,top-losers-c53256dc,Top Losers,technical_momentum,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -1424,7 +1424,7 @@ etnow,zero-debt-quality-stocks-with-virtually-zero-debt,Zero Debt Quality stocks
 moneycontrol,10x-profit-growth-explosion,10X Profit Growth Explosion,fundamental_growth,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,10x-sales-growth-explosion,10X Sales Growth Explosion,fundamental_growth,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,166,Low Promoter holding and High Pledge,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-moneycontrol,173,Double Dhamaka,other,medium_term,positional,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+moneycontrol,173,Double Dhamaka,other,medium_term,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,2-year-breakdown,2 Year Breakdown,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,2-year-breakout,2 year Breakout,technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,3-year-breakdown,3 Year Breakdown,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -1444,8 +1444,8 @@ moneycontrol,404,Consistently Falling Profit Margin,fundamental_quality,medium_t
 moneycontrol,420,Increasing Promoter Pledge,ownership_institutional,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,421,Decreasing Promoter Pledge,ownership_institutional,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,426,Profit to Loss,risk_red_flags,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
-moneycontrol,427,Deteriorating Cash Conversion Cycle,other,medium_term,positional,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
-moneycontrol,428,Improving Cash Conversion Cycle,other,medium_term,positional,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+moneycontrol,427,Deteriorating Cash Conversion Cycle,other,medium_term,positional,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+moneycontrol,428,Improving Cash Conversion Cycle,other,medium_term,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,5-year-breakdown,5 Year Breakdown,technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,5-year-breakout,5 Year Breakout,technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 moneycontrol,519,Quarterly Profit Growth Higher than 25%,fundamental,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -1696,6 +1696,7 @@ trendlyne,affordable-stocks-stocks-with-good-trendlyne-valuation-score,Affordabl
 trendlyne,affordable-stocks-with-good-momentum-and-roe-all-stocks-subscription-,Affordable stocks with good momentum and ROE - All Stocks (subscription),fundamental_quality,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,ai-stocks-in-india,AI stocks in India,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,all-stars-high-scorers-across-metrics,All Stars: High Scorers Across Metrics,composite_strategy,long_term,long_term,bearish,bearish,bearish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+trendlyne,analyst-price-or-recommendation-upgrades-in-the-past-month,Analyst price or recommendation upgrades in the past month,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,announced-results-in-last-two-weeks-with-rising-operating-profit-margin-and-yoy-profit-growth,"Announced results in last two weeks, with rising operating profit margin and YoY profit growth",event_corporate_action,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,annual-profit-growth-higher-than-industry-profit-growth,Annual Profit Growth higher than Industry Profit Growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,annual-profit-growth-higher-than-sector-profit-growth,Annual Profit Growth higher than Sector Profit Growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -1719,6 +1720,7 @@ trendlyne,bearish-harami-bearish-reversal-,Bearish Harami (Bearish Reversal),tec
 trendlyne,bearish-harami-cross-bearish-reversal-,Bearish Harami Cross (Bearish Reversal),technical_reversal,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,bearish-prb-previous-range-breakout-,Bearish PRB (Previous Range Breakout),technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,bearish-stocks-stocks-with-medium-to-low-trendlyne-momentum-score,Bearish Stocks - Stocks with Medium to Low Trendlyne Momentum Score,technical_momentum,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,benjamin-graham-value-picks,Benjamin Graham Value Picks,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,benjamin-graham-value-screen,Benjamin Graham Value Screen,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,best-bargains-screener-above-line-growth-below-line-valuations,"Best Bargains Screener: Above line growth, Below line valuations",valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,best-results-last-week-in-yoy-net-profit-and-revenue-growth,Best results last week in YoY net profit and revenue growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -1868,6 +1870,7 @@ trendlyne,forecaster-consensus-recommendation-is-strong-sell-and-weaker-than-ana
 trendlyne,forecaster-special-sell-side,Forecaster special - Sell side,analyst_sentiment,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,forecaster-special-strong-sequential-growth,Forecaster Special - Strong sequential growth,analyst_sentiment,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,forecaster-target-price-below-current-price,Forecaster target price below current price,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,from-losses-to-profits:-companies-making-a-comeback-qoq,From losses to profits: Companies making a comeback QoQ,fundamental,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,gap-down-opening-in-price-screener,Gap down opening in price screener,technical,swing,intraday,neutral,bearish,neutral,reviewed,condition describes a single-session event
 trendlyne,gap-up-opening-in-price-screener,Gap up opening in price screener,technical,swing,intraday,neutral,bullish,neutral,reviewed,condition describes a single-session event
 trendlyne,godrej-group-companies-listed-companies-share-prices,Godrej group companies - Listed companies & share prices,sector_theme,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
@@ -1900,6 +1903,7 @@ trendlyne,high-dvm-mid-and-small-caps,High DVM Mid and Small Caps,valuation,swin
 trendlyne,high-dvm-mid-and-small-caps-subscription-,High DVM Mid and Small Caps (subscription),valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-dvm-midcap-stocks-marketcap-1000-10-000-,"High DVM Midcap Stocks (MarketCap 1000-10,000)",valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-dvm-performers-expensive-but-with-good-durability-subscription-,High DVM Performers - Expensive but with Good Durability (subscription),valuation,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,high-market-cap-stocks-with-low-public-shareholding,High market cap stocks with low public shareholding,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-momentum-score-stocks,High Momentum Score Stocks,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-momentum-stocks-with-highest-trendlyne-momentum-score,High Momentum - Stocks with Highest Trendlyne Momentum Score,technical_momentum,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-momentum-stocks-with-highest-trendlyne-momentum-score-full-list-,High Momentum - Stocks with Highest Trendlyne Momentum Score (Full list),technical_momentum,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -1911,6 +1915,7 @@ trendlyne,high-piotroski-score-with-high-return-on-equity-roe-and-eps-growth,Hig
 trendlyne,high-revenue-and-profit-growth-with-high-return-on-capital-deployed-roce-and-low-pe-ratio,High Revenue and Profit Growth with High Return on Capital Deployed (ROCE) and Low PE ratio,fundamental_quality,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-roce-low-pe-companies,"High ROCE, Low PE companies",fundamental_quality,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-trendlyne-checklist-score-stocks,High Trendlyne Checklist Score Stocks,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,high-ttm-eps-growth-stocks,High TTM EPS growth stocks,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-volume-high-gain,"High volume, High Gain",volume_liquidity,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-volume-high-growth,high volume high growth,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,high-volume-top-losers,"High volume, Top Losers",technical_momentum,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -1937,6 +1942,7 @@ trendlyne,insider-sells-yesterday-greater-than-0-1-of-total-shares,Insider sells
 trendlyne,insiders-sold-stocks,Insiders sold stocks,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,inverted-hammer-bullish-reversal-,Inverted Hammer (Bullish Reversal),technical_reversal,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,it-stocks-that-saw-rising-net-profit-and-revenue-in-the-most-recent-quarter,IT stocks that saw rising net profit and revenue in the most recent quarter,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,jim-slater's-zulu-principle:-undervalued-growth-stocks,Jim Slater's Zulu Principle: Undervalued growth stocks,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,jim-slater-s-zulu-principle-discover-growth-stocks-,Jim Slater's Zulu Principle (Discover Growth Stocks),composite_strategy,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,jindal-group-companies-their-share-prices,Jindal group companies & their share prices,sector_theme,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,live-results-screener-companies-with-rising-operating-profit-margin-growth-which-declared-results-in-past-one-week-subsc,"Live Results Screener: Companies with rising operating profit margin growth, which declared results in past one week (subscription)",event_corporate_action,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -2004,6 +2010,9 @@ trendlyne,mutual-funds-increased-shareholding-over-the-past-two-months,Mutual Fu
 trendlyne,my-version-deepak-stocks,"my version  , Deepak sTOCKS",other,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,near-52-week-high,Near 52 Week High,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,near-52-week-low,Near 52 Week Low,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,negative-breakdown-(ltp-<-s1),Negative Breakdown (LTP < S1),technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,negative-breakdown-(ltp-<-s2),Negative Breakdown (LTP < S2),technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,negative-breakdown-(ltp-<-s3),Negative Breakdown (LTP < S3),technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,negative-breakdown-first-support-ltp-s1-,Negative Breakdown First Support (LTP < S1),technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,negative-breakdown-second-support-ltp-s2-,Negative Breakdown Second Support (LTP < S2),technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,negative-breakdown-third-support-ltp-s3-,Negative Breakdown Third Support (LTP < S3),technical_breakout,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -2053,6 +2062,7 @@ trendlyne,overbought-on-both-30-min-mfi-and-30-min-rsi,Overbought on both 30 min
 trendlyne,overbought-on-both-mfi-and-rsi,Overbought on both MFI and RSI,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,overbought-on-both-month-mfi-and-month-rsi,Overbought on both Month MFI and Month RSI,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,overbought-on-both-week-mfi-and-week-rsi,Overbought on both Week MFI and Week RSI,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,overbought-stocks-according-to-rsi,Overbought stocks according to RSI,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,oversold-by-15-min-money-flow-index-mfi-,Oversold by 15 min Money Flow Index (MFI),technical_reversal,intraday,intraday,bearish,neutral,bearish,reviewed,condition describes a single-session event
 trendlyne,oversold-by-1h-money-flow-index-mfi-,Oversold by 1H Money Flow Index (MFI),technical_reversal,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,oversold-by-2h-money-flow-index-mfi-,Oversold by 2H Money Flow Index (MFI),technical_reversal,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
@@ -2068,6 +2078,7 @@ trendlyne,oversold-on-both-30-min-rsi-and-30-min-mfi,Oversold on both 30 min RSI
 trendlyne,oversold-on-both-month-rsi-and-month-mfi,Oversold on both Month RSI and Month MFI,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,oversold-on-both-rsi-and-mfi,Oversold on both RSI and MFI,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,oversold-on-both-week-rsi-and-week-mfi,Oversold on both Week RSI and Week MFI,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,oversold-stocks-according-to-rsi,Oversold stocks according to RSI,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,pe-higher-than-industry-pe,PE higher than Industry PE,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,pe-higher-than-sector-pe,PE higher than sector PE,fundamental,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,pe-less-than-industry-pe,PE less than Industry PE,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -2084,6 +2095,9 @@ trendlyne,pharma-stocks-with-rising-momentum,Pharma Stocks with Rising Momentum,
 trendlyne,piercing-line-bullish-reversal-,Piercing Line (Bullish Reversal),technical_reversal,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,pledged-shares-increased-in-past-week,pledged shares increased in past week,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,pledges-today-more-than-1-of-total-shares,Pledges today more than 1% of total shares,risk_red_flags,long_term,intraday,bearish,bearish,bearish,reviewed,condition describes a single-session event
+trendlyne,positive-breakout-(-ltp->-r1),Positive Breakout ( LTP > R1),technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,positive-breakout-(-ltp->-r2),Positive Breakout ( LTP > R2),technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,positive-breakout-(-ltp->-r3),Positive Breakout ( LTP > R3),technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,positive-breakout-first-resistance-ltp-r1-,Positive Breakout First Resistance ( LTP > R1),technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,positive-breakout-medium-trend,Positive Breakout - Medium Trend,technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,positive-breakout-second-resistance-ltp-r2-,Positive Breakout Second Resistance  ( LTP > R2),technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -2147,11 +2161,13 @@ trendlyne,quarterly-profit-growth-yoy-higher-than-sector-profit-growth-yoy,Quart
 trendlyne,quarterly-profit-growth-yoy-less-than-industry-profit-growth-yoy,Quarterly Profit Growth YoY less than Industry Profit Growth YoY,fundamental,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,quarterly-profit-growth-yoy-less-than-sector-profit-growth-yoy,Quarterly Profit Growth YoY less than Sector Profit Growth YoY,fundamental,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,recent-broker-downgrades-in-reco-or-target-price,Recent Broker Downgrades in Reco or Target Price,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,recent-results:-qoq-or-yoy-net-profit-decline,Recent results: QoQ or YoY net profit decline,fundamental,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,red-flag-auditor-resignation,Red Flag: Auditor Resignation,risk_red_flags,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,red-flag-companies-undergoing-forensic-audit-ordered-by-sebi,Red Flag: Companies undergoing forensic audit ordered by SEBI,risk_red_flags,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,red-flag-high-interest-payments-compared-to-earnings,Red Flag: High Interest Payments Compared to Earnings,risk_red_flags,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,red-flags-firms-linked-to-ongoing-regulatory-investigations-legal-cases,Red Flags: Firms linked to ongoing regulatory investigations/legal cases,risk_red_flags,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,red-flags-weakening-technicals-and-share-price-decline,Red Flags: Weakening Technicals and Share Price Decline,risk_red_flags,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,red-flags:-stocks-with-weakening-technicals-and-price-decline,Red flags: Stocks with weakening technicals and price decline,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,relative-outperformance-versus-industry-over-1-month,Relative Outperformance versus Industry over 1 Month,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,relative-outperformance-versus-industry-over-1-week,Relative Outperformance versus Industry over 1 Week,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,relative-outperformance-versus-industry-over-1-year,Relative Outperformance versus Industry over 1 Year,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -2261,6 +2277,7 @@ trendlyne,results-declared-today-with-declining-net-profits-yoy-or-qoq-,"Results
 trendlyne,results-declared-today-with-net-profit-and-revenue-growth-yoy-and-qoq,"Results declared today, with net profit and revenue growth YoY and QoQ",event_corporate_action,long_term,intraday,bullish,bullish,bullish,reviewed,condition describes a single-session event
 trendlyne,results-in-the-last-two-days-with-yoy-and-qoq-net-profit-growth,Results in the last two days with YoY and QoQ Net Profit Growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,results-screener-stocks-with-upcoming-results-which-are-seeing-positive-shifts-in-share-price,Results Screener: Stocks with upcoming results which are seeing positive shifts in share price,event_corporate_action,long_term,long_term,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,results-today:-stocks-with-qoq-and-yoy-net-profit-and-revenue-growth,Results today: Stocks with QoQ and YoY net profit and revenue growth,fundamental,swing,intraday,bullish,bullish,bullish,reviewed,condition describes a single-session event
 trendlyne,revenue-and-eps-negative-surprise-for-the-quarter,Revenue and EPS negative surprise for the Quarter,fundamental,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,revenue-and-eps-positive-surprise-for-the-quarter,Revenue and EPS positive surprise for the Quarter,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,revenue-and-net-profit-negative-surprise-for-the-quarter,Revenue and net profit negative surprise for the Quarter,fundamental,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -2311,6 +2328,8 @@ trendlyne,stochastic-oscillator-overbought,Stochastic oscillator overbought,tech
 trendlyne,stochastic-oscillator-oversold,Stochastic oscillator oversold,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stock-passes-majority-of-canslim-investment-criteria,Stock passes majority of CANSLIM Investment criteria,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-affected-by-weak-monsoons,Stocks affected by weak monsoons,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-benefiting-from-falling-crude-oil-prices,Stocks benefiting from falling crude oil prices,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-facing-recent-analyst-downgrades,Stocks facing recent analyst downgrades,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-in-downtrend-most-likely-to-cross-below-sma-200-soon,Stocks in downtrend most likely to cross below SMA-200 soon,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-in-p-bv-buy-zone,Stocks in P/BV Buy Zone,valuation,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-in-p-bv-sell-zone,Stocks in P/BV Sell Zone,valuation,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -2318,25 +2337,43 @@ trendlyne,stocks-in-pe-buy-zone,Stocks in PE Buy Zone,fundamental,swing,swing,bu
 trendlyne,stocks-in-pe-buy-zone-with-reasonable-durability-score-and-rising-momentum-score,"Stocks in PE Buy Zone with Reasonable Durability Score, and Rising Momentum Score",valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-in-the-pe-sell-zone,Stocks in the PE Sell Zone,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-outperforming-the-index-over-the-week-post-results,"Stocks outperforming the index over the week, post results",event_corporate_action,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-passing-majority-of-canslim-investment-criteria,Stocks passing majority of CANSLIM Investment criteria,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,"stocks-rebounding-20%-from-week-low,-higher-than-previous-close","Stocks rebounding 20% from week low, higher than previous close",technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-rising-sharply-on-very-low-month-volumes,Stocks rising sharply on very low month volumes,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-seeing-month-price-declines-good-financial-durability-and-newly-affordable-valuations-subscription-,"Stocks seeing month price declines, good financial durability, and newly affordable valuations (subscription)",valuation,positional,positional,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-that-are-at-the-risk-of-entering-a-trade-ban-by-the-exchanges-in-the-fno-market,Stocks that are at the risk of entering a trade ban by the exchanges in the FnO market,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-that-are-currently-under-trade-ban-by-the-exchanges-in-the-fno-market,Stocks that are currently under trade ban by the exchanges in the FnO market,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-traded-in-the-fno-market,Stocks traded in the FnO market,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-trading-below-their-historical-pe-averages,Stocks trading below their historical PE averages,technical,swing,swing,bearish,bullish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-trading-within-5-of-their-week-high,Stocks trading within 5% of their week high,technical_momentum,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-where-promoters-are-increasing-their-shareholding-qoq,Stocks where promoters are increasing their shareholding QoQ,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-where-top-management-is-under-dispute,Stocks where top management is under dispute,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-whose-current-price-is-20-higher-than-week-low-and-more-than-previous-close,"Stocks whose current price is 20% higher than week low, and more than previous close",technical_momentum,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-bullish-20-day-sma-crossover,Stocks with bullish 20-Day SMA crossover,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-consistent-share-price-growth,Stocks with consistent share price growth,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-consistent-share-price-growth-subscription-,Stocks with Consistent Share Price Growth (subscription),composite_strategy,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-decreasing-promoter-holding-qoq,Stocks with decreasing promoter holding QoQ,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-high-durability-and-eps-growth,Stocks with High Durability and EPS growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-high-durability-and-eps-growth-subscription-,Stocks with High Durability and EPS growth (subscription),fundamental_growth,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-high-fno-put-to-call-ratio-or-pcr-indicating-a-bearish-sentiment,"Stocks with high FnO put to call ratio or PCR, indicating a bearish sentiment",derivatives_positioning,long_term,long_term,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-high-upside-potential-by-forecaster-with-high-revenue-and-eps-growth-outlook,Stocks with high upside potential by Forecaster with high revenue and EPS growth outlook,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-improving-cash-flow-with-good-durability,"Stocks with improving cash flow, with good durability",fundamental_quality,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-increasing-mutual-fund-holdings-qoq,Stocks with increasing mutual fund holdings QoQ,technical,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-insider-and-sast-selling-on-previous-day,Stocks with Insider and SAST selling on previous day,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-low-fno-put-to-call-ratio-or-pcr-indicating-a-bullish-sentiment,"Stocks with low FnO put to call ratio or PCR, indicating a bullish sentiment",derivatives_positioning,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-over-2%-qoq-decrease-in-promoter-holding,Stocks with over 2% QoQ decrease in promoter holding,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-over-2%-qoq-increase-in-promoter-holding,Stocks with over 2% QoQ increase in promoter holding,technical,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-peg-higher-than-industry-peg,Stocks with PEG higher than Industry PEG,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-quarter-change-less-than-industry,Stocks with Quarter Change % less than Industry,sector_theme,positional,positional,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-rising-fii-fpi-shareholding-qoq,Stocks with rising FII/FPI shareholding QoQ,technical,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-rising-mf-&-fii-dii-holdings-qoq,Stocks with rising MF & FII/DII holdings QoQ,technical,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-rising-promoter-pledges-qoq,Stocks with rising promoter pledges QoQ,technical,swing,swing,bullish,bearish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-rising-quarterly-net-profit-and-3-month-price-gains,Stocks with rising quarterly net profit and 3-month price gains,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-rising-ttm-net-profit-and-promoter-stake-yoy-&-qoq,Stocks with rising TTM net profit and promoter stake YoY & QoQ,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-short-term-bullish-trend-according-to-sma,Stocks with short-term bullish trend according to SMA,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-strong-annual-cash-flow-growth,Stocks with strong annual cash flow growth,fundamental,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-strong-dividend-yields-in-fy25-and-healthy-growth-over-5-years,Stocks with strong dividend yields in FY25 and healthy growth over 5 years,income_dividend,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-the-highest-fii-shareholding,Stocks with the highest FII shareholding,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-their-ema10-trading-above-their-ema100,Stocks with their EMA10 trading above their EMA100,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-their-ema10-trading-above-their-ema20,Stocks with their EMA10 trading above their EMA20,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-their-ema10-trading-above-their-ema200,Stocks with their EMA10 trading above their EMA200,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
@@ -2443,6 +2480,7 @@ trendlyne,stocks-with-their-sma50-trading-above-their-sma100,Stocks with their S
 trendlyne,stocks-with-their-sma50-trading-above-their-sma150,Stocks with their SMA50 trading above their SMA150,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-their-sma50-trading-below-their-sma100,Stocks with their SMA50 trading below their SMA100,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,stocks-with-their-sma50-trading-below-their-sma150,Stocks with their SMA50 trading below their SMA150,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
+trendlyne,stocks-with-upgraded-analyst-recos-or-target-prices-in-the-past-quarter,Stocks with upgraded analyst recos or target prices in the past quarter,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,street-favorite-high-analyst-rating-with-at-least-20-upside,Street Favorite: High Analyst Rating with at least 20% upside,analyst_sentiment,long_term,long_term,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 trendlyne,stringent-dvm-screener,Stringent DVM Screener,valuation,swing,swing,bearish,bearish,bearish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
 trendlyne,strong-bullish-breakout,Strong Bullish Breakout,technical_breakout,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
@@ -2453,6 +2491,9 @@ trendlyne,strong-performer-getting-expensive-dvm-,"Strong Performer, Getting Exp
 trendlyne,strong-performer-under-radar-stocks-dvm-,"Strong Performer, Under Radar Stocks (DVM)",valuation,long_term,long_term,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,strong-performers-high-dvm-stocks,Strong Performers - High DVM Stocks,valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,strong-qoq-eps-growth-in-recent-results,Strong QoQ EPS Growth in recent results,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,strong-qoq-eps-growth-stocks,Strong QoQ EPS Growth Stocks,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,strong-quarterly-revenue-and-net-profit-yoy-growth,Strong quarterly revenue and net profit YoY growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,strong-yearly-price-gainers-with-yoy-quarterly-net-profit-growth,Strong yearly price gainers with YoY quarterly net profit growth,fundamental,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,supertrend-buys,Supertrend Buys,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,supertrend-signal-changed-to-buy,Supertrend Signal changed to Buy,technical,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,supertrend-signal-changed-to-sell,Supertrend Signal changed to Sell,technical,swing,swing,bearish,bearish,bearish,horizon_unreviewed,vocabulary normalised only
@@ -2481,16 +2522,19 @@ trendlyne,top-losers-of-the-week,Top losers of the week,intraday,intraday,intrad
 trendlyne,top-penny-stocks-under-rs-5,Top Penny Stocks Under Rs 5,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,top-performer-dvm-stocks,Top Performer DVM Stocks,valuation,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,top-performer-dvm-stocks-subscription-,Top Performer DVM Stocks (subscription),valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,top-rated-small-cap-stocks-with-healthy-earnings-growth,Top-rated small-cap stocks with healthy earnings growth,valuation,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,trendlynes-growth-stocks-with-good-technical-score,Trendlynes growth stocks with good technical score,fundamental,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,trendlynes-technically-strong-value-stocks-subscription-,Trendlynes technically strong value stocks (subscription),valuation,long_term,long_term,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,turnaround-companies-loss-to-profit-qoq,Turnaround Companies: Loss to Profit QoQ,technical_reversal,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,turnaround-potential-dvm-,Turnaround Potential (DVM),valuation,long_term,long_term,bullish,bullish,bullish,bias_unreviewed,vocabulary normalised only; bias: no unambiguous policy rule
+trendlyne,undervalued-stocks-with-low-price-to-book-ratios,Undervalued stocks with low price-to-book ratios,technical,swing,swing,bearish,bullish,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-bonus-split,Upcoming Bonus/Split,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-dividends,Upcoming Dividends,technical,swing,swing,neutral,neutral,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-results-for-nifty500-companies-with-previous-quarter-net-profit-growth-greater-than-10-yoy-and-qoq,Upcoming results for Nifty500 companies with previous quarter net profit growth greater than 10% YoY and QoQ,event_corporate_action,positional,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-results-for-nifty500-with-declining-share-price-over-the-week,Upcoming Results for Nifty500 with Declining Share Price Over the Week,technical,swing,swing,bearish,neutral,bearish,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-results-for-rising-companies-with-previous-quarter-net-profit-growth-greater-than-10-yoy,Upcoming results for rising companies with previous quarter net profit growth greater than 10% YoY,event_corporate_action,positional,positional,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,upcoming-results-with-rising-delivery-volumes,Upcoming results with Rising Delivery Volumes,delivery,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
+trendlyne,upcoming-results:-stocks-with-positive-momentum,Upcoming results: Stocks with positive momentum,technical,swing,swing,bullish,neutral,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,upside-tasuki-gap-bullish-continuation-,Upside Tasuki Gap (Bullish Continuation),technical_reversal,swing,swing,bullish,bullish,bullish,horizon_unreviewed,vocabulary normalised only
 trendlyne,us-fda-warning-letter,US FDA Warning Letter,technical,swing,swing,neutral,bearish,neutral,horizon_unreviewed,vocabulary normalised only
 trendlyne,value-stocks,Value Stocks,technical,swing,swing,neutral,bullish,neutral,horizon_unreviewed,vocabulary normalised only
