@@ -7,7 +7,8 @@ A label win rate is WIN / (WIN + LOSS + STOP_LOSS): decisive outcomes only. NEUT
 enters the denominator; PENDING (or no outcome) is unresolved and counted nowhere. The side is read from the trade
 geometry, never the label: LONG = target above stop, SHORT = target below stop (the resolver's own direction rule).
 This is the definition signals.router.ts getAccuracyMetrics uses (LONG, 15d); test_win_definition.py runs that SQL
-next to win_rate() so the two cannot drift apart. The frozen forward test (forward_test_report.py) stays the arbiter
+next to win_rate() so the two cannot drift apart. Which rows enter is the SQL's own choice (each call once per source, running
+sources, graded the way it was called; AF-20261226-31): the functions here grade whatever rows they are given. The frozen forward test (forward_test_report.py) stays the arbiter
 of whether the ranking has an edge; a win rate on barrier labels is not an excess return.
 """
 from __future__ import annotations

@@ -604,8 +604,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           accent={isGenerating ? amber : '#2f414d'}
           icon={<Radio size={9} />}
         />
-        {/* Published Buys closed at stop, target or deadline (plan_ledger). The all-time line grades every raw signal
-            and counts a stock again each day it is signalled, so it is context, not the record (AF-20261226-31). */}
+        {/* Published Buys closed at stop, target or deadline (plan_ledger). The second line grades every
+            raw signal, published or not, each call once per source, so it is context, not the record (AF-20261226-31). */}
         <KpiChip
           label={buyRecord.label}
           value={buyRecord.value}
@@ -613,7 +613,9 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
             {buyRecord.lines.map(line => <div key={line}>{line}</div>)}
             {accuracyMetrics && (
               <div style={{ fontSize: 11, marginTop: 4 }}>
-                All raw signals, all time, repeats counted: long {pct1(accuracyMetrics.long.netProfitRate)}, short {pct1(accuracyMetrics.short.netProfitRate)}
+                Every signal since June from the sources still running, published or not, held up to {accuracyMetrics.horizonDays} sessions:
+                {' '}{pct1(accuracyMetrics.long.netProfitRate)} of Buys made money (average {pct1(accuracyMetrics.long.avgNetReturnPct)}),
+                {' '}{pct1(accuracyMetrics.short.netProfitRate)} of Sells (average {pct1(accuracyMetrics.short.avgNetReturnPct)})
               </div>
             )}
           </>}

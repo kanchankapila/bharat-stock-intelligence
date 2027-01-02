@@ -14074,3 +14074,7 @@ Limits: no message when the laptop, Docker, the internet or `engine-worker` is d
 ## 2027-01-02 (Claude) - MoneyControl list 417 is a red flag (AF-20270102-31)
 
 Owner said yes. "Consistently Decreasing EPS" now bars its stocks from being a Buy: eight more stocks, none a Buy in the latest list. Whether its members go on to do worse is not tested. Live at the next ranking run; no restart needed. "Operations Unsuccessful" (430) stays bearish and no red flag.
+
+## 2027-01-02 (Claude) - the all-time win rate counts each call once (AF-20261226-31)
+
+The small line under the Dashboard's Average Buy tile counted a stock again every day it was signalled and kept two sources that stopped in August. Each call now counts once: 35.8% of Buys made money (average -0.71%), 43.4% of Sells (average -0.17%). With repeats the Sells averaged +0.40%. Waits for the owner's yes to merge, restart and release.
