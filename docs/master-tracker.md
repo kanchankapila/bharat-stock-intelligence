@@ -8,9 +8,9 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 14 |
+| Needs a user decision | 15 |
 | Deploy-pending (restart / migration needed) | 14 |
-| Calendar-blocked (waiting on elapsed time) | 76 |
+| Calendar-blocked (waiting on elapsed time) | 75 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 30 |
 | Fix lane (actionable now) | 1 |
@@ -21,6 +21,7 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | Recheck | ID | Lane | Item |
 |---|---|---|---|
 | 2027-01-03 | AF-20261224-99 | INVESTIGATE | ops / windows-kernel-pool-growth |
+| 2027-01-03 | AF-20270102-21 | FIX | data-correctness / vendor-days-stored-under-the-wrong-date |
 | 2027-01-04 | AF-20261202-02 | EVIDENCE | measurement / forward-test-low-data |
 | 2027-01-04 | AF-20261203-01 | EVIDENCE | measurement / combo-reversal-forward-arm |
 | 2027-01-04 | AF-20261107-06 | INVESTIGATE | ml / native-exit-crash |
@@ -34,11 +35,10 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | 2027-01-04 | AF-20270102-01 | FIX | ops / one-slow-vendor-spell-fails-ml-daily-ops |
 | 2027-01-04 | AF-20270102-02 | FIX | monitoring / switched-off-chatbot-reported-late |
 | 2027-01-04 | AF-20270101-08 | DECIDE | product / live-closing-alerts-for-the-ten |
-| 2027-01-04 | AF-20270101-10 | FIX | data-correctness / vendor-negative-volume |
 
 ## Open items by what blocks them
 
-### Needs a user decision (14)
+### Needs a user decision (15)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -55,6 +55,7 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-14 | 2027-01-02 | FIX | data-correctness / another-companys-quote | Open, needs a user decision: clear the quote and its copies for these rows (backup first). Recheck: 2027-01-09 | 2027-01-09 |
 | AF-20270102-16 | 2027-01-02 | INVESTIGATE | scoring / results-date-cut-never-fires | Open, needs a user decision: test the cut on past signals with NSE's board-meeting notices (from 2011) and then connect it, or remove it. It changes live scores while forward tests run. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-17 | 2027-01-02 | INVESTIGATE | scoring / pattern-multiplier-is-a-constant | Open, needs a user decision: compare each pattern with the average rate of all stocks on the same days instead of with 45%, tested on stored signals first, or remove the step. Recheck: 2027-01-31 | 2027-01-31 |
+| AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, needs a user decision: run `scripts/repair/repair_option_rows_of_the_next_session.py --apply` on production (backup of 2027-01-01 23:15), before the retraining of 3 January 10:30 IST. Recheck: 2027-01-03. Moved up… | 2027-01-03 |
 | AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. (1), 2027-01-02: proposed: 417 becomes a red flag, 430 stays bearish and no red flag; the write changes live scores and waits f… | 2027-01-09 |
 
 ### Deploy-pending (restart / migration needed) (14)
@@ -76,7 +77,7 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (76)
+### Calendar-blocked (waiting on elapsed time) (75)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -150,7 +151,6 @@ Ledger: 666 rows, **147 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-11 | 2027-01-02 | EVIDENCE | measurement / results-fall-forward-test | Open, calendar-blocked: 0 event-weeks on 2027-01-01; early stop at 30, verdict at 80 (about 2029-08). Recheck: 2027-12-31. Study: "Shares that fall 3% or more on results". Read `app_settings` key `news_leads_shadow`; ru… | 2027-12-31 |
 | AF-20270102-12 | 2027-01-02 | EVIDENCE | measurement / nifty-after-funds-buy-futures | Open, calendar-blocked: 0 windows on 2027-01-01; early stop at 100 weekly windows (about 2029-01), verdict at 250 (about 2032-01). Recheck: 2029-01-15. Study: "Nifty after domestic institutions buy index futures". Same… | 2029-01-15 |
 | AF-20270102-15 | 2027-01-02 | FIX | data-coverage / missing-price-weeks | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09 | 2027-01-09 |
-| AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, calendar-blocked: clean-up of 2027-01-09. Blank the option rows of both days after a backup (owner's yes), and decide whether the seven quote days are worth re-dating. Recheck: 2027-01-09 | 2027-01-09 |
 | AF-20270102-24 | 2027-01-02 | EVIDENCE | scoring-input / bearish-patterns-stored-as-no-pattern | Open, calendar-blocked: it changes the live list, and the forward test (AF-20261202-02) and the Shortlist test (AF-20261231-03) are running. Recheck: 2027-03-01. Next: decide with AF-20270102-17, both move the same scor… | 2027-03-01 |
 | AF-20270102-25 | 2027-01-02 | EVIDENCE | ml-training / inputs-that-started-late | Open, calendar-blocked: clean-up of 2027-01-16. Recheck: 2027-01-16. Next: train once with and once without the late inputs on the same dates and compare rank IC per date; then leave out inputs that are not filled throu… | 2027-01-16 |
 | AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Next: join each day to the last flow row before it, with a test shown failing first on a day without its own row. | 2027-01-09 |

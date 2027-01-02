@@ -14049,3 +14049,8 @@ Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rul
 - Every due job on 2027-01-01 has its expected record and none was recorded twice; the list syncs, option changes, sector ratio, news count and the three locked lists all read back right.
 - `research-premarket` was missed on 2027-01-01: page code saved in the live folder at 01:55 did not match the server started at 01:17. A change that server code imports needs its restart before the next job that loads it.
 - Trap: `scripts/sql.py` prints at most 200 rows. A comparison built on its output called 40 jobs missing; group in SQL or query from Python.
+
+The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Merged as PR 366 and live since 12:28 IST.
+
+The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
+Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.
