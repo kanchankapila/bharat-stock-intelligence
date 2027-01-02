@@ -156,7 +156,7 @@ Ledger: 652 rows, **150 open**, 502 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-10 | 2027-01-02 | EVIDENCE | measurement / slow-list-against-index-fund | Open, calendar-blocked until the pause on studies ends on 2027-01-31. Recheck: 2027-02-01. Study: "Slow list against a momentum index fund, after tax". Next action: agree the design with the owner, register the rules, t… | 2027-02-01 |
 | AF-20270102-11 | 2027-01-02 | EVIDENCE | measurement / results-fall-forward-test | Open, calendar-blocked: 0 event-weeks on 2027-01-01; early stop at 30, verdict at 80 (about 2029-08). Recheck: 2027-12-31. Study: "Shares that fall 3% or more on results". Read `app_settings` key `news_leads_shadow`; ru… | 2027-12-31 |
 | AF-20270102-12 | 2027-01-02 | EVIDENCE | measurement / nifty-after-funds-buy-futures | Open, calendar-blocked: 0 windows on 2027-01-01; early stop at 100 weekly windows (about 2029-01), verdict at 250 (about 2032-01). Recheck: 2029-01-15. Study: "Nifty after domestic institutions buy index futures". Same… | 2029-01-15 |
-| AF-20270102-20 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, calendar-blocked: clean-up of 2027-01-09. Blank the option rows of both days after a backup (owner's yes), and decide whether the seven quote days are worth re-dating. Recheck: 2027-01-09 | 2027-01-09 |
+| AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, calendar-blocked: clean-up of 2027-01-09. Blank the option rows of both days after a backup (owner's yes), and decide whether the seven quote days are worth re-dating. Recheck: 2027-01-09 | 2027-01-09 |
 
 ### Depends on another row (8)
 
