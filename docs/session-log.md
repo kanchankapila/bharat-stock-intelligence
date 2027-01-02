@@ -13985,6 +13985,8 @@ Owner: "none of the studies should be forgotten". Two running tests had no open 
 
 Left open: the list features of 31 December and 1 January were computed from the false rows, and 5,655 memberships have no row in the history log (-07). Merged as PR 354 and live at 03:03 IST on 2 January with the owner's yes. First live proof: Monday 4 January, 18:20 IST.
 
+Live 2027-01-02: PRs 359 and 360 merged, `bharat-server` restarted 04:43 IST, website released 04:46 IST. The report now names due studies (AF-20270102-13), and the served Signals page no longer carries the sympathy claim (PR 355).
+
 ## 2027-01-02 (Claude) - a vendor's answer is checked before it is stored, MoneyControl quotes first (AF-20270102-09)
 
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
