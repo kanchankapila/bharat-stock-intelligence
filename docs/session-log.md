@@ -14064,3 +14064,9 @@ Found already built: known-at times for three tables (AF-20261003-09). About 98 
 ## 2027-01-02 (Claude) - MoneyControl quotes of another company removed (AF-20270102-14)
 
 Origin: the owner's yes to clearing 7,484 rows, then to the whole stretches, the values worked out from them and the wrong codes. 9,253 quotes of 98 stocks (30 June 2026 to 1 January 2027) and their P/E, P/B and signal copies are gone; percentiles and price-to-book were worked out again; four codes corrected. Backup taken before: `bharat_intel_20270102_134639.dump`. The downloader now refuses a quote when MoneyControl's answer names another company; it goes live when this is merged and the live folder is updated, no restart needed (the script is read fresh). Numbers and read-back: the finding's row.
+
+## 2027-01-02 (Claude) - Telegram alerts for the laptop's battery and for a site that stays down (AF-20270102-40)
+
+Origin: the site froze on 2026-12-31 from 10:30 to 13:00 IST and the battery ran out the same morning; the owner then asked to close the open items.
+`engine-worker`'s `/health` gives the battery state by a direct Windows call. The n8n problem alerts use it: on battery for 10 minutes in market hours or from 18:30 on weekdays, or at 30% or less at any time. A site down for 20 minutes gets a second message saying to restart the laptop.
+Limits: no message when the laptop, Docker, the internet or `engine-worker` is down; exchange holidays count as working days. Not live: needs one `engine-worker` restart and a re-import in n8n.

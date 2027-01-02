@@ -5,7 +5,7 @@ website's public read-only routes (the last one also GitHub's public API) and se
 
 | Workflow | Runs | Sends |
 |---|---|---|
-| Website problem alerts | every 2 minutes | the site (5 min), the database (10 min), or ml-api, alphaquant-api or engine-worker (15 min) stopped answering; no news collected for 3 hours; one message on recovery, a reminder every 12 hours |
+| Website problem alerts | every 2 minutes | the site (5 min), the database (10 min), or ml-api, alphaquant-api or engine-worker (15 min) stopped answering; no news collected for 3 hours; the site still down after 20 min (says to restart the laptop); the laptop on battery for 10 min in market hours or from 18:30 on weekdays, or at 30% or less at any time; one message on recovery, a reminder every 12 hours |
 | News on current picks | every 15 minutes, 06:07 to 23:52 IST | results due within 7 days, a split, bonus or rights issue within 30 days, and major NSE filings, for the stocks in today's published Buy list |
 | Indian stock buy-call alerts | every 15 minutes, 06:03 to 23:48 IST | new broker calls the site stored that say buy or state an upside |
 | Merged but not live | hourly, 08:20 to 22:20 IST | services that need a restart, a page release that is due, database changes not applied; after 2 hours, then at most every 12 hours |
@@ -28,6 +28,8 @@ Ten kinds of filing stopped being "major" on 2026-12-28 because they did not vis
 What the site already sends is left to it: late or failed critical jobs (`jobWatchdog.ts`), stop, target and bad-news
 alerts (`planGuardAlerts.ts`). Neither can report the site itself being down. n8n runs on the same laptop, so neither
 workflow can report the laptop or Docker being off.
+
+The battery reading comes from engine-worker's `/health`, so the power alerts are silent while that service is down.
 
 After the laptop sleeps or restarts, the problem alerts wait 10 minutes for the services to start.
 
