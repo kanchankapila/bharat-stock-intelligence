@@ -261,7 +261,7 @@ def test_stocklist_cocode_is_complete_unique_and_mirrored_in_the_ts_copy():
 
 
 def test_nothing_scheduled_calls_stockedge():
-    """Its terms forbid automated access; the owner switched the download off on 2027-01-02 (AF-20270102-14)."""
+    """Its terms forbid automated access; the owner switched the download off on 2027-01-02 (AF-20270102-19)."""
     fetchable = [e for group in get_fetchable_endpoints(list(CURATED_EXTRA_ENDPOINTS)) for e in group]
     assert not [e.name for e in fetchable if "stockedge" in e.url_template.lower()]
     queues = (Path(__file__).resolve().parents[1] / "queues.ts").read_text(encoding="utf-8")

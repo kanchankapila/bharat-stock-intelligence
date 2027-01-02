@@ -1,6 +1,6 @@
 # A jump in delivered shares: does the direction of the price matter?
 
-2 January 2027, AF-20270102-15. Rules: `docs/audits/2027-01-02-delivery-jump-preregistration.md`, pushed as d6412945 before the run. Output: `research/out/delivery-jump-20270102/run.txt`. Run once.
+2 January 2027, AF-20270102-20. Rules: `docs/audits/2027-01-02-delivery-jump-preregistration.md`, pushed as d6412945 before the run. Output: `research/out/delivery-jump-20270102/run.txt`. Run once.
 
 **Answer: not proven in any direction, and nothing to buy on.** Delivery of 3 times the usual level or more, 2011-2026, NSE shares trading Rs 5 crore a day or more, bought at the next open and held 5 sessions.
 

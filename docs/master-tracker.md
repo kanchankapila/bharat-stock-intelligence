@@ -73,7 +73,7 @@ Ledger: 653 rows, **150 open**, 503 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 | AF-20270102-09 | 2027-01-02 | FIX | data-correctness / frozen-vendor-quotes-stored-as-today | Open, DEPLOY-PENDING (merge needs the owner's yes). `vendor_check.py` refuses a quote older than the stock's last exchange session, a price not above zero or a negative volume, before the first write, so nothing newer a… | 2027-01-05 |
-| AF-20270102-14 | 2027-01-02 | FIX | data-sources / stockedge-download-against-terms | Open, DEPLOY-PENDING (merge, `bharat-server` restart and website release need the owner's yes). Job step, freshness check and registry entry off; table, script and history kept. New line under a stock whose last session… | 2027-01-04 |
+| AF-20270102-19 | 2027-01-02 | FIX | data-sources / stockedge-download-against-terms | Open, DEPLOY-PENDING (merge, `bharat-server` restart and website release need the owner's yes). Job step, freshness check and registry entry off; table, script and history kept. New line under a stock whose last session… | 2027-01-04 |
 
 ### Calendar-blocked (waiting on elapsed time) (78)
 
@@ -268,7 +268,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-31-replacement-model-forward-preregistration.md](./audits/2026-12-31-replacement-model-forward-preregistration.md) | 1 | 1 | AF-20261230-27 |
 | [audits/2026-12-31-shortlist-preregistration.md](./audits/2026-12-31-shortlist-preregistration.md) | 2 | 1 | AF-20261231-03 |
 | [audits/2026-12-31-six-month-lockin-preregistration.md](./audits/2026-12-31-six-month-lockin-preregistration.md) | 1 | 1 | AF-20261229-18 |
-| [audits/2027-01-02-delivery-jump-preregistration.md](./audits/2027-01-02-delivery-jump-preregistration.md) | 2 | 1 | AF-20270102-14 |
+| [audits/2027-01-02-delivery-jump-preregistration.md](./audits/2027-01-02-delivery-jump-preregistration.md) | 2 | 1 | AF-20270102-19 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 5 | 0 |  |

@@ -1,10 +1,10 @@
 # Rules set before the test: a jump in delivered shares, by the direction of the price
 
 Written 2 January 2027, before any return after a real signal was computed. Only counts, match quality, self-tests and runs on stand-in shares or returns
-dealt at random were looked at (`research/out/delivery-jump-20270102/`). The owner approved this named test on 2 January, an exception to the January pause (AF-20270102-15).
+dealt at random were looked at (`research/out/delivery-jump-20270102/`). The owner approved this named test on 2 January, an exception to the January pause (AF-20270102-20).
 
 **Decision it improves:** whether to buy or avoid a share for about a week because many more of its shares than usual were delivered that day. Short term.
-**Who reads it:** the owner, "Already tested" in `.claude/rules/measurement.md`, and the wording of the delivery line beside the ten stocks (`src/components/v1/tradeFactLines.ts`, AF-20270102-14).
+**Who reads it:** the owner, "Already tested" in `.claude/rules/measurement.md`, and the wording of the delivery line beside the ten stocks (`src/components/v1/tradeFactLines.ts`, AF-20270102-19).
 
 ## Why
 Delivered shares are those a buyer kept past the day. The idea: a delivery jump on a sharp rise is buying that lasts, on a sharp fall it is holders leaving or a large buyer stepping in, and on a quiet day it is
