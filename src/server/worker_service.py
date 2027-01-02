@@ -5,6 +5,7 @@ Provides low-latency microservice endpoints for ML inference, MCP tool dispatch,
 and ingestion health monitoring.
 """
 
+import ctypes
 import logging
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException
@@ -40,9 +41,27 @@ class RiskAnalysisRequest(BaseModel):
     symbol: str
 
 
+def decode_power_status(ac_line: int, flag: int, percent: int) -> Optional[Dict[str, Any]]:
+    """Windows' SYSTEM_POWER_STATUS bytes as {plugged, percent}; None without a battery or a known state."""
+    if ac_line not in (0, 1) or flag == 255 or flag & 128:
+        return None
+    return {"plugged": ac_line == 1, "percent": percent if percent <= 100 else None}
+
+
+def laptop_power() -> Optional[Dict[str, Any]]:
+    """Battery state, or None away from Windows. A direct call, because Windows could start no new program
+    while the site was frozen on 2026-12-31. Read by n8n's laptop power alerts (n8n/logic.mjs)."""
+    if sys.platform != "win32":
+        return None
+    status = (ctypes.c_ubyte * 12)()
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+        return None
+    return decode_power_status(status[0], status[1], status[2])
+
+
 @app.get("/health")
 def health_check():
-    """Health check probing PostgreSQL connection."""
+    """Health check probing PostgreSQL connection, with the laptop's battery state."""
     try:
         conn = connect()
         try:
@@ -58,6 +77,7 @@ def health_check():
         "service": "engine_worker",
         "pid": os.getpid(),
         "db": db_status,
+        "power": laptop_power(),
     }
 
 
