@@ -474,11 +474,6 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // 2026-08-06 urls.txt data analysis (docs/url_explorer) -- see institutional_deals_fetcher.py.
   { id: 'institutional-deal-signals-recency', label: 'institutional_deal_signals (MC ranked topInvestor buy/sell)',
     category: 'flows', critical: false, table: 'institutional_deal_signals', dateColumn: 'deal_date', warnDays: 5, failDays: 10 },
-  // 2026-08-15 registry-archive-only backlog closure -- see stockedge_high_delivery_fetcher.py.
-  // A daily top-5 alert list, not sparse-by-nature, so the same tight thresholds as its
-  // sibling ranked-deal feed above.
-  { id: 'stockedge-high-delivery-alerts-recency', label: 'stockedge_high_delivery_alerts (StockEdge top-5 delivery-spike alerts)',
-    category: 'flows', critical: false, table: 'stockedge_high_delivery_alerts', dateColumn: 'alert_date', warnDays: 5, failDays: 10 },
   // 2026-08-15 registry-archive-only backlog closure -- see trading80_call_alerts_fetcher.py.
   // No native date column (fetched_at is the only timestamp on this vendor-calls table), so
   // nativeDateColumn stays false (the default) and tradingDayAware handles the weekend gap.
@@ -1853,6 +1848,55 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       const detail = `${missing} of ${traded} stocks traded on ${row.trade_date} have no MoneyControl quote, ${newly} of them newly so` +
         `${newly ? `: ${String(row?.symbols ?? '').slice(0, 300)} -- refused or not answered, so the last good quote stays` : ''}`;
       return { status: newly > 0 || missing >= traded * 0.05 ? 'fail' : 'pass', detail };
+    },
+  },
+
+  {
+    id: 'vendor-prices-match-exchange',
+    label: 'Every vendor\'s stored prices agree with the exchange close of the latest complete session',
+    category: 'reference',
+    critical: false,
+    // AF-20270102-09: one check for what goes wrong at a vendor, whichever it is: an old quote, another company's quote, or a
+    // whole day stored under the wrong date (MoneyControl, 7 days from July to September 2026: 52-58% off). Since 2026-12-22 all
+    // six feeds were within 1% for every stock on nearly every day; the worst day had 3 of 2,529 off, so five stocks is no noise.
+    // Left out: tl_sector_members (about 5% are BSE prices) and InvestSights' scores (a session late; nothing reads them).
+    sql: `WITH d AS (
+            SELECT date FROM nse_universe_history
+            WHERE date >= current_date - 14 AND date <= (now() AT TIME ZONE 'UTC' - interval '17 hours')::date
+            GROUP BY date HAVING COUNT(DISTINCT symbol) >= 1500 ORDER BY date DESC LIMIT 1
+          ),
+          x AS (
+            SELECT DISTINCT ON (symbol) symbol, close FROM nse_universe_history
+            WHERE date = (SELECT date FROM d) AND close > 0 ORDER BY symbol, volume DESC NULLS LAST
+          ),
+          v AS (
+            SELECT 'MoneyControl quotes' AS feed, symbol, price::float8 AS price FROM mc_pricefeed_daily WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'MarketsMojo technicals', symbol, price::float8 FROM marketsmojo_technical_history WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'Trendlyne technicals', symbol, current_price::float8 FROM trendlyne_adv_tech_daily WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'NiftyTrader F&O', symbol, ltp::float8 FROM nt_fno_dashboard WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'NiftyTrader option chain', symbol, spot::float8 FROM stock_option_features WHERE date = (SELECT date FROM d)
+            UNION ALL SELECT 'MoneyControl futures', symbol, spot_price::float8 FROM stock_futures_oi_history WHERE date = (SELECT date FROM d)
+          ),
+          f AS (
+            SELECT v.feed, COUNT(DISTINCT v.symbol) AS n,
+                   COUNT(DISTINCT v.symbol) FILTER (WHERE abs(v.price / x.close - 1) > 0.01) AS off,
+                   (ARRAY_AGG(DISTINCT v.symbol ORDER BY v.symbol) FILTER (WHERE abs(v.price / x.close - 1) > 0.01))[1:8] AS symbols
+            FROM v JOIN x ON x.symbol = v.symbol GROUP BY v.feed
+          )
+          SELECT (SELECT date::text FROM d) AS trade_date, COUNT(*) AS feeds, COALESCE(SUM(n), 0) AS compared, COALESCE(MAX(off), 0) AS worst,
+                 STRING_AGG(feed || ': ' || off || ' of ' || n || ' (' || array_to_string(symbols, ' ') || ')', '; ' ORDER BY off DESC)
+                   FILTER (WHERE off > 0) AS differences
+          FROM f`,
+    evaluate: (row) => {
+      if (!row?.trade_date || !Number(row?.compared)) {
+        return { status: 'warn', detail: 'no vendor price and exchange close on the same day, so nothing was compared' };
+      }
+      const differences = String(row?.differences ?? '').slice(0, 400);
+      return {
+        status: Number(row?.worst) >= 5 ? 'fail' : 'pass',
+        detail: `${row.trade_date}: ${row.compared} prices from ${row.feeds} vendor feeds compared with NSE's close; ` +
+          (differences ? `more than 1% off: ${differences}` : 'all within 1%'),
+      };
     },
   },
 

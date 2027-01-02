@@ -186,6 +186,7 @@ class TestExtraEndpointsLiveDataSource:
         parsed = json.loads(data.strip())
         assert parsed.get("code") in (200, "200"), f"unexpected response code: {parsed.get('code')}"
 
+    @pytest.mark.skip(reason="switched off 2027-01-02: StockEdge's terms forbid automated access")
     def test_stockedge_high_delivery_qty(self):
         """Promoted 2026-07-30 from updated_urls.json / explore_mc_tl.py's build_stockedge_urls()
         -- the one StockEdge market-wide URL of 6 candidates that still returns real data live
