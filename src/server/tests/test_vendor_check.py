@@ -60,3 +60,17 @@ def test_old_and_impossible_quotes_reach_no_table(run, capsys):
     out = capsys.readouterr().out
     assert "4 of 9 answers held back" in out and "FROZEN" in out
     assert "2 without a readable vendor date, 1 not in the exchange file" in out
+
+
+@pytest.mark.parametrize("answer, kept", [
+    ({"NSEID": "SIMPLXREA", "isinid": "INE167H01014"}, False),    # AF-20270102-14: SELMC carried Simplex Realty's code
+    ({"NSEID": "RENAMED", "isinid": "INE105I01020"}, True),       # the same company under its new symbol
+    ({"NSEID": "FRESH", "isinid": "INE999Z01011"}, True),         # our ISIN is the older one
+    ({"NSEID": "", "isinid": ""}, True),
+])
+def test_another_companys_quote_reaches_no_table(run, pg_db_conn, monkeypatch, capsys, answer, kept):
+    pg_db_conn.execute("UPDATE nse_stocks SET isin = 'INE105I01012' WHERE symbol = 'FRESH'")
+    pg_db_conn.commit()
+    monkeypatch.setitem(QUOTES, "FRESH", {**QUOTES["FRESH"], **answer})
+    assert all(("FRESH" in symbols) == kept for symbols in run().values())
+    assert ("is SIMPLXREA" in capsys.readouterr().out) == (not kept)

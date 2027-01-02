@@ -44,7 +44,7 @@ from curl_cffi import requests
 
 from db_compat import connect
 from as_of import logical_trading_date, logical_write_floor
-from vendor_check import as_day, last_traded_sessions, refusal
+from vendor_check import another_company, as_day, last_traded_sessions, refusal
 import sys
 
 PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{scid}"
@@ -541,6 +541,7 @@ def main() -> None:
     # per-day snapshot, and LOGICAL_TRADING_DATE pins it for a re-run of a lost session.
     ts_floor = logical_write_floor(fallback=today)
     last_traded = last_traded_sessions(con, today)
+    isins = {r[0]: r[1] for r in con.execute("SELECT symbol, isin FROM nse_stocks").fetchall()}
     ok = 0
     done = 0
     undated = 0
@@ -563,7 +564,8 @@ def main() -> None:
                     continue
                 f = extract_features(data)
                 undated += as_day(data.get("lastupd")) is None
-                reason = refusal(data.get("lastupd"), last_traded.get(symbol), price=f["price"], volume=f["vol_today"])
+                reason = (another_company(symbol, isins.get(symbol), data.get("NSEID"), data.get("isinid"))
+                          or refusal(data.get("lastupd"), last_traded.get(symbol), price=f["price"], volume=f["vol_today"]))
                 if reason:
                     held.append(f"{symbol} ({reason})")
                     continue
