@@ -14052,7 +14052,7 @@ Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rul
 
 The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Merged as PR 366 and live since 12:28 IST.
 
-The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; its dry run is done, the write waits for a yes.
+The owner asked why the option values stored under the wrong date (AF-20270102-21) should wait until 9 January. They should not: the model trains on them on Sunday. A script removes the two days and their copies; it ran on production at 22:24 IST with the owner's yes (432 rows deleted, 998 blanked) and a second run finds nothing.
 Download time alone is not proof of a wrong date: 3 September was fetched a day late but still held its own prices, which a comparison with the exchange showed.
 
 ## 2027-01-02 (Claude) - Saturday clean-up: six more findings repaired in code, five waiting pull requests joined
@@ -14074,3 +14074,7 @@ Limits: no message when the laptop, Docker, the internet or `engine-worker` is d
 ## 2027-01-02 (Claude) - MoneyControl list 417 is a red flag (AF-20270102-31)
 
 Owner said yes. "Consistently Decreasing EPS" now bars its stocks from being a Buy: eight more stocks, none a Buy in the latest list. Whether its members go on to do worse is not tested. Live at the next ranking run; no restart needed. "Operations Unsuccessful" (430) stays bearish and no red flag.
+
+## 2027-01-02 (Claude) - the all-time win rate counts each call once (AF-20261226-31)
+
+The small line under the Dashboard's Average Buy tile counted a stock again every day it was signalled and kept two sources that stopped in August. Each call now counts once: 35.8% of Buys made money (average -0.71%), 43.4% of Sells (average -0.17%). With repeats the Sells averaged +0.40%. Waits for the owner's yes to merge, restart and release.

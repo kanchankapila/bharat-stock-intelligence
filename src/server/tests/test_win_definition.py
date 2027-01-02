@@ -61,11 +61,13 @@ def test_win_rate_matches_the_router_sql_on_the_same_rows():
     from pg_test_support import pg_memory_conn
     sql, horizon = _router_sql()
     con = pg_memory_conn()
-    con.execute("CREATE TABLE unified_signals (id INTEGER PRIMARY KEY, target_price DOUBLE PRECISION, stop_loss DOUBLE PRECISION)")
+    con.execute("CREATE TABLE unified_signals (id INTEGER PRIMARY KEY, target_price DOUBLE PRECISION, stop_loss DOUBLE PRECISION, "
+                "symbol TEXT, signal_source TEXT, signal_type TEXT, signal_date TIMESTAMPTZ)")
     con.execute("CREATE TABLE unified_signal_outcomes (unified_signal_id INTEGER, horizon_days INTEGER, outcome TEXT, "
                 "return_pct DOUBLE PRECISION, check_date DATE)")
     rows = _rows()
-    con.executemany("INSERT INTO unified_signals VALUES (?,?,?)", [(r[0], r[1], r[2]) for r in rows])
+    con.executemany("INSERT INTO unified_signals VALUES (?,?,?,?,'technical',?,'2026-09-01')",
+                    [(r[0], r[1], r[2], f"S{r[0]}", "Bullish" if r[1] > r[2] else "Bearish") for r in rows])
     con.executemany("INSERT INTO unified_signal_outcomes VALUES (?,?,?,?, DATE '2026-10-01')", [(r[0], r[3], r[4], r[5]) for r in rows])
     con.commit()
     got = {r["side"]: dict(r) for r in con.execute(sql, (horizon,)).fetchall()}
