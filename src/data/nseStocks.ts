@@ -16629,7 +16629,7 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "2002-01-21"
   },
   {
-    "symbol": "TCIEXP",
+    "symbol": "TCIEXG",
     "name": "TCI Express Limited",
     "sector": "Unknown",
     "industry": "Unknown",

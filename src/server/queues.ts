@@ -3183,9 +3183,7 @@ export async function initQueues(): Promise<boolean> {
         // holiday-aware status so this cron (weekday+time only) no-ops on holidays.
         if (!(await isMarketOpen())) {
           console.log('[QUEUE] intraday pipeline skipped — outside NSE market hours (weekend/holiday)');
-          recordHeartbeat('market-regime-refresh', 'success');
-          recordHeartbeat('intraday-ranker', 'success');
-          return;
+          return { skipped: true };
         }
         // 0) capture intraday breadth BEFORE the regime label that consumes it.
         // Previously this only ran as a side effect of liveStockData.ts's quote refresh,

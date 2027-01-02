@@ -117,9 +117,9 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'nse-orderbook-depth', label: 'NSE F&O Order-Book Depth', cronPattern: CRON['nse-orderbook-depth'], graceMinutes: 45, critical: false },
   { jobName: 'q2-drift-shadow-arm', label: 'Results Filings + XBRL + Q2 Drift Shadow Arm', cronPattern: CRON['q2-drift-shadow-arm'], graceMinutes: 90, critical: false },
   { jobName: 'market-regime-refresh', label: 'Market Regime Refresh (intraday)', cronPattern: CRON['market-regime-refresh'], graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
+    lateDeadlineCronPatterns: LATE_DEADLINES['regime-pipeline'] },
   { jobName: 'intraday-ranker', label: 'Intraday Ranker (regime + ranking)', cronPattern: CRON['market-regime-refresh'], graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: LATE_DEADLINES['market-hours-15-min'] },
+    lateDeadlineCronPatterns: LATE_DEADLINES['regime-pipeline'] },
   { jobName: 'closed-day-early-batch', label: 'Closed-Day Early Batch (holiday pipeline)', cronPattern: CRON['closed-day-early-batch'], graceMinutes: 60, critical: false },
   // everyMs is its real cadence (30 min, 24/7), but the
   // job only does WORK inside isConfluenceComputeWindow() -- IST hours 6-7 and 17-23 -- and now

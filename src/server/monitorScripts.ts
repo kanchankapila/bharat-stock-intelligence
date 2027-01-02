@@ -450,8 +450,7 @@ export const MONITOR_SCRIPTS = [
     // Real window is 9:15am-3:30pm IST (3:45-10:00 UTC). market-regime-refresh's own
     // isMarketOpen() guard (queues.ts) only calls persistIntradayBreadth() inside real NSE
     // trading hours, and only stamps recordHeartbeat('intraday-breadth-capture', ...) on THAT
-    // branch (unlike its siblings market-regime-refresh/intraday-ranker, which also stamp
-    // 'success' on the closed-market early-return). The underlying job's own *registered* cron
+    // branch. The underlying job's own *registered* cron
     // ('*/15 3-10 * * 1-5' in queues.ts) is rounded to hour boundaries for BullMQ's benefit, so
     // it fires through 10:45 UTC -- 45 min past the real 10:00 UTC close. Mirroring that coarse
     // pattern here made computeCronLateness() expect an occurrence as late as 10:45 UTC, and

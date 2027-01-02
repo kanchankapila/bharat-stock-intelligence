@@ -20,6 +20,24 @@ async function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/**
+ * A renamed symbol arrives as a new nse_stocks row, and the fixed lists may still carry the old name. The ISIN is the
+ * same security, so take its Trendlyne id from the retired row, only when that and the current row are unambiguous.
+ */
+export async function copyRetiredTrendlyneIds(): Promise<number> {
+  const res = await dbRun(
+    `UPDATE nse_stocks AS cur
+        SET tlid = old.tlid, tlname = COALESCE(old.tlname, cur.tlname)
+       FROM (SELECT isin, MIN(tlid) AS tlid, MIN(tlname) AS tlname FROM nse_stocks
+              WHERE COALESCE(status, '') <> 'ACTIVE' AND COALESCE(tlid, '') <> '' AND COALESCE(isin, '') <> ''
+              GROUP BY isin HAVING COUNT(DISTINCT tlid) = 1) AS old
+      WHERE cur.isin = old.isin AND cur.status = 'ACTIVE' AND COALESCE(cur.tlid, '') = ''
+        AND NOT EXISTS (SELECT 1 FROM nse_stocks o WHERE o.symbol <> cur.symbol AND o.status = 'ACTIVE'
+                          AND (o.isin = cur.isin OR o.tlid = old.tlid))`,
+  );
+  return res.changes;
+}
+
 export async function syncMappings() {
   console.log(`Starting sync for ${nseStocksData.length} stocks...`);
 
@@ -135,6 +153,10 @@ export async function syncMappings() {
       skippedCount++;
     }
   }
+
+  const copied = await copyRetiredTrendlyneIds();
+  if (copied) console.log(`[TL] Copied ids from retired rows of the same ISIN: ${copied}`);
+  updatedCount += copied;
 
   console.log('--- Sync Complete ---');
   console.log(`Updated: ${updatedCount}`);
