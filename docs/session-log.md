@@ -14011,4 +14011,4 @@ The percentiles and the model's price-to-book calculated from the removed quotes
 Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
 42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
 Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking does not use that part of the score.
-Waiting for the owner: merge and restart, without which the page still shows the ET Marketstats lists in grey; and whether two falling-earnings lists should bar a stock from being a Buy (-31).
+Waiting for the owner: merge and restart (the page already shows the new directions; only the MoneyControl name refresh waits for it); and whether two falling-earnings lists should bar a stock from being a Buy (-31).
