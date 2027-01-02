@@ -8,8 +8,8 @@ Ledger: 667 rows, **148 open**, 519 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 15 |
-| Deploy-pending (restart / migration needed) | 14 |
+| Needs a user decision | 14 |
+| Deploy-pending (restart / migration needed) | 15 |
 | Calendar-blocked (waiting on elapsed time) | 76 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 30 |
@@ -38,7 +38,7 @@ Ledger: 667 rows, **148 open**, 519 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (15)
+### Needs a user decision (14)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -52,13 +52,12 @@ Ledger: 667 rows, **148 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-10 | 2026-12-31 | FIX | jobs / idle-run-recorded-as-success | Open, needs a user decision (ready to build: AF-20261231-01 closed 2027-01-02). To do: return `{ skipped: true }` there, and give both jobs late deadlines inside market hours first, because without the idle successes th… | 2027-01-09 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 | AF-20270102-03 | 2027-01-02 | INVESTIGATE | data-coverage / filed-actions-feed-nearly-empty | 2027-01-02 (Claude): open, needs a user decision: retire this feed or keep it. Evidence: `corporate_actions` already gets the same events from NSE's own list every day (source `NSE_BULK`), and NSE's files hold every spl… | 2027-01-09 |
-| AF-20270102-14 | 2027-01-02 | FIX | data-correctness / another-companys-quote | Open, needs a user decision: clear the quote and its copies for these rows (backup first). Recheck: 2027-01-09 | 2027-01-09 |
 | AF-20270102-16 | 2027-01-02 | INVESTIGATE | scoring / results-date-cut-never-fires | Open, needs a user decision: test the cut on past signals with NSE's board-meeting notices (from 2011) and then connect it, or remove it. It changes live scores while forward tests run. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-17 | 2027-01-02 | INVESTIGATE | scoring / pattern-multiplier-is-a-constant | Open, needs a user decision: compare each pattern with the average rate of all stocks on the same days instead of with 45%, tested on stored signals first, or remove the step. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, needs a user decision: run `scripts/repair/repair_option_rows_of_the_next_session.py --apply` on production (backup of 2027-01-01 23:15), before the retraining of 3 January 10:30 IST. Recheck: 2027-01-03. Moved up… | 2027-01-03 |
 | AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. (1), 2027-01-02: proposed: 417 becomes a red flag, 430 stays bearish and no red flag; the write changes live scores and waits f… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (14)
+### Deploy-pending (restart / migration needed) (15)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -76,6 +75,7 @@ Ledger: 667 rows, **148 open**, 519 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-40 | 2026-12-30 | FIX | page-correctness / stored-close-shown-as-live-price | 2026-12-30 (Claude): fixed in code, DEPLOY-PENDING: merge, update the production folder, web release. The page asks `getLiveStockQuote` every 30 seconds and shows its own change; without a quote the stored price is labe… | 2027-01-05 |
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
+| AF-20270102-14 | 2027-01-02 | FIX | data-correctness / another-companys-quote | Open, calendar-blocked, DEPLOY-PENDING: the stored rows are corrected; the downloader check waits for the merge and the update of the live folder. Recheck: 2027-01-09. Cleared 2027-01-02 14:01 IST with the owner's yes,… | 2027-01-09 |
 
 ### Calendar-blocked (waiting on elapsed time) (76)
 

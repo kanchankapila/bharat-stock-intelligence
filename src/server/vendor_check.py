@@ -23,6 +23,14 @@ def as_day(value) -> date | None:
         return None
 
 
+def another_company(symbol: str, isin: str | None, answer_symbol, answer_isin) -> str | None:
+    """Why the answer is about another company, or None. The first seven characters of an ISIN are the issuer's and survive a
+    split or a renaming; a blank on either side is not evidence of a fault."""
+    if isin and answer_isin and answer_symbol != symbol and str(answer_isin)[:7] != isin[:7]:
+        return f"is {answer_symbol or answer_isin}"
+    return None
+
+
 def refusal(answer_date, last_traded: date | None, *, price: float | None = None,
             volume: float | None = None) -> str | None:
     """Why this answer must not be stored, or None. Age is judged against the stock's own last trade, not today: an

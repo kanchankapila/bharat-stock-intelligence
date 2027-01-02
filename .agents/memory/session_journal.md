@@ -1254,3 +1254,7 @@ Method: read what the vendor says a list means (MoneyControl `scanner-detail` re
 ## 2027-01-02 (Claude) - clean-up of left list members (AF-20261231-14)
 
 Method: a repair script and the live rule must agree on every case, so run the script against the cases the rule keeps on purpose (here an empty download). Back up before the restart when the new code deletes the same rows itself. After a deletion, sort every remaining row by the reason it is still there; that explained "Bold Bears" holding 134 rows for 42 members (92 have no NSE symbol). To update a live folder that already holds the merged files uncommitted, `git add` the byte-identical ones by path, then `git merge --ff-only`: nothing is deleted.
+
+## 2027-01-02 (Claude) - another company's quotes (AF-20270102-14)
+
+Method: a threshold ("20% off the day's range") finds the stocks, not the rows: another company's price crosses the right one now and then. Find the stretch instead, and end it where the stock's own price was stored five times running. Ask the vendor which company its answer is about before trusting a code. Traps: correcting codes for active stocks only left four inactive ones wrong; a renamed stock also looks wrong, because the exchange file stops under its old symbol; work out everything that depends on the removed rows in the same run, since the rule cannot find the stretches afterwards.
