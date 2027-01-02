@@ -1235,3 +1235,7 @@ Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot
 ## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
 
 Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
+
+## 2027-01-02 (Claude) - delivery jump by price direction (AF-20270102-20)
+
+All three fail; do not rerun. Traps: sharp movers find few fair matches within one day, so take them from the 60 sessions before and measure each return against its own day's average. Shared matches then make t 6 to 12% too wide: deal random returns 200 times, not once, and correct for it before the run. To switch a vendor off, search for its address as well as the script name; here the endpoint registry called it too.

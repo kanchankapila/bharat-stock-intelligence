@@ -1,0 +1,3 @@
+ok: 36 signals on 4 days agree with a plain re-count; scrambling later days changes nothing
+ok: matches are like shares, never the share itself
+
