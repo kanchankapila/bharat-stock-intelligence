@@ -263,7 +263,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-12-22 | `factor_edge` counts only sessions that produced an IC, and `hit_auc` is averaged per session instead of pooled |
 | 2026-12-26 | `mc_broker_reco` and the `mc_broker_*` columns counted one call under several brokers before this (AF-20261226-01) |
 | 2026-12-28 | `technical_signals.adx` on nightly GRID rows is Wilder ADX; before, an unsmoothed 14-bar DX (AF-20261227-10). `quant_scores_history` also stops carrying about 200 stocks whose values froze on 2026-08-24 (AF-20261227-01) |
-| 2027-01-02 | 42 screener labels corrected (AF-20270102-30): confluence STRONG or better rose from 893 to 1,279 stocks that day |
+| 2027-01-02 | 42 screener labels corrected (AF-20270102-30): on the same data, confluence STRONG or better rises from 893 to 1,279 stocks; `quant_scores` list ranks, `rank_composite` and the model's `screener_*` features (stored per day, old rows not rebuilt) step too |
 
 ## Recording a result
 
