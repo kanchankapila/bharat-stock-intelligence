@@ -8,6 +8,7 @@ done instead of duplicating it.
 from __future__ import annotations
 
 import datetime as dt
+import re
 import traceback
 from typing import Callable
 
@@ -30,6 +31,7 @@ from bharat_alpha.modeling.dataset import build_dataset
 from bharat_alpha.modeling.registry import decide, serving_model
 from bharat_alpha.modeling.train import train_model
 from bharat_alpha.quality.checks import run_checks
+from bharat_alpha.reference.provider_ids import import_legacy_sectors
 
 TRAIN_HISTORY_DAYS = 365 * 6
 
@@ -207,6 +209,25 @@ def step_session(conn: psycopg.Connection, as_of: dt.date) -> dict:
     return out
 
 
+def website_dsn() -> str | None:
+    """The website's database: same server and account as ours, as `ecosystem.config.cjs` sets it up. None elsewhere."""
+    dsn, n = re.subn(r"/bharat_alpha(?=\?|$)", "/bharat_intel", get_settings().database_url)
+    return dsn if n else None
+
+
+def step_sectors(conn: psycopg.Connection, as_of: dt.date) -> dict:
+    """The website refreshes sector labels weekly; a one-off copy left every later stock unknown (AF-20260929-10)."""
+    dsn = website_dsn()
+    if dsn is None:
+        return {"skipped": "not next to the website's database"}
+    with psycopg.connect(dsn) as legacy:
+        out = import_legacy_sectors(conn, legacy)
+    out["current_without_sector"] = int(read_df(
+        conn, "SELECT COUNT(*) AS n FROM alpha.instrument WHERE sector IS NULL AND last_seen >= %s",
+        (as_of - dt.timedelta(days=10),))["n"].iloc[0])
+    return out
+
+
 def run_daily(conn: psycopg.Connection, as_of: dt.date, ingest: bool = True, client: HttpClient | None = None,
               force: bool = False) -> dict:
     s = get_settings()
@@ -223,6 +244,7 @@ def run_daily(conn: psycopg.Connection, as_of: dt.date, ingest: bool = True, cli
     if s.portfolio_capital_inr > 0 and s.portfolio_horizon in s.horizons:
         from bharat_alpha.portfolio.run import build_targets
 
+        out["sectors"] = run_step(conn, "sectors", as_of, lambda: step_sectors(conn, as_of), force)
         out["portfolio"] = run_step(conn, f"portfolio_h{s.portfolio_horizon}", as_of,
                                     lambda: build_targets(conn, as_of, s.portfolio_horizon, s.portfolio_capital_inr), force)
     out["session"] = run_step(conn, "session", as_of, lambda: step_session(conn, as_of), force)
