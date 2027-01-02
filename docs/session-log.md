@@ -14077,4 +14077,4 @@ Owner said yes. "Consistently Decreasing EPS" now bars its stocks from being a B
 
 ## 2027-01-02 (Claude) - the all-time win rate counts each call once (AF-20261226-31)
 
-The small line under the Dashboard's Average Buy tile counted a stock again every day it was signalled and kept two sources that stopped in August. Each call now counts once: 35.8% of Buys made money (average -0.71%), 43.4% of Sells (average -0.17%). With repeats the Sells averaged +0.40%. Waits for the owner's yes to merge, restart and release.
+The small line under the Dashboard's Average Buy tile counted a stock again every day it was signalled and kept two sources that stopped in August. Each call now counts once: 35.8% of Buys made money (average -0.71%), 43.4% of Sells (average -0.17%). With repeats the Sells averaged +0.40%. Live since 23:00 IST (PR 385), read back on the full Dashboard.
