@@ -141,6 +141,7 @@ const EXCLUDED_TABLES: Record<string, string> = {
   // replaced by nse_fo_activity_contracts / nse_fo_oi_spurts_underlyings and nse_corporate_announcements.
   trendlyne_fno_activity: 'trendlyne_fno_activity_fetcher.py unscheduled 2026-11-20, frozen history; NSE screens replace it',
   trendlyne_market_insights: 'trendlyne_market_insight_fetcher.py unscheduled 2026-11-20, frozen history; NSE announcements replace it',
+  nse_filed_corporate_actions: 'InvestSights download switched off 2027-01-02, frozen history; corporate_actions has the same events from NSE',
   stockedge_high_delivery_alerts: 'StockEdge download switched off 2027-01-02, frozen history; nse_universe_history.deliv_qty covers every stock',
   dl_model_performance: 'drift_detector.py drift_score log, a step of ml-daily-ops whose StepTracker monitors it; derived',
 };

@@ -8,8 +8,7 @@ from pg_test_support import pg_memory_conn
 DAY = "2026-12-23"
 NOW = datetime.datetime(2026, 12, 23, 9, 10)
 SOURCES = {"stock_corporate_action_history": "action_type TEXT, record_date DATE",
-           "corporate_actions": "action_type TEXT, ex_date DATE",
-           "nse_filed_corporate_actions": "category TEXT, ex_date DATE, record_date DATE"}
+           "corporate_actions": "action_type TEXT, ex_date DATE"}
 
 
 def _item(symbol, iep, prev):
@@ -40,11 +39,9 @@ def test_split_and_bonus_days_have_no_gap(monkeypatch):
         conn.execute(f"CREATE TABLE {table} (symbol TEXT, {cols})")
     conn.execute("INSERT INTO stock_corporate_action_history VALUES ('HIST', 'split', ?), ('LATER', 'bonus', '2026-12-24'), "
                  "('DIVI', 'dividend', ?)", (DAY, DAY))
-    conn.execute("INSERT INTO corporate_actions VALUES ('CAL', 'BONUS', ?)", (DAY,))
-    conn.execute("INSERT INTO nse_filed_corporate_actions VALUES ('FILED', 'Face Value Split', ?, NULL), "
-                 "('RECORD', 'Bonus', NULL, ?)", (DAY, DAY))
-    gaps = _gaps(monkeypatch, conn, ["HIST", "CAL", "FILED", "RECORD", "LATER", "DIVI", "PLAIN"])
-    assert {k for k, v in gaps.items() if v is None} == {"HIST", "CAL", "FILED", "RECORD"}
+    conn.execute("INSERT INTO corporate_actions VALUES ('CAL', 'BONUS', ?), ('CALSPLIT', 'SPLIT', ?)", (DAY, DAY))
+    gaps = _gaps(monkeypatch, conn, ["HIST", "CAL", "CALSPLIT", "LATER", "DIVI", "PLAIN"])
+    assert {k for k, v in gaps.items() if v is None} == {"HIST", "CAL", "CALSPLIT"}
     assert gaps["PLAIN"] == gaps["DIVI"] == gaps["LATER"] == -95
 
 

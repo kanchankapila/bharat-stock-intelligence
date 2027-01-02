@@ -2590,7 +2590,7 @@ Dividends, splits, bonuses and rights with their ex/record dates — the anchor 
 - **Primary key**: `symbol`, `ex_date`, `action_type`
 - **Cadence**: event_driven
 - **Freshness column**: `ingested_at`
-- **Writers**: `mc_corporate_actions_fetcher.py`, `investsights_corporate_actions_fetcher.py`
+- **Writers**: `mc_corporate_calendar_fetcher.py`, `ohlcv_quality.py`
 - **Training use**: **allowed**
 - **Caveat**: The table also carries `Quarterly Results` rows, which are not capital actions at all — filter `action_type` before computing an adjustment factor or an event count.
 

@@ -11,8 +11,6 @@
 
 import { Queue, Worker, QueueEvents, Job, ConnectionOptions } from 'bullmq';
 import { fetchAllLiveStocks } from './liveStockData';
-import { cacheDelPrefix } from './cacheService';
-import { FILED_CORP_ACTIONS_CACHE_PREFIX } from './cacheKeys';
 import { redisReconnectDelay } from './redisRetry';
 import { generateStockAnalysis } from '../services/aiService';
 import { dbGet, dbAll, dbRun } from './dbAsync';
@@ -1007,26 +1005,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     // endpoint_registry.py's marketsmojo_stock_picks_history) → marketsmojo_stock_picks.
     runPython('marketsmojo_stock_picks_fetcher.py', [], 60_000)
       .catch(e => T.fail('marketsmojo_stock_picks_fetcher', e)),
-    // Market-wide corporate-actions calendar sourced from real NSE filings (2026-08-07
-    // urls.txt open-source sourcing pass) → nse_filed_corporate_actions. Daily and cheap (one
-    // API call, ~40 rows): the completeness cross-check for mc_corporate_actions_fetcher.py's
-    // weekly per-stock crawl, so it should stay fresher than the thing it's checking.
-    runPython('investsights_corporate_actions_fetcher.py', [], 2 * 60_000)
-      .then(async () => {
-        // Invalidate AFTER the fetcher has written. The router caches this same table for
-        // 1800s, keyed on the QUERY'S INPUT PARAMETERS
-        // (`fund:filed-corp-actions:${daysBack}:${daysForward}:${symbol}`), so this job has no
-        // single exact key to hand to cacheDel — only the shared prefix. Without this, the
-        // fetcher's stated purpose above could not hold: a cache entry kept being served for
-        // up to 30 min after new filings had already landed in the table.
-        // cacheDelPrefix is contractually non-throwing (see its own docstring), so a failed
-        // invalidation cannot turn a good fetch into a failed job.
-        const evicted = await cacheDelPrefix(FILED_CORP_ACTIONS_CACHE_PREFIX);
-        if (evicted > 0) {
-          console.log(`[CORP ACTIONS] invalidated ${evicted} cached calendar entr${evicted === 1 ? 'y' : 'ies'}`);
-        }
-      })
-      .catch(e => T.fail('investsights_corporate_actions_fetcher', e)),
     // Append-only daily view of the forward earnings calendar (AF-20261115-01); one call, ~4 s.
     runPython('investsights_earnings_calendar_fetcher.py', [], 2 * 60_000)
       .catch(e => T.fail('investsights_earnings_calendar_fetcher', e)),

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../lib/utils';
+import { actionTerms } from '../lib/corporateActions';
 import { trpc } from '../lib/trpc';
 import { growthFigures, keyMetrics } from '../lib/keyMetrics';
 import { useStockList } from '../data/lazyStockData';
@@ -574,7 +575,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
     { symbol },
     { enabled: isVisible && activeTab === 'actions', staleTime: 300000 }
   );
-  const { data: filedActions, isLoading: loadingFiledActions } = trpc.getFiledCorporateActionsCalendar.useQuery(
+  const { data: exDates, isLoading: loadingExDates } = trpc.getCorporateActionsCalendar.useQuery(
     { symbol, daysBack: 180, daysForward: 180 },
     { enabled: isVisible && activeTab === 'actions', staleTime: 300000 }
   );
@@ -3705,32 +3706,25 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           <div>
             <h3 className="text-xs font-bold text-slate-300 font-display flex items-center gap-2 mb-3 sentence">
               <Database className="w-4 h-4 text-emerald-400" />
-              <span>Filed with NSE (last/next 6 months)</span>
+              <span>Ex-dates, last and next 6 months (NSE's list, updated daily)</span>
             </h3>
-            {loadingFiledActions ? (
+            {loadingExDates ? (
               <div className="v1-card-accent text-center py-6 animate-pulse">
-                <p className="text-xs text-slate-400 font-bold">Checking NSE filings…</p>
+                <p className="text-xs text-slate-400 font-bold">Checking NSE's list…</p>
               </div>
-            ) : !filedActions || filedActions.length === 0 ? (
-              <p className="text-xs text-slate-500 font-semibold">No NSE-filed corporate action in this window.</p>
+            ) : !exDates || exDates.length === 0 ? (
+              <p className="text-xs text-slate-500 font-semibold">No dividend, split or bonus in this window.</p>
             ) : (
               <div className="space-y-2">
-                {filedActions.map((f: any, i: number) => (
-                  <a
-                    key={i}
-                    href={f.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="v1-card block p-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] px-2 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0 sentence">
-                        {(f.category || '').split('|')[0] || 'filing'}
-                      </span>
-                      <span className="text-[12px] text-slate-500 font-data shrink-0">{f.filing_date}</span>
-                    </div>
-                    <p className="text-xs text-slate-200 mt-1.5 leading-snug line-clamp-2">{f.headline}</p>
-                  </a>
+                {exDates.map((a: any, i: number) => (
+                  <div key={i} className="v1-card p-2.5 flex items-center justify-between gap-2">
+                    <span className={cn("text-[11px] px-2 py-0.5 rounded font-bold shrink-0 sentence",
+                      ACTION_TYPE_COLORS[a.action_type.split('_')[0].toLowerCase()] || "text-slate-400 bg-slate-500/10")}>
+                      {a.action_type.replace('_', ' ').toLowerCase()}
+                    </span>
+                    <span className="text-xs text-slate-200 font-data">{actionTerms(a)}</span>
+                    <span className="text-[12px] text-slate-500 font-data shrink-0">{a.ex_date}</span>
+                  </div>
                 ))}
               </div>
             )}
