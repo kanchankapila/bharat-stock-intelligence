@@ -9,10 +9,10 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 12 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Deploy-pending (restart / migration needed) | 20 |
 | Calendar-blocked (waiting on elapsed time) | 74 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 28 |
+| Evidence / measurement required | 29 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 6 |
 
@@ -55,7 +55,7 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-17 | 2027-01-02 | INVESTIGATE | scoring / pattern-multiplier-is-a-constant | Open, needs a user decision: compare each pattern with the average rate of all stocks on the same days instead of with 45%, tested on stored signals first, or remove the step. Recheck: 2027-01-31 | 2027-01-31 |
 | AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision on (2), calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09, and read back that 417 is still a red flag after Monday's nightly run. (1) done 2027-01-02, 22:13 IST, owner said yes: M… | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (20)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -68,7 +68,6 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20261204-07 | 2026-12-04 | EVIDENCE | macro-feature / eco-calendar-today-only | 2026-12-30 (Claude): one normal run of the fetcher stored 19 India and 130 US events up to 2027-01-29. The scheduled run of 19:46 IST then kept them by itself (18 India and 111 US events after 30 December), so the calen… | 2027-01-05 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | 2027-01-02 (Claude): DEPLOY-PENDING for the page, then calendar-blocked. `/live-screener` leaves out a stock for the session of its split or bonus ex-date, and the collector no longer records it; `live_capitulation_scre… | 2027-01-08 |
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | 2026-12-30: the Vedanta fix works in the list of 30 December, but BSE was credited with "BSE : Tender Offer (Buyback) of Equity Shares of Kama Holdings Limited", where BSE is only the exchange. Fixed in the list: the le… | 2027-01-05 |
-| AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | 2027-01-02 (Claude), DEPLOY-PENDING: the all-time line counts each call once, from running sources only. `getAccuracyMetrics` takes the first session of each unbroken run of one label per source and symbol, leaves out `… | 2027-01-09 |
 | AF-20261229-12 | 2026-12-29 | FIX | data-correctness / fields-used-against-their-meaning | 2027-01-01 (Claude): one more fund-holding stock. GUJTHEM read three times its real fund holding in 42 stored rows; blanked with the owner's yes at 01:25 IST and read back (`repair_mf_holdings_tripled.py`). The expiry c… | 2027-01-26 |
 | AF-20261230-33 | 2026-12-30 | FIX | ml / tuned-settings-not-in-the-saved-model | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). The owner left the choice to Claude on 2026-12-31. The weekly job no longer tunes, so `test_auc` describes the saved model. Passing the tuned settings on was re… | 2027-01-04 |
 | AF-20261230-35 | 2026-12-30 | FIX | jobs / exit-policy-trained-unread | Open, DEPLOY-PENDING (needs a restart of `bharat-server`). Step, registry entry and model-age check removed with the owner's yes (2026-12-31); its old heartbeat is ignored, so it does not read as stale. The file stays f… | 2027-01-04 |
@@ -171,7 +170,7 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-34 | 2026-12-30 | EVIDENCE | ml / win-probability-is-a-rank | Open, depends on AF-20261227-25. Not shown to change the mute decision. Next step when that test ends: store the raw output and refit the slope on it. Recheck: 2027-06-30. | 2027-06-30 |
 | AF-20261231-09 | 2026-12-31 | FIX | backend / endpoints-with-no-page | Depends on AF-20261231-08: delete them with their tests once the owner has kept the page removals, so a page can still be brought back cheaply until then. Recheck: 2027-01-14. | 2027-01-14 |
 
-### Evidence / measurement required (28)
+### Evidence / measurement required (29)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -198,6 +197,7 @@ Ledger: 669 rows, **148 open**, 521 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-05 | 2026-12-25 | EVIDENCE | ml-input / iv-near-results-can-never-fire | 2026-12-29 (Claude): formula corrected, waiting for the retrain (EVIDENCE). `iv_hv_ratio` is now at-the-money implied volatility over 20-day realised volatility, both in percent; 101,854 stored rows were recomputed and… | 2027-01-04 |
 | AF-20261226-04 | 2026-12-26 | EVIDENCE | scoring / falling-price-screen-as-company-risk | Open: EVIDENCE. Changing it moves labels, and the similar relabel in AF-20261105-03 failed its replay, so replay 8653 and 8654 with `scripts/measure_veto_removal_replay.py` (its targets are fixed to 8486 and 8651, so ad… | 2027-01-09 |
 | AF-20261226-30 | 2026-12-26 | EVIDENCE | ml-input-quality / earnings-shocker-flag | 2026-12-27 (Claude): (a) fixed, the fill now runs from the stored list when MoneyControl fails; live from the next nightly run. The blank rows of 12-23 and 12-24 stay blank: the stored list was refetched on 12-25 and wo… | 2027-01-09 |
+| AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | 2027-01-02 (Claude), EVIDENCE, line fixed and live (PR 385, 34cc0550; server and website 23:00 IST): the all-time line counts each call once, from running sources only. `getAccuracyMetrics` takes the first session of ea… | 2027-01-09 |
 | AF-20261226-34 | 2026-12-26 | EVIDENCE | ml-input-quality / carry-limit-restarts-every-night | Open, EVIDENCE. 2027-01-01 (Claude): also carries AF-20261210-05. In the same replay, take `days_since_dividend` out of `CARRY` and compute it daily from `corporate_actions`. Recheck: 2027-01-23. Earlier: 2026-12-26 (Cl… | 2027-01-23 |
 | AF-20261227-04 | 2026-12-27 | EVIDENCE | measurement / screener-direction | 2026-12-27 (Claude): EVIDENCE. Verdict no; ranker weight stays 0. Only sessions after 2026-12-24 can test the learned weights again; about 100 are needed. Recheck: 2027-05-24. Study: "Screener weights learned from past… | 2027-05-24 |
 | AF-20261227-25 | 2026-12-27 | EVIDENCE | ranker / ml-mute-gate-pools-dates | 2026-12-27 (Claude): open, EVIDENCE; nothing changed in the ranker. Replay of 77 past sessions with the ML order left in: IC difference +0.0065 (t 0.97), top 50 after costs +0.14% per 5 sessions (t 1.05), not enough. Fo… | 2027-06-15 |
