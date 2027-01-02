@@ -13992,3 +13992,9 @@ Live 2027-01-02: PRs 359 and 360 merged, `bharat-server` restarted 04:43 IST, we
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - wrong stored MoneyControl rows corrected; all vendor prices compared with the exchange (AF-20270102-06, -09, -20)
+
+Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
+Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
+Waiting for the owner: the last repair (percentiles and the model's price-to-book, calculated from the removed quotes), and merging this with a server restart.

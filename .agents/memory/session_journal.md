@@ -1235,3 +1235,7 @@ Both fail; do not rerun. Trap: stand-ins drawn from the comparison shares cannot
 ## 2027-01-02 (Claude) - shared vendor check (AF-20270102-09)
 
 Method: judge an answer's age against the stock's own last exchange session, never against today. Before wiring such a check in, run it over the whole universe without storing, read every refusal, and compare every kept answer with the exchange close: that finds both kinds of error. The nightly message shows failed checks only, so a check meant for the owner must fail, not warn.
+
+## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
+
+Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order.
