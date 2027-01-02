@@ -34,6 +34,14 @@ describe('ShortlistPanel', () => {
     expect(draw()).toMatch(/110\.00<span[^>]*>\+10\.0%/);
   });
 
+  it('notes a delivery jump as information, and copes with a server that does not send it yet', () => {
+    const facts = (delivery: unknown) => ({ data: data({ places: [place('A', { tradeFacts: { rise: null, delivery } })] }) });
+    api.list = facts({ date: '2027-01-01', times: 6.2, movePct: -3.1 });
+    expect(draw()).toMatch(/text-slate-400">Delivery on 1 January was 6 times its usual level, price down 3.1%. Check the news.</);
+    api.list = facts(undefined);
+    expect(draw()).not.toContain('Delivery on');
+  });
+
   it('gives the reason and the entry range only where asked', () => {
     api.list = { data: data({ places: [place('A', { reason: '[{"name":"Strength","sentiment":"bullish"}]' })] }) };
     expect(draw()).not.toContain('Strength');

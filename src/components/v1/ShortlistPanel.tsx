@@ -7,7 +7,7 @@ import { marketHoursRefetchInterval } from '../../lib/timeFormat';
 import type { Shortlist, ShortlistPlace } from '../../server/shortlist';
 import { ChartPanel, PanelState, signedPct } from '../charts/kit';
 import { PlanBar, Sparkline, inr } from '../charts/market';
-import { riseCaution } from './tradeFactLines';
+import { deliveryNote, riseCaution } from './tradeFactLines';
 
 const HORIZON: Record<string, string> = { SWING: 'Days', POSITIONAL: 'Weeks' };
 const longDate = (d: string) =>
@@ -51,13 +51,14 @@ function PlacesTable({ groups, closes, detailed, onSelectStock }: {
             <tr><th scope="colgroup" colSpan={10} className="text-left pt-4 !text-ink !font-bold">{g.title}</th></tr>
             {g.places.map(p => {
               const stop = away(p.stop, p.livePrice), target = away(p.target, p.livePrice);
-              const rise = riseCaution(p.tradeFacts?.rise), reason = detailed ? reasonText(p.reason) : null;
+              const rise = riseCaution(p.tradeFacts?.rise), delivery = deliveryNote(p.tradeFacts?.delivery), reason = detailed ? reasonText(p.reason) : null;
               return (
                 <tr key={p.symbol} className="hover:bg-indigo-950/60 align-top">
                   <td>
                     <button type="button" onClick={() => onSelectStock?.(p.symbol)} className="text-left block"><span className="block font-bold text-ink hover:text-indigo-400 hover:underline">{p.symbol}</span><span className="block text-[13px] text-slate-400">{p.sector}</span></button>
                     {p.notes.map(n => <span key={n} className="block max-w-[26rem] text-[13px] text-rose-400">{n}</span>)}
                     {rise && <span className="block max-w-[26rem] text-[13px] text-amber-300">{rise}</span>}
+                    {delivery && <span className="block max-w-[26rem] text-[13px] text-slate-400">{delivery}</span>}
                     {p.planEvents.length > 0 && <span className="block max-w-[26rem] text-[13px] text-amber-300">Before the plan ends: {p.planEvents.join(' · ')}</span>}
                     {detailed && p.entryLow != null && p.entryHigh != null && <span className="block text-[13px] text-slate-400">Entry between ₹{inr(p.entryLow)} and ₹{inr(p.entryHigh)}</span>}
                     {reason && <span className="block max-w-[32rem] text-[13px] text-slate-400">{reason}</span>}

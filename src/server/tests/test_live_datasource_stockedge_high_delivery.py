@@ -17,6 +17,7 @@ import stockedge_high_delivery_fetcher as sef
 from live_datasource_helpers import assert_looks_like_ticker, assert_non_empty_response, assert_numeric_and_finite
 
 
+@pytest.mark.skip(reason="switched off 2027-01-02: StockEdge's terms forbid automated access")
 @pytest.mark.live_datasource
 class TestStockEdgeHighDeliveryLiveDataSource:
     def test_real_fetch_returns_dated_rows(self):
