@@ -1239,6 +1239,9 @@ Method: judge an answer's age against the stock's own last exchange session, nev
 ## 2027-01-02 (Claude) - delivery jump by price direction (AF-20270102-20)
 
 All three fail; do not rerun. Traps: sharp movers find few fair matches within one day, so take them from the 60 sessions before and measure each return against its own day's average. Shared matches then make t 6 to 12% too wide: deal random returns 200 times, not once, and correct for it before the run. To switch a vendor off, search for its address as well as the script name; here the endpoint registry called it too.
+## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
+
+Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order; a dry run that only counts does not show that the update itself is allowed, so test a repair on a compressed table when production's is compressed, and name the stock and dates in each update.
 
 ## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
 
