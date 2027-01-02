@@ -14020,3 +14020,11 @@ Origin: the owner asked which data we wait for is free through website addresses
 | June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
 
 Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.
+
+## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-17, -24 to -27)
+
+Owner asked whether the scoring, signal and feature processes were built when less data existed, and what to upgrade. Read-only review; no return test was run.
+Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, about 28 independent periods). The large upgrade, a model on long history, was already built: it ranks better and earns nothing after costs (AF-20261230-27, one look about August 2027). More data alone is not the gap.
+Five faults found: four new rows, and evidence added to AF-20270102-17, which another chat had already logged. Three change the live list; -24 and -27 wait until the running tests end, -17 needs the owner's decision (31 January).
+The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, live since 11:07 IST on 2 January (`bharat-server` restarted, no job active). First scheduled run without it: that evening from 17:00 IST.
+Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.

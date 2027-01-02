@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 660 rows, **151 open**, 509 closed. Source: `docs/audit-findings.md`.
+Ledger: 664 rows, **155 open**, 509 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 12 |
 | Deploy-pending (restart / migration needed) | 17 |
-| Calendar-blocked (waiting on elapsed time) | 78 |
+| Calendar-blocked (waiting on elapsed time) | 82 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 30 |
 | Fix lane (actionable now) | 1 |
@@ -77,7 +77,7 @@ Ledger: 660 rows, **151 open**, 509 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 
-### Calendar-blocked (waiting on elapsed time) (78)
+### Calendar-blocked (waiting on elapsed time) (82)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -159,6 +159,10 @@ Ledger: 660 rows, **151 open**, 509 closed. Source: `docs/audit-findings.md`.
 | AF-20270102-12 | 2027-01-02 | EVIDENCE | measurement / nifty-after-funds-buy-futures | Open, calendar-blocked: 0 windows on 2027-01-01; early stop at 100 weekly windows (about 2029-01), verdict at 250 (about 2032-01). Recheck: 2029-01-15. Study: "Nifty after domestic institutions buy index futures". Same… | 2029-01-15 |
 | AF-20270102-15 | 2027-01-02 | FIX | data-coverage / missing-price-weeks | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09 | 2027-01-09 |
 | AF-20270102-21 | 2027-01-02 | FIX | data-correctness / vendor-days-stored-under-the-wrong-… | Open, calendar-blocked: clean-up of 2027-01-09. Blank the option rows of both days after a backup (owner's yes), and decide whether the seven quote days are worth re-dating. Recheck: 2027-01-09 | 2027-01-09 |
+| AF-20270102-24 | 2027-01-02 | EVIDENCE | scoring-input / bearish-patterns-stored-as-no-pattern | Open, calendar-blocked: it changes the live list, and the forward test (AF-20261202-02) and the Shortlist test (AF-20261231-03) are running. Recheck: 2027-03-01. Next: decide with AF-20270102-17, both move the same scor… | 2027-03-01 |
+| AF-20270102-25 | 2027-01-02 | EVIDENCE | ml-training / inputs-that-started-late | Open, calendar-blocked: clean-up of 2027-01-16. Recheck: 2027-01-16. Next: train once with and once without the late inputs on the same dates and compare rank IC per date; then leave out inputs that are not filled throu… | 2027-01-16 |
+| AF-20270102-26 | 2027-01-02 | FIX | data-correctness / fund-flows-blank-on-newest-day | Open, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Next: join each day to the last flow row before it, with a test shown failing first on a day without its own row. | 2027-01-09 |
+| AF-20270102-27 | 2027-01-02 | EVIDENCE | recommendations / screener-count-sets-target-and-holdi… | Open, calendar-blocked: it changes the live list, and the forward test (AF-20261202-02) and the Shortlist test (AF-20261231-03) are running. Recheck: 2027-03-01. Next: count the plans that change when the screener part… | 2027-03-01 |
 
 ### Depends on another row (7)
 
