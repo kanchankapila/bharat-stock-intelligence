@@ -474,11 +474,6 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // 2026-08-06 urls.txt data analysis (docs/url_explorer) -- see institutional_deals_fetcher.py.
   { id: 'institutional-deal-signals-recency', label: 'institutional_deal_signals (MC ranked topInvestor buy/sell)',
     category: 'flows', critical: false, table: 'institutional_deal_signals', dateColumn: 'deal_date', warnDays: 5, failDays: 10 },
-  // 2026-08-15 registry-archive-only backlog closure -- see stockedge_high_delivery_fetcher.py.
-  // A daily top-5 alert list, not sparse-by-nature, so the same tight thresholds as its
-  // sibling ranked-deal feed above.
-  { id: 'stockedge-high-delivery-alerts-recency', label: 'stockedge_high_delivery_alerts (StockEdge top-5 delivery-spike alerts)',
-    category: 'flows', critical: false, table: 'stockedge_high_delivery_alerts', dateColumn: 'alert_date', warnDays: 5, failDays: 10 },
   // 2026-08-15 registry-archive-only backlog closure -- see trading80_call_alerts_fetcher.py.
   // No native date column (fetched_at is the only timestamp on this vendor-calls table), so
   // nativeDateColumn stays false (the default) and tradingDayAware handles the weekend gap.

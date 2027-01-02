@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 651 rows, **149 open**, 502 closed. Source: `docs/audit-findings.md`.
+Ledger: 653 rows, **150 open**, 503 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 18 |
+| Deploy-pending (restart / migration needed) | 19 |
 | Calendar-blocked (waiting on elapsed time) | 78 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -51,7 +51,7 @@ Ledger: 651 rows, **149 open**, 502 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
 
-### Deploy-pending (restart / migration needed) (18)
+### Deploy-pending (restart / migration needed) (19)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -73,6 +73,7 @@ Ledger: 651 rows, **149 open**, 502 closed. Source: `docs/audit-findings.md`.
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
 | AF-20270102-09 | 2027-01-02 | FIX | data-correctness / frozen-vendor-quotes-stored-as-today | Open, DEPLOY-PENDING (merge needs the owner's yes). `vendor_check.py` refuses a quote older than the stock's last exchange session, a price not above zero or a negative volume, before the first write, so nothing newer a… | 2027-01-05 |
+| AF-20270102-19 | 2027-01-02 | FIX | data-sources / stockedge-download-against-terms | Open, DEPLOY-PENDING (merge, `bharat-server` restart and website release need the owner's yes). Job step, freshness check and registry entry off; table, script and history kept. New line under a stock whose last session… | 2027-01-04 |
 
 ### Calendar-blocked (waiting on elapsed time) (78)
 
@@ -229,7 +230,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 45 | AF-20260930-26, AF-20261111-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, AF-20261103-12, … |
-| [measurement-history.md](./measurement-history.md) | 170 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
+| [measurement-history.md](./measurement-history.md) | 171 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261217-12, AF-20261221-02, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 8 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-17, AF-20261001-48, AF-20261021-03, … |
 | [datamap.md](./datamap.md) | 7 | 7 | AF-20261008-42, AF-20261229-10, AF-20261229-18, AF-20261204-07, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
@@ -267,6 +268,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-31-replacement-model-forward-preregistration.md](./audits/2026-12-31-replacement-model-forward-preregistration.md) | 1 | 1 | AF-20261230-27 |
 | [audits/2026-12-31-shortlist-preregistration.md](./audits/2026-12-31-shortlist-preregistration.md) | 2 | 1 | AF-20261231-03 |
 | [audits/2026-12-31-six-month-lockin-preregistration.md](./audits/2026-12-31-six-month-lockin-preregistration.md) | 1 | 1 | AF-20261229-18 |
+| [audits/2027-01-02-delivery-jump-preregistration.md](./audits/2027-01-02-delivery-jump-preregistration.md) | 2 | 1 | AF-20270102-19 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 5 | 0 |  |
@@ -301,6 +303,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-31-score-logic-test-preregistration.md](./audits/2026-12-31-score-logic-test-preregistration.md) | 1 | 0 |  |
 | [audits/2027-01-01-position-limit-preregistration.md](./audits/2027-01-01-position-limit-preregistration.md) | 2 | 0 |  |
 | [audits/2027-01-01-position-limit.md](./audits/2027-01-01-position-limit.md) | 1 | 0 |  |
+| [audits/2027-01-02-delivery-jump.md](./audits/2027-01-02-delivery-jump.md) | 1 | 0 |  |
 | [audits/2027-01-02-fno-additions-and-rights.md](./audits/2027-01-02-fno-additions-and-rights.md) | 1 | 0 |  |
 | [audits/2027-01-02-fno-additions-preregistration.md](./audits/2027-01-02-fno-additions-preregistration.md) | 1 | 0 |  |
 | [audits/2027-01-02-peer-sympathy-and-echo.md](./audits/2027-01-02-peer-sympathy-and-echo.md) | 1 | 0 |  |

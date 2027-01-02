@@ -1,0 +1,18 @@
+2011-2020, traded shares in the delivery file against the price file: same scale from one day to the next on 99.453% of 679675 share-days (a split or a correction moves it)
+2010: delivery known on 0.0% of liquid share-days, median nan%
+2011: delivery known on 100.0% of liquid share-days, median 39.7%
+2012: delivery known on 100.0% of liquid share-days, median 39.3%
+2013: delivery known on 100.0% of liquid share-days, median 42.6%
+2014: delivery known on 100.0% of liquid share-days, median 42.7%
+2015: delivery known on 100.0% of liquid share-days, median 42.6%
+2016: delivery known on 100.0% of liquid share-days, median 41.5%
+2017: delivery known on 100.0% of liquid share-days, median 42.3%
+2018: delivery known on 100.0% of liquid share-days, median 38.7%
+2019: delivery known on 100.0% of liquid share-days, median 36.8%
+2020: delivery known on 100.0% of liquid share-days, median 38.8%
+2021: delivery known on 100.0% of liquid share-days, median 42.2%
+2022: delivery known on 100.0% of liquid share-days, median 42.0%
+2023: delivery known on 100.0% of liquid share-days, median 45.9%
+2024: delivery known on 100.0% of liquid share-days, median 46.6%
+2025: delivery known on 100.0% of liquid share-days, median 46.4%
+2026: delivery known on 100.0% of liquid share-days, median 46.2%

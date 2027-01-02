@@ -18,6 +18,13 @@ export interface RiseFacts {
   resultsReadTo: string | null;
 }
 
+/** The last session's delivered value against the average of the five before it. Information, never a signal. */
+export interface DeliveryFacts {
+  date: string;
+  times: number;
+  movePct: number | null;
+}
+
 export interface TradeFacts {
   circuitLock: CircuitLock | null;
   lastBarDate: string | null;
@@ -31,6 +38,7 @@ export interface TradeFacts {
   nextResultDate: string | null;
   resultSnapshotDate: string | null;
   rise: RiseFacts | null;
+  delivery: DeliveryFacts | null;
 }
 
 interface Bar { open: unknown; high: unknown; low: unknown; close: unknown; prev_close: unknown; upper?: unknown; lower?: unknown }
@@ -141,11 +149,29 @@ export async function fetchRiseFacts(symbols: string[]): Promise<Map<string, Ris
   }]));
 }
 
+/**
+ * Delivered value, not shares, so a split or bonus does not look like a jump. Ordinary (EQ) series only: every share in BE is
+ * delivered. A stock with no row for the market's newest session, or any of its five sessions missing a figure, has no entry.
+ */
+export async function fetchDeliveryJumps(symbols: string[]): Promise<Map<string, { date: string; times: number }>> {
+  if (!symbols.length) return new Map();
+  const rows = await safe('delivery', () => dbAll<{ symbol: string; date: string; times: number }>(`
+    WITH days AS (SELECT DISTINCT date FROM nse_universe_history WHERE date >= current_date - 30 AND series = 'EQ' ORDER BY date DESC LIMIT 6),
+    d AS (SELECT symbol, date, deliv_qty * avg_price AS v, date = (SELECT max(date) FROM days) AS last
+            FROM nse_universe_history
+           WHERE date IN (SELECT date FROM days) AND series = 'EQ' AND deliv_qty > 0 AND avg_price > 0
+             AND symbol IN (${symbols.map(() => '?').join(',')}))
+    SELECT symbol, CAST(max(date) AS TEXT) AS date,
+           CAST(max(v) FILTER (WHERE last) / avg(v) FILTER (WHERE NOT last) AS float8) AS times
+      FROM d GROUP BY symbol HAVING count(*) = 6`, symbols));
+  return new Map(rows.map(r => [r.symbol, { date: r.date, times: r.times }]));
+}
+
 export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, TradeFacts>> {
   const out = new Map<string, TradeFacts>();
   if (!symbols.length) return out;
   const ph = symbols.map(() => '?').join(',');
-  const [locks, lists, traded, hv, results, rise] = await Promise.all([
+  const [locks, lists, traded, hv, results, rise, delivery] = await Promise.all([
     fetchCircuitLocks(symbols).catch((e) => {
       console.warn('[tradeFacts] price-band lock unavailable:', (e as Error).message);
       return new Map<string, BandState>();
@@ -175,13 +201,14 @@ export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, Tr
                WHERE c.symbol = l.symbol AND c.snapshot_date = l.sd AND c.result_date >= current_date) AS next_result_date
         FROM latest l`, symbols)),
     fetchRiseFacts(symbols),
+    fetchDeliveryJumps(symbols),
   ]);
   const listBy = new Map(lists.map(r => [r.symbol, r]));
   const tradedBy = new Map(traded.map(r => [r.symbol, r]));
   const hvBy = new Map(hv.map(r => [r.symbol, r]));
   const resBy = new Map(results.map(r => [r.symbol, r]));
   for (const s of symbols) {
-    const l = listBy.get(s), t = tradedBy.get(s), v = hvBy.get(s), r = resBy.get(s), k = locks.get(s);
+    const l = listBy.get(s), t = tradedBy.get(s), v = hvBy.get(s), r = resBy.get(s), k = locks.get(s), up = rise.get(s) ?? null, d = delivery.get(s);
     const cr = num(t?.cr);
     out.set(s, {
       circuitLock: k?.lock ?? null,
@@ -195,7 +222,8 @@ export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, Tr
       hvDate: v?.date ?? null,
       nextResultDate: r?.next_result_date ?? null,
       resultSnapshotDate: r?.snapshot_date ?? null,
-      rise: rise.get(s) ?? null,
+      rise: up,
+      delivery: d ? { ...d, movePct: up?.date === d.date ? up.stockPct : null } : null,
     });
   }
   return out;

@@ -1,0 +1,27 @@
+STAND-INS, not a result, planted 1.0%
+up: 3043 days (609 separate windows), 17564 signals of which 16332 have 20 similar shares, median 4 a day, 2011-07-05 to 2026-11-23
+   less similar shares +1.064% (t 14.68, p 0.0005) | unlimited +1.066% | 2011-2020 +1.049% (t 8.76, 1612 days), 2021-2026 +1.082% (t 14.16, 1431 days)
+   less the average share +0.734%, after 0.50% +0.234% (t 3.27), after 0.30% +0.434% | own return after 0.50% +0.713%
+   trades above cost 51.1%, any share 45.6% | one of the similar shares instead does as well in 0.0% of 1,000 draws | detects half the time about 0.174%
+down: 2051 days (410 separate windows), 4836 signals of which 4526 have 20 similar shares, median 2 a day, 2011-07-13 to 2026-11-23
+   less similar shares +1.107% (t 9.76, p 0.0005) | unlimited +1.111% | 2011-2020 +1.013% (t 5.67, 945 days), 2021-2026 +1.188% (t 8.28, 1106 days)
+   less the average share +1.103%, after 0.50% +0.603% (t 5.56), after 0.30% +0.803% | own return after 0.50% +1.113%
+   trades above cost 56.4%, any share 46.2% | one of the similar shares instead does as well in 0.0% of 1,000 draws | detects half the time about 0.272%
+flat: 3100 days (620 separate windows), 12291 signals of which 11932 have 20 similar shares, median 3 a day, 2011-07-06 to 2026-11-23
+   less similar shares +0.980% (t 17.48, p 0.0005) | unlimited +0.979% | 2011-2020 +0.925% (t 11.13, 1722 days), 2021-2026 +1.048% (t 14.70, 1378 days)
+   less the average share +1.054%, after 0.50% +0.554% (t 9.51), after 0.30% +0.754% | own return after 0.50% +0.804%
+   trades above cost 55.5%, any share 45.3% | one of the similar shares instead does as well in 0.0% of 1,000 draws | detects half the time about 0.135%
+VERDICT up: PASS (buy) (Holm yes, same sign everywhere yes)
+VERDICT down: PASS (buy) (Holm yes, same sign everywhere yes)
+VERDICT flat: PASS (buy) (Holm yes, same sign everywhere yes)
+-- does the direction matter? for reference
+   up less down, days with both (1806): +0.050% (t 0.34, p 0.7551)
+   up less flat, days with both (2603): +0.049% (t 0.51, p 0.6502)
+   down less flat, days with both (1811): +0.149% (t 1.10, p 0.3463)
+-- 3 times or more, for reference, cannot pass
+   up (3043 days, 17564 signals), less similar: 1 sessions +1.05% (t 28.2), 2 sessions +1.14% (t 22.7), 5 sessions +1.06% (t 14.7), 10 sessions +1.05% (t 10.0), 20 sessions +1.21% (t 8.3) | less average, 5 sessions +0.73% | Rs 50 cr a day or more +nan% on 0 days
+   down (2051 days, 4836 signals), less similar: 1 sessions +1.08% (t 20.9), 2 sessions +1.02% (t 13.3), 5 sessions +1.11% (t 9.8), 10 sessions +1.03% (t 6.3), 20 sessions +1.10% (t 5.3) | less average, 5 sessions +1.10% | Rs 50 cr a day or more +nan% on 0 days
+   flat (3100 days, 12291 signals), less similar: 1 sessions +1.01% (t 37.7), 2 sessions +0.99% (t 26.5), 5 sessions +0.98% (t 17.5), 10 sessions +0.91% (t 11.9), 20 sessions +0.74% (t 6.7) | less average, 5 sessions +1.05% | Rs 50 cr a day or more +nan% on 0 days
+   up by year, 5 sessions, less similar: 2011 -0.32% (53), 2012 +1.06% (142), 2013 +0.98% (98), 2014 +0.76% (179), 2015 +1.40% (172), 2016 +0.86% (164), 2017 +1.40% (219), 2018 +0.90% (198), 2019 +1.17% (158), 2020 +1.20% (229), 2021 +0.98% (240), 2022 +1.10% (239), 2023 +1.29% (243), 2024 +0.90% (246), 2025 +1.12% (244), 2026 +1.10% (219)
+   down by year, 5 sessions, less similar: 2011 +0.38% (47), 2012 +1.20% (78), 2013 +0.88% (59), 2014 +1.07% (76), 2015 +0.77% (95), 2016 +1.05% (89), 2017 +1.70% (92), 2018 +1.37% (149), 2019 +0.78% (131), 2020 +0.64% (129), 2021 +1.00% (143), 2022 +1.21% (169), 2023 +1.12% (180), 2024 +0.75% (214), 2025 +1.29% (207), 2026 +1.74% (193)
+   flat by year, 5 sessions, less similar: 2011 +0.92% (65), 2012 +0.81% (154), 2013 +0.30% (130), 2014 +1.13% (161), 2015 +1.30% (183), 2016 +1.07% (182), 2017 +0.90% (216), 2018 +0.79% (219), 2019 +1.00% (209), 2020 +0.89% (203), 2021 +1.37% (216), 2022 +1.34% (222), 2023 +0.87% (241), 2024 +1.09% (238), 2025 +0.85% (244), 2026 +0.81% (217)

@@ -424,6 +424,8 @@ CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
     # same script are deliberately NOT promoted here without a real symbol->StockEdge-id
     # resolver). 3 of the 6 candidate StockEdge market-wide URLs 404'd live and were dropped;
     # this is the one that returned real, current data.
+    # Off since 2027-01-02 (owner): StockEdge's terms forbid automated access, and NSE's own file
+    # (nse_universe_history.deliv_qty) gives the same figure for every stock.
     EndpointDefinition(
         name="stockedge_high_delivery_qty",
         url_template="https://api.stockedge.com/Api/WidgetsApi/GetHighDeliveryQuantityStocks?lang=en",
@@ -432,8 +434,8 @@ CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
         source="curated_extra",
         provider="StockEdge",
         category="Screener & Quantitative Discovery",
-        enabled=True,
-        parser_ready=True,
+        enabled=False,
+        parser_ready=False,
     ),
     # Live-verified 2026-07-30 against updated_urls.json's captured InvestSights URLs. Unlike
     # Trading80/MarketsMojo/StockEdge, InvestSights resolves stocks directly by plain NSE symbol

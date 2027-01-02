@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { riseCaution, tradeFactLines } from './tradeFactLines';
+import { deliveryNote, riseCaution, tradeFactLines } from './tradeFactLines';
 
 // The live NITINSPIN plan of 2026-12-22: entry 771.52-783.88 (mid 777.70), stop 761.12, target 810.87.
 const FACTS = {
@@ -15,6 +15,20 @@ const PICK = {
   planEvents: ['F&O expiry 29 Dec'], eventRisk: [], tradeFacts: FACTS,
 };
 const line = (pick: any, key: string) => tradeFactLines(pick, 0.5).find(l => l.key === key)!;
+
+describe('deliveryNote', () => {
+  const d = { date: '2027-01-01', times: 6.2, movePct: -3.1 };
+  it('says how large the delivery was and what the price did, for a jump of 3 times or more only', () => {
+    expect(deliveryNote(d)).toBe('Delivery on 1 January was 6 times its usual level, price down 3.1%. Check the news.');
+    expect(deliveryNote({ ...d, times: 3.5, movePct: 0.4 })).toBe('Delivery on 1 January was 3.5 times its usual level, price up 0.4%. Check the news.');
+    expect(deliveryNote({ ...d, movePct: 0.02 })).toContain('price unchanged');
+    expect(deliveryNote({ ...d, times: 2.99 })).toBeNull();
+  });
+  it('leaves the price out when it is not known for that day, and says nothing without a delivery figure', () => {
+    expect(deliveryNote({ ...d, movePct: null })).toBe('Delivery on 1 January was 6 times its usual level. Check the news.');
+    for (const x of [null, undefined, { ...d, times: null }]) expect(deliveryNote(x)).toBeNull();
+  });
+});
 
 describe('tradeFactLines', () => {
   it('puts an invalidated plan first, as a warning', () => {
