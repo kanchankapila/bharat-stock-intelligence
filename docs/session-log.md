@@ -14043,3 +14043,9 @@ PR 372 (list directions) and PR 340 (this fault) merged; `bharat-server` restart
 What changes at the next scoring runs, measured before: bullish list counts 33,362 to 30,710 and bearish 27,991 to 24,610 on 947 stocks; 7 of 205 Buy plans, none in the list of ten; 395 of 3,804 confluence scores; 572 long-term labels. Scores from before and after this date are not comparable. It corrects inputs and is no evidence of better picks.
 Found before the deletion: the repair script would also have removed 1,096 rows of lists whose last download was empty, which the live rule keeps. Corrected, with a test that fails on the first version.
 Open until Monday's list syncs (4 January, from 18:10 IST) have used the new rule: -14 and AF-20270102-30. Waiting for the owner: MoneyControl list 417 as a red flag (AF-20270102-31).
+
+## 2027-01-02 (Claude) - the first full evening on the new job order (AF-20261231-01, -06, -12, -13, -15 closed)
+
+- Every due job on 2027-01-01 has its expected record and none was recorded twice; the list syncs, option changes, sector ratio, news count and the three locked lists all read back right.
+- `research-premarket` was missed on 2027-01-01: page code saved in the live folder at 01:55 did not match the server started at 01:17. A change that server code imports needs its restart before the next job that loads it.
+- Trap: `scripts/sql.py` prints at most 200 rows. A comparison built on its output called 40 jobs missing; group in SQL or query from Python.
