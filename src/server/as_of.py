@@ -405,8 +405,9 @@ CLOSED_MARKET_SHARE_FLOOR = 0.95
 
 
 # Special sessions NSE ran for only part of the universe. A daily bar for one leaves a gap in every
-# other name's rolling window (AF-20261129-02), so none may be written back.
-PARTIAL_SESSIONS = ('2026-11-08',)  # Diwali Muhurat
+# other name's rolling window (AF-20261129-02), so none may be written back. Empty since 2027-01-02: the
+# Diwali session of 2026-11-08 is now held whole, like those of 2021 to 2025 (AF-20270101-13).
+PARTIAL_SESSIONS: tuple = ()
 
 
 def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_DAYS,

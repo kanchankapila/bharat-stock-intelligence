@@ -1242,3 +1242,7 @@ All three fail; do not rerun. Traps: sharp movers find few fair matches within o
 ## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
 
 Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order; a dry run that only counts does not show that the update itself is allowed, so test a repair on a compressed table when production's is compressed, and name the stock and dates in each update.
+
+## 2027-01-02 (Claude) - free past data loaded (AF-20261228-04, AF-20270101-13, AF-20270101-14)
+
+Method: after a fill, count the fault again with a measure the fill script did not use. That found 4,709 signal copies the script had skipped, because it corrected only the copies of rows it replaced. Before adding a missing session, ask which running tests count sessions from that series (NIFTY50's dates drive three). When a page's total and its days disagree, leave the month out; do not loosen the check.

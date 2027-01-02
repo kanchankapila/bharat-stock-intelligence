@@ -58,14 +58,12 @@ class TestEraAwareMapping:
         # No all-segment figure exists in this era -- must not be invented.
         assert r["fii_net_all_segments"] is None
 
-    def test_historical_era_fii_net_is_fii_equity_NOT_raw_fii_net(self):
-        """The whole point of this module. Raw fii_net is 15x the cash-equity number."""
+    def test_historical_era_leaves_fii_net_blank_and_keeps_the_nsdl_figure_apart(self):
+        """Raw fii_net is 15x the cash number, and fii_equity is NSDL's figure, not the NSE one fii_net holds.
+        Filling a blank fii_net with it mixes two series in one column (AF-20261228-04)."""
         r = fdh.parse_row(HISTORICAL_ROW)
-        assert r["fii_net"] == pytest.approx(8537.6), (
-            "historical fii_net must map to fii_equity (cash equity), not the raw "
-            "all-segment fii_net"
-        )
-        assert r["fii_net"] != pytest.approx(132159.2)
+        assert r["fii_net"] is None
+        assert r["fii_equity"] == pytest.approx(8537.6)
         assert r["fii_net_all_segments"] == pytest.approx(132159.2)
 
     def test_historical_all_segments_reconstructed_when_raw_net_missing(self):
@@ -102,7 +100,7 @@ class TestEraAwareMapping:
         discriminator. A historical-shaped row with a recent date must still map historically."""
         raw = dict(HISTORICAL_ROW, trade_date="2026-07-01")
         r = fdh.parse_row(raw)
-        assert r["fii_net"] == pytest.approx(8537.6)
+        assert r["fii_net"] is None and r["fii_equity"] == pytest.approx(8537.6)
         assert r["fii_net_all_segments"] == pytest.approx(132159.2)
 
 
@@ -179,11 +177,12 @@ class TestStore:
     def test_overwrite_flag_lets_this_source_win(self):
         con = _mem_db()
         fdh.ensure_schema(con)
-        con.execute("INSERT INTO fii_dii_flow (date, fii_net) VALUES (?,?)", ("2024-09-26", 9999.0))
+        con.execute("INSERT INTO fii_dii_flow (date, fii_net, fii_equity) VALUES (?,?,?)", ("2024-09-26", -11.0, 9999.0))
         con.commit()
         fdh.store(con, fdh.parse_all([HISTORICAL_ROW]), overwrite=True)
-        v = con.execute("SELECT fii_net FROM fii_dii_flow WHERE date=?", ("2024-09-26",)).fetchone()[0]
-        assert v == pytest.approx(8537.6)
+        net, equity = con.execute("SELECT fii_net, fii_equity FROM fii_dii_flow WHERE date=?", ("2024-09-26",)).fetchone()
+        assert equity == pytest.approx(8537.6)
+        assert net == -11.0, "even --overwrite must not put NSDL's figure over NSE's"
 
     def test_dry_run_writes_nothing_but_still_reports(self):
         con = _mem_db()
