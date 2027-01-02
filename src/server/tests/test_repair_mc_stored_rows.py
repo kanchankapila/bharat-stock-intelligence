@@ -75,6 +75,16 @@ def test_values_calculated_from_removed_quotes_are_ranked_again(pg_db_conn):
                 c.execute("INSERT INTO trendlyne_pb_history (symbol, date, pb_ratio) VALUES (?, ?, ?)", (symbol, day, 1 + i))
     c.execute("INSERT INTO mc_pricefeed_daily (symbol, date, price) VALUES ('VASWANI', '2026-11-12', 70)")   # a quote that was right
     c.commit()
+    if c.execute("SELECT 1 FROM pg_extension WHERE extname = 'timescaledb'").fetchall():
+        # Production's feature_store is compressed by stock: naming no stock unpacked all of it and the repair was refused
+        if not c.execute("SELECT 1 FROM timescaledb_information.hypertables WHERE hypertable_name = 'feature_store' "
+                         "AND hypertable_schema = current_schema()").fetchall():
+            c.execute("SELECT public.create_hypertable('feature_store', 'date', migrate_data => true)")
+        c.execute("ALTER TABLE feature_store SET (timescaledb.compress, timescaledb.compress_segmentby = 'symbol', "
+                  "timescaledb.compress_orderby = 'date DESC, timeframe')")
+        c.execute("SELECT public.compress_chunk(x) FROM public.show_chunks('feature_store') x")
+        c.commit()
+        c.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 60")   # 40 rows a stock, 80 in all
 
     ops, _ = m.plan(c)
     counted = [c.execute(o.count_sql, o.params).fetchone()[0] for o in ops]
@@ -90,7 +100,7 @@ def test_values_calculated_from_removed_quotes_are_ranked_again(pg_db_conn):
     assert row("VASWANI", "2026-11-21") == (31, None, None, None, 30, 4, 20)                  # fewer than five figures: no rank yet
     assert row("VASWANI", "2026-12-01") == pytest.approx((21, 0, -19.23, 100, 30, 4, 9))
     assert row("OTHER", "2026-11-20") == (5, 99, None, 99, 30, 4, 9)
-    assert [c.execute(o.count_sql, o.params).fetchone()[0] for o in m.plan(c)[0]] == [0, 0, 0]
+    assert not any(c.execute(o.count_sql, o.params).fetchone()[0] for o in m.plan(c)[0])
 
 
 def test_list_features_are_counted_as_of_the_day(pg_db_conn):

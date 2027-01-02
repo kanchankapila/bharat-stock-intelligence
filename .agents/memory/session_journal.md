@@ -1238,4 +1238,4 @@ Method: judge an answer's age against the stock's own last exchange session, nev
 
 ## 2027-01-02 (Claude) - removing wrong vendor rows (AF-20270102-09)
 
-Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order.
+Method: after deleting wrong source rows, follow every reader of that table before calling it repaired: percentiles, carried-forward columns and the model's feature table still held the frozen values. Traps: a repair that takes "the last price" from the rows left eats good rows on its second run, so test the second run; a rounded sum depends on row order, so read in a fixed order; a dry run that only counts does not show that the update itself is allowed, so test a repair on a compressed table when production's is compressed, and name the stock and dates in each update.

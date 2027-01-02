@@ -57,12 +57,18 @@ def figure(history, day, max_age):
 
 
 def _update(label, table, columns, rows):
-    """Set `columns` of each (symbol, date) in `rows`, counting only the rows that change."""
+    """Set `columns` of each (symbol, date) in `rows`, counting only the rows that change. One statement per stock, naming it
+    and its dates: feature_store is compressed by stock, and a join alone makes the database unpack every stock's history."""
+    by_symbol = {}
+    for row in rows:
+        by_symbol.setdefault(row["symbol"], []).append(row)
     match = (f"FROM jsonb_to_recordset(CAST(? AS jsonb)) AS v(symbol text, day date, {', '.join(c + ' real' for c in columns)}) "
-             "WHERE t.symbol = v.symbol AND t.date = v.day AND ("
+             "WHERE t.symbol = ? AND t.date BETWEEN CAST(? AS date) AND CAST(? AS date) AND t.date = v.day AND ("
              + " OR ".join(f"CAST(t.{c} AS real) IS DISTINCT FROM v.{c}" for c in columns) + ")")
-    return Op(label, "correct", "SELECT count(*) " + match.replace("FROM ", f"FROM {table} t, ", 1),
-              f"UPDATE {table} t SET {', '.join(f'{c} = v.{c}' for c in columns)} {match}", (json.dumps(rows),))
+    return [Op(label, "correct", "SELECT count(*) " + match.replace("FROM ", f"FROM {table} t, ", 1),
+               f"UPDATE {table} t SET {', '.join(f'{c} = v.{c}' for c in columns)} {match}",
+               (json.dumps(own), symbol, min(r["day"] for r in own), max(r["day"] for r in own)))
+            for symbol, own in by_symbol.items()]
 
 
 def plan(conn):
@@ -98,9 +104,9 @@ def plan(conn):
                       "pe_vs_median_1yr": distance, "pb_pct_rank_252d": figure(pb[s], d, 7)[1]})
     books = [{"symbol": s, "day": d, "price_to_book": figure(pb[s], d, 5)[0]}
              for s, d in stored("feature_store", ("price_to_book",)) if d <= LATER(REMOVED[s][1], 5)]
-    return [_update("technical_signals mc_* copies", "technical_signals", QUOTE_COPIES, copies),
-            _update("technical_signals P/E and P/B", "technical_signals", VALUATION, ranks),
-            _update("feature_store.price_to_book", "feature_store", ("price_to_book",), books)], []
+    return [*_update("technical_signals mc_* copies", "technical_signals", QUOTE_COPIES, copies),
+            *_update("technical_signals P/E and P/B", "technical_signals", VALUATION, ranks),
+            *_update("feature_store.price_to_book", "feature_store", ("price_to_book",), books)], []
 
 
 def main(argv=None, conn=None) -> int:
