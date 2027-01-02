@@ -13992,3 +13992,11 @@ Live 2027-01-02: PRs 359 and 360 merged, `bharat-server` restarted 04:43 IST, we
 Owner asked why vendor data errors keep coming back, then approved one shared check, starting with MoneyControl. Of 2,626 quotes asked on 2 January, 39 were wrong: 37 frozen, most since 2013, and two with a price of zero. They had been stored every evening as that day's quote.
 Such a quote is now refused. Rows stored before this stay, and the scores can read them for up to 30 days, until the owner decides to remove them. A new nightly check names a stock on the day it drops out, and would have reported 18 December, when no quote was stored at all.
 Next, one at a time: the other MoneyControl downloads, then the other vendors. Waiting for the owner: merging, and whether to correct the wrong rows already stored.
+
+## 2027-01-02 (Claude) - what data each scoring process uses, and what it could use (AF-20270102-14 to -18)
+
+Owner asked whether the scoring, signal and feature processes were built when less data existed, and what to upgrade. Read-only review; no return test was run.
+Answer: yes for several, mainly the ensemble (138 labelled dates at 5 sessions, about 28 independent periods). The large upgrade, a model on long history, was already built: it ranks better and earns nothing after costs (AF-20261230-27, one look about August 2027). More data alone is not the gap.
+Five faults logged. Three change the live list and wait until the running tests end.
+The confluence breakout model is no longer run, because its only page was removed on 31 December: PR 363, waiting for the owner's yes and a restart.
+Worth fetching after the January pause, each with a named reader: result-meeting dates, surveillance lists, past price limits.
