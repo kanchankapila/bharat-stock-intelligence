@@ -25,7 +25,6 @@ Ledger: 654 rows, **151 open**, 503 closed. Source: `docs/audit-findings.md`.
 | 2027-01-02 | AF-20261222-26 | FIX | data-correctness / nan-return-counted-as-a-win |
 | 2027-01-02 | AF-20261222-43 | FIX | performance / serial-bulk-fetch-and-history-rewrites |
 | 2027-01-02 | AF-20261225-04 | FIX | data-sources / mf-stock-holdings-hides-refusals |
-| 2027-01-02 | AF-20261227-23 | EVIDENCE | measurement / retired-on-wrong-data |
 | 2027-01-02 | AF-20261228-24 | FIX | identity / new-listings-without-vendor-codes |
 | 2027-01-02 | AF-20261231-01 | FIX | jobs / schedule-and-run-rule-typed-many-times |
 | 2027-01-02 | AF-20261231-12 | FIX | data-correctness / option-features-run-before-their-data |
@@ -35,6 +34,7 @@ Ledger: 654 rows, **151 open**, 503 closed. Source: `docs/audit-findings.md`.
 | 2027-01-02 | AF-20261231-15 | FIX | data-correctness / retired-lists-still-counted-as-bullish |
 | 2027-01-03 | AF-20261224-99 | INVESTIGATE | ops / windows-kernel-pool-growth |
 | 2027-01-04 | AF-20261202-02 | EVIDENCE | measurement / forward-test-low-data |
+| 2027-01-04 | AF-20261203-01 | EVIDENCE | measurement / combo-reversal-forward-arm |
 
 ## Open items by what blocks them
 
@@ -133,7 +133,7 @@ Ledger: 654 rows, **151 open**, 503 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-21 | 2026-12-26 | FIX | jobs / long-python-call-cut-at-five-minutes-and-run-ag… | 2026-12-29 (Claude): deployed; only the wait is left. In the running `bharat-server` (started 2026-12-29 08:41 IST). This job has no schedule: it runs only when someone starts it, and the queue holds no run since the fa… | 2027-01-09 |
 | AF-20261226-22 | 2026-12-26 | FIX | monitoring / holiday-read-as-a-stale-job | 2026-12-29 (Claude): deployed; only the wait is left. In the running `bharat-server` (started 2026-12-29 08:41 IST). Calendar-blocked on the next weekday holiday. Recheck: 2027-01-27. Earlier: Fixed 2026-12-26: `getStal… | 2027-01-27 |
 | AF-20261226-32 | 2026-12-26 | EVIDENCE | measurement / four-shadow-versions-of-the-score | 2026-12-26 (Claude): EVIDENCE, calendar-blocked. LOW-DATA: 25 to 27 graded sessions, about 5 independent windows, and the four ideas came from the same period, so these readings are not a test. Only sessions after 2026-… | 2027-01-23 |
-| AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2026-12-27 (Claude): two results in, still open, EVIDENCE. `cs_ranker` interim: rank IC +0.0104 (t 0.54) over 94 sessions, shuffled control +0.0129, LOW-DATA, no sign of an edge; verdict at 100 sessions. Intraday open s… | 2027-01-02 |
+| AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2027-01-02 (Claude): checked, no verdict yet, EVIDENCE. `cs_ranker` has 99 graded sessions (2026-08-03 to 2026-12-24) and the rule needs 100, so it was not run; the 100th, 2026-12-28, can be graded after the close of 20… | 2027-01-05 |
 | AF-20261228-24 | 2026-12-28 | FIX | identity / new-listings-without-vendor-codes | OPEN, calendar-blocked (first scheduled run is Saturday 2027-01-02). Recheck: 2027-01-02. Live 2026-12-29: merged as PR 277, `bharat-server` restarted 08:41 IST, lookup run once on production: 161 codes saved (Tickertap… | 2027-01-02 |
 | AF-20261229-18 | 2026-12-29 | EVIDENCE | measurement / ipo-lock-in-and-combination | Open, calendar-blocked: frozen verdicts H1, H2, H3 PASS, H4 FAIL. Judgement after further checks: H2 is solid as an avoid rule (-2.26% in 8 sessions, t -4.65, absent in listings from before the rule existed); H1 has fad… | 2028-07-31 |
 | AF-20261230-24 | 2026-12-30 | EVIDENCE | measurement / combined-avoid-filter-on-published-buys | Open, calendar-blocked until 2028-01-31 (200 qualifying sessions from 2026-12-31; early stop at 100, about 2027-06-30). History run once: LOW-DATA, as fixed in advance (72 sessions, 14.4 independent periods, and every r… | 2027-06-30 |
