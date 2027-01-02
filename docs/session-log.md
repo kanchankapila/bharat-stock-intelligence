@@ -14005,3 +14005,18 @@ Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:
 Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
 Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
 The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Waiting for the owner: merging this with a server restart.
+
+## 2027-01-02 (Claude) - free past data loaded: FII/DII, dividends, Diwali session, price limits, June quarter (PR 357)
+
+Origin: the owner asked which data we wait for is free through website addresses, then approved loading all of it.
+
+| What | Source | Result, read back from production |
+|---|---|---|
+| NSE's FII/DII figure, buy and sell (AF-20261228-04) | Trendlyne's monthly pages | 2,637 sessions, 2015-12-30 to 2026-09-03; NSDL's figures kept in `fii_equity`; 4 to 16 September 2026 wait for 2027-01-15 |
+| Dividends since 2021 | NSE corporate actions | 27 were missing and are in; GRINFRA 2022-11-17 has no amount in NSE's text |
+| Diwali session 2026-11-08 (AF-20270101-13) | NSE daily file | 2,555 stocks; the NIFTY50 row is left out until the tests that count its dates end on 2027-06-30 |
+| Price limits since July (AF-20270101-14) | NSE band times previous close | traded outside the stored limit: 8,250 rows before, 9 now |
+| BRENT and USDINR five-day change (AF-20261008-39) | stored closes | 131 of 136 rows each |
+| June 2026 quarter (AF-20270101-11) | NSE filings | 1,403 filings; all 2,222 stocks with a filing link have the quarter (829 before) |
+
+Prices: 2.75 million bars of 2021-2026 compared with NSE's raw close times our factors, none off by more than 1% (closes AF-20261208-04 and AF-20261112-12). Opened: AF-20270102-14 to -18. Two of them are scoring steps that do nothing today: the cut before results and the pattern multiplier.

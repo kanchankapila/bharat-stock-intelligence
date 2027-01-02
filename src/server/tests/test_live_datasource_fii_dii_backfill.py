@@ -48,6 +48,6 @@ class TestFiiDiiBackfillLiveDataSource:
         assert sample["date"], "parsed row missing date"
         assert len(sample["date"]) == 10 and sample["date"][4] == "-", \
             f"date not normalised to ISO YYYY-MM-DD: {sample['date']!r}"
-        for col in ("fii_net", "dii_net"):
+        for col in ("fii_equity", "dii_net"):
             if sample.get(col) is not None:
                 assert_numeric_and_finite(sample[col], context=f"fii_dii_flow.{col}")
