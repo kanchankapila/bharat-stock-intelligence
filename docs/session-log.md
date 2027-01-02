@@ -14005,3 +14005,10 @@ Live 2027-01-02: PR 365 merged, server restarted 11:50 IST, website released 11:
 Owner approved correcting the rows that the two MoneyControl faults left behind, then doing the same for every other vendor. Done, with last night's backup: the list features of 31 December and 1 January (the average bullish count fell from 15 to 10), and 5,908 frozen quotes of 86 stocks with their copies.
 Of 18 stored vendor price columns only MoneyControl's had frozen quotes. Instead of changing about 100 downloads, one nightly check now compares six vendor feeds with NSE's close and names the vendor that is off. It says nothing about fundamentals, estimates, ratings or shareholding: those have no price to compare.
 The percentiles and the model's price-to-book calculated from the removed quotes were corrected at 11:16 IST, before Sunday's retraining. Waiting for the owner: merging this with a server restart.
+
+## 2027-01-02 (Claude) - screener lists get their right direction, in the database and on the page (AF-20270102-30, -31)
+
+Owner asked why many lists on a stock's page are grey, then said to correct the stored labels too, not only the look.
+42 labels changed and 13 MoneyControl lists got their own name back; every label is locked against the nightly jobs. Two locks of 27 December were themselves made from a wrong name and are corrected. MoneyControl's own descriptions settled the unclear names.
+Past data shows neither harm nor gain. The Confluence page will show about 390 more stocks as strong; the main ranking does not use that part of the score.
+Waiting for the owner: merge and restart, without which the page still shows the ET Marketstats lists in grey; and whether two falling-earnings lists should bar a stock from being a Buy (-31).

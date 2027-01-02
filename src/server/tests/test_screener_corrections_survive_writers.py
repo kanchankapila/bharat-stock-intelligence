@@ -42,6 +42,16 @@ def test_correction_list_is_directional_and_leaves_the_measured_exceptions_alone
     rows = list(csv.DictReader(open(A.CORRECTIONS, newline="", encoding="utf-8")))
     assert len({(r["source"], r["screener_id"]) for r in rows}) == len(rows) > 50
     assert {r["corrected_bias"] for r in rows} <= {"bullish", "bearish", "neutral"}
-    ids = {r["screener_id"] for r in rows}
+    label = {(r["source"], r["screener_id"]): r["corrected_bias"] for r in rows}
     # AF-20261105-03: removing these two red flags was measured harmful; the pledge lists are already right.
-    assert not ids & {"8486", "8651", "8643", "362"}
+    assert not {sid for _, sid in label} & {"8486", "8651", "8643"}
+    assert ("etnow", "362") not in label
+    # AF-20270102-30: MoneyControl numbers its lists like ETnow, and had taken the ETnow label of the same number.
+    assert {i: label["moneycontrol", i] for i in ("177", "178", "362", "412", "423")} == {
+        "177": "bearish", "178": "bearish", "362": "bullish", "412": "neutral", "423": "bearish"}
+
+
+def test_a_changed_correction_updates_its_reason(pg_db_conn):
+    A.apply_override(pg_db_conn, "moneycontrol", "412", "bearish", None, "wrong name")
+    A.apply_override(pg_db_conn, "moneycontrol", "412", "neutral", None, "right name")
+    assert tuple(pg_db_conn.execute("SELECT corrected_bias, reason FROM screener_bias_overrides").fetchone()) == ("neutral", "right name")

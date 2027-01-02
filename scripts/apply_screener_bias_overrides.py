@@ -34,7 +34,7 @@ def apply_override(con, src, sid, bias, horizon, reason):
         "INSERT INTO screener_bias_overrides (source, screener_id, previous_bias, corrected_bias, previous_horizon, "
         "corrected_horizon, previous_master_bias, previous_master_timeframe, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
         "ON CONFLICT (source, screener_id) DO UPDATE SET corrected_bias = excluded.corrected_bias, "
-        "corrected_horizon = excluded.corrected_horizon",
+        "corrected_horizon = excluded.corrected_horizon, reason = excluded.reason",
         (src, sid, c[0] if c else None, bias, c[1] if c else None, horizon,
          m[0] if m else None, m[1] if m else None, reason))
     con.execute("UPDATE screener_catalog SET signal_bias = COALESCE(?, signal_bias), "

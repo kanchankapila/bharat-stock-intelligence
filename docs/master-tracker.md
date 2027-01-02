@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 655 rows, **151 open**, 504 closed. Source: `docs/audit-findings.md`.
+Ledger: 657 rows, **153 open**, 504 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 8 |
-| Deploy-pending (restart / migration needed) | 17 |
+| Needs a user decision | 9 |
+| Deploy-pending (restart / migration needed) | 18 |
 | Calendar-blocked (waiting on elapsed time) | 81 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 29 |
@@ -38,7 +38,7 @@ Ledger: 655 rows, **151 open**, 504 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (8)
+### Needs a user decision (9)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -50,8 +50,9 @@ Ledger: 655 rows, **151 open**, 504 closed. Source: `docs/audit-findings.md`.
 | AF-20261230-27 | 2026-12-30 | EVIDENCE | measurement / replacement-model-against-todays-score | Open, calendar-blocked; no decision is waiting (2027-01-01, Claude: the owner agreed on 2026-12-31 to follow the model on paper). One look when 150 sessions from 2026-12-31 can be graded. Recheck: 2027-08-20. Study: "Re… | 2027-08-20 |
 | AF-20261231-14 | 2026-12-31 | FIX | data-correctness / left-stocks-never-removed-from-lists | Owner decided 2027-01-01: yes, as proposed. Work for the clean-up of 2027-01-02: backup, before and after of the list counts and confluence scores, then the fix. Still needs a user decision: the deletion and the change… | 2027-01-02 |
 | AF-20270101-05 | 2027-01-01 | DECIDE | scoring-input / checklist-points-not-earned-on-evidence | needs a user decision. Recheck: 2027-03-31. Correcting it changes live scores, which needs a registered test first, and the dated filings held lack 7 of the 9 inputs for one. The owner chose to rename it (AF-20270101-03… | 2027-03-31 |
+| AF-20270102-31 | 2027-01-02 | EVIDENCE | scoring / screener-categories-from-a-wrong-name-and-ne… | Open, needs a user decision, calendar-blocked: clean-up of 2027-01-09. Recheck: 2027-01-09. Before (1), count the Buys the two new red flags would remove. | 2027-01-09 |
 
-### Deploy-pending (restart / migration needed) (17)
+### Deploy-pending (restart / migration needed) (18)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -72,6 +73,7 @@ Ledger: 655 rows, **151 open**, 504 closed. Source: `docs/audit-findings.md`.
 | AF-20261231-06 | 2026-12-31 | FIX | screeners / membership-step-copied-four-times | Open, calendar-blocked; the restart is done (2027-01-01 01:17 IST, new code in the running version). All four syncs last ran on 31 December, before it. Close after the evening syncs of 2027-01-01 show entries and exits… | 2027-01-02 |
 | AF-20270101-03 | 2027-01-01 | FIX | product / second-answer-beside-the-ranking | Live since 2027-01-01 15:36 IST (`bharat-server`) and 15:37 (pages), names and single rating read back; calendar-blocked until the next strategist run shows no Telegram message. `chatbot` is stopped by the owner's choic… | 2027-01-08 |
 | AF-20270101-04 | 2027-01-01 | FIX | grading / benchmark-read-under-a-symbol-we-do-not-hold | DEPLOY-PENDING. Recheck: 2027-01-08. Python, so it applies on the first run after the live folder is updated (a merge alone does not do that). Check that the next `agent_audit_reports` rows have a non-zero `nifty_return… | 2027-01-08 |
+| AF-20270102-30 | 2027-01-02 | FIX | scoring / screener-lists-without-or-with-a-wrong-direc… | Open, DEPLOY-PENDING: merge and a `bharat-server` restart need the owner's yes. Recheck: 2027-01-04. Stored data is corrected and live since 2027-01-02: 13 names in both label tables, 42 labels changed, 150 locks in `sc… | 2027-01-04 |
 
 ### Calendar-blocked (waiting on elapsed time) (81)
 
