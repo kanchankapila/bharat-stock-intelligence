@@ -16419,7 +16419,7 @@
       },
       "bsim:caveat": [
         "`computed_at` is native TIMESTAMPTZ here but TEXT on `unified_recommendations` — cast across that join.",
-        "`ml_breakout_probability` is a model output and must not be used as a feature elsewhere."
+        "`ml_breakout_probability` is a model output that stopped in 2027-01: it is NULL on later rows and must not be used as a feature."
       ],
       "skos:altLabel": [
         "confluence",
@@ -29427,12 +29427,12 @@
         "@value": "0.5",
         "@type": "xsd:decimal"
       },
-      "bsi:writtenBy": "confluence_ml_engine.py",
+      "bsi:writtenBy": "confluenceEngine.ts",
       "bsi:forbiddenColumn": "trade_reasoning",
       "bsi:caveat": [
         "The only engine score with a growing positive graded reading on this platform — which is what makes it the ranker's load-bearing input.",
         "`computed_at` here is native TIMESTAMPTZ, unlike the TEXT `computed_at` on `unified_recommendations`: cast across the join.",
-        "`ml_breakout_probability` is the populated model output; the legacy `ml_trend_probability` schema field has no writer and is not exposed.",
+        "`ml_breakout_probability` is filled only on rows before 2027-01, when its model was unhooked because nothing read it; the legacy `ml_trend_probability` schema field has no writer and is not exposed.",
         "`screener_weights_json` records the weights AT SCORING TIME — applying today's weights to an old row is a look-ahead bug."
       ],
       "bsi:hasColumn": [

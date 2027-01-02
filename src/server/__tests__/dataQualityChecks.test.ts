@@ -782,31 +782,17 @@ describe('individual evaluate() functions', () => {
     });
   });
 
-  // ml-promotion-gate-review, 2026-08-19: 'ensemble' was the only model_registry model_name with
-  // a freshness check even though the other registry-backed engines write a row on
-  // every run the same way -- pins that all of them got the same check, and derives the list from
-  // DATA_QUALITY_CHECKS itself (not a hand-typed count) so a future model_promotion.py consumer
-  // silently missing this coverage would fail here, per this repo's own "a hand-enumerated
-  // allowlist only guards what someone remembered to list" lesson.
-  // (cs_ranker/online_sgd dropped from this list 2026-08-31 with their deactivation — their
-  // checks no longer exist in DATA_QUALITY_CHECKS by design, see dataQualityChecks.ts.)
-  describe('model-registry-active-* covers every model_registry consumer (ml-promotion-gate-review, 2026-08-19)', () => {
-    const now = new Date('2026-08-19T00:00:00Z');
-    // BiLSTM dropped 2026-11-11: the DL retrain is retired (AF-20261111-01). exit_policy: AF-20261230-35.
-    for (const modelName of ['confluence_ml']) {
-      it(`model-registry-active-${modelName} exists and passes on a fresh model + fresh run`, () => {
-        const r = byId(`model-registry-active-${modelName}`).evaluate(
-          { active_trained_at: '2026-08-15T00:00:00Z', active_auc: 0.6,
-            last_run_at: '2026-08-18T00:00:00Z' }, now);
-        expect(r.status).toBe('pass');
-      });
+  // A freshness check on a model nothing trains can only ever warn or fail, so each retired engine
+  // leaves this list with its training job (the reasons are beside the list in dataQualityChecks.ts).
+  it('model-registry-active-* covers only the models a job still trains', () => {
+    expect(DATA_QUALITY_CHECKS.map(c => c.id).filter(id => id.startsWith('model-registry-active-')))
+      .toEqual(['model-registry-active-ensemble']);
+  });
 
-      it(`model-registry-active-${modelName} fails when there is no active model at all`, () => {
-        const r = byId(`model-registry-active-${modelName}`).evaluate(
-          { active_trained_at: null, active_auc: null, last_run_at: null }, now);
-        expect(r.status).toBe('fail');
-      });
-    }
+  it('model-registry-active-ensemble fails when there is no active model at all', () => {
+    const r = byId('model-registry-active-ensemble').evaluate(
+      { active_trained_at: null, active_auc: null, last_run_at: null }, new Date('2026-08-19T00:00:00Z'));
+    expect(r.status).toBe('fail');
   });
 });
 

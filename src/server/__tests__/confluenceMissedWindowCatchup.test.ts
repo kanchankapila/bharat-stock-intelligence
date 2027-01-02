@@ -3,7 +3,6 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 const mockCompute = vi.fn();
 vi.mock('../confluenceEngine', () => ({
   computeConfluenceSignals: mockCompute,
-  runMLProbabilityOverlay: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../dbAsync', () => ({ dbGet: vi.fn(), dbAll: vi.fn(), dbRun: vi.fn() }));
 vi.mock('../marketStatusService', () => ({ isMarketOpen: vi.fn(), shouldSkipOnTradingHoliday: vi.fn() }));

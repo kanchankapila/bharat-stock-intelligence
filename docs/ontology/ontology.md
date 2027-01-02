@@ -1589,7 +1589,7 @@ The most recent multi-engine agreement score with the number of screeners holdin
 - **Sources**: `confluence_signals`
 - **Safe to run live**: yes
 - **Caveat**: `computed_at` is native TIMESTAMPTZ here but TEXT on `unified_recommendations` — cast across that join.
-- **Caveat**: `ml_breakout_probability` is a model output and must not be used as a feature elsewhere.
+- **Caveat**: `ml_breakout_probability` is a model output that stopped in 2027-01: it is NULL on later rows and must not be used as a feature.
 
 ```sql
 SELECT c.confluence_score, c.active_screener_count, c.conviction_level,
@@ -3905,12 +3905,12 @@ The multi-engine agreement score with the contributing screeners, their weights 
 - **Primary key**: `symbol`, `computed_at`
 - **Cadence**: every_15m
 - **Freshness column**: `computed_at` (expected within 0.5h)
-- **Writers**: `confluence_ml_engine.py`
+- **Writers**: `confluenceEngine.ts`
 - **Training use**: **caution**
 - **Never as features**: `trade_reasoning`
 - **Caveat**: The only engine score with a growing positive graded reading on this platform — which is what makes it the ranker's load-bearing input.
 - **Caveat**: `computed_at` here is native TIMESTAMPTZ, unlike the TEXT `computed_at` on `unified_recommendations`: cast across the join.
-- **Caveat**: `ml_breakout_probability` is the populated model output; the legacy `ml_trend_probability` schema field has no writer and is not exposed.
+- **Caveat**: `ml_breakout_probability` is filled only on rows before 2027-01, when its model was unhooked because nothing read it; the legacy `ml_trend_probability` schema field has no writer and is not exposed.
 - **Caveat**: `screener_weights_json` records the weights AT SCORING TIME — applying today's weights to an old row is a look-ahead bug.
 
 | column | property | type | leakage | feature? | note |

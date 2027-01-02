@@ -493,10 +493,10 @@ bsis:confluence_signals     rdf:type prov:Entity ;
     dct:title "Confluence signals" ;
     bsis:cadence "every_15m" ;
     bsis:expectedLagHours "0.5"^^xsd:decimal ;
-    prov:wasGeneratedBy bsi:job_confluence-ml-engine-py .
+    prov:wasGeneratedBy bsi:job_confluenceengine-ts .
 
-bsi:job_confluence-ml-engine-py     rdf:type prov:Activity ;
-    rdfs:label "confluence_ml_engine.py" .
+bsi:job_confluenceengine-ts     rdf:type prov:Activity ;
+    rdfs:label "confluenceEngine.ts" .
 
 bsis:engine_composite_scores     rdf:type prov:Entity ;
     dct:title "Engine composite scores" ;
